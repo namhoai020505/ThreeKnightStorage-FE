@@ -69,7 +69,7 @@ export default function ManagerDashboard() {
           type="button"
           onClick={loadDashboard}
           disabled={loading || facilityLoading || !facilityId}
-          className="whitespace-nowrap rounded-md border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 transition disabled:opacity-50"
+          className="whitespace-nowrap rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] px-3 py-1.5 text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:bg-[#F4F5F8] dark:hover:bg-zinc-800 transition disabled:opacity-50 cursor-pointer"
         >
           {loading ? t("common.loading", tr("Đang tải...", "Loading...")) : t("common.refresh", tr("Làm mới", "Refresh"))}
         </button>
@@ -77,9 +77,9 @@ export default function ManagerDashboard() {
 
       {/* Error Banner */}
       {error && (
-        <div role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-800">
+        <div role="alert" className="rounded-lg border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 p-3 text-xs text-rose-800 dark:text-rose-200">
           <p className="font-semibold">{error}</p>
-          <button type="button" onClick={loadDashboard} className="mt-1 font-bold underline hover:no-underline">
+          <button type="button" onClick={loadDashboard} className="mt-1 font-bold underline hover:no-underline cursor-pointer">
             {t("common.retry", tr("Thử lại", "Retry"))}
           </button>
         </div>
@@ -87,7 +87,7 @@ export default function ManagerDashboard() {
 
       {/* Loading state */}
       {loading && !data && (
-        <div className="rounded-lg border border-slate-200 bg-white py-12 text-center text-xs text-slate-400">
+        <div className="rounded-lg border border-[#D4D7DF] dark:border-zinc-800 bg-white dark:bg-[#121216] py-12 text-center text-xs text-zinc-400 dark:text-zinc-500">
           {t("common.loading", "Đang tải dữ liệu...")}
         </div>
       )}
@@ -97,69 +97,69 @@ export default function ManagerDashboard() {
         <>
           {/* Top 4 Key KPI Cards */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {/* {t("manager.occupancy_rate", "Tỷ lệ lấp đầy")} */}
-            <div className="rounded-lg border border-slate-200 bg-white p-4">
-              <div className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            {/* {t("manager.occupancy_rate", "Tỷ lệ lấp đầy")} — Featured Obsidian Anchor KPI */}
+            <div className="rounded-lg border border-zinc-800 bg-[#18181B] p-4 text-white">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-zinc-400">
                 {t("manager.occupancy_rate", "Tỷ lệ lấp đầy")}
               </div>
-              <div className="mt-2 text-2xl font-bold text-slate-900">
+              <div className="mt-2 font-display font-mono tabular-nums text-2xl font-bold text-[#3B82F6]">
                 {Number(stats.occupancyRate || 0).toFixed(1)}%
               </div>
-              <div className="mt-2 flex items-center justify-between text-xs text-slate-500">
+              <div className="mt-2 flex items-center justify-between text-xs text-zinc-400 font-mono tabular-nums">
                 <span>{t("status.occupied", "Đang thuê")}: {stats.occupiedUnits} / {stats.totalUnits}</span>
-                <span className="font-medium text-emerald-600">{t("status.available", "Trống")}: {stats.availableUnits}</span>
+                <span className="font-semibold text-emerald-400">{t("status.available", "Trống")}: {stats.availableUnits}</span>
               </div>
-              <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+              <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-zinc-800">
                 <div
-                  className="h-full rounded-full bg-blue-600"
+                  className="h-full rounded-full bg-[#2563EB]"
                   style={{ width: `${Math.min(100, Math.max(0, stats.occupancyRate))}%` }}
                 />
               </div>
             </div>
 
             {/* This {t("manager.month_revenue", "Doanh thu kỳ này")} */}
-            <div className="rounded-lg border border-slate-200 bg-white p-4">
-              <div className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <div className="rounded-lg border border-[#D4D7DF] dark:border-zinc-800 bg-white dark:bg-[#121216] p-4">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                 {t("manager.month_revenue", "Doanh thu kỳ này")}
               </div>
-              <div className="mt-2 text-2xl font-bold text-slate-900">
+              <div className="mt-2 font-display font-mono tabular-nums text-2xl font-bold text-zinc-950 dark:text-zinc-100">
                 {formatVnd(stats.thisMonthRevenue)}
               </div>
               
             </div>
 
             {/* Outstanding Debt */}
-            <div className="rounded-lg border border-slate-200 bg-white p-4">
-              <div className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <div className="rounded-lg border border-[#D4D7DF] dark:border-zinc-800 bg-white dark:bg-[#121216] p-4">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                 {t("manager.overdue_debt", "Nợ cước quá hạn")}
               </div>
-              <div className="mt-2 text-2xl font-bold text-rose-600">
+              <div className="mt-2 font-display font-mono tabular-nums text-2xl font-bold text-rose-600 dark:text-rose-400">
                 {formatVnd(stats.totalOutstandingDebt)}
               </div>
-              <div className="mt-2 flex items-center justify-between text-xs text-slate-500">
+              <div className="mt-2 flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400">
                 <span>{t("manager.action_required", "Cần xử lý")}</span>
-                <Link to="/manager-delinquent-cases" className="font-semibold text-rose-600 hover:underline">
+                <Link to="/manager-delinquent-cases" className="font-semibold text-rose-600 dark:text-rose-400 hover:underline">
                   {t("common.view", "Xem lại")} &rarr;
                 </Link>
               </div>
             </div>
 
             {/* Open / Urgent Tickets */}
-            <div className="rounded-lg border border-slate-200 bg-white p-4">
-              <div className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <div className="rounded-lg border border-[#D4D7DF] dark:border-zinc-800 bg-white dark:bg-[#121216] p-4">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                 {t("manager.open_tickets", "Sự cố đang mở")}
               </div>
               <div className="mt-2 flex items-baseline gap-2">
-                <span className="text-2xl font-bold text-slate-900">{stats.openTicketsCount}</span>
+                <span className="font-display font-mono tabular-nums text-2xl font-bold text-zinc-950 dark:text-zinc-100">{stats.openTicketsCount}</span>
                 {stats.urgentTicketsCount > 0 && (
-                  <span className="rounded bg-rose-50 px-1.5 py-0.5 text-xs font-semibold text-rose-600 border border-rose-200">
+                  <span className="rounded-sm bg-rose-50 dark:bg-rose-950/50 px-1.5 py-0.5 font-mono tabular-nums text-xs font-semibold text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800">
                     {stats.urgentTicketsCount} {t("tickets.urgent", "Khẩn cấp")}
                   </span>
                 )}
               </div>
-              <div className="mt-2 flex items-center justify-between text-xs text-slate-500">
+              <div className="mt-2 flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400">
                 <span>{t("staff.tasks", "Nhiệm vụ")}</span>
-                <Link to="/manager-tickets" className="font-semibold text-blue-600 hover:underline">
+                <Link to="/manager-tickets" className="font-semibold text-[#2563EB] dark:text-[#3B82F6] hover:underline">
                   {t("common.view", "Xem")} &rarr;
                 </Link>
               </div>
@@ -169,49 +169,49 @@ export default function ManagerDashboard() {
           {/* Row 2: Today's Daily Schedule & Inventory Overview */}
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
             {/* Today's Operational Schedule */}
-            <div className="rounded-lg border border-slate-200 bg-white p-4">
-              <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                <h2 className="text-sm font-bold text-slate-900">{t("manager.today_schedule", "Lịch trình hôm nay")}</h2>
-                <span className="rounded bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">
+            <div className="rounded-lg border border-[#D4D7DF] dark:border-zinc-800 bg-white dark:bg-[#121216] p-4">
+              <div className="flex items-center justify-between border-b border-[#E4E6EC] dark:border-zinc-800 pb-3">
+                <h2 className="font-display text-sm font-bold text-zinc-950 dark:text-zinc-100">{t("manager.today_schedule", "Lịch trình hôm nay")}</h2>
+                <span className="rounded-sm border border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-[#18181B] px-2 py-0.5 text-[11px] font-semibold text-zinc-600 dark:text-zinc-300">
                   {t("common.realtime", "Trực tiếp")}
                 </span>
               </div>
 
               <div className="mt-4 space-y-2">
-                <div className="flex items-center justify-between rounded-md border border-slate-100 bg-slate-50/70 p-3">
+                <div className="flex items-center justify-between rounded-md border border-[#E4E6EC] dark:border-zinc-800 bg-[#F4F5F8] dark:bg-[#18181B] p-3">
                   <div>
-                    <div className="text-xs font-bold text-slate-800">{t("manager.expected_checkin", "Khách nhận kho")}</div>
+                    <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100">{t("manager.expected_checkin", "Khách nhận kho")}</div>
                     
                   </div>
-                  <div className="text-xl font-bold text-slate-900">
+                  <div className="font-display font-mono tabular-nums text-xl font-bold text-zinc-950 dark:text-zinc-100">
                     {stats.dailySchedule.todayCheckInsCount}
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between rounded-md border border-slate-100 bg-slate-50/70 p-3">
+                <div className="flex items-center justify-between rounded-md border border-[#E4E6EC] dark:border-zinc-800 bg-[#F4F5F8] dark:bg-[#18181B] p-3">
                   <div>
-                    <div className="text-xs font-bold text-slate-800">{tr("Khách trả kho", "Check-out")}</div>
+                    <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100">{tr("Khách trả kho", "Check-out")}</div>
                   </div>
-                  <div className="text-xl font-bold text-slate-900">
+                  <div className="font-display font-mono tabular-nums text-xl font-bold text-zinc-950 dark:text-zinc-100">
                     {stats.dailySchedule.todayCheckOutsCount}
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between rounded-md border border-slate-100 bg-slate-50/70 p-3">
+                <div className="flex items-center justify-between rounded-md border border-[#E4E6EC] dark:border-zinc-800 bg-[#F4F5F8] dark:bg-[#18181B] p-3">
                   <div>
-                    <div className="text-xs font-bold text-slate-800">{t("manager.unit_inspections", tr("Kiểm tra ô kho", "Unit Inspections"))}</div>
-                    <div className="text-xs text-slate-500">{tr("Bảo trì & đánh giá hiện trạng", "Maintenance & condition review")}</div>
+                    <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100">{t("manager.unit_inspections", tr("Kiểm tra ô kho", "Unit Inspections"))}</div>
+                    <div className="text-xs text-zinc-500 dark:text-zinc-400">{tr("Bảo trì & đánh giá hiện trạng", "Maintenance & condition review")}</div>
                   </div>
-                  <div className="text-xl font-bold text-slate-900">
+                  <div className="font-display font-mono tabular-nums text-xl font-bold text-zinc-950 dark:text-zinc-100">
                     {stats.dailySchedule.todayInspectionsCount}
                   </div>
                 </div>
               </div>
 
-              <div className="mt-4 border-t border-slate-100 pt-3">
+              <div className="mt-4 border-t border-[#E4E6EC] dark:border-zinc-800 pt-3">
                 <Link
                   to="/manager-tickets"
-                  className="block text-center text-xs font-semibold text-blue-600 hover:underline"
+                  className="block text-center text-xs font-semibold text-[#2563EB] dark:text-[#3B82F6] hover:underline"
                 >
                   {tr("Xem sự cố & nhiệm vụ cơ sở", "View Facility Tickets & Tasks")} &rarr;
                 </Link>
@@ -219,39 +219,39 @@ export default function ManagerDashboard() {
             </div>
 
             {/* Inventory Distribution */}
-            <div className="rounded-lg border border-slate-200 bg-white p-4 lg:col-span-2">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-                <h2 className="text-sm font-bold text-slate-900">{tr("Phân bổ trạng thái ô kho", "Unit Status Distribution")}</h2>
-                <Link to="/manager-units" className="whitespace-nowrap text-xs font-semibold text-blue-600 hover:underline">
+            <div className="rounded-lg border border-[#D4D7DF] dark:border-zinc-800 bg-white dark:bg-[#121216] p-4 lg:col-span-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E4E6EC] dark:border-zinc-800 pb-3">
+                <h2 className="font-display text-sm font-bold text-zinc-950 dark:text-zinc-100">{tr("Phân bổ trạng thái ô kho", "Unit Status Distribution")}</h2>
+                <Link to="/manager-units" className="whitespace-nowrap text-xs font-semibold text-[#2563EB] dark:text-[#3B82F6] hover:underline">
                   {tr("Ô kho & Mặt bằng", "Units & Layout")} &rarr;
                 </Link>
               </div>
 
-              <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-5">
-                <div className="rounded-md border border-slate-200 bg-slate-50 p-3 text-center">
-                  <div className="text-xs font-medium text-slate-500">{tr("Tổng cộng", "Total")}</div>
-                  <div className="mt-1 text-xl font-bold text-slate-900">{stats.totalUnits}</div>
-                  <div className="mt-0.5 text-xs text-slate-400">{tr("Tất cả ô kho", "All Units")}</div>
+              <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-5">
+                <div className="rounded-md border border-[#D4D7DF] dark:border-zinc-800 bg-[#F4F5F8] dark:bg-[#18181B] p-3 text-center">
+                  <div className="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">{tr("Tổng cộng", "Total")}</div>
+                  <div className="mt-1 font-display font-mono tabular-nums text-xl font-bold text-zinc-950 dark:text-zinc-100">{stats.totalUnits}</div>
+                  <div className="mt-0.5 text-[11px] text-zinc-500 dark:text-zinc-400">{tr("Tất cả ô kho", "All Units")}</div>
                 </div>
-                <div className="rounded-md border border-blue-200 bg-blue-50/70 p-3 text-center">
-                  <div className="text-xs font-medium text-blue-700">{tr("Đang thuê", "Occupied")}</div>
-                  <div className="mt-1 text-xl font-bold text-blue-900">{stats.occupiedUnits}</div>
-                  <div className="mt-0.5 text-xs text-blue-600">{tr("Đang hoạt động", "Active")}</div>
+                <div className="rounded-md border border-indigo-200 dark:border-indigo-800 bg-indigo-50/60 dark:bg-indigo-950/30 p-3 text-center">
+                  <div className="text-[11px] font-semibold text-indigo-700 dark:text-indigo-300">{tr("Đang thuê", "Occupied")}</div>
+                  <div className="mt-1 font-display font-mono tabular-nums text-xl font-bold text-indigo-900 dark:text-indigo-200">{stats.occupiedUnits}</div>
+                  <div className="mt-0.5 text-[11px] text-indigo-600 dark:text-indigo-400">{tr("Đang hoạt động", "Active")}</div>
                 </div>
-                <div className="rounded-md border border-emerald-200 bg-emerald-50/70 p-3 text-center">
-                  <div className="text-xs font-medium text-emerald-700">{tr("Khả dụng", "Available")}</div>
-                  <div className="mt-1 text-xl font-bold text-emerald-900">{stats.availableUnits}</div>
-                  <div className="mt-0.5 text-xs text-emerald-600">{tr("Sẵn sàng", "Ready")}</div>
+                <div className="rounded-md border border-emerald-200 dark:border-emerald-800 bg-emerald-50/60 dark:bg-emerald-950/30 p-3 text-center">
+                  <div className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">{tr("Khả dụng", "Available")}</div>
+                  <div className="mt-1 font-display font-mono tabular-nums text-xl font-bold text-emerald-900 dark:text-emerald-200">{stats.availableUnits}</div>
+                  <div className="mt-0.5 text-[11px] text-emerald-600 dark:text-emerald-400">{tr("Sẵn sàng", "Ready")}</div>
                 </div>
-                <div className="rounded-md border border-amber-200 bg-amber-50/70 p-3 text-center">
-                  <div className="text-xs font-medium text-amber-700">{tr("Đã đặt trước", "Reserved")}</div>
-                  <div className="mt-1 text-xl font-bold text-amber-900">{stats.reservedUnits}</div>
-                  <div className="mt-0.5 text-xs text-amber-600">{tr("Chờ nhận", "Pending")}</div>
+                <div className="rounded-md border border-amber-200 dark:border-amber-800 bg-amber-50/60 dark:bg-amber-950/30 p-3 text-center">
+                  <div className="text-[11px] font-semibold text-amber-700 dark:text-amber-300">{tr("Đã đặt trước", "Reserved")}</div>
+                  <div className="mt-1 font-display font-mono tabular-nums text-xl font-bold text-amber-900 dark:text-amber-200">{stats.reservedUnits}</div>
+                  <div className="mt-0.5 text-[11px] text-amber-600 dark:text-amber-400">{tr("Chờ nhận", "Pending")}</div>
                 </div>
-                <div className="rounded-md border border-rose-200 bg-rose-50/70 p-3 text-center">
-                  <div className="text-xs font-medium text-rose-700">{tr("Bảo trì", "Maintenance")}</div>
-                  <div className="mt-1 text-xl font-bold text-rose-900">{stats.maintenanceUnits}</div>
-                  <div className="mt-0.5 text-xs text-rose-600">{tr("Sửa chữa", "Repair")}</div>
+                <div className="rounded-md border border-rose-200 dark:border-rose-800 bg-rose-50/60 dark:bg-rose-950/30 p-3 text-center">
+                  <div className="text-[11px] font-semibold text-rose-700 dark:text-rose-300">{tr("Bảo trì", "Maintenance")}</div>
+                  <div className="mt-1 font-display font-mono tabular-nums text-xl font-bold text-rose-900 dark:text-rose-200">{stats.maintenanceUnits}</div>
+                  <div className="mt-0.5 text-[11px] text-rose-600 dark:text-rose-400">{tr("Sửa chữa", "Repair")}</div>
                 </div>
               </div>
             </div>

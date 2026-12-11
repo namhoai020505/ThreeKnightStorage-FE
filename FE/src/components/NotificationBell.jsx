@@ -72,11 +72,11 @@ export default function NotificationBell() {
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={t("notifications.title", "Thông báo")}
-        className="relative flex h-9 w-9 items-center justify-center rounded-full border border-zinc-200 bg-white text-zinc-700 shadow-xs transition-colors hover:bg-zinc-100 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800 cursor-pointer"
+        className="relative flex h-9 w-9 items-center justify-center rounded-md border border-[#D4D7DF] bg-white text-zinc-700 transition-colors hover:border-[#B9BECB] hover:bg-[#F4F5F8] hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 dark:border-zinc-800 dark:bg-[#121216] dark:text-zinc-200 dark:hover:border-zinc-700 dark:hover:bg-zinc-900 dark:focus-visible:ring-offset-[#09090B] cursor-pointer"
       >
         <Bell className="h-4 w-4" aria-hidden="true" />
         {unreadCount > 0 && (
-          <span className="absolute -right-1 -top-1 flex min-w-[18px] h-[18px] items-center justify-center rounded-full bg-[#DC2626] px-1 text-[10px] font-extrabold tabular-nums text-white shadow-xs">
+          <span className="absolute -right-1 -top-1 flex min-w-[18px] h-[18px] items-center justify-center rounded-sm bg-[#DC2626] px-1 font-mono text-[10px] font-bold tabular-nums text-white">
             {badgeText}
           </span>
         )}
@@ -85,7 +85,7 @@ export default function NotificationBell() {
       {open && (
         <div
           role="menu"
-          className="fixed inset-x-3 top-[68px] z-[80] max-w-[calc(100vw-24px)] rounded-2xl border border-zinc-200 bg-white shadow-[0_16px_40px_rgba(15,23,42,0.14)] dark:border-zinc-800 dark:bg-zinc-900 dark:shadow-[0_16px_40px_rgba(0,0,0,0.65)] overflow-hidden sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-[380px] sm:max-w-none"
+          className="fixed inset-x-3 top-[68px] z-[80] max-w-[calc(100vw-24px)] rounded-lg border border-[#D4D7DF] bg-white shadow-[0_16px_40px_rgba(9,9,11,0.16)] dark:border-zinc-800 dark:bg-[#18181B] dark:shadow-[0_16px_40px_rgba(0,0,0,0.68)] overflow-hidden sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-[380px] sm:max-w-none"
         >
           <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800 px-4 py-3">
             <div className="flex items-center gap-2">

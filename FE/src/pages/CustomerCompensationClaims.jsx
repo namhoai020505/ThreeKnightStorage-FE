@@ -311,15 +311,18 @@ export default function CustomerCompensationClaims() {
   };
 
   return (
-    <div className="relative flex min-h-screen flex-col text-zinc-900 dark:text-zinc-100">
+    <div className="relative flex min-h-screen flex-col text-zinc-950 transition-colors dark:text-zinc-100">
       <PageBackground />
       <Header />
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      {/* Full-Width Obsidian Claims Header Band */}
+      <section className="border-b border-zinc-800 bg-[#18181B] text-zinc-100">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-end justify-between gap-4 px-4 py-6 sm:px-6">
           <div>
-            <h1 className="text-2xl font-extrabold">{tr("Yêu cầu bồi thường hàng hóa", "Goods Compensation Claims")}</h1>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
+            <h1 className="font-display text-2xl font-black tracking-tight text-white sm:text-3xl">
+              {tr("Yêu cầu bồi thường hàng hóa", "Goods Compensation Claims")}
+            </h1>
+            <p className="mt-1.5 text-xs sm:text-sm text-zinc-300">
               {tr(
                 "Luồng bồi thường độc lập với Hoàn tiền/Cọc. Hỗ trợ chọn đồ đã khai báo (kể cả chưa xác minh) hoặc bổ sung đồ mới.",
                 "Separate workflow from deposit refunds. Select declared items (including unverified items) or add undeclared items."
@@ -329,31 +332,33 @@ export default function CustomerCompensationClaims() {
           <button
             type="button"
             onClick={openCreateModal}
-            className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-zinc-900 px-4 py-2.5 text-xs font-bold text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 cursor-pointer"
+            className="inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap bastion-chamfer-sm bg-[#2563EB] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#3B82F6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6] transition cursor-pointer"
           >
             <span className="material-symbols-outlined text-[16px]">add_circle</span>
             {tr("Gửi yêu cầu bồi thường", "Submit Claim")}
           </button>
         </div>
+      </section>
 
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 space-y-6">
         {error && (
-          <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs font-semibold text-rose-700">
+          <div className="rounded-lg border border-red-200 bg-red-50 p-3.5 text-xs font-semibold text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300">
             {error}
           </div>
         )}
 
         <div className="grid grid-cols-1 lg:grid-cols-[0.95fr_1.35fr] gap-6">
           {/* Left: Claim list */}
-          <div className="rounded-2xl border border-zinc-200 bg-white/95 p-4 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/95 space-y-3">
-            <h2 className="text-sm font-bold border-b border-zinc-100 dark:border-zinc-800 pb-2.5">
+          <div className="rounded-lg border border-[#D4D7DF] bg-white p-4 dark:border-zinc-800 dark:bg-[#121216] space-y-3">
+            <h2 className="font-display text-sm font-extrabold tracking-tight border-b border-[#E4E6EC] dark:border-zinc-800 pb-2.5 text-zinc-950 dark:text-white">
               {tr(`Hồ sơ của tôi (${claims.length})`, `My Claims (${claims.length})`)}
             </h2>
             {loading ? (
-              <p className="py-8 text-center text-xs text-zinc-500">{tr("Đang tải...", "Loading...")}</p>
+              <p className="py-8 text-center text-xs text-zinc-500 dark:text-zinc-400">{tr("Đang tải...", "Loading...")}</p>
             ) : claims.length === 0 ? (
-              <p className="py-8 text-center text-xs text-zinc-500">{tr("Bạn chưa gửi hồ sơ bồi thường nào.", "You have not submitted any compensation claims yet.")}</p>
+              <p className="py-8 text-center text-xs text-zinc-500 dark:text-zinc-400">{tr("Bạn chưa gửi hồ sơ bồi thường nào.", "You have not submitted any compensation claims yet.")}</p>
             ) : (
-              <div className="space-y-2.5">
+              <div className="space-y-2">
                 {claims.map((claim) => {
                   const isActive = selectedClaim?.id === claim.id;
                   return (
@@ -361,23 +366,23 @@ export default function CustomerCompensationClaims() {
                       key={claim.id}
                       type="button"
                       onClick={() => openClaimDetail(claim.id)}
-                      className={`w-full text-left rounded-xl border p-3.5 transition cursor-pointer space-y-1.5 ${
+                      className={`w-full text-left rounded-md border p-3.5 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] cursor-pointer space-y-1.5 ${
                         isActive
-                          ? "border-blue-500 bg-blue-50/60 dark:bg-blue-950/30"
-                          : "border-zinc-200 hover:bg-zinc-50 dark:border-zinc-800 dark:hover:bg-zinc-800/60"
+                          ? "border-[#18181B] bg-[#F4F5F8] dark:border-[#3B82F6] dark:bg-[#2563EB]/15"
+                          : "border-[#D4D7DF] bg-white hover:border-[#18181B] hover:bg-[#F4F5F8] dark:border-zinc-800 dark:bg-[#18181B]/60 dark:hover:border-zinc-600"
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono text-[11px] font-bold text-blue-700 dark:text-blue-400">
+                        <span className="font-mono text-[11px] font-bold text-[#2563EB] tabular-nums dark:text-[#60A5FA]">
                           {claim.claimNo || `#${claim.id}`}
                         </span>
-                        <span className="whitespace-nowrap rounded-full bg-zinc-100 px-2 py-0.5 text-[10px] font-bold text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
+                        <span className="whitespace-nowrap rounded-sm border border-[#D4D7DF] bg-white px-2 py-0.5 text-[10px] font-bold text-zinc-700 dark:border-zinc-700 dark:bg-[#121216] dark:text-zinc-300">
                           {getClaimStatusLabel(claim.status)}
                         </span>
                       </div>
-                      <p className="text-xs font-bold line-clamp-1">{claim.title}</p>
-                      <p className="text-[11px] text-zinc-500">
-                        {tr("Yêu cầu:", "Requested:")} <strong>{formatMoney(claim.requestedAmount)}</strong>
+                      <p className="text-xs font-bold text-zinc-950 dark:text-zinc-100 line-clamp-1">{claim.title}</p>
+                      <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                        {tr("Yêu cầu:", "Requested:")} <strong className="font-mono text-zinc-900 tabular-nums dark:text-zinc-100">{formatMoney(claim.requestedAmount)}</strong>
                       </p>
                     </button>
                   );
@@ -387,11 +392,11 @@ export default function CustomerCompensationClaims() {
           </div>
 
           {/* Right: Detail */}
-          <div className="rounded-2xl border border-zinc-200 bg-white/95 p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/95">
+          <div className="rounded-lg border border-[#D4D7DF] bg-white p-5 dark:border-zinc-800 dark:bg-[#121216]">
             {detailLoading ? (
-              <p className="py-12 text-center text-xs text-zinc-500">{tr("Đang tải chi tiết hồ sơ...", "Loading claim details...")}</p>
+              <p className="py-12 text-center text-xs text-zinc-500 dark:text-zinc-400">{tr("Đang tải chi tiết hồ sơ...", "Loading claim details...")}</p>
             ) : !selectedClaim ? (
-              <p className="py-12 text-center text-xs text-zinc-500">
+              <p className="py-12 text-center text-xs text-zinc-500 dark:text-zinc-400">
                 {tr(
                   "Chọn một hồ sơ ở danh sách bên trái để xem chi tiết 4 khoản tiền, chứng cứ và phản hồi đồng thuận.",
                   "Select a claim from the list on the left to view the 4 amount breakdowns, evidence, and consent responses."
@@ -399,12 +404,12 @@ export default function CustomerCompensationClaims() {
               </p>
             ) : (
               <div className="space-y-5 text-xs">
-                <div className="flex flex-wrap items-start justify-between gap-3 border-b border-zinc-100 dark:border-zinc-800 pb-3">
+                <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#E4E6EC] dark:border-zinc-800 pb-3.5">
                   <div>
-                    <span className="font-mono text-xs font-bold text-blue-600">{selectedClaim.claimNo || `#${selectedClaim.id}`}</span>
-                    <h2 className="text-base font-extrabold mt-0.5">{selectedClaim.title}</h2>
-                    <p className="text-[11px] text-zinc-500 mt-0.5">
-                      {tr("Trạng thái:", "Status:")} <strong>{getClaimStatusLabel(selectedClaim.status)}</strong>
+                    <span className="font-mono text-xs font-bold text-[#2563EB] tabular-nums dark:text-[#60A5FA]">{selectedClaim.claimNo || `#${selectedClaim.id}`}</span>
+                    <h2 className="font-display text-base font-extrabold tracking-tight mt-0.5 text-zinc-950 dark:text-white">{selectedClaim.title}</h2>
+                    <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">
+                      {tr("Trạng thái:", "Status:")} <strong className="text-zinc-900 dark:text-zinc-200">{getClaimStatusLabel(selectedClaim.status)}</strong>
                     </p>
                   </div>
                   {WITHDRAWABLE_STATUSES.has(selectedClaim.status) && (
@@ -412,7 +417,7 @@ export default function CustomerCompensationClaims() {
                       type="button"
                       disabled={withdrawing}
                       onClick={handleWithdraw}
-                      className="whitespace-nowrap rounded-lg border border-rose-300 bg-rose-50 px-3 py-1.5 font-bold text-rose-700 hover:bg-rose-100 disabled:opacity-50 cursor-pointer"
+                      className="min-h-[36px] whitespace-nowrap rounded-md border border-red-200 bg-red-50 px-3 py-1.5 font-bold text-red-700 hover:bg-red-100 disabled:opacity-50 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300 dark:hover:bg-red-950/70 cursor-pointer"
                     >
                       {withdrawing ? tr("Đang rút...", "Withdrawing...") : tr("Rút đơn", "Withdraw Claim")}
                     </button>
@@ -420,26 +425,26 @@ export default function CustomerCompensationClaims() {
                 </div>
 
                 {/* 4 separate money cards */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                  <div className="rounded-xl border border-[#E4E4E7] bg-[#F8FAFC] p-3 dark:border-zinc-800 dark:bg-zinc-800/50">
-                    <span className="block text-[10px] font-bold uppercase tracking-wider text-[#71717A] dark:text-zinc-400">{tr("Số yêu cầu", "Requested")}</span>
-                    <strong className="text-sm tabular-nums text-[#0B1C30] dark:text-[#F4F4F5]">{formatMoney(selectedClaim.requestedAmount)}</strong>
+                <div className="grid grid-cols-2 sm:grid-cols-4 divide-x divide-y sm:divide-y-0 divide-[#D4D7DF] rounded-md border border-[#D4D7DF] bg-[#F4F5F8] dark:divide-zinc-800 dark:border-zinc-800 dark:bg-[#18181B]">
+                  <div className="p-3">
+                    <span className="block text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">{tr("Số yêu cầu", "Requested")}</span>
+                    <strong className="mt-1 block font-mono text-sm tabular-nums text-zinc-950 dark:text-zinc-100">{formatMoney(selectedClaim.requestedAmount)}</strong>
                   </div>
-                  <div className="rounded-xl border border-[#E4E4E7] bg-[#F8FAFC] p-3 dark:border-zinc-800 dark:bg-zinc-800/50">
-                    <span className="block text-[10px] font-bold uppercase tracking-wider text-[#71717A] dark:text-zinc-400">{tr("Số đánh giá", "Assessed")}</span>
-                    <strong className="text-sm tabular-nums text-[#2563EB] dark:text-blue-400">
+                  <div className="p-3">
+                    <span className="block text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">{tr("Số đánh giá", "Assessed")}</span>
+                    <strong className="mt-1 block font-mono text-sm tabular-nums text-[#2563EB] dark:text-[#60A5FA]">
                       {formatMoney(selectedClaim.assessedAmount)}
                     </strong>
                   </div>
-                  <div className="rounded-xl border border-[#E4E4E7] bg-[#F8FAFC] p-3 dark:border-zinc-800 dark:bg-zinc-800/50">
-                    <span className="block text-[10px] font-bold uppercase tracking-wider text-[#71717A] dark:text-zinc-400">{tr("Cấn trừ đồng thuận", "Agreed Offset")}</span>
-                    <strong className="text-sm tabular-nums text-[#D97706] dark:text-amber-400">
+                  <div className="p-3">
+                    <span className="block text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">{tr("Cấn trừ đồng thuận", "Agreed Offset")}</span>
+                    <strong className="mt-1 block font-mono text-sm tabular-nums text-amber-700 dark:text-amber-400">
                       {formatMoney(selectedClaim.offsetAmount ?? selectedClaim.offsetProposedAmount)}
                     </strong>
                   </div>
-                  <div className="rounded-xl border border-[#E4E4E7] bg-[#F8FAFC] p-3 dark:border-zinc-800 dark:bg-zinc-800/50">
-                    <span className="block text-[10px] font-bold uppercase tracking-wider text-[#71717A] dark:text-zinc-400">{tr("Chi thực tế", "Cash Payout")}</span>
-                    <strong className="text-sm tabular-nums text-[#059669] dark:text-emerald-400">
+                  <div className="p-3">
+                    <span className="block text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">{tr("Chi thực tế", "Cash Payout")}</span>
+                    <strong className="mt-1 block font-mono text-sm tabular-nums text-emerald-700 dark:text-emerald-400">
                       {formatMoney(selectedClaim.cashPayoutAmount)}
                     </strong>
                   </div>
@@ -447,13 +452,13 @@ export default function CustomerCompensationClaims() {
 
                 {/* Offset Consent Banner */}
                 {selectedClaim.offsetConsentStatus === "pending_customer_consent" && (
-                  <div className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-amber-950 space-y-2.5">
-                    <p className="font-bold text-sm">{tr("Cần xác nhận đồng thuận cấn trừ công nợ", "Balance Offset Consent Required")}</p>
+                  <div className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-amber-950 dark:border-amber-800 dark:bg-amber-950/35 dark:text-amber-100 space-y-2.5">
+                    <p className="font-display font-extrabold text-sm">{tr("Cần xác nhận đồng thuận cấn trừ công nợ", "Balance Offset Consent Required")}</p>
                     <p className="text-xs leading-relaxed">
                       {tr("Quản lý cơ sở đề xuất cấn trừ", "The Facility Manager proposed offsetting")}{" "}
-                      <strong>{formatMoney(selectedClaim.offsetProposedAmount)}</strong>{" "}
+                      <strong className="font-mono tabular-nums">{formatMoney(selectedClaim.offsetProposedAmount)}</strong>{" "}
                       {tr("vào hóa đơn", "against invoice")}{" "}
-                      <strong className="font-mono">{selectedClaim.offsetTargetInvoiceNo || `#${selectedClaim.offsetTargetInvoiceId}`}</strong>.
+                      <strong className="font-mono tabular-nums">{selectedClaim.offsetTargetInvoiceNo || `#${selectedClaim.offsetTargetInvoiceId}`}</strong>.
                     </p>
                     <div className="flex flex-wrap gap-2">
                       <button
@@ -462,7 +467,7 @@ export default function CustomerCompensationClaims() {
                           setConsentError("");
                           setConsentModal({ consent: true });
                         }}
-                        className="whitespace-nowrap rounded-lg bg-emerald-600 px-3.5 py-1.5 font-bold text-white hover:bg-emerald-700 cursor-pointer"
+                        className="min-h-[40px] whitespace-nowrap rounded-md bg-emerald-600 px-3.5 py-2 font-bold text-white hover:bg-emerald-700 cursor-pointer"
                       >
                         {tr("Đồng ý cấn trừ", "Accept Offset")}
                       </button>
@@ -472,7 +477,7 @@ export default function CustomerCompensationClaims() {
                           setConsentError("");
                           setConsentModal({ consent: false });
                         }}
-                        className="whitespace-nowrap rounded-lg border border-rose-300 bg-white px-3.5 py-1.5 font-bold text-rose-700 hover:bg-rose-50 cursor-pointer"
+                        className="min-h-[40px] whitespace-nowrap rounded-md border border-red-300 bg-white px-3.5 py-2 font-bold text-red-700 hover:bg-red-50 dark:border-red-800 dark:bg-[#121216] dark:text-red-300 dark:hover:bg-red-950/50 cursor-pointer"
                       >
                         {tr("Từ chối (nhận chuyển khoản)", "Decline (Receive Bank Transfer)")}
                       </button>
@@ -483,23 +488,23 @@ export default function CustomerCompensationClaims() {
                 {selectedClaim.offsetConsentStatus && selectedClaim.offsetConsentStatus !== "none" && (
                   <p className="text-[11px] text-zinc-600 dark:text-zinc-400">
                     {tr("Trạng thái đồng thuận cấn trừ:", "Offset consent status:")}{" "}
-                    <strong>{getOffsetConsentLabel(selectedClaim.offsetConsentStatus)}</strong>
+                    <strong className="text-zinc-900 dark:text-zinc-100">{getOffsetConsentLabel(selectedClaim.offsetConsentStatus)}</strong>
                   </p>
                 )}
 
                 {(selectedClaim.status === "partially_settled" || selectedClaim.status === "settled") && (
-                  <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-emerald-950 space-y-1">
-                    <p className="font-bold">{tr("Thông tin chi trả bồi thường", "Payout Information")}</p>
-                    <p>{tr("Mã giao dịch / UNC:", "Transaction Ref:")} <strong className="font-mono">{selectedClaim.payoutReference || "—"}</strong></p>
+                  <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-3.5 text-emerald-950 dark:border-emerald-800 dark:bg-emerald-950/35 dark:text-emerald-100 space-y-1">
+                    <p className="font-display font-extrabold">{tr("Thông tin chi trả bồi thường", "Payout Information")}</p>
+                    <p>{tr("Mã giao dịch / UNC:", "Transaction Ref:")} <strong className="font-mono tabular-nums">{selectedClaim.payoutReference || "—"}</strong></p>
                     {selectedClaim.payoutPaidAt && (
-                      <p>{tr("Thời gian chi:", "Paid at:")} {new Date(selectedClaim.payoutPaidAt).toLocaleString(isVi ? "vi-VN" : "en-US")}</p>
+                      <p>{tr("Thời gian chi:", "Paid at:")} <span className="font-mono tabular-nums">{new Date(selectedClaim.payoutPaidAt).toLocaleString(isVi ? "vi-VN" : "en-US")}</span></p>
                     )}
                     {selectedClaim.payoutProofDocumentUrl && (
                       <a
                         href={selectedClaim.payoutProofDocumentUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-block font-bold text-emerald-700 underline"
+                        className="inline-block font-bold text-emerald-700 dark:text-emerald-300 underline"
                       >
                         {tr("Tải chứng từ chi trả →", "Download payout receipt →")}
                       </a>
@@ -508,8 +513,8 @@ export default function CustomerCompensationClaims() {
                 )}
 
                 <div>
-                  <h3 className="font-bold text-zinc-700 dark:text-zinc-300 mb-1">{tr("Mô tả sự cố", "Incident Description")}</h3>
-                  <p className="rounded-xl border border-zinc-100 bg-zinc-50 p-3 dark:border-zinc-800 dark:bg-zinc-800/40 whitespace-pre-wrap">
+                  <h3 className="font-bold text-zinc-700 dark:text-zinc-300 mb-1.5">{tr("Mô tả sự cố", "Incident Description")}</h3>
+                  <p className="rounded-md border border-[#E4E6EC] bg-[#F4F5F8] p-3 text-zinc-800 dark:border-zinc-800 dark:bg-[#18181B] dark:text-zinc-200 whitespace-pre-wrap">
                     {selectedClaim.incidentDescription}
                   </p>
                 </div>
@@ -523,16 +528,16 @@ export default function CustomerCompensationClaims() {
                       {selectedClaim.items.map((it, idx) => (
                         <div
                           key={it.id || idx}
-                          className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-zinc-200 p-2.5 dark:border-zinc-800"
+                          className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[#D4D7DF] bg-[#F4F5F8] p-2.5 dark:border-zinc-800 dark:bg-[#18181B]"
                         >
                           <div>
-                            <span className="font-bold">{it.itemName}</span>{" "}
-                            <span className="text-zinc-500">×{it.quantityClaimed}</span>
+                            <span className="font-bold text-zinc-950 dark:text-zinc-100">{it.itemName}</span>{" "}
+                            <span className="font-mono text-zinc-500 tabular-nums dark:text-zinc-400">×{it.quantityClaimed}</span>
                             {it.damageDescription && (
-                              <p className="text-[11px] text-zinc-500">{it.damageDescription}</p>
+                              <p className="text-[11px] text-zinc-500 dark:text-zinc-400">{it.damageDescription}</p>
                             )}
                           </div>
-                          <span className="font-semibold">
+                          <span className="font-mono font-bold text-zinc-950 tabular-nums dark:text-zinc-100">
                             {it.requestedItemAmount != null ? formatMoney(it.requestedItemAmount) : tr("Chưa định giá", "Not valued")}
                           </span>
                         </div>
@@ -550,13 +555,13 @@ export default function CustomerCompensationClaims() {
                       {selectedClaim.evidences.map((ev, idx) => (
                         <div
                           key={ev.id || idx}
-                          className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-zinc-200 p-2.5 dark:border-zinc-800"
+                          className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[#D4D7DF] bg-[#F4F5F8] p-2.5 dark:border-zinc-800 dark:bg-[#18181B]"
                         >
                           <div className="min-w-0">
-                            <span className="font-semibold text-zinc-900 dark:text-zinc-100">
+                            <span className="font-semibold text-zinc-950 dark:text-zinc-100">
                               {ev.title || ev.fileName || tr(`Tài liệu #${idx + 1}`, `Document #${idx + 1}`)}
                             </span>
-                            <span className="ml-2 whitespace-nowrap rounded bg-zinc-100 px-1.5 py-0.5 text-[10px] font-bold text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
+                            <span className="ml-2 whitespace-nowrap rounded-sm border border-[#D4D7DF] bg-white px-1.5 py-0.5 text-[10px] font-bold text-zinc-600 dark:border-zinc-700 dark:bg-[#121216] dark:text-zinc-300">
                               {isVi ? (EVIDENCE_DOCUMENT_TYPES.find((d) => d.value === ev.documentType)?.label || ev.documentType) : (EVIDENCE_TYPE_EN[ev.documentType] || ev.documentType)}
                             </span>
                           </div>
@@ -565,7 +570,7 @@ export default function CustomerCompensationClaims() {
                               href={ev.objectUrl}
                               target="_blank"
                               rel="noreferrer"
-                              className="whitespace-nowrap font-bold text-[#2563EB] dark:text-blue-400 hover:underline"
+                              className="whitespace-nowrap font-bold text-[#2563EB] dark:text-[#60A5FA] hover:underline"
                             >
                               {tr("Xem tệp →", "View file →")}
                             </a>
@@ -577,8 +582,8 @@ export default function CustomerCompensationClaims() {
                 )}
 
                 {/* Add extra evidence */}
-                <form onSubmit={handleUploadExtraEvidence} className="rounded-xl border border-zinc-200 p-3 space-y-2 dark:border-zinc-800">
-                  <p className="font-bold">{tr("Bổ sung chứng cứ", "Add Supporting Evidence")}</p>
+                <form onSubmit={handleUploadExtraEvidence} className="rounded-md border border-[#D4D7DF] bg-[#F4F5F8] p-3.5 space-y-2.5 dark:border-zinc-800 dark:bg-[#18181B]">
+                  <p className="font-bold text-zinc-950 dark:text-zinc-100">{tr("Bổ sung chứng cứ", "Add Supporting Evidence")}</p>
                   <div className="flex flex-wrap items-center gap-2">
                     <SelectDropdown
                       value={extraEvidenceType}
@@ -593,12 +598,12 @@ export default function CustomerCompensationClaims() {
                       type="file"
                       multiple
                       onChange={(e) => setExtraEvidenceFiles(Array.from(e.target.files || []))}
-                      className="text-xs"
+                      className="text-xs text-zinc-700 dark:text-zinc-300"
                     />
                     <button
                       type="submit"
                       disabled={extraEvidenceSaving || extraEvidenceFiles.length === 0}
-                      className="whitespace-nowrap rounded-lg bg-zinc-900 px-3 py-1.5 font-bold text-white disabled:opacity-40 dark:bg-zinc-100 dark:text-zinc-900 cursor-pointer"
+                      className="min-h-[36px] whitespace-nowrap rounded-md bg-[#18181B] px-3.5 py-1.5 font-bold text-white hover:bg-[#2563EB] disabled:opacity-40 dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] transition cursor-pointer"
                     >
                       {extraEvidenceSaving ? tr("Đang tải lên...", "Uploading...") : tr("Tải lên", "Upload")}
                     </button>
@@ -616,16 +621,16 @@ export default function CustomerCompensationClaims() {
       {createOpen &&
         createPortal(
           <div
-            className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
+            className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 backdrop-blur-xs p-4"
             onClick={(e) => e.target === e.currentTarget && !submitting && setCreateOpen(false)}
           >
-            <div className="w-full max-w-2xl max-h-[90vh] flex flex-col rounded-2xl border border-[#E4E4E7] bg-white p-6 text-[#0B1C30] shadow-[0_20px_25px_-5px_rgba(0,0,0,0.10)] dark:border-zinc-800 dark:bg-[#18181B] dark:text-[#F4F4F5] dark:shadow-[0_10px_25px_-5px_rgba(0,0,0,0.60)]">
-              <div className="flex items-start justify-between gap-3 border-b border-zinc-100 dark:border-zinc-800 pb-3">
-                <h2 className="text-lg font-extrabold">{tr("Gửi yêu cầu bồi thường hàng hóa", "Submit Goods Compensation Claim")}</h2>
+            <div className="w-full max-w-2xl max-h-[90vh] flex flex-col rounded-lg border border-[#D4D7DF] bg-white p-6 text-zinc-950 shadow-2xl dark:border-zinc-800 dark:bg-[#121216] dark:text-zinc-100">
+              <div className="flex items-start justify-between gap-3 border-b border-[#E4E6EC] dark:border-zinc-800 pb-3.5">
+                <h2 className="font-display text-lg font-extrabold tracking-tight">{tr("Gửi yêu cầu bồi thường hàng hóa", "Submit Goods Compensation Claim")}</h2>
                 <button
                   type="button"
                   onClick={() => !submitting && setCreateOpen(false)}
-                  className="flex h-8 w-8 items-center justify-center rounded-full bg-zinc-100 text-zinc-500 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] cursor-pointer"
+                  className="flex h-9 w-9 items-center justify-center rounded-md text-zinc-500 hover:bg-[#F4F5F8] hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-[#18181B] dark:hover:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] cursor-pointer"
                 >
                   <span className="material-symbols-outlined text-[18px]">close</span>
                 </button>
@@ -633,7 +638,7 @@ export default function CustomerCompensationClaims() {
 
               <form onSubmit={handleCreateSubmit} className="mt-4 flex-1 overflow-y-auto space-y-3.5 pr-1 text-xs">
                 {createError && (
-                  <div className="rounded-xl border border-[#FECACA] bg-[#FEF2F2] p-3 font-semibold text-[#991B1B] dark:border-rose-500/30 dark:bg-rose-950/40 dark:text-rose-200">
+                  <div className="rounded-md border border-red-200 bg-red-50 p-3 font-semibold text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300">
                     {createError}
                   </div>
                 )}
@@ -681,7 +686,7 @@ export default function CustomerCompensationClaims() {
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
                     placeholder={tr("VD: Hư hỏng hàng hóa do dột mái kho", "e.g., Damaged goods due to roof leak")}
-                    className="mt-1 w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-zinc-900 outline-none focus:border-blue-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
+                    className="mt-1 w-full rounded-md border border-[#D4D7DF] bg-white px-3 py-2 text-zinc-950 outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-100"
                   />
                 </label>
 
@@ -692,7 +697,7 @@ export default function CustomerCompensationClaims() {
                     rows="3"
                     value={incidentDescription}
                     onChange={(e) => setIncidentDescription(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-zinc-900 outline-none focus:border-blue-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
+                    className="mt-1 w-full rounded-md border border-[#D4D7DF] bg-white px-3 py-2 text-zinc-950 outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-100"
                   />
                 </label>
 
@@ -703,7 +708,7 @@ export default function CustomerCompensationClaims() {
                       type="datetime-local"
                       value={incidentOccurredAt}
                       onChange={(e) => setIncidentOccurredAt(e.target.value)}
-                      className="mt-1 w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-zinc-900 outline-none focus:border-blue-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
+                      className="mt-1 w-full rounded-md border border-[#D4D7DF] bg-white px-3 py-2 font-mono text-zinc-950 outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-100"
                     />
                   </label>
                   <label className="block">
@@ -714,20 +719,20 @@ export default function CustomerCompensationClaims() {
                       value={requestedAmount}
                       onChange={(e) => setRequestedAmount(e.target.value)}
                       placeholder={tr("Để trống nếu chưa tự định giá", "Leave blank if not yet valued")}
-                      className="mt-1 w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 tabular-nums text-zinc-900 outline-none focus:border-blue-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
+                      className="mt-1 w-full rounded-md border border-[#D4D7DF] bg-white px-3 py-2 font-mono tabular-nums text-zinc-950 outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-100"
                     />
                   </label>
                 </div>
 
                 {/* Stored items selection (allows unverified) */}
                 {storedItems.length > 0 && (
-                  <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 p-3 space-y-2">
+                  <div className="rounded-md border border-[#D4D7DF] bg-[#F4F5F8] dark:border-zinc-800 dark:bg-[#18181B] p-3 space-y-2">
                     <p className="font-bold">{tr("Chọn hàng đã khai báo bị ảnh hưởng (cho phép chọn cả món chưa xác minh)", "Select affected declared items (unverified items allowed)")}</p>
                     <div className="max-h-40 overflow-y-auto space-y-1.5">
                       {storedItems.map((it) => {
                         const checked = Boolean(selectedItemIds[it.id]);
                         return (
-                          <div key={it.id} className="rounded-lg border border-zinc-100 dark:border-zinc-800 p-2 space-y-1.5">
+                          <div key={it.id} className="rounded-md border border-[#D4D7DF] bg-white dark:border-zinc-800 dark:bg-[#121216] p-2.5 space-y-1.5">
                             <label className="flex items-center justify-between gap-2 cursor-pointer">
                               <span className="flex items-center gap-2">
                                 <input
@@ -739,10 +744,10 @@ export default function CustomerCompensationClaims() {
                                 />
                                 <span className="font-semibold">{it.itemName} ({tr("SL:", "Qty:")} {it.quantity})</span>
                               </span>
-                              <span className={`whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                              <span className={`whitespace-nowrap rounded-sm border px-2 py-0.5 text-[10px] font-bold ${
                                 it.verificationStatus === "verified"
-                                  ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
-                                  : "bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300"
+                                  ? "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
+                                  : "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300"
                               }`}>
                                 {it.verificationStatus === "verified" ? tr("Đã xác minh", "Verified") : tr("Chưa xác minh", "Unverified")}
                               </span>
@@ -760,7 +765,7 @@ export default function CustomerCompensationClaims() {
                                       [it.id]: { ...prev[it.id], quantityClaimed: e.target.value },
                                     }))
                                   }
-                                  className="rounded-lg border border-zinc-200 bg-white px-2 py-1 tabular-nums text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
+                                  className="rounded-md border border-[#D4D7DF] bg-white px-2 py-1 font-mono tabular-nums text-zinc-950 dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-100"
                                 />
                                 <input
                                   type="text"
@@ -772,7 +777,7 @@ export default function CustomerCompensationClaims() {
                                       [it.id]: { ...prev[it.id], damageDescription: e.target.value },
                                     }))
                                   }
-                                  className="rounded-lg border border-zinc-200 bg-white px-2 py-1 text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
+                                  className="rounded-md border border-[#D4D7DF] bg-white px-2 py-1 text-zinc-950 dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-100"
                                 />
                                 <input
                                   type="number"
@@ -785,7 +790,7 @@ export default function CustomerCompensationClaims() {
                                       [it.id]: { ...prev[it.id], requestedItemAmount: e.target.value },
                                     }))
                                   }
-                                  className="rounded-lg border border-zinc-200 bg-white px-2 py-1 tabular-nums text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
+                                  className="rounded-md border border-[#D4D7DF] bg-white px-2 py-1 font-mono tabular-nums text-zinc-950 dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-100"
                                 />
                               </div>
                             )}
@@ -797,7 +802,7 @@ export default function CustomerCompensationClaims() {
                 )}
 
                 {/* Custom undeclared items */}
-                <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 p-3 space-y-2">
+                <div className="rounded-md border border-[#D4D7DF] bg-[#F4F5F8] dark:border-zinc-800 dark:bg-[#18181B] p-3 space-y-2">
                   <div className="flex items-center justify-between gap-2">
                     <p className="font-bold">{tr("Đồ vật chưa khai báo trước (tùy chọn)", "Undeclared Items (optional)")}</p>
                     <button
@@ -808,7 +813,7 @@ export default function CustomerCompensationClaims() {
                           { itemName: "", quantityClaimed: 1, damageDescription: "", requestedItemAmount: "" },
                         ])
                       }
-                      className="text-blue-600 dark:text-blue-400 font-bold hover:underline cursor-pointer whitespace-nowrap"
+                      className="text-[#2563EB] dark:text-[#60A5FA] font-bold hover:underline cursor-pointer whitespace-nowrap"
                     >
                       {tr("+ Thêm dòng", "+ Add item")}
                     </button>
@@ -824,7 +829,7 @@ export default function CustomerCompensationClaims() {
                             prev.map((row, i) => (i === idx ? { ...row, itemName: e.target.value } : row))
                           )
                         }
-                        className="rounded-lg border border-zinc-200 bg-white px-2 py-1.5 text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
+                        className="rounded-md border border-[#D4D7DF] bg-white px-2 py-1.5 text-zinc-950 dark:border-zinc-700 dark:bg-[#121216] dark:text-zinc-100"
                       />
                       <input
                         type="number"
@@ -836,7 +841,7 @@ export default function CustomerCompensationClaims() {
                             prev.map((row, i) => (i === idx ? { ...row, quantityClaimed: e.target.value } : row))
                           )
                         }
-                        className="rounded-lg border border-zinc-200 bg-white px-2 py-1.5 tabular-nums text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
+                        className="rounded-md border border-[#D4D7DF] bg-white px-2 py-1.5 font-mono tabular-nums text-zinc-950 dark:border-zinc-700 dark:bg-[#121216] dark:text-zinc-100"
                       />
                       <input
                         type="text"
@@ -847,7 +852,7 @@ export default function CustomerCompensationClaims() {
                             prev.map((row, i) => (i === idx ? { ...row, damageDescription: e.target.value } : row))
                           )
                         }
-                        className="rounded-lg border border-zinc-200 bg-white px-2 py-1.5 text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
+                        className="rounded-md border border-[#D4D7DF] bg-white px-2 py-1.5 text-zinc-950 dark:border-zinc-700 dark:bg-[#121216] dark:text-zinc-100"
                       />
                       <input
                         type="number"
@@ -859,14 +864,14 @@ export default function CustomerCompensationClaims() {
                             prev.map((row, i) => (i === idx ? { ...row, requestedItemAmount: e.target.value } : row))
                           )
                         }
-                        className="rounded-lg border border-zinc-200 bg-white px-2 py-1.5 tabular-nums text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
+                        className="rounded-md border border-[#D4D7DF] bg-white px-2 py-1.5 font-mono tabular-nums text-zinc-950 dark:border-zinc-700 dark:bg-[#121216] dark:text-zinc-100"
                       />
                     </div>
                   ))}
                 </div>
 
                 {/* Initial evidence */}
-                <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 p-3 space-y-2">
+                <div className="rounded-md border border-[#D4D7DF] bg-[#F4F5F8] dark:border-zinc-800 dark:bg-[#18181B] p-3 space-y-2">
                   <p className="font-bold">{tr("Chứng cứ đính kèm (Ảnh / Video / Hóa đơn)", "Supporting Evidence (Photos / Videos / Receipts)")}</p>
                   <div className="flex flex-wrap items-center gap-2">
                     <SelectDropdown
@@ -887,18 +892,18 @@ export default function CustomerCompensationClaims() {
                   </div>
                 </div>
 
-                <div className="flex justify-end gap-2 pt-2">
+                <div className="flex justify-end gap-2 pt-3 border-t border-[#E4E6EC] dark:border-zinc-800">
                   <button
                     type="button"
                     onClick={() => setCreateOpen(false)}
-                    className="whitespace-nowrap rounded-xl border border-zinc-200 px-4 py-2 font-bold text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800 cursor-pointer"
+                    className="min-h-[40px] whitespace-nowrap rounded-md border border-[#D4D7DF] bg-white px-4 py-2 font-bold text-zinc-700 hover:bg-[#F4F5F8] dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-300 dark:hover:bg-zinc-800 cursor-pointer"
                   >
                     {tr("Hủy", "Cancel")}
                   </button>
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="whitespace-nowrap rounded-xl bg-zinc-900 px-5 py-2 font-bold text-white disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900 cursor-pointer"
+                    className="min-h-[40px] whitespace-nowrap bastion-chamfer-sm bg-[#18181B] px-5 py-2 font-bold text-white hover:bg-[#2563EB] disabled:opacity-50 dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] transition cursor-pointer"
                   >
                     {submitting ? tr("Đang gửi...", "Submitting...") : tr("Gửi yêu cầu", "Submit Claim")}
                   </button>
@@ -913,17 +918,17 @@ export default function CustomerCompensationClaims() {
       {consentModal &&
         createPortal(
           <div
-            className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
+            className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 backdrop-blur-xs p-4"
             onClick={(e) => e.target === e.currentTarget && !consentSaving && setConsentModal(null)}
           >
-            <div className="w-full max-w-md rounded-2xl border border-[#E4E4E7] bg-white p-6 text-[#0B1C30] shadow-[0_20px_25px_-5px_rgba(0,0,0,0.10)] dark:border-zinc-800 dark:bg-[#18181B] dark:text-[#F4F4F5] dark:shadow-[0_10px_25px_-5px_rgba(0,0,0,0.60)] space-y-4 text-xs">
-              <h3 className="text-base font-extrabold">
+            <div className="w-full max-w-md rounded-lg border border-[#D4D7DF] bg-white p-6 text-zinc-950 shadow-2xl dark:border-zinc-800 dark:bg-[#121216] dark:text-zinc-100 space-y-4 text-xs">
+              <h3 className="font-display text-base font-extrabold tracking-tight">
                 {consentModal.consent
                   ? tr("Xác nhận đồng ý cấn trừ", "Confirm Balance Offset Agreement")
                   : tr("Từ chối cấn trừ (nhận chuyển khoản)", "Decline Offset (Receive Bank Transfer)")}
               </h3>
               {consentError && (
-                <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 font-semibold text-rose-700 dark:border-rose-500/30 dark:bg-rose-950/40 dark:text-rose-200">
+                <div className="rounded-md border border-red-200 bg-red-50 p-3 font-semibold text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300">
                   {consentError}
                 </div>
               )}
@@ -935,7 +940,7 @@ export default function CustomerCompensationClaims() {
                     value={consentNote}
                     onChange={(e) => setConsentNote(e.target.value)}
                     placeholder={tr("Nhập ghi chú xác nhận...", "Enter your confirmation note...")}
-                    className="mt-1 w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-zinc-900 outline-none focus:border-blue-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
+                    className="mt-1 w-full rounded-md border border-[#D4D7DF] bg-white px-3 py-2 text-zinc-950 outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-100"
                   />
                 </label>
                 <label className="block">
@@ -946,19 +951,19 @@ export default function CustomerCompensationClaims() {
                     className="mt-1 block text-zinc-700 dark:text-zinc-300"
                   />
                 </label>
-                <div className="flex justify-end gap-2">
+                <div className="flex justify-end gap-2 pt-2">
                   <button
                     type="button"
                     onClick={() => setConsentModal(null)}
-                    className="whitespace-nowrap rounded-xl border border-zinc-200 px-4 py-2 font-bold text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800 cursor-pointer"
+                    className="min-h-[40px] whitespace-nowrap rounded-md border border-[#D4D7DF] bg-white px-4 py-2 font-bold text-zinc-700 hover:bg-[#F4F5F8] dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-300 dark:hover:bg-zinc-800 cursor-pointer"
                   >
                     {tr("Hủy", "Cancel")}
                   </button>
                   <button
                     type="submit"
                     disabled={consentSaving}
-                    className={`whitespace-nowrap rounded-xl px-4 py-2 font-bold text-white disabled:opacity-50 cursor-pointer ${
-                      consentModal.consent ? "bg-emerald-600 hover:bg-emerald-700" : "bg-rose-600 hover:bg-rose-700"
+                    className={`min-h-[40px] whitespace-nowrap rounded-md px-4 py-2 font-bold text-white disabled:opacity-50 cursor-pointer ${
+                      consentModal.consent ? "bg-emerald-600 hover:bg-emerald-700" : "bg-red-600 hover:bg-red-700"
                     }`}
                   >
                     {consentSaving ? tr("Đang gửi...", "Submitting...") : tr("Xác nhận", "Confirm")}

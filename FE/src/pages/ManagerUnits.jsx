@@ -275,10 +275,10 @@ function formatMapStatusLabel(status, isVi = true) {
 
 function mapStatusStyle(status) {
   const key = String(status || "").toLowerCase();
-  if (key === "available") return "border-emerald-300 bg-emerald-50 text-emerald-800 shadow-xs";
-  if (key === "occupied") return "border-indigo-300 bg-indigo-50 text-indigo-800 shadow-xs";
-  if (key === "reserved") return "border-amber-300 bg-amber-50 text-amber-800 shadow-xs";
-  return "border-rose-300 bg-rose-50 text-rose-800 shadow-xs";
+  if (key === "available") return "border-emerald-300 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300";
+  if (key === "occupied") return "border-indigo-300 dark:border-indigo-700 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-800 dark:text-indigo-300";
+  if (key === "reserved") return "border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300";
+  return "border-rose-300 dark:border-rose-700 bg-rose-50 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300";
 }
 
 function getNextUnitCode(existingUnits, zone = "A", floor = "1", offset = 0) {
@@ -877,15 +877,15 @@ export default function ManagerUnits() {
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-[20px] font-bold">{t("manager.units", "Quản lý ô kho & Mặt bằng")}</h1>
-        <div className="flex items-center bg-slate-100 p-1 rounded-xl gap-1 border border-slate-200/60">
+        <h1 className="font-display text-xl font-bold text-zinc-950 dark:text-zinc-100">{t("manager.units", "Quản lý ô kho & Mặt bằng")}</h1>
+        <div className="flex items-center bg-[#F4F5F8] dark:bg-[#18181B] p-1 rounded-md gap-1 border border-[#D4D7DF] dark:border-zinc-800">
           <button
             type="button"
             onClick={() => setTab("units")}
-            className={`rounded-lg px-3.5 py-1.5 text-xs font-medium transition-all cursor-pointer ${
+            className={`rounded-sm px-3.5 py-1.5 text-xs font-bold transition cursor-pointer ${
               tab === "units"
-                ? "bg-white text-slate-900 font-semibold shadow-xs"
-                : "text-slate-600 hover:text-slate-900"
+                ? "bg-[#18181B] dark:bg-[#2563EB] text-white"
+                : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100"
             }`}
           >
             {t("manager.unit_list", "Danh sách ô kho")}
@@ -893,10 +893,10 @@ export default function ManagerUnits() {
           <button
             type="button"
             onClick={() => setTab("layout")}
-            className={`rounded-lg px-3.5 py-1.5 text-xs font-medium transition-all cursor-pointer ${
+            className={`rounded-sm px-3.5 py-1.5 text-xs font-bold transition cursor-pointer ${
               tab === "layout"
-                ? "bg-white text-slate-900 font-semibold shadow-xs"
-                : "text-slate-600 hover:text-slate-900"
+                ? "bg-[#18181B] dark:bg-[#2563EB] text-white"
+                : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100"
             }`}
           >
             {t("manager.floor_plan", "Bản đồ mặt bằng")}
@@ -905,27 +905,27 @@ export default function ManagerUnits() {
       </div>
 
       {notice && (
-        <p role="status" className="mt-3 rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-2 text-xs font-semibold text-emerald-800">
+        <p role="status" className="mt-3 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 px-3 py-2 text-xs font-semibold text-emerald-800 dark:text-emerald-200">
           {notice}
         </p>
       )}
       {error && (
-        <p role="alert" className="mt-3 rounded-xl bg-rose-50 border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-800">
+        <p role="alert" className="mt-3 rounded-lg bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 px-3 py-2 text-xs font-semibold text-rose-800 dark:text-rose-200">
           {error}
         </p>
       )}
 
       {/* TAB 1: UNITS LIST */}
       {tab === "units" && (
-        <div className="mt-4 rounded-2xl border border-[#dfe7f5] bg-white p-4 shadow-xs">
-          <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="mt-4 overflow-hidden rounded-lg border border-[#D4D7DF] dark:border-zinc-800 bg-white dark:bg-[#121216]">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E4E6EC] dark:border-zinc-800 bg-[#F4F5F8] dark:bg-[#18181B] p-3.5">
             <div className="flex flex-wrap gap-2 w-full sm:w-auto">
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 onBlur={loadUnits}
                 placeholder={isVi ? "Tìm mã kho..." : "Search unit code..."}
-                className="rounded-xl border border-[#dfe7f5] px-3 py-1.5 text-xs outline-none focus:border-zinc-400"
+                className="rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#121216] px-3 py-1.5 text-xs text-zinc-900 dark:text-zinc-100 outline-none focus:border-[#2563EB] dark:focus:border-[#3B82F6]"
               />
               <SelectDropdown
                 value={statusFilter}
@@ -942,14 +942,14 @@ export default function ManagerUnits() {
             </div>
           </div>
 
-          <div className="mt-3 overflow-x-auto">
+          <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <tr className="border-b border-[#E4E6EC] dark:border-zinc-800 bg-[#F4F5F8] dark:bg-[#18181B] text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                   <th className="px-3.5 py-2.5 w-[11%]">{t("common.unit", isVi ? "Mã kho" : "Unit")}</th>
                   <th className="px-3.5 py-2.5 w-[14%]">{t("table.type", isVi ? "Loại kho" : "Type")}</th>
                   <th className="px-3.5 py-2.5 w-[15%]">{t("table.size", isVi ? "Kích thước" : "Size")}</th>
-                  <th className="px-3.5 py-2.5 w-[14%] text-right font-bold text-blue-700">
+                  <th className="px-3.5 py-2.5 w-[14%] text-right font-bold text-[#2563EB] dark:text-[#3B82F6]">
                     {isVi ? "Giá thuê / tháng" : "Monthly Rate"}
                   </th>
                   <th className="px-3.5 py-2.5 w-[13%]">{t("table.zone", isVi ? "Khu vực / Tầng" : "Zone / Floor")}</th>
@@ -958,16 +958,16 @@ export default function ManagerUnits() {
                   <th className="px-3.5 py-2.5 w-[12%] text-right">{t("manager.actions", isVi ? "Thao tác" : "Actions")}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-[#E4E6EC] dark:divide-zinc-800">
                 {loadingUnits ? (
                   <tr>
-                    <td colSpan={8} className="py-6 text-center text-slate-400">
+                    <td colSpan={8} className="py-6 text-center text-zinc-400 dark:text-zinc-500">
                       {t("manager.loading_units", isVi ? "Đang tải danh sách ô kho..." : "Loading storage units...")}
                     </td>
                   </tr>
                 ) : units.length === 0 ? (
                   <tr>
-                    <td colSpan={8} className="py-6 text-center text-slate-400">
+                    <td colSpan={8} className="py-6 text-center text-zinc-400 dark:text-zinc-500">
                       {t("manager.no_units_found", isVi ? "Không tìm thấy ô kho nào." : "No storage units found.")}
                     </td>
                   </tr>
@@ -988,19 +988,19 @@ export default function ManagerUnits() {
                     const calculatedPrice = Number(unit.customMonthlyRate || (area * basePerSqm + surcharge));
 
                     return (
-                    <tr key={unit.id} className="hover:bg-slate-50/70 transition-colors">
-                      <td className="px-3.5 py-2.5 font-bold text-slate-900 whitespace-nowrap">{unit.unitCode}</td>
-                      <td className="px-3.5 py-2.5 font-semibold text-slate-800" title={displayCategory}>
-                        <span className="inline-flex items-center whitespace-nowrap rounded-md bg-slate-100 border border-slate-200 px-2 py-0.5 text-[11px] font-bold text-slate-800">
+                    <tr key={unit.id} className="hover:bg-[#F4F5F8]/70 dark:hover:bg-zinc-900/60 transition-colors">
+                      <td className="px-3.5 py-2.5 font-mono tabular-nums font-bold text-zinc-950 dark:text-zinc-100 whitespace-nowrap">{unit.unitCode}</td>
+                      <td className="px-3.5 py-2.5 font-semibold text-zinc-800 dark:text-zinc-200" title={displayCategory}>
+                        <span className="inline-flex items-center whitespace-nowrap rounded-sm bg-[#F4F5F8] dark:bg-[#18181B] border border-[#D4D7DF] dark:border-zinc-700 px-2 py-0.5 text-[11px] font-bold text-zinc-800 dark:text-zinc-200">
                           {displayCategory}
                         </span>
                       </td>
-                      <td className="px-3.5 py-2.5 text-slate-700 font-mono text-[11px] whitespace-nowrap" title={displaySize}>{displaySize}</td>
-                      <td className="px-3.5 py-2.5 text-right font-mono text-xs font-bold text-blue-600 whitespace-nowrap">
+                      <td className="px-3.5 py-2.5 text-zinc-700 dark:text-zinc-300 font-mono tabular-nums text-[11px] whitespace-nowrap" title={displaySize}>{displaySize}</td>
+                      <td className="px-3.5 py-2.5 text-right font-mono tabular-nums text-xs font-bold text-[#2563EB] dark:text-[#3B82F6] whitespace-nowrap">
                         {formatVnd(calculatedPrice)}
                       </td>
-                      <td className="px-3.5 py-2.5 text-slate-600 whitespace-nowrap">
-                        <span className="font-semibold text-slate-800">{unit.zoneLabel || "A"}</span> / {isVi ? "Tầng" : "Floor"} {unit.floorLabel || "1"}
+                      <td className="px-3.5 py-2.5 text-zinc-600 dark:text-zinc-400 whitespace-nowrap">
+                        <span className="font-semibold text-zinc-900 dark:text-zinc-200">{unit.zoneLabel || "A"}</span> / {isVi ? "Tầng" : "Floor"} {unit.floorLabel || "1"}
                       </td>
                       <td className="px-3.5 py-2.5">
                         <SelectDropdown
@@ -1016,9 +1016,9 @@ export default function ManagerUnits() {
                             type="checkbox"
                             checked={Boolean(unit.isListed)}
                             onChange={() => handleToggleListed(unit)}
-                            className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                            className="h-4 w-4 rounded border-[#D4D7DF] text-[#2563EB] focus:ring-[#2563EB]"
                           />
-                          <span className={unit.isListed ? "font-semibold text-emerald-700" : "text-slate-400"}>
+                          <span className={unit.isListed ? "font-semibold text-emerald-700 dark:text-emerald-400" : "text-zinc-400 dark:text-zinc-500"}>
                             {unit.isListed ? (isVi ? "Hiển thị" : "Listed") : (isVi ? "Ẩn" : "Hidden")}
                           </span>
                         </label>
@@ -1027,7 +1027,7 @@ export default function ManagerUnits() {
                         <button
                           type="button"
                           onClick={() => openEditUnit(unit)}
-                          className="inline-flex items-center gap-1 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer"
+                          className="inline-flex items-center gap-1 whitespace-nowrap rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] px-2.5 py-1 text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:bg-[#F4F5F8] dark:hover:bg-zinc-800 transition cursor-pointer"
                         >
                           {t("common.edit", isVi ? "Sửa" : "Edit")}
                         </button>
@@ -1035,7 +1035,7 @@ export default function ManagerUnits() {
                           type="button"
                           disabled={isDeletingUnit}
                           onClick={() => handleDeleteUnit(unit.id)}
-                          className="inline-flex items-center gap-1 whitespace-nowrap rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-100 transition cursor-pointer disabled:opacity-40"
+                          className="inline-flex items-center gap-1 whitespace-nowrap rounded-md border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 px-2.5 py-1 text-xs font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-950/70 transition cursor-pointer disabled:opacity-40"
                         >
                           <Trash2 size={12} />
                           <span>{t("common.delete", isVi ? "Xóa" : "Delete")}</span>
@@ -1053,11 +1053,11 @@ export default function ManagerUnits() {
 
       {/* TAB 2: FLOOR PLAN LAYOUT */}
       {tab === "layout" && (
-        <div className="mt-4 rounded-2xl border border-[#dfe7f5] bg-white p-4 shadow-xs">
+        <div className="mt-4 rounded-lg border border-[#D4D7DF] dark:border-zinc-800 bg-white dark:bg-[#121216] p-4">
           {/* Floor Plan Header Toolbar: Only Save Layout */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E4E6EC] dark:border-zinc-800 pb-3">
             <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-slate-700">
+              <span className="font-display text-xs font-bold text-zinc-900 dark:text-zinc-100">
                 {isVi
                   ? `Sơ đồ phân bổ kho (${layout?.facilityName || "Cơ sở"})`
                   : `Storage Floor Plan (${layout?.facilityName || "Facility"})`}
@@ -1068,7 +1068,7 @@ export default function ManagerUnits() {
                 type="button"
                 disabled={savingLayout || !layout}
                 onClick={saveLayout}
-                className="flex items-center gap-1.5 rounded-xl bg-zinc-900 text-white hover:bg-zinc-800 px-4 py-2 text-xs font-bold shadow-xs transition disabled:opacity-50 cursor-pointer"
+                className="flex items-center gap-1.5 rounded-md bg-[#18181B] text-white hover:bg-[#2563EB] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] px-4 py-2 text-xs font-bold transition disabled:opacity-50 cursor-pointer"
               >
                 <Check size={14} />
                 <span>{savingLayout ? (isVi ? "Đang lưu..." : "Saving...") : (isVi ? "Lưu mặt bằng" : "Save Floor Plan")}</span>
@@ -1077,12 +1077,12 @@ export default function ManagerUnits() {
           </div>
 
           {/* Clean 1-Item Drag & Drop Bar */}
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-blue-200 bg-blue-50/60 p-3 shadow-xs">
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#D4D7DF] dark:border-zinc-800 bg-[#F4F5F8] dark:bg-[#18181B] p-3">
             <div>
-              <p className="text-xs font-bold text-blue-900">
+              <p className="font-display text-xs font-bold text-zinc-950 dark:text-zinc-100">
                 {isVi ? "Kéo thả ô kho rỗng vào lưới mặt bằng" : "Drag and drop empty unit into grid"}
               </p>
-              <p className="text-[11px] text-blue-700">
+              <p className="text-[11px] text-zinc-600 dark:text-zinc-400">
                 {isVi
                   ? "Kéo ô bên cạnh và thả vào một vị trí ô lưới nét đứt để tạo và cấu hình thông tin ô kho mới:"
                   : "Drag the unit card and drop onto a dashed slot to create and configure a new unit:"}
@@ -1098,41 +1098,41 @@ export default function ManagerUnits() {
                     JSON.stringify({ type: "new-unit" })
                   );
                 }}
-                className="flex cursor-grab items-center gap-2 rounded-xl border-2 border-dashed border-blue-500 bg-white px-4 py-2 text-xs font-bold text-blue-700 shadow-sm hover:scale-102 hover:shadow-md active:cursor-grabbing transition"
+                className="flex cursor-grab items-center gap-2 rounded-md border-2 border-dashed border-[#2563EB] dark:border-[#3B82F6] bg-white dark:bg-[#121216] px-4 py-2 text-xs font-bold text-[#2563EB] dark:text-[#3B82F6] hover:bg-blue-50/40 dark:hover:bg-blue-950/30 active:cursor-grabbing transition"
                 title={isVi ? "Kéo ô này thả vào vị trí lưới nét đứt trên mặt bằng" : "Drag this card onto a dashed slot on the floor plan"}
               >
-                <GripVertical size={14} className="text-blue-500" />
+                <GripVertical size={14} className="text-[#2563EB] dark:text-[#3B82F6]" />
                 <span>{isVi ? "Ô kho rỗng (Kéo vào mặt bằng)" : "Empty unit (Drag to floor plan)"}</span>
               </div>
             </div>
           </div>
 
           {loadingLayout ? (
-            <div className="mt-4 rounded-xl border border-dashed border-[#dfe7f5] p-10 text-center text-xs text-[#8996a9]">
+            <div className="mt-4 rounded-lg border border-dashed border-[#D4D7DF] dark:border-zinc-800 p-10 text-center text-xs text-zinc-500 dark:text-zinc-400">
               {t("manager.rendering_floor_plan", isVi ? "Đang kết xuất mặt bằng..." : "Rendering floor plan...")}
             </div>
           ) : (
             <>
               {/* Floor Plan Canvas */}
-              <div className="mt-4 overflow-x-auto rounded-2xl border border-[#c9d9ef] bg-[radial-gradient(circle_at_20%_10%,#eff7ff,transparent_38%),linear-gradient(145deg,#cbdcf0,#eaf2fb_45%,#d7e4f3)] p-4 shadow-inner">
-                <div className="relative min-h-[480px] min-w-[820px] overflow-hidden rounded-xl border border-white/80 bg-[linear-gradient(rgba(65,103,146,0.12)_1px,transparent_1px),linear-gradient(90deg,rgba(65,103,146,0.12)_1px,transparent_1px)] bg-[size:32px_32px]">
+              <div className="mt-4 overflow-x-auto rounded-lg border border-[#D4D7DF] dark:border-zinc-800 bg-[#ECEEF2] dark:bg-[#09090B] p-4">
+                <div className="relative min-h-[480px] min-w-[820px] overflow-hidden rounded-md border border-[#D4D7DF] dark:border-zinc-800 bg-[linear-gradient(rgba(24,24,27,0.06)_1px,transparent_1px),linear-gradient(90deg,rgba(24,24,27,0.06)_1px,transparent_1px)] dark:bg-[linear-gradient(rgba(244,244,245,0.06)_1px,transparent_1px),linear-gradient(90deg,rgba(244,244,245,0.06)_1px,transparent_1px)] bg-[size:32px_32px]">
                   {/* Floor Plan Badge */}
-                  <div className="absolute left-5 top-3.5 z-20 rounded-lg bg-slate-900/90 px-3.5 py-1.5 text-[10px] font-bold text-white shadow-md">
+                  <div className="absolute left-5 top-3.5 z-20 rounded-sm bg-[#18181B] border border-zinc-700 px-3.5 py-1.5 font-mono text-[10px] font-bold uppercase tracking-wider text-white">
                     {layout?.facilityName || (isVi ? "CƠ SỞ" : "FACILITY")} · {isVi ? "BẢN ĐỒ MẶT BẰNG" : "FLOOR PLAN"}
                   </div>
 
                   {/* Legend */}
-                  <div className="absolute bottom-3.5 left-5 z-20 flex items-center gap-4 text-[10px] font-medium text-slate-700 bg-white/85 backdrop-blur-xs px-3 py-1.5 rounded-lg border border-white/60 shadow-xs">
+                  <div className="absolute bottom-3.5 left-5 z-20 flex items-center gap-4 text-[10px] font-medium font-mono tabular-nums text-zinc-700 dark:text-zinc-300 bg-white/90 dark:bg-[#18181B]/95 backdrop-blur-xs px-3 py-1.5 rounded-sm border border-[#D4D7DF] dark:border-zinc-700">
                     <span className="flex items-center gap-1.5">
-                      <span className="inline-block h-2.5 w-2.5 rounded-full bg-emerald-500 shadow-xs" />
+                      <span className="inline-block h-2.5 w-2.5 rounded-full bg-emerald-500" />
                       {isVi ? "Khả dụng" : "Available"} ({mapPositions.filter((p) => p.physicalStatus === "available").length})
                     </span>
                     <span className="flex items-center gap-1.5">
-                      <span className="inline-block h-2.5 w-2.5 rounded-full bg-indigo-500 shadow-xs" />
+                      <span className="inline-block h-2.5 w-2.5 rounded-full bg-indigo-500" />
                       {isVi ? "Đang thuê" : "Occupied"} ({mapPositions.filter((p) => p.physicalStatus === "occupied").length})
                     </span>
                     <span className="flex items-center gap-1.5">
-                      <span className="inline-block h-2.5 w-2.5 rounded-full bg-amber-500 shadow-xs" />
+                      <span className="inline-block h-2.5 w-2.5 rounded-full bg-amber-500" />
                       {isVi ? "Đã đặt" : "Reserved"} ({mapPositions.filter((p) => p.physicalStatus === "reserved").length})
                     </span>
                   </div>
@@ -1169,10 +1169,10 @@ export default function ManagerUnits() {
                         onDragLeave={(e) => {
                           if (!e.currentTarget.contains(e.relatedTarget)) setActiveDropZone(null);
                         }}
-                        className={`absolute top-14 rounded-xl border transition-all ${
+                        className={`absolute top-14 rounded-lg border transition-all ${
                           activeDropZone === (area.code || area.name)
-                            ? "border-2 border-blue-600 bg-blue-100/50 shadow-lg ring-4 ring-blue-400/30 z-30"
-                            : "border-dashed border-[#7896ba]/60 bg-white/40 shadow-xs"
+                            ? "border-2 border-[#2563EB] bg-blue-100/50 dark:bg-blue-950/40 ring-2 ring-[#2563EB]/30 z-30"
+                            : "border-dashed border-[#B9BECB] dark:border-zinc-700 bg-white/70 dark:bg-[#121216]/75"
                         }`}
                         style={{
                           left: `${3 + areaIdx * 32.5}%`,
@@ -1181,9 +1181,9 @@ export default function ManagerUnits() {
                         }}
                       >
                         {/* Zone Header Label */}
-                        <div className="flex items-center justify-between px-3 py-1.5 border-b border-[#7896ba]/20 bg-white/50 rounded-t-xl text-[10px] font-bold text-[#35506e]">
+                        <div className="flex items-center justify-between px-3 py-1.5 border-b border-[#E4E6EC] dark:border-zinc-800 bg-[#F4F5F8] dark:bg-[#18181B] rounded-t-lg font-mono text-[10px] font-bold text-zinc-800 dark:text-zinc-200">
                           <span>{area.code} · {area.name}</span>
-                          <span className="text-[9px] font-semibold text-slate-500">{zoneUnits.length} {isVi ? "ô kho" : "units"}</span>
+                          <span className="text-[9px] font-semibold text-zinc-500 dark:text-zinc-400">{zoneUnits.length} {isVi ? "ô kho" : "units"}</span>
                         </div>
 
                         {/* Relative Grid Canvas inside this Zone */}
@@ -1217,8 +1217,8 @@ export default function ManagerUnits() {
                                     }}
                                     onClick={() => setSelectedMapUnitId(occupyingUnit.unitId)}
                                     title={`${occupyingUnit.unitCode} (${isVi ? (STATUS_VI_MAP[occupyingUnit.physicalStatus] || occupyingUnit.physicalStatus) : (STATUS_EN_MAP[occupyingUnit.physicalStatus] || occupyingUnit.physicalStatus)}) - ${isVi ? "Kéo để đổi ô lưới" : "Drag to change slot"}`}
-                                    className={`absolute flex flex-col items-center justify-center rounded-lg border text-[10px] font-bold tracking-tight transition duration-150 cursor-grab hover:scale-102 hover:shadow-md overflow-hidden ${mapStatusStyle(occupyingUnit.physicalStatus)} ${
-                                      selected ? "ring-2 ring-blue-600 shadow-md z-20" : "z-10 shadow-xs"
+                                    className={`absolute flex flex-col items-center justify-center rounded-sm border font-mono text-[10px] font-bold tracking-tight transition duration-150 cursor-grab overflow-hidden ${mapStatusStyle(occupyingUnit.physicalStatus)} ${
+                                      selected ? "ring-2 ring-[#2563EB] z-20" : "z-10"
                                     }`}
                                     style={{
                                       left: `${slotX * scale}px`,
@@ -1228,7 +1228,7 @@ export default function ManagerUnits() {
                                     }}
                                   >
                                     <span className="truncate max-w-full px-1">{occupyingUnit.unitCode}</span>
-                                    <span className="truncate max-w-full px-0.5 text-[8px] font-normal opacity-75">{formatMapStatusLabel(occupyingUnit.physicalStatus, isVi)}</span>
+                                    <span className="truncate max-w-full px-0.5 font-sans text-[8px] font-normal opacity-80">{formatMapStatusLabel(occupyingUnit.physicalStatus, isVi)}</span>
                                   </div>
                                 );
                               }
@@ -1245,10 +1245,10 @@ export default function ManagerUnits() {
                                   }}
                                   onDragLeave={() => setHoveredSlot(null)}
                                   onDrop={(e) => handleDropOnSlot(e, area, r, c)}
-                                  className={`absolute rounded-lg border-2 border-dashed flex flex-col items-center justify-center transition-all cursor-pointer ${
+                                  className={`absolute rounded-sm border border-dashed flex flex-col items-center justify-center transition-all cursor-pointer ${
                                     isHovered
-                                      ? "border-blue-500 bg-blue-100/80 ring-2 ring-blue-400 text-blue-700 font-bold z-20 scale-102"
-                                      : "border-slate-300/70 bg-white/30 text-slate-400 hover:border-blue-400 hover:bg-white/60"
+                                      ? "border-[#2563EB] bg-blue-100/80 dark:bg-blue-950/60 ring-2 ring-[#2563EB]/40 text-[#2563EB] dark:text-[#3B82F6] font-bold z-20"
+                                      : "border-[#D4D7DF] dark:border-zinc-700 bg-white/50 dark:bg-zinc-900/40 text-zinc-400 dark:text-zinc-600 hover:border-[#2563EB] hover:bg-white/90 dark:hover:bg-zinc-800/70"
                                   }`}
                                   style={{
                                     left: `${slotX * scale}px`,
@@ -1274,12 +1274,12 @@ export default function ManagerUnits() {
 
               {/* Selected Unit Mini Action Bar */}
               {selectedUnit && (
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-blue-200 bg-blue-50/70 p-3 text-xs shadow-xs">
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#D4D7DF] dark:border-zinc-800 bg-[#F4F5F8] dark:bg-[#18181B] p-3 text-xs">
                   <div className="flex items-center gap-2">
-                    <span className="font-bold text-blue-900 text-sm">
+                    <span className="font-mono font-bold text-zinc-950 dark:text-zinc-100 text-sm">
                       {isVi ? `Đang chọn: ${selectedUnit.unitCode}` : `Selected: ${selectedUnit.unitCode}`}
                     </span>
-                    <span className={`whitespace-nowrap px-2 py-0.5 rounded text-[10px] font-semibold border ${mapStatusStyle(selectedUnit.physicalStatus)}`}>
+                    <span className={`whitespace-nowrap px-2 py-0.5 rounded-sm text-[10px] font-semibold border ${mapStatusStyle(selectedUnit.physicalStatus)}`}>
                       {isVi ? (STATUS_VI_MAP[selectedUnit.physicalStatus] || selectedUnit.physicalStatus) : (STATUS_EN_MAP[selectedUnit.physicalStatus] || selectedUnit.physicalStatus)}
                     </span>
                   </div>
@@ -1297,7 +1297,7 @@ export default function ManagerUnits() {
                         };
                         openEditUnit(target);
                       }}
-                      className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer"
+                      className="rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#121216] px-3 py-1.5 text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:bg-[#F4F5F8] dark:hover:bg-zinc-800 transition cursor-pointer"
                     >
                       {isVi ? "Chỉnh sửa thông tin kho" : "Edit Unit Details"}
                     </button>
@@ -1305,7 +1305,7 @@ export default function ManagerUnits() {
                       type="button"
                       disabled={isDeletingUnit}
                       onClick={() => handleDeleteUnit(selectedUnit.unitId)}
-                      className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100 transition cursor-pointer"
+                      className="rounded-md border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 px-3 py-1.5 text-xs font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-950/70 transition cursor-pointer"
                     >
                       {isVi ? "Xóa kho này" : "Delete This Unit"}
                     </button>
@@ -1319,41 +1319,42 @@ export default function ManagerUnits() {
 
       {/* MODAL: CREATE FROM DROP / EDIT UNIT */}
       {showUnitForm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4 overflow-y-auto">
-          <div className="relative w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto">
+          <div className="relative w-full max-w-md overflow-hidden rounded-lg border border-[#D4D7DF] dark:border-zinc-800 bg-white dark:bg-[#121216] shadow-2xl">
             <form onSubmit={submitUnit}>
-              <div className="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
-                <h2 className="text-base font-bold text-slate-900">
+              {/* Obsidian Header */}
+              <div className="flex items-center justify-between border-b border-zinc-800 bg-[#18181B] px-6 py-4 text-white">
+                <h2 className="font-display text-base font-bold text-white">
                   {editingUnitId ? (isVi ? "Chỉnh sửa ô kho" : "Edit Storage Unit") : (isVi ? "Thêm ô kho mới" : "Add New Storage Unit")}
                 </h2>
                 <button
                   type="button"
                   onClick={() => { setShowUnitForm(false); setPendingDrop(null); }}
-                  className="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+                  className="p-1 rounded-md text-zinc-400 hover:text-white hover:bg-zinc-800 transition cursor-pointer"
                   aria-label={isVi ? "Đóng hộp thoại" : "Close modal"}
                 >
                   <X size={18} />
                 </button>
               </div>
 
-              <div className="space-y-3.5 text-xs">
+              <div className="p-6 space-y-3.5 text-xs max-h-[75vh] overflow-y-auto">
                 {/* Row 1: Unit Code & Status */}
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block font-semibold text-slate-700 dark:text-zinc-300 mb-1">
+                    <label className="block text-[11px] font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300 mb-1">
                       {isVi ? "Mã kho *" : "Unit Code *"}
                     </label>
                     <input
                       required
                       value={unitForm.unitCode}
                       onChange={(e) => setUnitForm((p) => ({ ...p, unitCode: e.target.value.toUpperCase() }))}
-                      className="w-full rounded-xl border border-slate-200 dark:border-zinc-700 px-3 py-2 text-xs font-mono font-bold text-slate-900 dark:text-zinc-100 outline-none focus:border-blue-500 dark:bg-zinc-800"
+                      className="w-full rounded-md border border-[#D4D7DF] dark:border-zinc-700 px-3 py-2 text-xs font-mono font-bold text-zinc-900 dark:text-zinc-100 outline-none focus:border-[#2563EB] dark:focus:border-[#3B82F6] bg-white dark:bg-[#18181B]"
                       placeholder={isVi ? "VD: A-101" : "e.g. A-101"}
                     />
                   </div>
 
                   <div>
-                    <label className="block font-semibold text-slate-700 dark:text-zinc-300 mb-1">
+                    <label className="block text-[11px] font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300 mb-1">
                       {isVi ? "Trạng thái" : "Status"}
                     </label>
                     <SelectDropdown
@@ -1367,7 +1368,7 @@ export default function ManagerUnits() {
 
                 {/* Row 2: Loại kho (Combobox thông minh) */}
                 <div>
-                  <label className="block font-semibold text-slate-700 dark:text-zinc-300 mb-1">
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300 mb-1">
                     {isVi ? "Loại kho * (Chọn từ danh sách hoặc nhập mới)" : "Storage Category * (Select from list or enter new)"}
                   </label>
                   <CustomCombobox
@@ -1386,7 +1387,7 @@ export default function ManagerUnits() {
                 <div>
                   <div className="grid grid-cols-3 gap-2.5">
                     <div>
-                      <label className="block font-semibold text-slate-700 dark:text-zinc-300 mb-1">
+                      <label className="block text-[11px] font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300 mb-1">
                         {isVi ? "Chiều dài (m) *" : "Length (m) *"}
                       </label>
                       <input
@@ -1397,11 +1398,11 @@ export default function ManagerUnits() {
                         placeholder={isVi ? "VD: 10" : "e.g. 10"}
                         value={unitForm.lengthM}
                         onChange={(e) => setUnitForm((p) => ({ ...p, lengthM: e.target.value === "" ? "" : Number(e.target.value) }))}
-                        className="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-xs font-semibold text-slate-900 dark:text-zinc-100 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                        className="w-full rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] px-3 py-2 font-mono tabular-nums text-xs font-semibold text-zinc-900 dark:text-zinc-100 outline-none focus:border-[#2563EB] dark:focus:border-[#3B82F6]"
                       />
                     </div>
                     <div>
-                      <label className="block font-semibold text-slate-700 dark:text-zinc-300 mb-1">
+                      <label className="block text-[11px] font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300 mb-1">
                         {isVi ? "Chiều rộng (m) *" : "Width (m) *"}
                       </label>
                       <input
@@ -1412,11 +1413,11 @@ export default function ManagerUnits() {
                         placeholder={isVi ? "VD: 2" : "e.g. 2"}
                         value={unitForm.widthM}
                         onChange={(e) => setUnitForm((p) => ({ ...p, widthM: e.target.value === "" ? "" : Number(e.target.value) }))}
-                        className="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-xs font-semibold text-slate-900 dark:text-zinc-100 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                        className="w-full rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] px-3 py-2 font-mono tabular-nums text-xs font-semibold text-zinc-900 dark:text-zinc-100 outline-none focus:border-[#2563EB] dark:focus:border-[#3B82F6]"
                       />
                     </div>
                     <div>
-                      <label className="block font-semibold text-slate-700 dark:text-zinc-300 mb-1">
+                      <label className="block text-[11px] font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300 mb-1">
                         {isVi ? "Chiều cao trần (m)" : "Ceiling Height (m)"}
                       </label>
                       <input
@@ -1426,14 +1427,14 @@ export default function ManagerUnits() {
                         placeholder={isVi ? "VD: 2.5" : "e.g. 2.5"}
                         value={unitForm.heightM}
                         onChange={(e) => setUnitForm((p) => ({ ...p, heightM: e.target.value === "" ? "" : Number(e.target.value) }))}
-                        className="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-xs font-semibold text-slate-900 dark:text-zinc-100 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                        className="w-full rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] px-3 py-2 font-mono tabular-nums text-xs font-semibold text-zinc-900 dark:text-zinc-100 outline-none focus:border-[#2563EB] dark:focus:border-[#3B82F6]"
                       />
                     </div>
                   </div>
-                  <p className="mt-1 text-[11px] text-slate-500 dark:text-zinc-400">
+                  <p className="mt-1 text-[11px] text-zinc-500 dark:text-zinc-400">
                     {isVi
-                      ? "💡 Diện tích sàn tính bằng Dài × Rộng (m²). Chiều cao trần để tính thể tích chứa đồ (m³)."
-                      : "💡 Floor area = Length × Width (m²). Ceiling height is used for volume (m³)."}
+                      ? "Diện tích sàn tính bằng Dài × Rộng (m²). Chiều cao trần để tính thể tích chứa đồ (m³)."
+                      : "Floor area = Length × Width (m²). Ceiling height is used for volume (m³)."}
                   </p>
                 </div>
 
@@ -1450,25 +1451,25 @@ export default function ManagerUnits() {
                   const totalMonthly = area * basePerSqm + surcharge;
 
                   return (
-                    <div className="rounded-xl border border-slate-200/80 bg-slate-50 p-4 text-xs space-y-2.5 shadow-2xs">
+                    <div className="rounded-lg border border-[#D4D7DF] dark:border-zinc-800 bg-[#F4F5F8] dark:bg-[#18181B] p-4 text-xs space-y-2.5">
                       <div className="flex items-center justify-between">
-                        <span className="text-slate-600 font-medium">{isVi ? "Diện tích mặt sàn" : "Floor Area"}</span>
-                        <div className="flex items-center gap-1.5">
-                          <span className="text-slate-400 text-[11px]">({len}m × {wid}m)</span>
-                          <strong className="text-sm font-bold text-slate-900">{area.toFixed(1)} m²</strong>
+                        <span className="text-zinc-600 dark:text-zinc-400 font-medium">{isVi ? "Diện tích mặt sàn" : "Floor Area"}</span>
+                        <div className="flex items-center gap-1.5 font-mono tabular-nums">
+                          <span className="text-zinc-500 dark:text-zinc-400 text-[11px]">({len}m × {wid}m)</span>
+                          <strong className="text-sm font-bold text-zinc-950 dark:text-zinc-100">{area.toFixed(1)} m²</strong>
                         </div>
                       </div>
 
                       <div className="flex items-center justify-between">
-                        <span className="text-slate-600 font-medium">{isVi ? "Phụ phí loại kho" : "Category Surcharge"}</span>
-                        <span className="font-semibold text-slate-800">
+                        <span className="text-zinc-600 dark:text-zinc-400 font-medium">{isVi ? "Phụ phí loại kho" : "Category Surcharge"}</span>
+                        <span className="font-mono tabular-nums font-semibold text-zinc-900 dark:text-zinc-200">
                           {surcharge > 0 ? `+ ${surcharge.toLocaleString(isVi ? "vi-VN" : "en-US")} ${isVi ? "đ" : "₫"}` : `+ 0 ${isVi ? "đ" : "₫"}`}
                         </span>
                       </div>
 
-                      <div className="border-t border-slate-200/80 pt-2.5 flex items-center justify-between">
-                        <span className="font-bold text-slate-800 text-xs">{isVi ? "Giá thuê / tháng" : "Monthly Rate"}</span>
-                        <span className="text-base font-extrabold text-blue-600">
+                      <div className="border-t border-[#E4E6EC] dark:border-zinc-700 pt-2.5 flex items-center justify-between">
+                        <span className="font-bold text-zinc-900 dark:text-zinc-100 text-xs">{isVi ? "Giá thuê / tháng" : "Monthly Rate"}</span>
+                        <span className="font-display font-mono tabular-nums text-base font-extrabold text-[#2563EB] dark:text-[#3B82F6]">
                           {totalMonthly.toLocaleString(isVi ? "vi-VN" : "en-US")} {isVi ? "đ" : "₫"}
                         </span>
                       </div>
@@ -1478,12 +1479,12 @@ export default function ManagerUnits() {
 
                 {/* Listing checkbox */}
                 <div>
-                  <label className="flex items-center gap-2 cursor-pointer font-semibold text-slate-700 dark:text-zinc-300">
+                  <label className="flex items-center gap-2 cursor-pointer font-semibold text-zinc-700 dark:text-zinc-300">
                     <input
                       type="checkbox"
                       checked={unitForm.isListed}
                       onChange={(e) => setUnitForm((p) => ({ ...p, isListed: e.target.checked }))}
-                      className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                      className="h-4 w-4 rounded border-[#D4D7DF] text-[#2563EB] focus:ring-[#2563EB]"
                     />
                     <span>{isVi ? "Hiển thị cho khách thuê" : "Listed for rent"}</span>
                   </label>
@@ -1491,7 +1492,7 @@ export default function ManagerUnits() {
 
                 {/* Image Upload & URL */}
                 <div>
-                  <label className="block font-semibold text-slate-700 mb-1">
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300 mb-1">
                     {isVi ? "Hình ảnh ô kho" : "Unit Image"}
                   </label>
                   <div className="flex items-center gap-2">
@@ -1500,12 +1501,12 @@ export default function ManagerUnits() {
                       value={unitForm.imageUrl}
                       onChange={(e) => setUnitForm((p) => ({ ...p, imageUrl: e.target.value }))}
                       placeholder={isVi ? "Dán link ảnh (https://...)" : "Paste image link (https://...)"}
-                      className="flex-1 rounded-xl border border-slate-200 px-3 py-2 text-xs outline-none focus:border-blue-500"
+                      className="flex-1 rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] px-3 py-2 text-xs text-zinc-900 dark:text-zinc-100 outline-none focus:border-[#2563EB] dark:focus:border-[#3B82F6]"
                     />
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition cursor-pointer shrink-0"
+                      className="inline-flex items-center gap-1 rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-[#18181B] px-3 py-2 text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:bg-zinc-200 dark:hover:bg-zinc-800 transition cursor-pointer shrink-0"
                     >
                       <Upload size={13} />
                       <span>{isVi ? "Tải ảnh" : "Upload"}</span>
@@ -1520,21 +1521,21 @@ export default function ManagerUnits() {
                   </div>
 
                   {unitForm.imageUrl && (
-                    <div className="mt-2 flex items-center gap-3 rounded-xl border border-slate-200 p-2 bg-slate-50">
+                    <div className="mt-2 flex items-center gap-3 rounded-md border border-[#D4D7DF] dark:border-zinc-700 p-2 bg-[#F4F5F8] dark:bg-[#18181B]">
                       <img
                         src={unitForm.imageUrl}
                         alt={isVi ? "Xem trước ảnh kho" : "Unit preview"}
-                        className="h-12 w-16 rounded-lg object-cover border border-slate-200 shrink-0"
+                        className="h-12 w-16 rounded-sm object-cover border border-[#D4D7DF] dark:border-zinc-700 shrink-0"
                         onError={(e) => { e.currentTarget.style.display = 'none'; }}
                       />
                       <div className="flex-1 min-w-0">
-                        <span className="text-[11px] font-semibold text-slate-700 block truncate">
+                        <span className="text-[11px] font-semibold text-zinc-700 dark:text-zinc-200 block truncate">
                           {isVi ? "Đã chọn ảnh ô kho" : "Unit image selected"}
                         </span>
                         <button
                           type="button"
                           onClick={() => setUnitForm((p) => ({ ...p, imageUrl: "" }))}
-                          className="text-[11px] text-rose-600 font-semibold hover:underline cursor-pointer"
+                          className="text-[11px] text-rose-600 dark:text-rose-400 font-semibold hover:underline cursor-pointer"
                         >
                           {isVi ? "Xóa ảnh" : "Remove image"}
                         </button>
@@ -1545,30 +1546,30 @@ export default function ManagerUnits() {
 
                 {/* Notes */}
                 <div>
-                  <label className="block font-semibold text-slate-700 mb-1">
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300 mb-1">
                     {isVi ? "Ghi chú" : "Notes"}
                   </label>
                   <input
                     value={unitForm.notes}
                     onChange={(e) => setUnitForm((p) => ({ ...p, notes: e.target.value }))}
                     placeholder={isVi ? "Ghi chú vị trí, gần thang máy / cửa ra vào..." : "Location notes, near elevator / door..."}
-                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-800 outline-none focus:border-blue-500"
+                    className="w-full rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] px-3 py-2 text-xs text-zinc-900 dark:text-zinc-100 outline-none focus:border-[#2563EB] dark:focus:border-[#3B82F6]"
                   />
                 </div>
               </div>
 
-              <div className="mt-5 flex items-center justify-end gap-2 border-t border-slate-100 pt-3">
+              <div className="flex items-center justify-end gap-2 border-t border-[#E4E6EC] dark:border-zinc-800 bg-[#F4F5F8] dark:bg-[#18181B] px-6 py-3.5">
                 <button
                   type="button"
                   onClick={() => { setShowUnitForm(false); setPendingDrop(null); }}
-                  className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer"
+                  className="rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#121216] px-4 py-2 text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:bg-[#F4F5F8] dark:hover:bg-zinc-800 transition cursor-pointer"
                 >
                   {isVi ? "Hủy bỏ" : "Cancel"}
                 </button>
                 <button
                   type="submit"
                   disabled={savingUnit}
-                  className="rounded-xl bg-zinc-900 text-white hover:bg-zinc-800 px-5 py-2 text-xs font-bold shadow-xs transition disabled:opacity-50 cursor-pointer"
+                  className="rounded-md bg-[#18181B] text-white hover:bg-[#2563EB] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] px-5 py-2 text-xs font-bold transition disabled:opacity-50 cursor-pointer"
                 >
                   {savingUnit ? (isVi ? "Đang lưu..." : "Saving...") : editingUnitId ? (isVi ? "Cập nhật kho" : "Update Unit") : (isVi ? "Tạo ô kho" : "Create Unit")}
                 </button>

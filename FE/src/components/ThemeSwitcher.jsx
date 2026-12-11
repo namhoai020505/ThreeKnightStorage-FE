@@ -47,7 +47,7 @@ export default function ThemeSwitcher({ className = "" }) {
       aria-label={actionLabel}
       title={actionLabel}
       aria-pressed={isDark}
-      className={`relative inline-flex h-9 w-9 sm:h-9 sm:w-9 items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-700 shadow-xs transition-colors hover:bg-zinc-100 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800 dark:hover:text-white dark:focus-visible:ring-offset-zinc-950 cursor-pointer ${className}`}
+      className={`relative inline-flex h-9 w-9 items-center justify-center rounded-md border border-[#D4D7DF] bg-white text-zinc-700 transition-colors hover:border-[#B9BECB] hover:bg-[#F4F5F8] hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 dark:border-zinc-800 dark:bg-[#121216] dark:text-zinc-200 dark:hover:border-zinc-700 dark:hover:bg-zinc-900 dark:hover:text-white dark:focus-visible:ring-offset-[#09090B] cursor-pointer ${className}`}
     >
       {isDark ? (
         <Sun className="h-4 w-4 text-zinc-100" aria-hidden="true" />

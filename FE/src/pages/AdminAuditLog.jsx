@@ -274,14 +274,16 @@ export default function AdminAuditLog() {
       <div className="reference-toolbar mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="flex flex-wrap items-center gap-3">
-            <h1>{tr("Nhật ký kiểm toán & Đăng nhập", "Audit & Login Logs")}</h1>
+            <h1 className="font-display text-2xl font-extrabold tracking-tight text-zinc-950 dark:text-zinc-100">
+              {tr("Nhật ký kiểm toán & Đăng nhập", "Audit & Login Logs")}
+            </h1>
             {activeTab === "audit" && data && (
-              <span className="reference-pill whitespace-nowrap">
+              <span className="inline-flex items-center rounded-sm border border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-[#18181B] px-2.5 py-0.5 font-mono text-xs font-semibold tabular-nums text-zinc-700 dark:text-zinc-300 whitespace-nowrap">
                 {tr(`${data.totalCount} sự kiện đã ghi nhận`, `${data.totalCount} events recorded`)}
               </span>
             )}
             {activeTab === "logins" && loginData?.histories && (
-              <span className="reference-pill whitespace-nowrap">
+              <span className="inline-flex items-center rounded-sm border border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-[#18181B] px-2.5 py-0.5 font-mono text-xs font-semibold tabular-nums text-zinc-700 dark:text-zinc-300 whitespace-nowrap">
                 {tr(
                   `${loginData.histories.totalCount} lượt đăng nhập`,
                   `${loginData.histories.totalCount} login attempts`
@@ -289,7 +291,7 @@ export default function AdminAuditLog() {
               </span>
             )}
           </div>
-          <p className="reference-muted mt-0.5">
+          <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
             {tr(
               "Dấu vết kiểm toán toàn hệ thống cho các thay đổi dữ liệu, sự kiện bảo mật và giám sát lịch sử đăng nhập.",
               "System-wide audit trail for data mutations, security events, and login history monitoring."
@@ -298,7 +300,7 @@ export default function AdminAuditLog() {
         </div>
         <div className="reference-toolbar-actions flex flex-wrap items-center gap-2">
           <button
-            className="reference-refresh"
+            className="reference-refresh !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-600 dark:!text-zinc-300 hover:!bg-[#F4F5F8] dark:hover:!bg-zinc-800 hover:!text-zinc-950 dark:hover:!text-zinc-100"
             type="button"
             disabled={isCurrentLoading}
             onClick={() => {
@@ -318,14 +320,14 @@ export default function AdminAuditLog() {
       </div>
 
       {/* Tab Switcher: Audit Logs vs Login Histories */}
-      <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 dark:border-zinc-800 mb-5">
+      <div className="flex flex-wrap items-center gap-2 border-b border-[#D4D7DF] dark:border-zinc-800 mb-5">
         <button
           type="button"
           onClick={() => setActiveTab("audit")}
-          className={`flex items-center gap-2 px-4 py-2.5 text-xs font-bold transition border-b-2 -mb-px cursor-pointer whitespace-nowrap ${
+          className={`flex items-center gap-2 px-4 py-2.5 text-xs font-bold transition-colors border-b-2 -mb-px cursor-pointer whitespace-nowrap ${
             activeTab === "audit"
-              ? "border-blue-600 text-blue-600 dark:text-blue-400"
-              : "border-transparent text-slate-500 dark:text-zinc-400 hover:text-slate-800 dark:hover:text-zinc-200"
+              ? "border-[#18181B] text-zinc-950 dark:border-[#3B82F6] dark:text-[#60A5FA]"
+              : "border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200"
           }`}
         >
           <History size={14} />
@@ -334,16 +336,16 @@ export default function AdminAuditLog() {
         <button
           type="button"
           onClick={() => setActiveTab("logins")}
-          className={`flex items-center gap-2 px-4 py-2.5 text-xs font-bold transition border-b-2 -mb-px cursor-pointer whitespace-nowrap ${
+          className={`flex items-center gap-2 px-4 py-2.5 text-xs font-bold transition-colors border-b-2 -mb-px cursor-pointer whitespace-nowrap ${
             activeTab === "logins"
-              ? "border-blue-600 text-blue-600 dark:text-blue-400"
-              : "border-transparent text-slate-500 dark:text-zinc-400 hover:text-slate-800 dark:hover:text-zinc-200"
+              ? "border-[#18181B] text-zinc-950 dark:border-[#3B82F6] dark:text-[#60A5FA]"
+              : "border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200"
           }`}
         >
           <LogIn size={14} />
           <span>{tr("Nhật ký đăng nhập", "Login Histories")}</span>
           {loginData?.summary?.suspiciousAttemptsCount > 0 && (
-            <span className="rounded-full bg-rose-100 dark:bg-rose-950/60 px-2 py-0.5 text-[10px] font-bold text-rose-700 dark:text-rose-300 whitespace-nowrap">
+            <span className="rounded-sm border border-red-200 dark:border-red-800/60 bg-red-50 dark:bg-red-950/60 px-1.5 py-0.5 font-mono text-[10px] font-bold tabular-nums text-red-700 dark:text-red-300 whitespace-nowrap">
               {tr(
                 `${loginData.summary.suspiciousAttemptsCount} cảnh báo`,
                 `${loginData.summary.suspiciousAttemptsCount} alerts`
@@ -356,16 +358,16 @@ export default function AdminAuditLog() {
       {activeTab === "audit" && (
         <>
           {/* Streamlined 1-Row Horizontal Filter Bar */}
-          <form onSubmit={apply} className="reference-card mb-5 p-3.5">
+          <form onSubmit={apply} className="reference-card mb-5 !rounded-lg !border-[#D4D7DF] !bg-white !shadow-none dark:!border-zinc-800 dark:!bg-[#121216] p-3.5">
             <div className="flex flex-wrap items-center gap-2.5">
               {/* Smart Search ID / Actor */}
               <div className="relative min-w-[200px] flex-1">
-                <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 dark:text-zinc-500" />
                 <input
                   value={filters.SearchKeyword}
                   onChange={(e) => setFilters({ ...filters, SearchKeyword: e.target.value })}
                   placeholder={tr("Tìm theo mã, người thực hiện hoặc từ khóa...", "Search ID, actor, or keyword...")}
-                  className="reference-input !pl-9 text-xs"
+                  className="reference-input w-full !pl-9 !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-[#F4F5F8] dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100 placeholder:!text-zinc-400 dark:placeholder:!text-zinc-500 text-xs"
                 />
               </div>
 
@@ -374,7 +376,7 @@ export default function AdminAuditLog() {
                 <SelectDropdown
                   value={filters.EntityType}
                   onChange={(e) => setFilters({ ...filters, EntityType: e.target.value })}
-                  className="reference-select text-xs"
+                  className="reference-select !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100 text-xs"
                 >
                   {entityOptions.map((opt) => (
                     <option key={opt.value} value={opt.value}>
@@ -389,7 +391,7 @@ export default function AdminAuditLog() {
                 <SelectDropdown
                   value={filters.Action}
                   onChange={(e) => setFilters({ ...filters, Action: e.target.value })}
-                  className="reference-select text-xs"
+                  className="reference-select !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100 text-xs"
                 >
                   {actionOptions.map((opt) => (
                     <option key={opt.value} value={opt.value}>
@@ -403,10 +405,10 @@ export default function AdminAuditLog() {
               <button
                 type="button"
                 onClick={() => setShowDates((p) => !p)}
-                className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition cursor-pointer whitespace-nowrap ${
+                className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                   showDates || filters.FromDate || filters.ToDate
-                    ? "border-blue-500 bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300"
-                    : "border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-slate-600 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-zinc-800"
+                    ? "border-[#18181B] bg-[#18181B] text-white dark:border-[#3B82F6] dark:bg-[#2563EB]"
+                    : "border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] text-zinc-700 dark:text-zinc-300 hover:bg-[#F4F5F8] dark:hover:bg-zinc-800"
                 }`}
               >
                 <Filter size={13} />
@@ -423,11 +425,14 @@ export default function AdminAuditLog() {
                     setExpanded(null);
                     setQuery({ ...defaults, PageNumber: 1 });
                   }}
-                  className="reference-button-secondary !py-1.5 !px-3 !text-xs whitespace-nowrap"
+                  className="inline-flex items-center rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] px-3 py-1.5 text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:bg-[#F4F5F8] dark:hover:bg-zinc-800 transition-colors cursor-pointer whitespace-nowrap"
                 >
                   {tr("Đặt lại", "Reset")}
                 </button>
-                <button type="submit" className="reference-button-primary !py-1.5 !px-3.5 !text-xs whitespace-nowrap">
+                <button
+                  type="submit"
+                  className="inline-flex items-center rounded-md bg-[#18181B] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#2563EB] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] transition-colors cursor-pointer whitespace-nowrap"
+                >
                   {tr("Áp dụng", "Apply")}
                 </button>
               </div>
@@ -435,9 +440,9 @@ export default function AdminAuditLog() {
 
             {/* Expandable Date Filters */}
             {showDates && (
-              <div className="mt-3 grid gap-3 sm:grid-cols-2 border-t border-slate-100 dark:border-zinc-800 pt-3">
+              <div className="mt-3 grid gap-3 sm:grid-cols-2 border-t border-[#E4E6EC] dark:border-zinc-800 pt-3">
                 <div>
-                  <span className="mb-1 block text-xs font-semibold text-slate-600 dark:text-zinc-300">
+                  <span className="mb-1 block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
                     {tr("Từ ngày", "From Date")}
                   </span>
                   <DatePicker
@@ -446,7 +451,7 @@ export default function AdminAuditLog() {
                   />
                 </div>
                 <div>
-                  <span className="mb-1 block text-xs font-semibold text-slate-600 dark:text-zinc-300">
+                  <span className="mb-1 block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
                     {tr("Đến ngày", "To Date")}
                   </span>
                   <DatePicker
@@ -458,18 +463,20 @@ export default function AdminAuditLog() {
             )}
 
             {validation && (
-              <p role="alert" className="mt-2 text-xs font-semibold text-rose-600 dark:text-rose-400">
+              <p role="alert" className="mt-2 text-xs font-semibold text-red-600 dark:text-red-400">
                 {validation}
               </p>
             )}
           </form>
 
           {/* Audit Log Table Card */}
-          <section aria-busy={loading} className="reference-card reference-table-card">
-            <div className="reference-card-heading flex flex-wrap items-center justify-between gap-3">
+          <section aria-busy={loading} className="reference-card reference-table-card !rounded-lg !border-[#D4D7DF] !bg-white !shadow-none dark:!border-zinc-800 dark:!bg-[#121216] overflow-hidden">
+            <div className="reference-card-heading flex flex-wrap items-center justify-between gap-3 border-b border-[#E4E6EC] dark:border-zinc-800">
               <div>
-                <h2>{tr("Nhật ký hoạt động hệ thống", "System Activity Log")}</h2>
-                <p className="reference-muted">
+                <h2 className="font-display text-base font-bold text-zinc-950 dark:text-zinc-100">
+                  {tr("Nhật ký hoạt động hệ thống", "System Activity Log")}
+                </h2>
+                <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
                   {data
                     ? tr(
                         `Hiển thị trang ${data.pageNumber} / ${Math.max(1, data.totalPages)} (Tổng số ${data.totalCount} sự kiện)`,
@@ -481,19 +488,19 @@ export default function AdminAuditLog() {
             </div>
 
             {error && (
-              <div role="alert" className="reference-error mx-5 my-4">
-                <AlertTriangle size={20} />
+              <div role="alert" className="mx-5 my-4 flex items-start gap-2.5 rounded-lg border border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/40 px-4 py-3 text-xs text-red-700 dark:text-red-300">
+                <AlertTriangle size={18} className="shrink-0 mt-0.5" />
                 <div>
-                  <strong>{tr("Lỗi tải sự kiện kiểm toán", "Error Loading Audit Events")}</strong>
-                  <p>{error}</p>
+                  <strong className="block font-bold">{tr("Lỗi tải sự kiện kiểm toán", "Error Loading Audit Events")}</strong>
+                  <p className="mt-0.5">{error}</p>
                 </div>
               </div>
             )}
 
             <div className="reference-table-scroll overflow-x-auto">
-              <table className="reference-table">
-                <thead>
-                  <tr>
+              <table className="reference-table w-full">
+                <thead className="bg-[#F4F5F8] dark:bg-[#18181B]">
+                  <tr className="border-b border-[#D4D7DF] dark:border-zinc-800 text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                     <th scope="col" className="whitespace-nowrap">{tr("Mã sự kiện", "Event ID")}</th>
                     <th scope="col" className="whitespace-nowrap">{tr("Thời gian", "Timestamp")}</th>
                     <th scope="col" className="whitespace-nowrap">{tr("Người thực hiện", "Actor")}</th>
@@ -505,10 +512,10 @@ export default function AdminAuditLog() {
                     <th scope="col" className="text-right pr-6 whitespace-nowrap">{tr("Chi tiết", "Details")}</th>
                   </tr>
                 </thead>
-                <tbody>
+                <tbody className="divide-y divide-[#E4E6EC] dark:divide-zinc-800">
                   {loading ? (
                     <tr>
-                      <td colSpan={9} className="py-12 text-center text-xs text-slate-400">
+                      <td colSpan={9} className="py-12 text-center text-xs text-zinc-500 dark:text-zinc-400">
                         {tr("Đang tải danh sách nhật ký...", "Loading audit log entries...")}
                       </td>
                     </tr>
@@ -516,11 +523,11 @@ export default function AdminAuditLog() {
                     <tr>
                       <td colSpan={9} className="py-12 text-center">
                         <div className="admin-empty py-4">
-                          <History size={32} className="mx-auto text-slate-400 mb-2" />
-                          <strong className="block text-sm text-slate-900 dark:text-zinc-100">
+                          <History size={30} className="mx-auto text-zinc-400 dark:text-zinc-500 mb-2" />
+                          <strong className="block font-display text-sm text-zinc-950 dark:text-zinc-100">
                             {tr("Không tìm thấy sự kiện nhật ký nào", "No audit log events found")}
                           </strong>
-                          <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
+                          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
                             {tr(
                               "Không có hoạt động nào phù hợp với điều kiện lọc đã chọn.",
                               "No activity matches the selected filter criteria."
@@ -534,51 +541,51 @@ export default function AdminAuditLog() {
                       const actLower = String(entry.action || "").toLowerCase();
                       const actionStyle = actLower.includes("create")
                         ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/60"
-                        : actLower.includes("delete")
-                        ? "bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800/60"
-                        : "bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800/60";
+                        : actLower.includes("delete") || actLower.includes("revoke")
+                        ? "bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300 border-red-200 dark:border-red-800/60"
+                        : "bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800/60";
 
                       return (
                         <Fragment key={entry.id}>
-                          <tr>
+                          <tr className="hover:bg-[#F4F5F8]/70 dark:hover:bg-[#18181B]/70 transition-colors">
                             <td className="whitespace-nowrap">
-                              <span className="font-mono text-xs text-slate-500 dark:text-zinc-400">#{entry.id}</span>
+                              <span className="font-mono text-xs tabular-nums text-zinc-500 dark:text-zinc-400">#{entry.id}</span>
                             </td>
-                            <td className="text-xs text-slate-600 dark:text-zinc-400 whitespace-nowrap">
+                            <td className="font-mono text-xs tabular-nums text-zinc-600 dark:text-zinc-400 whitespace-nowrap">
                               {formatDateTime(entry.occurredAt)}
                             </td>
                             <td>
-                              <div className="font-semibold text-slate-900 dark:text-zinc-100">
+                              <div className="font-semibold text-zinc-950 dark:text-zinc-100">
                                 {entry.actorEmail || tr("Hệ thống", "System")}
                               </div>
-                              <div className="text-[10px] text-slate-400 dark:text-zinc-500 font-mono">
+                              <div className="text-[10px] text-zinc-500 dark:text-zinc-400 font-mono tabular-nums">
                                 ID: {entry.actorUserId ?? "—"}
                               </div>
                             </td>
                             <td className="whitespace-nowrap">
-                              <span className="reference-pill !py-0.5 !px-2 !text-[10px] whitespace-nowrap">
+                              <span className="inline-flex items-center rounded-sm border border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-[#18181B] px-2 py-0.5 text-[10px] font-semibold text-zinc-700 dark:text-zinc-300 whitespace-nowrap">
                                 {getActorRoleLabel(entry.actorRole)}
                               </span>
                             </td>
                             <td className="whitespace-nowrap">
-                              <span className="font-semibold text-slate-800 dark:text-zinc-200">
+                              <span className="font-semibold text-zinc-900 dark:text-zinc-200">
                                 {getEntityLabel(entry.entityType)}
                               </span>
                             </td>
                             <td className="whitespace-nowrap">
-                              <span className="font-mono text-xs text-slate-600 dark:text-zinc-400">
+                              <span className="font-mono text-xs tabular-nums text-zinc-600 dark:text-zinc-400">
                                 {entry.entityId || "—"}
                               </span>
                             </td>
                             <td className="whitespace-nowrap">
                               <span
-                                className={`inline-flex items-center px-2 py-0.5 rounded border text-[11px] font-semibold whitespace-nowrap ${actionStyle}`}
+                                className={`inline-flex items-center px-2 py-0.5 rounded-sm border text-[11px] font-semibold whitespace-nowrap ${actionStyle}`}
                               >
                                 {getActionLabel(entry.action)}
                               </span>
                             </td>
                             <td className="whitespace-nowrap">
-                              <span className="font-mono text-xs text-slate-500 dark:text-zinc-400">
+                              <span className="font-mono text-xs tabular-nums text-zinc-500 dark:text-zinc-400">
                                 {entry.ipAddress === "::1" || entry.ipAddress === "127.0.0.1"
                                   ? tr("Nội bộ", "Localhost")
                                   : entry.ipAddress || "—"}
@@ -590,7 +597,7 @@ export default function AdminAuditLog() {
                                 aria-expanded={expanded === entry.id}
                                 aria-controls={`audit-detail-${entry.id}`}
                                 onClick={() => setExpanded(expanded === entry.id ? null : entry.id)}
-                                className="reference-button-secondary !py-1 !px-2.5 !text-[11px] whitespace-nowrap"
+                                className="inline-flex items-center gap-1 rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] px-2.5 py-1 text-[11px] font-semibold text-zinc-700 dark:text-zinc-200 hover:border-[#18181B] dark:hover:border-zinc-500 hover:text-zinc-950 dark:hover:text-white transition-colors cursor-pointer whitespace-nowrap"
                               >
                                 {expanded === entry.id ? (
                                   <>
@@ -606,7 +613,7 @@ export default function AdminAuditLog() {
                           </tr>
                           {expanded === entry.id && (
                             <tr id={`audit-detail-${entry.id}`}>
-                              <td colSpan={9} className="!p-0 border-b border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-900/50">
+                              <td colSpan={9} className="!p-0 border-b border-[#D4D7DF] dark:border-zinc-800 bg-[#F4F5F8] dark:bg-[#18181B]">
                                 <AuditChangeDetails entry={entry} />
                               </td>
                             </tr>
@@ -621,8 +628,8 @@ export default function AdminAuditLog() {
 
             {/* Pagination Footer */}
             {data && data.totalPages > 1 && (
-              <div className="reference-pagination flex flex-wrap items-center justify-between gap-3">
-                <span>
+              <div className="reference-pagination flex flex-wrap items-center justify-between gap-3 border-t border-[#E4E6EC] dark:border-zinc-800 bg-[#F4F5F8]/60 dark:bg-[#18181B]/60">
+                <span className="font-mono text-xs tabular-nums text-zinc-600 dark:text-zinc-400">
                   {isVi ? (
                     <>
                       Trang <strong>{data.pageNumber}</strong> / <strong>{data.totalPages}</strong> ({data.totalCount} sự kiện)
@@ -638,7 +645,7 @@ export default function AdminAuditLog() {
                     type="button"
                     disabled={data.pageNumber <= 1 || loading}
                     onClick={() => changePage(data.pageNumber - 1)}
-                    className="reference-button-secondary !py-1 !px-2 text-xs whitespace-nowrap"
+                    className="inline-flex items-center gap-1 rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] px-2.5 py-1.5 text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:bg-[#F4F5F8] dark:hover:bg-zinc-800 transition-colors whitespace-nowrap disabled:opacity-40"
                   >
                     <ChevronLeft size={14} /> {tr("Trước", "Previous")}
                   </button>
@@ -646,7 +653,7 @@ export default function AdminAuditLog() {
                     type="button"
                     disabled={data.pageNumber >= data.totalPages || loading}
                     onClick={() => changePage(data.pageNumber + 1)}
-                    className="reference-button-secondary !py-1 !px-2 text-xs whitespace-nowrap"
+                    className="inline-flex items-center gap-1 rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] px-2.5 py-1.5 text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:bg-[#F4F5F8] dark:hover:bg-zinc-800 transition-colors whitespace-nowrap disabled:opacity-40"
                   >
                     {tr("Sau", "Next")} <ChevronRight size={14} />
                   </button>
@@ -662,35 +669,35 @@ export default function AdminAuditLog() {
           {/* Security Summary Strip */}
           {loginData?.summary && (
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 mb-5">
-              <div className="reference-card p-4">
-                <span className="text-[11px] font-semibold uppercase text-slate-500 dark:text-zinc-400">
+              <div className="rounded-lg border border-[#D4D7DF] dark:border-zinc-800 bg-white dark:bg-[#121216] p-4">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                   {tr("Tổng lượt đăng nhập", "Total Logins")}
                 </span>
-                <strong className="mt-1 block text-2xl font-bold text-slate-900 dark:text-zinc-100">
+                <strong className="mt-1.5 block font-display font-mono tabular-nums text-2xl font-bold text-zinc-950 dark:text-zinc-100">
                   {loginData.summary.totalAttempts}
                 </strong>
               </div>
-              <div className="reference-card p-4">
-                <span className="text-[11px] font-semibold uppercase text-emerald-600 dark:text-emerald-400">
+              <div className="rounded-lg border border-[#D4D7DF] dark:border-zinc-800 bg-white dark:bg-[#121216] p-4">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
                   {tr("Thành công", "Succeeded")}
                 </span>
-                <strong className="mt-1 block text-2xl font-bold text-emerald-700 dark:text-emerald-300">
+                <strong className="mt-1.5 block font-display font-mono tabular-nums text-2xl font-bold text-emerald-700 dark:text-emerald-300">
                   {loginData.summary.succeededAttempts}
                 </strong>
               </div>
-              <div className="reference-card p-4">
-                <span className="text-[11px] font-semibold uppercase text-amber-600 dark:text-amber-400">
+              <div className="rounded-lg border border-[#D4D7DF] dark:border-zinc-800 bg-white dark:bg-[#121216] p-4">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-400">
                   {tr("Thất bại / Khóa", "Failed / Locked")}
                 </span>
-                <strong className="mt-1 block text-2xl font-bold text-amber-700 dark:text-amber-300">
+                <strong className="mt-1.5 block font-display font-mono tabular-nums text-2xl font-bold text-amber-700 dark:text-amber-300">
                   {(loginData.summary.failedAttempts || 0) + (loginData.summary.lockedAttempts || 0)}
                 </strong>
               </div>
-              <div className="reference-card p-4">
-                <span className="text-[11px] font-semibold uppercase text-rose-600 dark:text-rose-400 flex items-center gap-1">
+              <div className="rounded-lg border border-[#D4D7DF] dark:border-zinc-800 bg-white dark:bg-[#121216] p-4">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-red-700 dark:text-red-400 flex items-center gap-1">
                   <ShieldAlert size={13} /> {tr("Đáng ngờ", "Suspicious")}
                 </span>
-                <strong className="mt-1 block text-2xl font-bold text-rose-700 dark:text-rose-300">
+                <strong className="mt-1.5 block font-display font-mono tabular-nums text-2xl font-bold text-red-700 dark:text-red-300">
                   {loginData.summary.suspiciousAttemptsCount}
                 </strong>
               </div>
@@ -698,15 +705,15 @@ export default function AdminAuditLog() {
           )}
 
           {/* Login Histories Filter Bar */}
-          <form onSubmit={applyLoginFilters} className="reference-card mb-5 p-3.5">
+          <form onSubmit={applyLoginFilters} className="reference-card mb-5 !rounded-lg !border-[#D4D7DF] !bg-white !shadow-none dark:!border-zinc-800 dark:!bg-[#121216] p-3.5">
             <div className="flex flex-wrap items-center gap-2.5">
               <div className="relative min-w-[220px] flex-1">
-                <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 dark:text-zinc-500" />
                 <input
                   value={loginFilters.AttemptedEmail}
                   onChange={(e) => setLoginFilters({ ...loginFilters, AttemptedEmail: e.target.value })}
                   placeholder={tr("Tìm theo email đăng nhập...", "Search by login email...")}
-                  className="reference-input !pl-9 text-xs"
+                  className="reference-input w-full !pl-9 !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-[#F4F5F8] dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100 placeholder:!text-zinc-400 dark:placeholder:!text-zinc-500 text-xs"
                 />
               </div>
 
@@ -714,7 +721,7 @@ export default function AdminAuditLog() {
                 <SelectDropdown
                   value={loginFilters.Result}
                   onChange={(e) => setLoginFilters({ ...loginFilters, Result: e.target.value })}
-                  className="reference-select text-xs"
+                  className="reference-select !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100 text-xs"
                 >
                   {loginResultOptions.map((opt) => (
                     <option key={opt.value} value={opt.value}>
@@ -724,14 +731,14 @@ export default function AdminAuditLog() {
                 </SelectDropdown>
               </div>
 
-              <label className="inline-flex items-center gap-2 rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-zinc-200 cursor-pointer whitespace-nowrap">
+              <label className="inline-flex items-center gap-2 rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-[#18181B] px-3 py-1.5 text-xs font-semibold text-zinc-700 dark:text-zinc-200 cursor-pointer whitespace-nowrap">
                 <input
                   type="checkbox"
                   checked={loginFilters.IsSuspiciousOnly}
                   onChange={(e) =>
                     setLoginFilters({ ...loginFilters, IsSuspiciousOnly: e.target.checked })
                   }
-                  className="h-3.5 w-3.5 rounded border-slate-300 text-blue-600"
+                  className="h-3.5 w-3.5 rounded-sm border-[#D4D7DF] text-[#2563EB]"
                 />
                 <span>{tr("Chỉ hiện cảnh báo đáng ngờ", "Suspicious alerts only")}</span>
               </label>
@@ -743,11 +750,14 @@ export default function AdminAuditLog() {
                     setLoginFilters(loginDefaults);
                     setLoginQuery({ ...loginDefaults, PageNumber: 1 });
                   }}
-                  className="reference-button-secondary !py-1.5 !px-3 !text-xs whitespace-nowrap"
+                  className="inline-flex items-center rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] px-3 py-1.5 text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:bg-[#F4F5F8] dark:hover:bg-zinc-800 transition-colors cursor-pointer whitespace-nowrap"
                 >
                   {tr("Đặt lại", "Reset")}
                 </button>
-                <button type="submit" className="reference-button-primary !py-1.5 !px-3.5 !text-xs whitespace-nowrap">
+                <button
+                  type="submit"
+                  className="inline-flex items-center rounded-md bg-[#18181B] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#2563EB] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] transition-colors cursor-pointer whitespace-nowrap"
+                >
                   {tr("Áp dụng", "Apply")}
                 </button>
               </div>
@@ -755,11 +765,13 @@ export default function AdminAuditLog() {
           </form>
 
           {/* Login Histories Table */}
-          <section aria-busy={loginLoading} className="reference-card reference-table-card">
-            <div className="reference-card-heading flex flex-wrap items-center justify-between gap-3">
+          <section aria-busy={loginLoading} className="reference-card reference-table-card !rounded-lg !border-[#D4D7DF] !bg-white !shadow-none dark:!border-zinc-800 dark:!bg-[#121216] overflow-hidden">
+            <div className="reference-card-heading flex flex-wrap items-center justify-between gap-3 border-b border-[#E4E6EC] dark:border-zinc-800">
               <div>
-                <h2>{tr("Lịch sử đăng nhập & Cảnh báo bảo mật", "Login History & Security Alerts")}</h2>
-                <p className="reference-muted">
+                <h2 className="font-display text-base font-bold text-zinc-950 dark:text-zinc-100">
+                  {tr("Lịch sử đăng nhập & Cảnh báo bảo mật", "Login History & Security Alerts")}
+                </h2>
+                <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
                   {loginData?.histories
                     ? tr(
                         `Trang ${loginData.histories.pageNumber} / ${Math.max(1, loginData.histories.totalPages)} (Tổng ${loginData.histories.totalCount} bản ghi)`,
@@ -771,19 +783,19 @@ export default function AdminAuditLog() {
             </div>
 
             {loginError && (
-              <div role="alert" className="reference-error mx-5 my-4">
-                <AlertTriangle size={20} />
+              <div role="alert" className="mx-5 my-4 flex items-start gap-2.5 rounded-lg border border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/40 px-4 py-3 text-xs text-red-700 dark:text-red-300">
+                <AlertTriangle size={18} className="shrink-0 mt-0.5" />
                 <div>
-                  <strong>{tr("Lỗi tải lịch sử đăng nhập", "Error Loading Login Histories")}</strong>
-                  <p>{loginError}</p>
+                  <strong className="block font-bold">{tr("Lỗi tải lịch sử đăng nhập", "Error Loading Login Histories")}</strong>
+                  <p className="mt-0.5">{loginError}</p>
                 </div>
               </div>
             )}
 
             <div className="reference-table-scroll overflow-x-auto">
-              <table className="reference-table">
-                <thead>
-                  <tr>
+              <table className="reference-table w-full">
+                <thead className="bg-[#F4F5F8] dark:bg-[#18181B]">
+                  <tr className="border-b border-[#D4D7DF] dark:border-zinc-800 text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                     <th scope="col" className="whitespace-nowrap">{tr("Thời gian", "Timestamp")}</th>
                     <th scope="col" className="whitespace-nowrap">{tr("Email đăng nhập", "Login Email")}</th>
                     <th scope="col" className="whitespace-nowrap">{tr("Kết quả", "Result")}</th>
@@ -792,52 +804,60 @@ export default function AdminAuditLog() {
                     <th scope="col" className="whitespace-nowrap">{tr("Lý do", "Reason")}</th>
                   </tr>
                 </thead>
-                <tbody>
+                <tbody className="divide-y divide-[#E4E6EC] dark:divide-zinc-800">
                   {loginLoading ? (
                     <tr>
-                      <td colSpan={6} className="py-12 text-center text-xs text-slate-400">
+                      <td colSpan={6} className="py-12 text-center text-xs text-zinc-500 dark:text-zinc-400">
                         {tr("Đang tải lịch sử đăng nhập...", "Loading login history...")}
                       </td>
                     </tr>
                   ) : !loginData?.histories?.items?.length ? (
                     <tr>
-                      <td colSpan={6} className="py-12 text-center text-xs text-slate-400">
+                      <td colSpan={6} className="py-12 text-center text-xs text-zinc-500 dark:text-zinc-400">
                         {tr("Không có dữ liệu lịch sử đăng nhập phù hợp.", "No matching login history records.")}
                       </td>
                     </tr>
                   ) : (
                     loginData.histories.items.map((item) => (
-                      <tr key={item.id}>
-                        <td className="text-xs text-slate-600 dark:text-zinc-400 whitespace-nowrap">
+                      <tr key={item.id} className="hover:bg-[#F4F5F8]/70 dark:hover:bg-[#18181B]/70 transition-colors">
+                        <td className="font-mono text-xs tabular-nums text-zinc-600 dark:text-zinc-400 whitespace-nowrap">
                           {formatDateTime(item.occurredAt)}
                         </td>
                         <td>
-                          <span className="font-mono text-xs font-semibold text-slate-900 dark:text-zinc-100">
+                          <span className="font-mono text-xs font-semibold text-zinc-950 dark:text-zinc-100">
                             {item.attemptedEmail || "—"}
                           </span>
                         </td>
                         <td className="whitespace-nowrap">
                           <span
-                            className={`reference-status whitespace-nowrap ${
-                              item.result === "succeeded" ? "active" : "maintenance"
+                            className={`inline-flex items-center rounded-sm border px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap ${
+                              item.result === "succeeded"
+                                ? "border-emerald-200 dark:border-emerald-800/60 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300"
+                                : "border-red-200 dark:border-red-800/60 bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300"
                             }`}
                           >
                             {getLoginResultLabel(item.result)}
                           </span>
                         </td>
                         <td className="whitespace-nowrap">
-                          <span className="font-mono text-xs text-slate-500 dark:text-zinc-400">
+                          <span className="font-mono text-xs tabular-nums text-zinc-500 dark:text-zinc-400">
                             {item.ipAddress === "::1" || item.ipAddress === "127.0.0.1"
                               ? tr("Nội bộ", "Localhost")
                               : item.ipAddress || "—"}
                           </span>
                         </td>
                         <td className="whitespace-nowrap">
-                          <span className={`reference-badge whitespace-nowrap ${item.isSuspicious ? "red" : "gray"}`}>
+                          <span
+                            className={`inline-flex items-center rounded-sm border px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap ${
+                              item.isSuspicious
+                                ? "border-red-200 dark:border-red-800/60 bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300"
+                                : "border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400"
+                            }`}
+                          >
                             {item.isSuspicious ? tr("Đáng ngờ", "Suspicious") : tr("Bình thường", "Normal")}
                           </span>
                         </td>
-                        <td className="text-xs text-slate-500 dark:text-zinc-400">
+                        <td className="text-xs text-zinc-500 dark:text-zinc-400">
                           {item.suspiciousReason || "—"}
                         </td>
                       </tr>
@@ -848,8 +868,8 @@ export default function AdminAuditLog() {
             </div>
 
             {loginData?.histories && loginData.histories.totalPages > 1 && (
-              <div className="reference-pagination flex flex-wrap items-center justify-between gap-3">
-                <span>
+              <div className="reference-pagination flex flex-wrap items-center justify-between gap-3 border-t border-[#E4E6EC] dark:border-zinc-800 bg-[#F4F5F8]/60 dark:bg-[#18181B]/60">
+                <span className="font-mono text-xs tabular-nums text-zinc-600 dark:text-zinc-400">
                   {isVi ? (
                     <>
                       Trang <strong>{loginData.histories.pageNumber}</strong> /{" "}
@@ -867,7 +887,7 @@ export default function AdminAuditLog() {
                     type="button"
                     disabled={loginData.histories.pageNumber <= 1 || loginLoading}
                     onClick={() => setLoginQuery({ ...loginQuery, PageNumber: loginQuery.PageNumber - 1 })}
-                    className="reference-button-secondary !py-1 !px-2 text-xs whitespace-nowrap"
+                    className="inline-flex items-center gap-1 rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] px-2.5 py-1.5 text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:bg-[#F4F5F8] dark:hover:bg-zinc-800 transition-colors whitespace-nowrap disabled:opacity-40"
                   >
                     <ChevronLeft size={14} /> {tr("Trước", "Previous")}
                   </button>
@@ -875,7 +895,7 @@ export default function AdminAuditLog() {
                     type="button"
                     disabled={loginData.histories.pageNumber >= loginData.histories.totalPages || loginLoading}
                     onClick={() => setLoginQuery({ ...loginQuery, PageNumber: loginQuery.PageNumber + 1 })}
-                    className="reference-button-secondary !py-1 !px-2 text-xs whitespace-nowrap"
+                    className="inline-flex items-center gap-1 rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] px-2.5 py-1.5 text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:bg-[#F4F5F8] dark:hover:bg-zinc-800 transition-colors whitespace-nowrap disabled:opacity-40"
                   >
                     {tr("Sau", "Next")} <ChevronRight size={14} />
                   </button>

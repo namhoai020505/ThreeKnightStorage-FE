@@ -14,32 +14,32 @@ function getStatusMeta(status, isVi) {
   const map = {
     pending_peer: {
       label: isVi ? "Chờ đồng nghiệp xác nhận" : "Awaiting Peer Confirmation",
-      cls: "bg-amber-50 text-amber-800 border-amber-200",
+      cls: "bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800",
     },
     peer_accepted: {
       label: isVi ? "Chờ Manager duyệt" : "Awaiting Manager Approval",
-      cls: "bg-blue-50 text-blue-800 border-blue-200",
+      cls: "bg-indigo-50 dark:bg-indigo-950/50 text-indigo-800 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800",
     },
     peer_rejected: {
       label: isVi ? "Đồng nghiệp từ chối" : "Peer Rejected",
-      cls: "bg-slate-100 text-slate-600 border-slate-200",
+      cls: "bg-[#F4F5F8] dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 border-[#D4D7DF] dark:border-zinc-700",
     },
     manager_approved: {
       label: isVi ? "Đã duyệt & Hoán đổi" : "Approved & Swapped",
-      cls: "bg-emerald-50 text-emerald-800 border-emerald-200",
+      cls: "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800",
     },
     manager_rejected: {
       label: isVi ? "Manager từ chối" : "Manager Rejected",
-      cls: "bg-rose-50 text-rose-800 border-rose-200",
+      cls: "bg-rose-50 dark:bg-rose-950/50 text-rose-800 dark:text-rose-300 border-rose-200 dark:border-rose-800",
     },
     cancelled: {
       label: isVi ? "Nhân viên tự hủy" : "Cancelled by Staff",
-      cls: "bg-slate-100 text-slate-500 border-slate-200",
+      cls: "bg-[#F4F5F8] dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 border-[#D4D7DF] dark:border-zinc-700",
     },
   };
   return map[status] || {
     label: status,
-    cls: "bg-slate-100 text-slate-700 border-slate-200",
+    cls: "bg-[#F4F5F8] dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-[#D4D7DF] dark:border-zinc-700",
   };
 }
 
@@ -158,17 +158,17 @@ export default function ManagerShiftSwapsTab({ facilityId, onApproved, onPending
   }
 
   return (
-    <section className="rounded-2xl border border-[#dfe7f5] bg-white p-5 shadow-2xs space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+    <section className="rounded-lg border border-[#D4D7DF] dark:border-zinc-800 bg-white dark:bg-[#121216] p-5 space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E4E6EC] dark:border-zinc-800 pb-3">
         <div className="flex items-center gap-2.5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-blue-600 border border-blue-100">
+          <span className="flex h-9 w-9 items-center justify-center rounded-md bg-[#F4F5F8] dark:bg-[#18181B] text-zinc-900 dark:text-zinc-100 border border-[#D4D7DF] dark:border-zinc-700">
             <ArrowLeftRight size={17} />
           </span>
           <div>
-            <h2 className="text-sm font-bold text-slate-900">
+            <h2 className="font-display text-sm font-bold text-zinc-950 dark:text-zinc-100">
               {tr("Duyệt yêu cầu đổi ca ngang 1-1", "1-1 Shift Swap Approvals")}
             </h2>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-zinc-500 dark:text-zinc-400">
               {tr(
                 "Quy trình 2 cấp: chỉ được duyệt sau khi đồng nghiệp đã chấp thuận. Khi duyệt, lịch 2 ca tự động hoán đổi.",
                 "Two-step workflow: approvals require peer acceptance first. Once approved, both shifts swap automatically."
@@ -181,9 +181,9 @@ export default function ManagerShiftSwapsTab({ facilityId, onApproved, onPending
           type="button"
           onClick={loadSwaps}
           disabled={loading}
-          className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] px-3 py-1.5 text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:bg-[#F4F5F8] dark:hover:bg-zinc-800 transition cursor-pointer disabled:opacity-50"
         >
-          <RefreshCw size={13} className={loading ? "animate-spin text-blue-600" : ""} />
+          <RefreshCw size={13} className={loading ? "animate-spin text-[#2563EB] dark:text-[#3B82F6]" : ""} />
           <span>{tr("Làm mới", "Refresh")}</span>
         </button>
       </div>
@@ -195,10 +195,10 @@ export default function ManagerShiftSwapsTab({ facilityId, onApproved, onPending
             key={opt.value || "all"}
             type="button"
             onClick={() => setStatusFilter(opt.value)}
-            className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
+            className={`whitespace-nowrap rounded-md border px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
               statusFilter === opt.value
-                ? "bg-slate-900 text-white shadow-2xs"
-                : "bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900"
+                ? "border-[#18181B] bg-[#18181B] text-white dark:border-[#3B82F6] dark:bg-[#2563EB]"
+                : "border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-[#18181B] text-zinc-600 dark:text-zinc-300 hover:bg-white dark:hover:bg-zinc-800 hover:text-zinc-950 dark:hover:text-zinc-100"
             }`}
           >
             {opt.label}
@@ -207,25 +207,25 @@ export default function ManagerShiftSwapsTab({ facilityId, onApproved, onPending
       </div>
 
       {notice && (
-        <div role="status" className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-semibold text-emerald-800">
-          <CheckCircle2 size={15} className="text-emerald-600 shrink-0" />
+        <div role="status" className="flex items-center gap-2 rounded-lg border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 px-3.5 py-2.5 text-xs font-semibold text-emerald-800 dark:text-emerald-200">
+          <CheckCircle2 size={15} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
           <span>{notice}</span>
         </div>
       )}
       {error && (
-        <div role="alert" className="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-semibold text-rose-800">
-          <AlertTriangle size={15} className="text-rose-600 shrink-0" />
+        <div role="alert" className="flex items-center gap-2 rounded-lg border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 px-3.5 py-2.5 text-xs font-semibold text-rose-800 dark:text-rose-200">
+          <AlertTriangle size={15} className="text-rose-600 dark:text-rose-400 shrink-0" />
           <span>{error}</span>
         </div>
       )}
 
       {loading ? (
-        <div className="py-10 text-center text-xs text-slate-400">
-          <RefreshCw size={20} className="mx-auto mb-2 animate-spin text-blue-600" />
+        <div className="py-10 text-center text-xs text-zinc-400 dark:text-zinc-500">
+          <RefreshCw size={20} className="mx-auto mb-2 animate-spin text-[#2563EB] dark:text-[#3B82F6]" />
           {tr("Đang tải yêu cầu đổi ca...", "Loading shift swap requests...")}
         </div>
       ) : swaps.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-200 py-10 text-center text-xs text-slate-500">
+        <div className="rounded-lg border border-dashed border-[#D4D7DF] dark:border-zinc-700 py-10 text-center text-xs text-zinc-500 dark:text-zinc-400">
           {tr("Không có yêu cầu đổi ca nào ở trạng thái này.", "No shift swap requests in this status.")}
         </div>
       ) : (
@@ -239,22 +239,22 @@ export default function ManagerShiftSwapsTab({ facilityId, onApproved, onPending
             return (
               <div
                 key={swap.id}
-                className={`rounded-xl border p-4 space-y-3 transition ${
+                className={`rounded-lg border p-4 space-y-3 transition ${
                   canApprove
-                    ? "border-blue-200 bg-blue-50/20 ring-1 ring-blue-100"
-                    : "border-slate-200 bg-white"
+                    ? "border-indigo-300 dark:border-indigo-800 bg-indigo-50/20 dark:bg-indigo-950/15"
+                    : "border-[#D4D7DF] dark:border-zinc-800 bg-white dark:bg-[#121216]"
                 }`}
               >
                 {/* Header row */}
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-xs font-bold text-slate-500">#{swap.id}</span>
-                    <span className="text-xs text-slate-500">
+                    <span className="font-mono tabular-nums text-xs font-bold text-zinc-600 dark:text-zinc-400">#{swap.id}</span>
+                    <span className="font-mono tabular-nums text-xs text-zinc-500 dark:text-zinc-400">
                       {tr("Tạo lúc", "Created at")} {formatDateTime(swap.createdAt, isVi)}
                     </span>
                   </div>
                   <span
-                    className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${meta.cls}`}
+                    className={`inline-flex items-center gap-1 whitespace-nowrap rounded-sm border px-2 py-0.5 text-[11px] font-bold ${meta.cls}`}
                   >
                     {meta.label}
                   </span>
@@ -262,42 +262,42 @@ export default function ManagerShiftSwapsTab({ facilityId, onApproved, onPending
 
                 {/* Swap Pair Visualization: [Staff A: Shift X] ⇄ [Staff B: Shift Y] */}
                 <div className="grid gap-3 md:grid-cols-[1fr_auto_1fr] items-center">
-                  <div className="rounded-xl border border-slate-200 bg-white p-3 text-xs">
-                    <div className="text-[10px] font-bold uppercase text-slate-400">{tr("Người gửi yêu cầu", "Requester")}</div>
-                    <div className="mt-0.5 font-bold text-slate-900">
+                  <div className="rounded-lg border border-[#D4D7DF] dark:border-zinc-800 bg-white dark:bg-[#18181B] p-3 text-xs">
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">{tr("Người gửi yêu cầu", "Requester")}</div>
+                    <div className="mt-0.5 font-bold text-zinc-950 dark:text-zinc-100">
                       {swap.requesterEmployeeName}{" "}
-                      <span className="font-mono text-[11px] font-normal text-slate-500">
+                      <span className="font-mono tabular-nums text-[11px] font-normal text-zinc-500 dark:text-zinc-400">
                         ({swap.requesterEmployeeCode || `#${swap.requesterEmployeeId}`})
                       </span>
                     </div>
-                    <div className="mt-1.5 inline-flex items-center gap-1.5 rounded-md bg-blue-50 px-2 py-0.5 text-[11px] font-bold text-blue-800">
+                    <div className="mt-1.5 inline-flex items-center gap-1.5 rounded-sm border border-indigo-200 dark:border-indigo-800 bg-indigo-50 dark:bg-indigo-950/50 px-2 py-0.5 text-[11px] font-bold text-indigo-800 dark:text-indigo-300">
                       <span>{swap.requesterShiftName || tr(`Ca #${swap.requesterShiftId}`, `Shift #${swap.requesterShiftId}`)}</span>
-                      <span className="font-mono text-[10px] text-blue-600">#{swap.requesterShiftId}</span>
+                      <span className="font-mono tabular-nums text-[10px] text-indigo-600 dark:text-indigo-400">#{swap.requesterShiftId}</span>
                     </div>
-                    <div className="mt-1 text-[11px] text-slate-600">
+                    <div className="mt-1 font-mono tabular-nums text-[11px] text-zinc-600 dark:text-zinc-400">
                       {formatRange(swap.requesterShiftStartsAt, swap.requesterShiftEndsAt, isVi)}
                     </div>
                   </div>
 
                   <div className="flex justify-center">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-blue-600 border border-slate-200">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-md bg-[#F4F5F8] dark:bg-[#18181B] text-[#2563EB] dark:text-[#3B82F6] border border-[#D4D7DF] dark:border-zinc-700">
                       <ArrowLeftRight size={16} />
                     </span>
                   </div>
 
-                  <div className="rounded-xl border border-slate-200 bg-white p-3 text-xs">
-                    <div className="text-[10px] font-bold uppercase text-slate-400">{tr("Đồng nghiệp đổi ngang", "Swap Partner")}</div>
-                    <div className="mt-0.5 font-bold text-slate-900">
+                  <div className="rounded-lg border border-[#D4D7DF] dark:border-zinc-800 bg-white dark:bg-[#18181B] p-3 text-xs">
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">{tr("Đồng nghiệp đổi ngang", "Swap Partner")}</div>
+                    <div className="mt-0.5 font-bold text-zinc-950 dark:text-zinc-100">
                       {swap.targetEmployeeName}{" "}
-                      <span className="font-mono text-[11px] font-normal text-slate-500">
+                      <span className="font-mono tabular-nums text-[11px] font-normal text-zinc-500 dark:text-zinc-400">
                         ({swap.targetEmployeeCode || `#${swap.targetEmployeeId}`})
                       </span>
                     </div>
-                    <div className="mt-1.5 inline-flex items-center gap-1.5 rounded-md bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-800">
+                    <div className="mt-1.5 inline-flex items-center gap-1.5 rounded-sm border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/50 px-2 py-0.5 text-[11px] font-bold text-emerald-800 dark:text-emerald-300">
                       <span>{swap.targetShiftName || tr(`Ca #${swap.targetShiftId}`, `Shift #${swap.targetShiftId}`)}</span>
-                      <span className="font-mono text-[10px] text-emerald-600">#{swap.targetShiftId}</span>
+                      <span className="font-mono tabular-nums text-[10px] text-emerald-600 dark:text-emerald-400">#{swap.targetShiftId}</span>
                     </div>
-                    <div className="mt-1 text-[11px] text-slate-600">
+                    <div className="mt-1 font-mono tabular-nums text-[11px] text-zinc-600 dark:text-zinc-400">
                       {formatRange(swap.targetShiftStartsAt, swap.targetShiftEndsAt, isVi)}
                     </div>
                   </div>
@@ -305,11 +305,11 @@ export default function ManagerShiftSwapsTab({ facilityId, onApproved, onPending
 
                 {/* Notes / Reasons */}
                 <div className="grid gap-2 sm:grid-cols-2 text-xs">
-                  <div className="rounded-lg bg-slate-50 border border-slate-200/70 px-3 py-2 text-slate-700">
-                    <strong className="text-slate-900">{tr("Lý do xin đổi:", "Swap Reason:")}</strong> {swap.reason || "—"}
+                  <div className="rounded-md bg-[#F4F5F8] dark:bg-[#18181B] border border-[#E4E6EC] dark:border-zinc-800 px-3 py-2 text-zinc-700 dark:text-zinc-300">
+                    <strong className="text-zinc-950 dark:text-zinc-100">{tr("Lý do xin đổi:", "Swap Reason:")}</strong> {swap.reason || "—"}
                   </div>
-                  <div className="rounded-lg bg-slate-50 border border-slate-200/70 px-3 py-2 text-slate-700">
-                    <strong className="text-slate-900">{tr("Phản hồi đồng nghiệp:", "Peer Response:")}</strong>{" "}
+                  <div className="rounded-md bg-[#F4F5F8] dark:bg-[#18181B] border border-[#E4E6EC] dark:border-zinc-800 px-3 py-2 text-zinc-700 dark:text-zinc-300">
+                    <strong className="text-zinc-950 dark:text-zinc-100">{tr("Phản hồi đồng nghiệp:", "Peer Response:")}</strong>{" "}
                     {swap.peerRespondedAt
                       ? `${swap.peerResponseNote || tr("Đã xác nhận", "Confirmed")} (${formatDateTime(swap.peerRespondedAt, isVi)})`
                       : tr("Chưa phản hồi", "No response yet")}
@@ -317,8 +317,8 @@ export default function ManagerShiftSwapsTab({ facilityId, onApproved, onPending
                 </div>
 
                 {swap.managerDecisionNote && (
-                  <div className="rounded-lg bg-slate-50 border border-slate-200/70 px-3 py-2 text-xs text-slate-700">
-                    <strong className="text-slate-900">
+                  <div className="rounded-md bg-[#F4F5F8] dark:bg-[#18181B] border border-[#E4E6EC] dark:border-zinc-800 px-3 py-2 text-xs text-zinc-700 dark:text-zinc-300">
+                    <strong className="text-zinc-950 dark:text-zinc-100">
                       {tr("Ghi chú Manager", "Manager Note")} ({swap.managerReviewedByName || tr("Quản lý", "Manager")}):
                     </strong>{" "}
                     {swap.managerDecisionNote}
@@ -327,7 +327,7 @@ export default function ManagerShiftSwapsTab({ facilityId, onApproved, onPending
 
                 {/* Decision Bar */}
                 {(canApprove || canReject) && (
-                  <div className="flex flex-wrap items-center gap-2.5 border-t border-slate-100 pt-3">
+                  <div className="flex flex-wrap items-center gap-2.5 border-t border-[#E4E6EC] dark:border-zinc-800 pt-3">
                     <input
                       type="text"
                       value={notesById[swap.id] || ""}
@@ -339,7 +339,7 @@ export default function ManagerShiftSwapsTab({ facilityId, onApproved, onPending
                           ? tr("Ghi chú duyệt / lý do từ chối...", "Approval note / rejection reason...")
                           : tr("Nhập lý do nếu muốn từ chối sớm...", "Enter reason for early rejection...")
                       }
-                      className="flex-1 min-w-[200px] rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-800 focus:border-blue-500 focus:outline-none"
+                      className="flex-1 min-w-[200px] rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] px-3 py-1.5 text-xs text-zinc-900 dark:text-zinc-100 focus:border-[#2563EB] dark:focus:border-[#3B82F6] focus:outline-none"
                     />
 
                     {canApprove ? (
@@ -347,7 +347,7 @@ export default function ManagerShiftSwapsTab({ facilityId, onApproved, onPending
                         type="button"
                         disabled={decidingId === swap.id}
                         onClick={() => handleDecide(swap, "approved")}
-                        className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-emerald-600 hover:bg-emerald-700 px-3.5 py-1.5 text-xs font-bold text-white shadow-xs transition cursor-pointer disabled:opacity-50"
+                        className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md bg-emerald-600 hover:bg-emerald-700 px-3.5 py-1.5 text-xs font-bold text-white transition cursor-pointer disabled:opacity-50"
                       >
                         <CheckCircle2 size={14} />
                         <span>
@@ -357,7 +357,7 @@ export default function ManagerShiftSwapsTab({ facilityId, onApproved, onPending
                         </span>
                       </button>
                     ) : (
-                      <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-lg bg-amber-50 border border-amber-200 px-3 py-1.5 text-xs font-semibold text-amber-800">
+                      <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-sm bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 px-3 py-1.5 text-xs font-semibold text-amber-800 dark:text-amber-300">
                         <Clock size={13} /> {tr("Đang chờ đồng nghiệp xác nhận", "Awaiting peer confirmation")}
                       </span>
                     )}
@@ -367,7 +367,7 @@ export default function ManagerShiftSwapsTab({ facilityId, onApproved, onPending
                         type="button"
                         disabled={decidingId === swap.id}
                         onClick={() => handleDecide(swap, "rejected")}
-                        className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 px-3 py-1.5 text-xs font-bold text-rose-700 transition cursor-pointer disabled:opacity-50"
+                        className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-950/70 px-3 py-1.5 text-xs font-bold text-rose-700 dark:text-rose-300 transition cursor-pointer disabled:opacity-50"
                       >
                         <XCircle size={14} />
                         <span>{tr("Từ chối", "Reject")}</span>

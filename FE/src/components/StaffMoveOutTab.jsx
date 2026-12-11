@@ -123,13 +123,13 @@ export default function StaffMoveOutTab({ facilityId = "1" }) {
   }, [facilityId, date, filterAll]);
 
   return (
-    <section className="mt-4 rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
-        <div className="flex items-center gap-2">
-          <h2 className="text-sm font-bold text-slate-900">{t("staff.moveout_tab", "Trả kho")}</h2>
+    <section className="mt-4 rounded-lg border border-[#D4D7DF] dark:border-zinc-800 bg-white dark:bg-[#18181B] p-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E4E6EC] dark:border-zinc-800 pb-3">
+        <div className="flex items-center gap-2.5">
+          <h2 className="font-display text-sm font-bold text-zinc-950 dark:text-zinc-100">{t("staff.moveout_tab", "Trả kho")}</h2>
           <Link
             to="/staff-inspections"
-            className="text-xs font-semibold text-zinc-900 dark:text-zinc-100 hover:underline whitespace-nowrap"
+            className="text-xs font-semibold text-[#2563EB] dark:text-blue-400 hover:underline whitespace-nowrap"
           >
             {tr("Mở trang kiểm tra đầy đủ →", "Open full inspection page →")}
           </Link>
@@ -139,10 +139,10 @@ export default function StaffMoveOutTab({ facilityId = "1" }) {
           <button
             type="button"
             onClick={() => setFilterAll(true)}
-            className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
+            className={`h-9 rounded-md border px-3 text-xs font-bold transition-colors cursor-pointer ${
               filterAll
-                ? "bg-zinc-900 text-white border-zinc-900"
-                : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                ? "bg-[#2563EB] text-white border-[#2563EB]"
+                : "border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-[#121216] text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200/60 dark:hover:bg-zinc-800"
             }`}
           >
             {t("staff.all_pending_moveouts", "Tất cả đơn cần xử lý")}
@@ -154,17 +154,17 @@ export default function StaffMoveOutTab({ facilityId = "1" }) {
               setFilterAll(false);
               setDate(today());
             }}
-            className={`rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition cursor-pointer ${
+            className={`h-9 rounded-md border px-2.5 text-xs font-bold transition-colors cursor-pointer ${
               !filterAll && date === today()
-                ? "bg-zinc-900 text-white border-zinc-900"
-                : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                ? "bg-[#18181B] text-white border-[#18181B] dark:bg-[#2563EB] dark:border-[#2563EB]"
+                : "border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-[#121216] text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200/60 dark:hover:bg-zinc-800"
             }`}
           >
             {t("common.today", "Hôm nay")}
           </button>
 
           <div className="flex items-center gap-1.5">
-            <span className="text-xs text-slate-500 font-medium whitespace-nowrap">
+            <span className="text-xs text-zinc-500 dark:text-zinc-400 font-medium whitespace-nowrap">
               {t("common.by_date", "Theo ngày")}:
             </span>
             <div className="w-36">
@@ -183,29 +183,29 @@ export default function StaffMoveOutTab({ facilityId = "1" }) {
             type="button"
             disabled={loading}
             onClick={loadMoveOuts}
-            className="flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition disabled:opacity-50 cursor-pointer"
+            className="flex h-9 w-9 items-center justify-center rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-[#121216] text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200/60 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50 cursor-pointer"
             title={t("common.refresh", tr("Làm mới", "Refresh"))}
           >
-            <span className={`material-symbols-outlined text-[15px] ${loading ? "animate-spin" : ""}`}>refresh</span>
+            <span className={`material-symbols-outlined text-[16px] ${loading ? "animate-spin" : ""}`}>refresh</span>
           </button>
         </div>
       </div>
 
       {loading && (
-        <div className="py-8 text-center text-xs text-slate-400">
+        <div className="py-8 text-center text-xs text-zinc-500 dark:text-zinc-400">
           {t("common.loading", "Đang tải...")}
         </div>
       )}
 
       {error && (
-        <div role="alert" className="mt-4 rounded-xl bg-red-50 p-3 text-xs text-red-700">
+        <div role="alert" className="mt-4 rounded-md border border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/30 p-3 text-xs text-red-700 dark:text-red-300">
           <p className="font-semibold">{error}</p>
         </div>
       )}
 
       {!loading && !error && items.length === 0 && (
-        <div className="mt-4 rounded-xl border border-dashed border-slate-200 bg-slate-50/50 p-8 text-center">
-          <p className="text-xs text-slate-400">
+        <div className="mt-4 rounded-lg border border-dashed border-[#D4D7DF] dark:border-zinc-800 bg-[#F4F5F8] dark:bg-[#121216] p-8 text-center">
+          <p className="text-xs text-zinc-500 dark:text-zinc-400">
             {tr("Không có yêu cầu trả kho nào cần xử lý.", "No pending move-out requests.")}
           </p>
         </div>
@@ -222,26 +222,26 @@ export default function StaffMoveOutTab({ facilityId = "1" }) {
             return (
               <article
                 key={item.id}
-                className="rounded-xl border border-slate-200 bg-white p-4 text-xs transition hover:border-slate-300 shadow-xs flex flex-col justify-between space-y-3"
+                className="rounded-lg border border-[#D4D7DF] dark:border-zinc-800 bg-white dark:bg-[#121216] p-4 text-xs transition-colors hover:border-zinc-400 dark:hover:border-zinc-700 flex flex-col justify-between space-y-3"
               >
                 <div>
-                  <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+                  <div className="flex items-center justify-between gap-2 border-b border-[#E4E6EC] dark:border-zinc-800 pb-2.5">
                     <div className="flex items-center gap-1.5">
-                      <span className="material-symbols-outlined text-[18px] text-zinc-900">
+                      <span className="material-symbols-outlined text-[18px] text-zinc-950 dark:text-zinc-100">
                         inventory_2
                       </span>
-                      <span className="text-sm font-bold text-slate-900">
-                        {unitLabel !== "—" ? `${t("common.unit", tr("Ô kho", "Unit"))} ${unitLabel}` : (item.agreementNo ? `${tr("HĐ", "Agr.")} #${item.agreementNo}` : "—")}
+                      <span className="font-display text-sm font-bold text-zinc-950 dark:text-zinc-100">
+                        {unitLabel !== "—" ? <>{t("common.unit", tr("Ô kho", "Unit"))} <span className="font-mono tabular-nums">{unitLabel}</span></> : (item.agreementNo ? <>{tr("HĐ", "Agr.")} <span className="font-mono tabular-nums">#{item.agreementNo}</span></> : "—")}
                       </span>
                     </div>
 
                     <span
-                      className={`whitespace-nowrap rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+                      className={`whitespace-nowrap rounded-md px-2 py-0.5 text-[10px] font-bold border ${
                         isCompleted
-                          ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                          ? "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-900"
                           : isCheckoutPending
-                          ? "bg-amber-50 text-amber-800 border border-amber-300"
-                          : "bg-blue-50 text-blue-700 border border-blue-200"
+                          ? "bg-amber-50 text-amber-800 border-amber-300 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-900"
+                          : "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/50 dark:text-indigo-300 dark:border-indigo-900"
                       }`}
                     >
                       {isCompleted
@@ -252,22 +252,22 @@ export default function StaffMoveOutTab({ facilityId = "1" }) {
                     </span>
                   </div>
 
-                  <dl className="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-slate-600 bg-slate-50/70 p-3 rounded-lg border border-slate-100">
+                  <dl className="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-zinc-600 dark:text-zinc-400 bg-[#F4F5F8] dark:bg-[#18181B] p-3 rounded-md border border-[#E4E6EC] dark:border-zinc-800">
                     <div>
-                      <dt className="text-[11px] text-slate-400">{t("common.customer", "Khách hàng")}:</dt>
-                      <dd className="font-semibold text-slate-800 truncate mt-0.5">
+                      <dt className="text-[11px] text-zinc-500 dark:text-zinc-400">{t("common.customer", "Khách hàng")}:</dt>
+                      <dd className="font-semibold text-zinc-950 dark:text-zinc-100 truncate mt-0.5">
                         {item.customerName || `ID ${item.customerId}`}
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-[11px] text-slate-400">{t("common.agreement", "Hợp đồng")}:</dt>
-                      <dd className="font-medium text-slate-700 font-mono mt-0.5">
+                      <dt className="text-[11px] text-zinc-500 dark:text-zinc-400">{t("common.agreement", "Hợp đồng")}:</dt>
+                      <dd className="font-mono tabular-nums font-semibold text-zinc-900 dark:text-zinc-200 mt-0.5">
                         {item.agreementNo || `#${item.agreementId}`}
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-[11px] text-slate-400">{t("moveout.scheduled_date", "Ngày hẹn trả")}:</dt>
-                      <dd className="font-semibold text-slate-800 mt-0.5">
+                      <dt className="text-[11px] text-zinc-500 dark:text-zinc-400">{t("moveout.scheduled_date", "Ngày hẹn trả")}:</dt>
+                      <dd className="font-mono tabular-nums font-semibold text-zinc-950 dark:text-zinc-100 mt-0.5">
                         {item.requestedMoveOutDate || "—"}
                       </dd>
                     </div>
@@ -277,44 +277,44 @@ export default function StaffMoveOutTab({ facilityId = "1" }) {
                     const { note, bank } = parseReasonAndBank(item.reason);
                     if (!note && !bank) return null;
                     return (
-                      <div className="mt-3 rounded-xl border border-slate-200/90 bg-slate-50/70 p-3 text-xs space-y-2">
+                      <div className="mt-3 rounded-md border border-[#E4E6EC] dark:border-zinc-800 bg-[#F4F5F8] dark:bg-[#18181B] p-3 text-xs space-y-2">
                         {note && (
                           <div className="flex items-start gap-2">
-                            <span className="material-symbols-outlined text-[16px] text-slate-400 shrink-0 mt-0.5">
+                            <span className="material-symbols-outlined text-[16px] text-zinc-400 shrink-0 mt-0.5">
                               chat
                             </span>
                             <div className="min-w-0">
-                              <span className="font-semibold text-slate-600 mr-1.5">
+                              <span className="font-semibold text-zinc-600 dark:text-zinc-400 mr-1.5">
                                 {t("common.reason", "Lý do / Ghi chú")}:
                               </span>
-                              <span className="text-slate-800 break-words">{note}</span>
+                              <span className="text-zinc-900 dark:text-zinc-200 break-words">{note}</span>
                             </div>
                           </div>
                         )}
                         {bank && (
-                          <div className={`flex items-start gap-2 ${note ? "border-t border-slate-200/60 pt-2" : ""}`}>
-                            <span className="material-symbols-outlined text-[16px] text-emerald-600 shrink-0 mt-0.5">
+                          <div className={`flex items-start gap-2 ${note ? "border-t border-[#E4E6EC] dark:border-zinc-800 pt-2" : ""}`}>
+                            <span className="material-symbols-outlined text-[16px] text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5">
                               account_balance
                             </span>
-                            <div className="min-w-0 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-700">
+                            <div className="min-w-0 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-zinc-700 dark:text-zinc-300">
                               {bank.bankName && (
                                 <span>
-                                  <strong className="text-slate-500 font-medium">{t("common.bank", "Ngân hàng")}:</strong>{" "}
-                                  <span className="font-semibold text-slate-800">{bank.bankName}</span>
+                                  <strong className="text-zinc-500 dark:text-zinc-400 font-medium">{t("common.bank", "Ngân hàng")}:</strong>{" "}
+                                  <span className="font-semibold text-zinc-950 dark:text-zinc-100">{bank.bankName}</span>
                                 </span>
                               )}
                               {bank.accountNo && (
                                 <span>
-                                  <strong className="text-slate-500 font-medium">{t("common.account_no", "STK")}:</strong>{" "}
-                                  <span className="font-mono font-bold text-slate-900 bg-white px-1.5 py-0.5 rounded border border-slate-200">
+                                  <strong className="text-zinc-500 dark:text-zinc-400 font-medium">{t("common.account_no", "STK")}:</strong>{" "}
+                                  <span className="font-mono tabular-nums font-bold text-zinc-950 dark:text-zinc-100 bg-white dark:bg-[#121216] px-1.5 py-0.5 rounded-md border border-[#D4D7DF] dark:border-zinc-700">
                                     {bank.accountNo}
                                   </span>
                                 </span>
                               )}
                               {bank.accountHolder && (
                                 <span>
-                                  <strong className="text-slate-500 font-medium">{t("common.holder", "Chủ TK")}:</strong>{" "}
-                                  <span className="font-bold text-slate-900">{bank.accountHolder}</span>
+                                  <strong className="text-zinc-500 dark:text-zinc-400 font-medium">{t("common.holder", "Chủ TK")}:</strong>{" "}
+                                  <span className="font-bold text-zinc-950 dark:text-zinc-100">{bank.accountHolder}</span>
                                 </span>
                               )}
                             </div>
@@ -326,7 +326,7 @@ export default function StaffMoveOutTab({ facilityId = "1" }) {
                 </div>
 
                 {/* Khối hành động hoặc trạng thái hoàn cọc duy nhất */}
-                <div className="pt-2 border-t border-slate-100 space-y-2.5">
+                <div className="pt-2 border-t border-[#E4E6EC] dark:border-zinc-800 space-y-2.5">
                   <div className="flex justify-end">
                     <button
                       type="button"
@@ -336,7 +336,7 @@ export default function StaffMoveOutTab({ facilityId = "1" }) {
                           agreementNo: item.agreementNo,
                         })
                       }
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                      className="inline-flex h-9 items-center gap-1.5 rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-[#18181B] px-3 text-xs font-bold text-zinc-800 dark:text-zinc-200 hover:bg-zinc-200/60 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
                     >
                       <span className="material-symbols-outlined text-[15px]">inventory_2</span>
                       {t("staff.view_stored_items", "Hàng lưu kho & Xác minh")}

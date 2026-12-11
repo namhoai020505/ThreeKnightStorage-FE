@@ -62,16 +62,16 @@ function RefundBankForm({ refund, onDone }) {
   }
 
   return (
-    <form onSubmit={submit} className="rounded-xl border border-amber-200 bg-white p-4 text-xs shadow-xs space-y-3">
+    <form onSubmit={submit} className="rounded-md border border-amber-200 bg-white p-4 text-xs dark:border-amber-800/70 dark:bg-[#121216] space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <p className="font-bold text-slate-900">
+          <p className="font-mono font-bold text-zinc-950 tabular-nums dark:text-zinc-100">
             {refund.agreementNo || `#${refund.refundId}`}
-            {refund.unitCode && <span className="ml-2 rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[11px]">{t("refunds.unit_label", "Kho")} {refund.unitCode}</span>}
+            {refund.unitCode && <span className="ml-2 rounded-sm border border-[#D4D7DF] bg-[#F4F5F8] px-1.5 py-0.5 font-mono text-[11px] dark:border-zinc-700 dark:bg-[#18181B]">{t("refunds.unit_label", "Kho")} {refund.unitCode}</span>}
           </p>
-          {refund.facilityName && <p className="text-slate-500">{refund.facilityName}</p>}
+          {refund.facilityName && <p className="text-zinc-500 dark:text-zinc-400">{refund.facilityName}</p>}
         </div>
-        <span className="font-bold text-amber-700">
+        <span className="font-mono font-bold text-amber-700 tabular-nums dark:text-amber-400">
           {t("refunds.refund_amount_needed", "Cần hoàn cọc")}: {formatCurrency ? formatCurrency(refund.amount) : `${refund.amount} ₫`}
         </span>
       </div>
@@ -80,7 +80,7 @@ function RefundBankForm({ refund, onDone }) {
         <select
           value={bankName}
           onChange={(e) => setBankName(e.target.value)}
-          className="rounded-lg border border-slate-200 px-2.5 py-2 outline-none focus:border-blue-500"
+          className="rounded-md border border-[#D4D7DF] bg-white px-2.5 py-2 text-zinc-950 outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-100"
         >
           {BANKS.map((b) => <option key={b} value={b}>{b}</option>)}
         </select>
@@ -89,18 +89,18 @@ function RefundBankForm({ refund, onDone }) {
           onChange={(e) => setAccountNumber(e.target.value.replace(/[^\d]/g, ""))}
           placeholder={t("refunds.account_number", "Số tài khoản")}
           inputMode="numeric"
-          className="rounded-lg border border-slate-200 px-2.5 py-2 font-mono outline-none focus:border-blue-500"
+          className="rounded-md border border-[#D4D7DF] bg-white px-2.5 py-2 font-mono text-zinc-950 tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-100"
         />
         <input
           value={accountHolder}
           onChange={(e) => setAccountHolder(e.target.value.toUpperCase())}
           placeholder={t("refunds.account_holder", "Tên chủ tài khoản")}
-          className="rounded-lg border border-slate-200 px-2.5 py-2 uppercase outline-none focus:border-blue-500"
+          className="rounded-md border border-[#D4D7DF] bg-white px-2.5 py-2 uppercase text-zinc-950 outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-100"
         />
       </div>
 
       {error && (
-        <p className="flex items-center gap-1.5 text-rose-600">
+        <p className="flex items-center gap-1.5 text-red-600 dark:text-red-400 font-medium">
           <AlertTriangle size={13} /> {error}
         </p>
       )}
@@ -109,7 +109,7 @@ function RefundBankForm({ refund, onDone }) {
         <button
           type="submit"
           disabled={sending}
-          className="rounded-lg bg-amber-600 px-3.5 py-1.5 font-semibold text-white hover:bg-amber-700 disabled:opacity-60 cursor-pointer"
+          className="min-h-[36px] rounded-md bg-amber-600 px-3.5 py-1.5 font-bold text-white hover:bg-amber-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] disabled:opacity-60 cursor-pointer"
         >
           {sending ? t("refunds.submitting", "Đang gửi...") : t("refunds.submit_bank_info", "Gửi STK nhận hoàn cọc")}
         </button>
@@ -142,17 +142,17 @@ export default function PendingRefundBankInfo() {
   if (!refunds.length && !doneIds.length) return null;
 
   return (
-    <section className="mb-5 rounded-2xl border border-amber-300 bg-amber-50/70 p-4">
-      <div className="mb-3 flex items-center gap-2 text-amber-900">
+    <section className="mb-5 rounded-lg border border-amber-300 bg-amber-50 p-4 dark:border-amber-800 dark:bg-amber-950/35">
+      <div className="mb-2 flex items-center gap-2 text-amber-900 dark:text-amber-200">
         <Landmark size={18} />
-        <h2 className="text-sm font-bold">{t("refunds.pending_bank_title", "Hoàn cọc đang chờ bạn nhập số tài khoản")}</h2>
+        <h2 className="font-display text-sm font-extrabold tracking-tight">{t("refunds.pending_bank_title", "Hoàn cọc đang chờ bạn nhập số tài khoản")}</h2>
       </div>
-      <p className="mb-3 text-xs text-amber-800">
+      <p className="mb-3 text-xs text-amber-800 dark:text-amber-300">
         {t("refunds.pending_bank_desc", "Các hợp đồng dưới đây đã kết thúc/nghiệm thu. Vui lòng cung cấp số tài khoản để quản lý chuyển khoản hoàn cọc.")}
       </p>
 
       {doneIds.length > 0 && (
-        <p className="mb-3 flex items-center gap-1.5 rounded-lg bg-emerald-50 border border-emerald-200 p-2 text-xs text-emerald-800">
+        <p className="mb-3 flex items-center gap-1.5 rounded-md bg-emerald-50 border border-emerald-200 p-2.5 text-xs text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200">
           <CheckCircle2 size={14} /> {t("refunds.bank_recorded_notice", "Đã ghi nhận thông tin ngân hàng. Quản lý sẽ chuyển khoản hoàn cọc cho bạn.")}
         </p>
       )}

@@ -79,12 +79,12 @@ export default function StaffTicketCharge({ ticketId, onChargeProposed }) {
   }
 
   return (
-    <section className="mt-3 rounded-xl border border-amber-200 bg-amber-50/50 p-4 text-xs">
-      <div className="flex items-center gap-1.5 font-bold text-amber-900 mb-1">
-        <span className="material-symbols-outlined text-amber-700 text-[18px]">receipt_long</span>
+    <section className="mt-3 rounded-lg border border-amber-200 dark:border-amber-900/70 bg-amber-50/40 dark:bg-amber-950/25 p-4 text-xs">
+      <div className="flex items-center gap-1.5 font-display font-bold text-amber-900 dark:text-amber-300 mb-1">
+        <span className="material-symbols-outlined text-amber-700 dark:text-amber-400 text-[18px]">receipt_long</span>
         <span>{tr("Đề xuất thu phụ phí / Bồi thường", "Propose Extra Charge / Damage Fee")}</span>
       </div>
-      <p className="text-[11px] text-amber-800 mb-3">
+      <p className="text-[11px] text-amber-800 dark:text-amber-200/80 mb-3">
         {tr(
           "Gửi đề xuất thu phụ phí phát sinh (khách làm hỏng ổ khóa, trầy xước, xả rác...) để Quản lý cơ sở xem xét phê duyệt.",
           "Submit an incidental charge proposal (broken lock, scratches, trash cleanup, etc.) for Facility Manager review and approval."
@@ -95,7 +95,7 @@ export default function StaffTicketCharge({ ticketId, onChargeProposed }) {
         <fieldset disabled={submitting} className="space-y-3">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label htmlFor={`${fieldId}-amount`} className="mb-1 block text-xs font-semibold text-slate-700">
+              <label htmlFor={`${fieldId}-amount`} className="mb-1 block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
                 {tr("Số tiền phụ phí đề xuất (₫) *", "Proposed Charge Amount (VND) *")}
               </label>
               <input
@@ -107,12 +107,12 @@ export default function StaffTicketCharge({ ticketId, onChargeProposed }) {
                 placeholder={tr("Ví dụ: 200000", "e.g., 200000")}
                 value={amount}
                 onChange={(event) => setAmount(event.target.value)}
-                className="w-full rounded-lg border border-slate-200 bg-white p-2 text-xs font-bold text-slate-900 focus:border-blue-600 dark:focus:border-blue-500 focus:outline-none"
+                className="h-10 w-full rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#121216] px-3 font-mono tabular-nums text-xs font-bold text-zinc-950 dark:text-zinc-100 focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 focus:outline-none"
               />
             </div>
 
             <div>
-              <label htmlFor={`${fieldId}-reason`} className="mb-1 block text-xs font-semibold text-slate-700">
+              <label htmlFor={`${fieldId}-reason`} className="mb-1 block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
                 {tr("Lý do / Phân loại hư hại *", "Reason / Damage Category *")}
               </label>
               <input
@@ -122,13 +122,13 @@ export default function StaffTicketCharge({ ticketId, onChargeProposed }) {
                 placeholder={tr("Ví dụ: Hỏng ổ khóa cửa cuốn, xả rác tồn...", "e.g., Broken roller door lock, leftover trash...")}
                 value={reason}
                 onChange={(event) => setReason(event.target.value)}
-                className="w-full rounded-lg border border-slate-200 bg-white p-2 text-xs text-slate-800 focus:border-blue-600 dark:focus:border-blue-500 focus:outline-none"
+                className="h-10 w-full rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#121216] px-3 text-xs text-zinc-950 dark:text-zinc-100 focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 focus:outline-none"
               />
             </div>
           </div>
 
           <div>
-            <label htmlFor={`${fieldId}-desc`} className="mb-1 block text-xs font-semibold text-slate-700">
+            <label htmlFor={`${fieldId}-desc`} className="mb-1 block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
               {tr("Mô tả chi tiết nguyên nhân & hiện trạng *", "Detailed Cause & Condition Description *")}
             </label>
             <textarea
@@ -138,15 +138,15 @@ export default function StaffTicketCharge({ ticketId, onChargeProposed }) {
               placeholder={tr("Ghi rõ chi tiết hư hại do khách hàng gây ra và căn cứ tính phí...", "Describe customer-caused damage and basis for the fee...")}
               value={description}
               onChange={(event) => setDescription(event.target.value)}
-              className="w-full rounded-lg border border-slate-200 bg-white p-2 text-xs text-slate-800 focus:border-blue-600 dark:focus:border-blue-500 focus:outline-none resize-none"
+              className="w-full rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#121216] p-2.5 text-xs text-zinc-950 dark:text-zinc-100 focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 focus:outline-none resize-none"
             />
           </div>
 
           <div>
-            <span className="mb-1 block text-xs font-semibold text-slate-700">{tr("Ảnh bằng chứng hiện trường (tùy chọn)", "On-site Evidence Photo (optional)")}</span>
+            <span className="mb-1 block text-xs font-semibold text-zinc-700 dark:text-zinc-300">{tr("Ảnh bằng chứng hiện trường (tùy chọn)", "On-site Evidence Photo (optional)")}</span>
             <div className="flex flex-wrap items-center gap-3">
-              <label className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer transition shadow-2xs">
-                <span className="material-symbols-outlined text-[16px] text-blue-600">upload_file</span>
+              <label className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#121216] px-3 text-xs font-semibold text-zinc-800 dark:text-zinc-200 hover:bg-[#F4F5F8] dark:hover:bg-zinc-800 cursor-pointer transition-colors">
+                <span className="material-symbols-outlined text-[16px] text-[#2563EB] dark:text-blue-400">upload_file</span>
                 <span>{uploadingPhoto ? tr("Đang tải ảnh...", "Uploading...") : tr("Chọn ảnh chụp hiện trường", "Choose Evidence Photo")}</span>
                 <input
                   type="file"
@@ -158,12 +158,15 @@ export default function StaffTicketCharge({ ticketId, onChargeProposed }) {
               </label>
               {photoUrl && (
                 <div className="flex items-center gap-2">
-                  <img src={photoUrl} alt={tr("Bằng chứng", "Evidence")} className="h-8 w-8 rounded object-cover border border-slate-300" />
-                  <span className="text-[11px] text-emerald-700 font-medium">{tr("✓ Đã tải ảnh lên", "✓ Uploaded")}</span>
+                  <img src={photoUrl} alt={tr("Bằng chứng", "Evidence")} className="h-8 w-8 rounded-md object-cover border border-[#D4D7DF] dark:border-zinc-700" />
+                  <span className="inline-flex items-center gap-1 text-[11px] text-emerald-700 dark:text-emerald-400 font-semibold">
+                    <span className="material-symbols-outlined text-[14px]">check_circle</span>
+                    <span>{tr("Đã tải ảnh lên", "Uploaded")}</span>
+                  </span>
                   <button
                     type="button"
                     onClick={() => setPhotoUrl("")}
-                    className="text-[11px] text-rose-600 hover:underline cursor-pointer"
+                    className="text-[11px] text-rose-600 dark:text-rose-400 hover:underline cursor-pointer"
                   >
                     {t("common.delete", tr("Xóa", "Delete"))}
                   </button>
@@ -172,13 +175,13 @@ export default function StaffTicketCharge({ ticketId, onChargeProposed }) {
             </div>
           </div>
 
-          {error && <p className="text-rose-600 text-[11px] font-semibold">{error}</p>}
+          {error && <p className="text-rose-600 dark:text-rose-400 text-[11px] font-semibold">{error}</p>}
 
           <div className="flex justify-end">
             <button
               type="submit"
               disabled={submitting || !amount.trim() || !reason.trim()}
-              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-amber-600 hover:bg-amber-700 px-4 py-2 text-xs font-bold text-white shadow-xs transition disabled:opacity-50 cursor-pointer"
+              className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap bastion-chamfer-sm bg-amber-600 hover:bg-amber-700 px-4 text-xs font-bold text-white transition-colors disabled:opacity-50 cursor-pointer"
             >
               <span className="material-symbols-outlined text-[16px]">send</span>
               <span>{submitting ? tr("Đang gửi đề xuất...", "Submitting...") : tr("Nộp đề xuất phụ phí cho Manager duyệt", "Submit Charge Proposal for Approval")}</span>
@@ -188,13 +191,13 @@ export default function StaffTicketCharge({ ticketId, onChargeProposed }) {
       </form>
 
       {charge && (
-        <div className="mt-3 rounded-lg border border-emerald-300 bg-emerald-50 p-3 text-xs text-emerald-950 space-y-1">
-          <div className="flex items-center gap-1.5 font-bold text-emerald-800">
-            <span className="material-symbols-outlined text-[17px] text-emerald-600">check_circle</span>
+        <div className="mt-3 rounded-md border border-emerald-300 dark:border-emerald-900 bg-emerald-50 dark:bg-emerald-950/40 p-3 text-xs text-emerald-950 dark:text-emerald-200 space-y-1">
+          <div className="flex items-center gap-1.5 font-bold text-emerald-800 dark:text-emerald-300">
+            <span className="material-symbols-outlined text-[17px] text-emerald-600 dark:text-emerald-400">check_circle</span>
             <span>{t("tickets.charge_sent", tr("Đã gửi đề xuất thu phụ phí thành công!", "Charge proposal submitted successfully!"))}</span>
           </div>
-          <p className="text-[11px] text-emerald-900">
-            {tr("Số tiền đề xuất:", "Proposed amount:")} <strong>{formatCurrency(charge.amount)}</strong>. {tr("Trạng thái:", "Status:")}{" "}
+          <p className="text-[11px] text-emerald-900 dark:text-emerald-200/90">
+            {tr("Số tiền đề xuất:", "Proposed amount:")} <strong className="font-mono tabular-nums">{formatCurrency(charge.amount)}</strong>. {tr("Trạng thái:", "Status:")}{" "}
             <em>{t("tickets.pending_manager_approval", tr("Chờ Quản lý phê duyệt", "Pending Manager approval"))}</em>.
           </p>
         </div>

@@ -44,13 +44,13 @@ export default function StaffOverdueAgreements({ initialFacilityId = "" }) {
   }, [effectiveFacilityId]);
 
   return (
-    <section className="mt-5 rounded-2xl border border-[#dfe7f5] bg-white p-4 shadow-[0_10px_26px_rgba(15,23,42,0.03)]">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+    <section className="mt-4 rounded-lg border border-[#D4D7DF] dark:border-zinc-800 bg-white dark:bg-[#18181B] p-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E4E6EC] dark:border-zinc-800 pb-3">
         <div className="flex items-center gap-2">
-          <h2 className="text-sm font-bold text-slate-900">{t("nav.overdue", "Công nợ quá hạn")}</h2>
+          <h2 className="font-display text-sm font-bold text-zinc-950 dark:text-zinc-100">{t("nav.overdue", "Công nợ quá hạn")}</h2>
           {!loading && (
-            <span className="whitespace-nowrap rounded-full bg-red-100 px-2 py-0.5 text-xs font-bold text-red-700">
-              {agreements.length} {tr("hợp đồng", "cases")}
+            <span className="whitespace-nowrap rounded-md border border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-950/50 px-2 py-0.5 text-xs font-bold text-red-700 dark:text-red-300">
+              <span className="font-mono tabular-nums">{agreements.length}</span> {tr("hợp đồng", "cases")}
             </span>
           )}
         </div>
@@ -58,16 +58,16 @@ export default function StaffOverdueAgreements({ initialFacilityId = "" }) {
           type="button"
           onClick={() => load(effectiveFacilityId)}
           disabled={loading}
-          className="whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition disabled:opacity-50"
+          className="h-9 whitespace-nowrap rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-[#121216] px-3 text-xs font-semibold text-zinc-800 dark:text-zinc-200 hover:bg-zinc-200/60 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50 cursor-pointer"
         >
           {loading ? tr("Đang tải...", "Refreshing...") : tr("Làm mới", "Refresh")}
         </button>
       </div>
 
-      {loading && <p role="status" className="mt-3 text-xs text-slate-400">{t("common.loading", "Đang tải...")}</p>}
-      {error && <p role="alert" className="mt-3 rounded-lg bg-red-50 p-3 text-xs text-red-700">{t(error, error)}</p>}
+      {loading && <p role="status" className="mt-3 text-xs text-zinc-500 dark:text-zinc-400">{t("common.loading", "Đang tải...")}</p>}
+      {error && <p role="alert" className="mt-3 rounded-md border border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-950/30 p-3 text-xs text-red-700 dark:text-red-300">{t(error, error)}</p>}
       {!loading && !error && agreements.length === 0 && (
-        <p className="mt-4 rounded-xl border border-dashed p-6 text-center text-xs text-[#8996a9]">
+        <p className="mt-4 rounded-lg border border-dashed border-[#D4D7DF] dark:border-zinc-800 bg-[#F4F5F8] dark:bg-[#121216] p-6 text-center text-xs text-zinc-500 dark:text-zinc-400">
           {t("common.no_data", "Không có dữ liệu")}
         </p>
       )}
@@ -76,27 +76,27 @@ export default function StaffOverdueAgreements({ initialFacilityId = "" }) {
           {agreements.map((agreement) => {
             const days = overdueDays(agreement.endDate);
             return (
-              <article key={agreement.agreementId} className="rounded-xl border border-red-200 bg-red-50/50 p-3 text-xs">
+              <article key={agreement.agreementId} className="rounded-lg border border-red-200 dark:border-red-900/70 bg-red-50/40 dark:bg-red-950/20 p-3.5 text-xs">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
-                    <h3 className="font-bold">{agreement.agreementNo || `${tr("Hợp đồng", "Agreement")} #${agreement.agreementId}`}</h3>
-                    <p className="text-[11px] text-[#58657a]">{tr("Ô kho", "Unit")} {agreement.unitCode || agreement.storageUnitId}</p>
+                    <h3 className="font-mono tabular-nums font-bold text-zinc-950 dark:text-zinc-100">{agreement.agreementNo || `${tr("Hợp đồng", "Agreement")} #${agreement.agreementId}`}</h3>
+                    <p className="text-[11px] text-zinc-600 dark:text-zinc-400">{tr("Ô kho", "Unit")} <span className="font-mono tabular-nums font-semibold text-zinc-900 dark:text-zinc-200">{agreement.unitCode || agreement.storageUnitId}</span></p>
                   </div>
-                  <span className="whitespace-nowrap rounded-full bg-red-100 px-2 py-0.5 text-[11px] font-bold text-red-700">
+                  <span className="whitespace-nowrap rounded-md border border-red-200 dark:border-red-900 bg-red-100 dark:bg-red-950/70 px-2 py-0.5 font-mono tabular-nums text-[11px] font-bold text-red-700 dark:text-red-300">
                     {days == null ? tr("Quá hạn", "Overdue") : tr(`${days} ngày`, `${days}d`)}
                   </span>
                 </div>
                 <div className="mt-2.5 grid grid-cols-2 gap-x-2 gap-y-1 text-xs">
-                  <span className="font-semibold text-slate-800 truncate">{agreement.customerName || agreement.customerId}</span>
-                  <span className="text-right text-slate-500">{agreement.customerPhone || "—"}</span>
-                  <span className="text-slate-500">{tr("Hết hạn:", "End:")} {agreement.endDate || "—"}</span>
-                  <span className="text-right font-bold text-red-700">{formatMoney(agreement.outstandingBalance)}</span>
+                  <span className="font-semibold text-zinc-900 dark:text-zinc-200 truncate">{agreement.customerName || agreement.customerId}</span>
+                  <span className="text-right font-mono tabular-nums text-zinc-500 dark:text-zinc-400">{agreement.customerPhone || "—"}</span>
+                  <span className="text-zinc-500 dark:text-zinc-400">{tr("Hết hạn:", "End:")} <span className="font-mono tabular-nums">{agreement.endDate || "—"}</span></span>
+                  <span className="text-right font-mono tabular-nums font-bold text-red-700 dark:text-red-400">{formatMoney(agreement.outstandingBalance)}</span>
                 </div>
                 {days > 1 && !["locked", "suspended", "revoked"].includes(String(agreement.credentialStatus).toLowerCase()) && (
                   <StaffLockAccess agreementId={agreement.agreementId} onLocked={() => load(effectiveFacilityId)} />
                 )}
                 {days != null && days <= 1 && (
-                  <p className="mt-2 border-t border-red-200/50 pt-2 text-[11px] text-[#58657a]">{t("staff.lock_eligible", "Khóa kho sau quá hạn 1 ngày.")}</p>
+                  <p className="mt-2 border-t border-red-200/60 dark:border-red-900/50 pt-2 text-[11px] text-zinc-600 dark:text-zinc-400">{t("staff.lock_eligible", "Khóa kho sau quá hạn 1 ngày.")}</p>
                 )}
               </article>
             );

@@ -18,22 +18,22 @@ function formatUnitCodeDisplay(rawCode, isVi = true) {
     const code = match[1];
     const suffix = match[2].toUpperCase();
     let badgeLabel = suffix;
-    let badgeClass = "bg-slate-100 text-slate-700 border-slate-200";
+    let badgeClass = "bg-[#F4F5F8] dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-[#D4D7DF] dark:border-zinc-700";
     if (suffix === "PENDING-INSPECT") {
       badgeLabel = isVi ? "Chờ kiểm tra" : "Pending Inspection";
-      badgeClass = "bg-amber-100 text-amber-800 border-amber-300";
+      badgeClass = "bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800";
     } else if (suffix === "OCCUPIED") {
       badgeLabel = isVi ? "Đang thuê" : "Occupied";
-      badgeClass = "bg-blue-100 text-blue-800 border-blue-300";
+      badgeClass = "bg-indigo-50 dark:bg-indigo-950/50 text-indigo-800 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800";
     } else if (suffix === "AVAILABLE") {
       badgeLabel = isVi ? "Khả dụng" : "Available";
-      badgeClass = "bg-emerald-100 text-emerald-800 border-emerald-300";
+      badgeClass = "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800";
     } else if (suffix === "MAINTENANCE") {
       badgeLabel = isVi ? "Bảo trì" : "Maintenance";
-      badgeClass = "bg-rose-100 text-rose-800 border-rose-300";
+      badgeClass = "bg-rose-50 dark:bg-rose-950/50 text-rose-800 dark:text-rose-300 border-rose-200 dark:border-rose-800";
     } else if (suffix === "CLEANING") {
       badgeLabel = isVi ? "Đang dọn dẹp" : "Cleaning";
-      badgeClass = "bg-sky-100 text-sky-800 border-sky-300";
+      badgeClass = "bg-indigo-50 dark:bg-indigo-950/50 text-indigo-800 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800";
     }
     return { code, badge: { label: badgeLabel, className: badgeClass } };
   }
@@ -279,24 +279,24 @@ export default function ManagerTicketsPage() {
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-xl font-bold text-slate-900">
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="font-display text-xl font-bold text-zinc-950 dark:text-zinc-100">
               {t("tickets.title", "Điều phối Ticket sự cố & Đổi kho khẩn cấp")}
             </h1>
             {pendingReviewCount > 0 && (
-              <span className="rounded-full bg-amber-500 px-2.5 py-0.5 text-[11px] font-extrabold text-white animate-pulse">
+              <span className="rounded-sm border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/60 px-2 py-0.5 font-mono tabular-nums text-[11px] font-extrabold text-amber-800 dark:text-amber-300">
                 {pendingReviewCount} {t("tickets.need_review", "cần duyệt")}
               </span>
             )}
             {severeRelocationCount > 0 && (
-              <span className="rounded-full bg-rose-600 px-2.5 py-0.5 text-[11px] font-extrabold text-white">
+              <span className="rounded-sm border border-rose-300 dark:border-rose-700 bg-rose-600 px-2 py-0.5 font-mono tabular-nums text-[11px] font-extrabold text-white">
                 {severeRelocationCount} {t("tickets.urgent_relocation", "đổi kho khẩn cấp")}
               </span>
             )}
           </div>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
             {t("common.facility", tr("Cơ sở", "Facility"))}:{" "}
-            <strong className="text-slate-800">
+            <strong className="text-zinc-900 dark:text-zinc-200">
               {activeFacility?.name
                 ? `${activeFacility.name} (${activeFacility.code || `ID: ${facilityId}`})`
                 : facilityId
@@ -311,7 +311,7 @@ export default function ManagerTicketsPage() {
             type="button"
             onClick={loadTickets}
             disabled={loading}
-            className="whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 shadow-xs hover:bg-slate-50 transition cursor-pointer"
+            className="whitespace-nowrap rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] px-3.5 py-1.5 text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:bg-[#F4F5F8] dark:hover:bg-zinc-800 transition cursor-pointer"
           >
             {loading ? t("common.loading", tr("Đang tải...", "Loading...")) : t("common.refresh", tr("Làm mới", "Refresh"))}
           </button>
@@ -319,24 +319,24 @@ export default function ManagerTicketsPage() {
       </div>
 
       {toastMsg && (
-        <div role="status" className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-bold text-emerald-900 shadow-xs">
-          <span className="material-symbols-outlined text-emerald-600 text-[18px]">verified</span>
+        <div role="status" className="flex items-center gap-2 rounded-lg border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 p-3 text-xs font-bold text-emerald-900 dark:text-emerald-200">
+          <span className="material-symbols-outlined text-emerald-600 dark:text-emerald-400 text-[18px]">verified</span>
           <span>{toastMsg}</span>
         </div>
       )}
 
       {error && (
-        <div role="alert" className="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs font-bold text-rose-800">
-          <span className="material-symbols-outlined text-rose-600 text-[18px]">error</span>
+        <div role="alert" className="flex items-center gap-2 rounded-lg border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 p-3 text-xs font-bold text-rose-800 dark:text-rose-200">
+          <span className="material-symbols-outlined text-rose-600 dark:text-rose-400 text-[18px]">error</span>
           <span>{error}</span>
         </div>
       )}
 
       {/* Filter bar */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs space-y-3">
+      <div className="rounded-lg border border-[#D4D7DF] dark:border-zinc-800 bg-white dark:bg-[#121216] p-4 space-y-3">
         {/* Status Pills */}
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-bold uppercase tracking-wider text-slate-400 w-24">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 w-24">
             {t("common.status", "Trạng thái")}:
           </span>
           <div className="flex flex-wrap gap-1.5">
@@ -350,24 +350,24 @@ export default function ManagerTicketsPage() {
                   key={pill.key}
                   type="button"
                   onClick={() => setStatusFilter(pill.key)}
-                  className={`relative whitespace-nowrap rounded-full px-3.5 py-1 text-xs font-semibold transition cursor-pointer ${
+                  className={`relative whitespace-nowrap rounded-md border px-3 py-1 text-xs font-semibold transition cursor-pointer ${
                     isSelected
-                      ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950 shadow-xs ring-2 ring-blue-200"
+                      ? "border-[#18181B] bg-[#18181B] text-white dark:border-[#3B82F6] dark:bg-[#2563EB]"
                       : isPending && pendingReviewCount > 0
-                      ? "bg-amber-100 text-amber-900 hover:bg-amber-200 font-bold"
+                      ? "border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/50 text-amber-900 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-950/80 font-bold"
                       : isSevere && severeRelocationCount > 0
-                      ? "bg-rose-100 text-rose-900 hover:bg-rose-200 font-bold"
-                      : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                      ? "border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/50 text-rose-900 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-950/80 font-bold"
+                      : "border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-[#18181B] text-zinc-600 dark:text-zinc-300 hover:bg-white dark:hover:bg-zinc-800"
                   }`}
                 >
                   <span>{pill.label}</span>
                   {isPending && pendingReviewCount > 0 && (
-                    <span className="ml-1.5 rounded-full bg-amber-500 text-white px-1.5 py-0.2 text-[10px] font-bold">
+                    <span className="ml-1.5 rounded-sm bg-amber-500 text-white px-1.5 py-0.2 font-mono tabular-nums text-[10px] font-bold">
                       {pendingReviewCount}
                     </span>
                   )}
                   {isSevere && severeRelocationCount > 0 && (
-                    <span className="ml-1.5 rounded-full bg-rose-600 text-white px-1.5 py-0.2 text-[10px] font-bold">
+                    <span className="ml-1.5 rounded-sm bg-rose-600 text-white px-1.5 py-0.2 font-mono tabular-nums text-[10px] font-bold">
                       {severeRelocationCount}
                     </span>
                   )}
@@ -378,14 +378,14 @@ export default function ManagerTicketsPage() {
         </div>
 
         {/* Search */}
-        <div className="flex items-center gap-2 border-t border-slate-100 pt-3">
-          <span className="material-symbols-outlined text-slate-400 text-[18px]">search</span>
+        <div className="flex items-center gap-2 border-t border-[#E4E6EC] dark:border-zinc-800 pt-3">
+          <span className="material-symbols-outlined text-zinc-400 text-[18px]">search</span>
           <input
             type="search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={t("common.search", "Tìm theo mã ticket, tên khách, số điện thoại, kho, hợp đồng...")}
-            className="w-full text-xs text-slate-900 outline-none bg-transparent placeholder-slate-400"
+            className="w-full text-xs text-zinc-900 dark:text-zinc-100 outline-none bg-transparent placeholder-zinc-400"
           />
         </div>
       </div>
@@ -393,12 +393,12 @@ export default function ManagerTicketsPage() {
       {/* Tickets List */}
       <section aria-label={tr("Danh sách phiếu hỗ trợ của quản lý", "Manager tickets list")} className="space-y-4">
         {loading ? (
-          <p className="p-8 text-center text-xs text-slate-400">{t("common.loading", "Đang tải danh sách ticket...")}</p>
+          <p className="p-8 text-center text-xs text-zinc-400 dark:text-zinc-500">{t("common.loading", "Đang tải danh sách ticket...")}</p>
         ) : filteredTickets.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-slate-200 bg-white p-12 text-center text-slate-500 space-y-2">
-            <span className="material-symbols-outlined text-4xl text-slate-300">inbox</span>
-            <p className="font-semibold text-slate-700">{t("common.no_data", "Không có ticket nào cần xử lý.")}</p>
-            <p className="text-xs text-slate-400">
+          <div className="rounded-lg border border-dashed border-[#D4D7DF] dark:border-zinc-800 bg-white dark:bg-[#121216] p-12 text-center text-zinc-500 dark:text-zinc-400 space-y-2">
+            <span className="material-symbols-outlined text-4xl text-zinc-300 dark:text-zinc-700">inbox</span>
+            <p className="font-display font-semibold text-zinc-700 dark:text-zinc-300">{t("common.no_data", "Không có ticket nào cần xử lý.")}</p>
+            <p className="text-xs text-zinc-400 dark:text-zinc-500">
               {t("tickets.desc_empty", "Các sự cố do khách hàng báo lên hoặc yêu cầu đổi kho sẽ hiển thị tại đây.")}
             </p>
           </div>
@@ -413,61 +413,61 @@ export default function ManagerTicketsPage() {
               return (
                 <article
                   key={ticket.id}
-                  className={`rounded-2xl border p-5 shadow-xs transition hover:shadow-sm flex flex-col justify-between ${
+                  className={`rounded-lg border p-5 transition flex flex-col justify-between ${
                     isUrgent || stage.isSevere
-                      ? "border-rose-400 bg-rose-50/25 ring-1 ring-rose-200"
+                      ? "border-rose-300 dark:border-rose-800 bg-white dark:bg-[#121216]"
                       : stage.isPendingReview
-                      ? "border-amber-300 bg-amber-50/15"
+                      ? "border-amber-300 dark:border-amber-800 bg-white dark:bg-[#121216]"
                       : stage.isClosed
-                      ? "border-slate-200 bg-slate-50/30 opacity-90"
-                      : "border-slate-200 bg-white"
+                      ? "border-[#E4E6EC] dark:border-zinc-800 bg-[#F4F5F8]/60 dark:bg-[#121216]/70 opacity-90"
+                      : "border-[#D4D7DF] dark:border-zinc-800 bg-white dark:bg-[#121216]"
                   }`}
                 >
                   <div>
                     {/* Header: Chỉ hiển thị DUY NHẤT 1 Badge trạng thái chính */}
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E4E6EC] dark:border-zinc-800 pb-2.5">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-mono tabular-nums text-sm font-bold text-zinc-950 dark:text-zinc-100">
                           {ticket.ticketNo || `#${ticket.id}`}
                         </span>
 
                         {stage.isClosed && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-[10px] font-bold text-slate-700 border border-slate-300">
-                            <span className="material-symbols-outlined text-[12px] text-slate-500">lock</span>
+                          <span className="inline-flex items-center gap-1 rounded-sm bg-[#F4F5F8] dark:bg-zinc-800 px-2 py-0.5 text-[10px] font-bold text-zinc-700 dark:text-zinc-300 border border-[#D4D7DF] dark:border-zinc-700">
+                            <span className="material-symbols-outlined text-[12px] text-zinc-500">lock</span>
                             <span>{t("status.closed", "Đã đóng")}</span>
                           </span>
                         )}
 
                         {stage.isResolved && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[10px] font-bold text-emerald-800 border border-emerald-300">
-                            <span className="material-symbols-outlined text-[12px] text-emerald-600">check_circle</span>
+                          <span className="inline-flex items-center gap-1 rounded-sm bg-emerald-50 dark:bg-emerald-950/50 px-2 py-0.5 text-[10px] font-bold text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                            <span className="material-symbols-outlined text-[12px] text-emerald-600 dark:text-emerald-400">check_circle</span>
                             <span>{t("status.resolved", "Đã xử lý xong (Hoàn thành)")}</span>
                           </span>
                         )}
 
                         {stage.isSevere && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-rose-100 px-2.5 py-0.5 text-[10px] font-bold text-rose-800 border border-rose-300 animate-pulse">
-                            <span className="material-symbols-outlined text-[12px] text-rose-600">warning</span>
+                          <span className="inline-flex items-center gap-1 rounded-sm bg-rose-50 dark:bg-rose-950/50 px-2 py-0.5 text-[10px] font-bold text-rose-800 dark:text-rose-300 border border-rose-200 dark:border-rose-800">
+                            <span className="material-symbols-outlined text-[12px] text-rose-600 dark:text-rose-400">warning</span>
                             <span>{t("status.severe_need_relocation", "Hư hỏng nặng (Cần đổi kho)")}</span>
                           </span>
                         )}
 
                         {stage.isAssigned && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-blue-100 px-2.5 py-0.5 text-[10px] font-bold text-blue-800 border border-blue-300">
-                            <span className="material-symbols-outlined text-[12px] text-blue-600">pending</span>
+                          <span className="inline-flex items-center gap-1 rounded-sm bg-indigo-50 dark:bg-indigo-950/50 px-2 py-0.5 text-[10px] font-bold text-indigo-800 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
+                            <span className="material-symbols-outlined text-[12px] text-indigo-600 dark:text-indigo-400">pending</span>
                             <span>{t("status.in_progress", "Đang xử lý")}</span>
                           </span>
                         )}
 
                         {stage.isPendingReview && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-bold text-amber-900 border border-amber-300 animate-pulse">
-                            <span className="material-symbols-outlined text-[12px] text-amber-700">schedule</span>
+                          <span className="inline-flex items-center gap-1 rounded-sm bg-amber-50 dark:bg-amber-950/50 px-2 py-0.5 text-[10px] font-bold text-amber-900 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+                            <span className="material-symbols-outlined text-[12px] text-amber-700 dark:text-amber-400">schedule</span>
                             <span>{t("status.pending_manager_review", "Chờ Manager duyệt")}</span>
                           </span>
                         )}
                       </div>
 
-                      <span className="text-[11px] font-semibold text-slate-500 capitalize">
+                      <span className="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400 capitalize">
                         {ticket.category || t("tickets.category_default", "Sự cố thiết bị")}
                       </span>
                     </div>
@@ -476,74 +476,74 @@ export default function ManagerTicketsPage() {
                     <div className="mt-3">
                       <div className="flex flex-wrap items-center gap-2">
                         {(ticket.priority === "urgent" || String(ticket.subject || "").startsWith("[URGENT CHECK-IN]")) && (
-                          <span className="inline-flex items-center whitespace-nowrap rounded-full bg-rose-600 px-2 py-0.5 text-[10px] font-extrabold text-white">
+                          <span className="inline-flex items-center whitespace-nowrap rounded-sm bg-rose-600 px-2 py-0.5 text-[10px] font-extrabold text-white">
                             {tr("KHẨN • CHECK-IN", "URGENT • CHECK-IN")}
                           </span>
                         )}
-                        <h2 className="text-sm font-bold text-slate-900">
+                        <h2 className="font-display text-sm font-bold text-zinc-950 dark:text-zinc-100">
                           {ticket.subject || t("tickets.subject_default", tr("Sự cố phản ánh từ khách hàng", "Customer Incident Report"))}
                         </h2>
                       </div>
-                      <p className="mt-1 text-xs text-slate-600 leading-relaxed whitespace-pre-wrap">
+                      <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed whitespace-pre-wrap">
                         {ticket.description || t("common.no_data", tr("Không có mô tả chi tiết.", "No detailed description."))}
                       </p>
                     </div>
 
                     {/* Meta info */}
-                    <dl className="mt-3 grid grid-cols-2 gap-2 text-xs border-t border-slate-100 pt-2.5">
+                    <dl className="mt-3 grid grid-cols-2 gap-2 text-xs border-t border-[#E4E6EC] dark:border-zinc-800 pt-2.5">
                       <div>
-                        <dt className="text-[11px] text-slate-400">{t("common.customer", tr("Khách hàng", "Customer"))}</dt>
-                        <dd className="font-semibold text-slate-800 truncate">{ticket.customerName || "—"}</dd>
+                        <dt className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">{t("common.customer", tr("Khách hàng", "Customer"))}</dt>
+                        <dd className="font-semibold text-zinc-900 dark:text-zinc-100 truncate">{ticket.customerName || "—"}</dd>
                       </div>
                       <div>
-                        <dt className="text-[11px] text-slate-400">{t("common.phone", tr("Số điện thoại", "Phone"))}</dt>
-                        <dd className="font-semibold text-slate-800 truncate">{ticket.customerPhone || "—"}</dd>
+                        <dt className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">{t("common.phone", tr("Số điện thoại", "Phone"))}</dt>
+                        <dd className="font-mono tabular-nums font-semibold text-zinc-900 dark:text-zinc-100 truncate">{ticket.customerPhone || "—"}</dd>
                       </div>
                       <div>
-                        <dt className="text-[11px] text-slate-400">{t("tickets.current_unit", tr("Ô kho hiện tại", "Current Unit"))}</dt>
-                        <dd className="font-bold text-slate-900 truncate flex items-center gap-1.5">
+                        <dt className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">{t("tickets.current_unit", tr("Ô kho hiện tại", "Current Unit"))}</dt>
+                        <dd className="font-mono tabular-nums font-bold text-zinc-950 dark:text-zinc-100 truncate flex items-center gap-1.5">
                           <span>{ticket.unitCode ? tr(`Kho ${formattedUnit.code}`, `Unit ${formattedUnit.code}`) : "—"}</span>
                           {formattedUnit.badge && (
-                            <span className={`whitespace-nowrap px-1.5 py-0.2 rounded text-[10px] font-semibold border ${formattedUnit.badge.className}`}>
+                            <span className={`font-sans whitespace-nowrap px-1.5 py-0.2 rounded-sm text-[10px] font-semibold border ${formattedUnit.badge.className}`}>
                               {formattedUnit.badge.label}
                             </span>
                           )}
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-[11px] text-slate-400">{t("common.agreement", tr("Hợp đồng", "Agreement"))}</dt>
-                        <dd className="font-mono text-slate-700 truncate">{ticket.agreementNo || `#${ticket.id}`}</dd>
+                        <dt className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">{t("common.agreement", tr("Hợp đồng", "Agreement"))}</dt>
+                        <dd className="font-mono tabular-nums text-zinc-700 dark:text-zinc-300 truncate">{ticket.agreementNo || `#${ticket.id}`}</dd>
                       </div>
                       <div>
-                        <dt className="text-[11px] text-slate-400">{t("tickets.assigned_staff", tr("Nhân viên phụ trách", "Assigned Staff"))}</dt>
-                        <dd className="font-semibold text-slate-800 truncate">
+                        <dt className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">{t("tickets.assigned_staff", tr("Nhân viên phụ trách", "Assigned Staff"))}</dt>
+                        <dd className="font-semibold text-zinc-900 dark:text-zinc-100 truncate">
                           {staffName ? (
-                            <span className="text-blue-700 font-bold">
+                            <span className="text-[#2563EB] dark:text-[#3B82F6] font-bold">
                               {staffName}
                               {stage.isResolved || stage.isClosed ? (
-                                <span className="ml-1 text-[11px] text-emerald-700 font-semibold">({tr("Đã xử lý", "Handled")})</span>
+                                <span className="ml-1 text-[11px] text-emerald-700 dark:text-emerald-400 font-semibold">({tr("Đã xử lý", "Handled")})</span>
                               ) : (
-                                <span className="ml-1 text-[11px] text-blue-600 font-normal">({tr("Đang phụ trách", "In charge")})</span>
+                                <span className="ml-1 text-[11px] text-indigo-600 dark:text-indigo-400 font-normal">({tr("Đang phụ trách", "In charge")})</span>
                               )}
                             </span>
                           ) : stage.isResolved || stage.isClosed ? (
-                            <span className="text-emerald-700 font-medium italic">{t("status.auto_completed", tr("Tự động hoàn tất", "Auto-completed"))}</span>
+                            <span className="text-emerald-700 dark:text-emerald-400 font-medium italic">{t("status.auto_completed", tr("Tự động hoàn tất", "Auto-completed"))}</span>
                           ) : (
-                            <span className="text-amber-700 font-bold italic">{t("tickets.not_assigned", tr("Chưa giao Staff", "Unassigned"))}</span>
+                            <span className="text-amber-700 dark:text-amber-400 font-bold italic">{t("tickets.not_assigned", tr("Chưa giao Staff", "Unassigned"))}</span>
                           )}
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-[11px] text-slate-400">{t("tickets.created_at", tr("Thời gian tạo", "Created At"))}</dt>
-                        <dd className="text-slate-600 truncate">{formatDate(ticket.createdAt)}</dd>
+                        <dt className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">{t("tickets.created_at", tr("Thời gian tạo", "Created At"))}</dt>
+                        <dd className="font-mono tabular-nums text-zinc-600 dark:text-zinc-400 truncate">{formatDate(ticket.createdAt)}</dd>
                       </div>
                     </dl>
 
                     {/* BÁO CÁO TỪ STAFF (NẾU ĐÃ CÓ BÁO CÁO) */}
                     {stage.isSevere && (
-                      <div className="mt-3 rounded-xl bg-rose-50 border-2 border-rose-400 p-3 text-xs text-rose-950 space-y-1.5 shadow-2xs">
-                        <div className="flex items-center gap-1.5 font-extrabold text-rose-800 text-sm">
-                          <span className="material-symbols-outlined text-[18px] text-rose-600">error</span>
+                      <div className="mt-3 rounded-lg bg-rose-50 dark:bg-rose-950/35 border border-rose-300 dark:border-rose-800 p-3 text-xs text-rose-950 dark:text-rose-100 space-y-1.5">
+                        <div className="flex items-center gap-1.5 font-display font-extrabold text-rose-800 dark:text-rose-300 text-sm">
+                          <span className="material-symbols-outlined text-[18px] text-rose-600 dark:text-rose-400">error</span>
                           <span>
                             {tr(
                               "BÁO CÁO TỪ STAFF: HƯ HỎNG NẶNG (Cần đổi kho)",
@@ -551,7 +551,7 @@ export default function ManagerTicketsPage() {
                             )}
                           </span>
                         </div>
-                        <p className="text-slate-800">
+                        <p className="text-zinc-800 dark:text-zinc-200">
                           {ticket.reportNote ||
                             ticket.notes ||
                             tr(
@@ -559,7 +559,7 @@ export default function ManagerTicketsPage() {
                               "Unit suffered severe damage that cannot be repaired on-site. Facility Manager must relocate the customer to an equivalent unit."
                             )}
                         </p>
-                        <div className="text-[11px] font-bold text-rose-700 pt-0.5">
+                        <div className="text-[11px] font-bold text-rose-700 dark:text-rose-300 pt-0.5">
                           {tr(
                             "→ Cần xử lý: Bấm nút “Đổi kho khẩn cấp (0đ)” bên dưới để cấp ô kho mới và sinh mã PIN/QR cho khách.",
                             "→ Action needed: Click “Emergency Reassign (0 VND)” below to assign a new unit and generate new PIN/QR credentials."
@@ -569,14 +569,14 @@ export default function ManagerTicketsPage() {
                     )}
 
                     {stage.isResolved && (
-                      <div className="mt-3 rounded-xl bg-emerald-50 border border-emerald-200 p-2.5 text-xs text-emerald-950 space-y-1">
-                        <div className="flex items-center gap-1.5 font-bold text-emerald-800">
-                          <span className="material-symbols-outlined text-[16px] text-emerald-600">done_all</span>
+                      <div className="mt-3 rounded-lg bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 p-2.5 text-xs text-emerald-950 dark:text-emerald-100 space-y-1">
+                        <div className="flex items-center gap-1.5 font-bold text-emerald-800 dark:text-emerald-300">
+                          <span className="material-symbols-outlined text-[16px] text-emerald-600 dark:text-emerald-400">done_all</span>
                           <span>
                             {tr("Báo cáo Staff: Đã sửa / dọn dẹp xong", "Staff Report: Repaired / Resolved")}
                           </span>
                         </div>
-                        <p className="text-slate-700">
+                        <p className="text-zinc-700 dark:text-zinc-300">
                           {ticket.reportNote || ticket.resolution || tr("Sự cố đã được khắc phục hoàn tất.", "Incident has been fully resolved.")}
                         </p>
                       </div>
@@ -585,7 +585,7 @@ export default function ManagerTicketsPage() {
                     {/* Ảnh nghiệm thu / hiện trường nếu có */}
                     {Array.isArray(ticket.evidenceUrls) && ticket.evidenceUrls.length > 0 && (
                       <div className="mt-2.5">
-                        <span className="text-[11px] font-bold text-slate-500 uppercase block mb-1">
+                        <span className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase block mb-1">
                           {tr(
                             `Ảnh hiện trường từ Staff (${ticket.evidenceUrls.length}):`,
                             `Staff Field Evidence (${ticket.evidenceUrls.length}):`
@@ -598,7 +598,7 @@ export default function ManagerTicketsPage() {
                               href={url}
                               target="_blank"
                               rel="noreferrer"
-                              className="h-12 w-12 rounded-lg border border-slate-200 overflow-hidden block hover:opacity-80 transition"
+                              className="h-12 w-12 rounded-md border border-[#D4D7DF] dark:border-zinc-700 overflow-hidden block hover:opacity-80 transition"
                             >
                               <img src={url} alt={tr(`Bằng chứng ${i + 1}`, `Evidence ${i + 1}`)} className="h-full w-full object-cover" />
                             </a>
@@ -609,16 +609,16 @@ export default function ManagerTicketsPage() {
                   </div>
 
                   {/* ACTION BAR: Ẩn hoàn toàn nút giao việc khi đã resolved hoặc closed */}
-                  <div className="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                  <div className="mt-4 pt-3 border-t border-[#E4E6EC] dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2">
                     {stage.isClosed ? (
-                      <div className="text-xs text-slate-500 font-semibold italic flex items-center gap-1.5">
-                        <span className="material-symbols-outlined text-[16px] text-slate-400">lock</span>
+                      <div className="text-xs text-zinc-500 dark:text-zinc-400 font-semibold italic flex items-center gap-1.5">
+                        <span className="material-symbols-outlined text-[16px] text-zinc-400">lock</span>
                         <span>{t("tickets.closed_no_action", "Ticket đã đóng")}</span>
                       </div>
                     ) : stage.isResolved ? (
                       <>
-                        <div className="text-xs text-emerald-800 font-bold flex items-center gap-1.5">
-                          <span className="material-symbols-outlined text-[18px] text-emerald-600">task_alt</span>
+                        <div className="text-xs text-emerald-700 dark:text-emerald-400 font-bold flex items-center gap-1.5">
+                          <span className="material-symbols-outlined text-[18px] text-emerald-600 dark:text-emerald-400">task_alt</span>
                           <span>{t("tickets.resolved_notice", "Sự cố đã hoàn tất xử lý")}</span>
                         </div>
 
@@ -626,10 +626,10 @@ export default function ManagerTicketsPage() {
                           type="button"
                           disabled={closingTicketId === ticket.id}
                           onClick={() => handleCloseTicket(ticket.id)}
-                          className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 px-3 py-1.5 text-xs font-bold transition shadow-2xs cursor-pointer disabled:opacity-50"
+                          className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] hover:bg-[#F4F5F8] dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-200 px-3 py-1.5 text-xs font-bold transition cursor-pointer disabled:opacity-50"
                           title={tr("Đóng Ticket lưu trữ hồ sơ", "Close and archive ticket")}
                         >
-                          <span className="material-symbols-outlined text-[16px] text-slate-500">check</span>
+                          <span className="material-symbols-outlined text-[16px] text-zinc-500">check</span>
                           <span>{closingTicketId === ticket.id ? tr("Đang đóng...", "Closing...") : tr("Đóng Ticket", "Close Ticket")}</span>
                         </button>
                       </>
@@ -639,10 +639,10 @@ export default function ManagerTicketsPage() {
                         <button
                           type="button"
                           onClick={() => setAssigningTicket(ticket)}
-                          className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition shadow-xs cursor-pointer ${
+                          className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
                             stage.isPendingReview
-                              ? "bg-zinc-900 text-white hover:bg-zinc-800 text-white"
-                              : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                              ? "bg-[#18181B] text-white hover:bg-[#2563EB] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6]"
+                              : "border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] text-zinc-700 dark:text-zinc-200 hover:bg-[#F4F5F8] dark:hover:bg-zinc-800"
                           }`}
                         >
                           <span className="material-symbols-outlined text-[16px]">assignment_ind</span>
@@ -658,7 +658,7 @@ export default function ManagerTicketsPage() {
                           <button
                             type="button"
                             onClick={() => setEmergencyTicket(ticket)}
-                            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-700 hover:to-red-700 px-4 py-2 text-xs font-extrabold text-white shadow-md hover:shadow-lg transition transform hover:-translate-y-0.5 cursor-pointer"
+                            className="inline-flex items-center gap-1.5 rounded-md bg-rose-600 hover:bg-rose-700 px-4 py-2 text-xs font-extrabold text-white transition cursor-pointer"
                           >
                             <span className="material-symbols-outlined text-[18px]">swap_horiz</span>
                             <span>{t("common.emergency_reassign", "Đổi kho khẩn cấp (0đ)")}</span>
@@ -669,12 +669,12 @@ export default function ManagerTicketsPage() {
                   </div>
 
                   {/* Mở rộng chi tiết trao đổi tin nhắn & phụ phí: Khóa form khi Ticket đã resolved/closed */}
-                  <details className="group mt-3 overflow-hidden rounded-xl border border-slate-200 bg-slate-50/50">
-                    <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-3 py-2 text-[11px] font-bold text-slate-700 hover:bg-slate-100 [&::-webkit-details-marker]:hidden">
+                  <details className="group mt-3 overflow-hidden rounded-lg border border-[#D4D7DF] dark:border-zinc-800 bg-[#F4F5F8] dark:bg-[#18181B]">
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-3 py-2 text-[11px] font-bold text-zinc-700 dark:text-zinc-200 hover:bg-[#ECEEF2] dark:hover:bg-zinc-800 [&::-webkit-details-marker]:hidden">
                       <span>{t("tickets.chat_fees", "Trao đổi tin nhắn nội bộ & Phụ phí")}</span>
-                      <span className="text-[10px] text-slate-500 transition-transform duration-200 group-open:rotate-180">▼</span>
+                      <span className="text-[10px] text-zinc-500 transition-transform duration-200 group-open:rotate-180">▼</span>
                     </summary>
-                    <div className="border-t border-slate-200 bg-white p-3 space-y-4">
+                    <div className="border-t border-[#E4E6EC] dark:border-zinc-800 bg-white dark:bg-[#121216] p-3 space-y-4">
                       {/* Lịch sử trao đổi & Gửi phản hồi / ghi chú */}
                       <StaffTicketReply
                         ticketId={ticket.id}

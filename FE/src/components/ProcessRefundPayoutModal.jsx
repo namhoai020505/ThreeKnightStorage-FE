@@ -285,55 +285,55 @@ export default function ProcessRefundPayoutModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-900/60 p-4 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="relative w-full max-w-2xl rounded-xl border border-slate-200 bg-white shadow-2xl transition-all">
-        {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/60 p-4 backdrop-blur-xs animate-in fade-in duration-200">
+      <div className="relative w-full max-w-2xl overflow-hidden rounded-lg border border-[#D4D7DF] dark:border-zinc-800 bg-white dark:bg-[#121216] shadow-2xl transition-all">
+        {/* Obsidian Header */}
+        <div className="flex items-center justify-between border-b border-zinc-800 bg-[#18181B] px-6 py-4 text-white">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 border border-emerald-200">
+            <div className="flex h-9 w-9 items-center justify-center rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
               <CheckCircle2 size={20} />
             </div>
             <div>
-              <h2 className="text-base font-bold text-slate-900">
+              <h2 className="font-display text-base font-bold text-white">
                 {t("refunds.confirm_payout_title", "Xác nhận đã chuyển khoản hoàn cọc")}
               </h2>
-              <p className="text-xs text-slate-500">
-                {tr("Khách hàng:", "Customer:")} <span className="font-semibold text-slate-700">{refund.customerName}</span> • {tr("Hợp đồng:", "Agreement:")} <span className="font-semibold text-slate-700">#{refund.agreementNo || refund.agreementId}</span>
+              <p className="text-xs text-zinc-400">
+                {tr("Khách hàng:", "Customer:")} <span className="font-semibold text-zinc-200">{refund.customerName}</span> • {tr("Hợp đồng:", "Agreement:")} <span className="font-mono tabular-nums font-semibold text-zinc-200">#{refund.agreementNo || refund.agreementId}</span>
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition"
+            className="rounded-md p-1.5 text-zinc-400 hover:bg-zinc-800 hover:text-white transition cursor-pointer"
           >
             <X size={18} />
           </button>
         </div>
 
         <form onSubmit={handleSubmit}>
-          <div className="max-h-[75vh] overflow-y-auto px-6 py-5 space-y-5">
+          <div className="max-h-[75vh] overflow-y-auto px-6 py-5 space-y-5 bg-white dark:bg-[#121216]">
             {error && (
-              <div className="flex items-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-semibold text-rose-700">
+              <div className="flex items-center gap-2 rounded-md border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 px-3.5 py-2.5 text-xs font-semibold text-rose-700 dark:text-rose-300">
                 <AlertCircle size={16} className="shrink-0" />
                 <span>{error}</span>
               </div>
             )}
 
             {/* Bank Info & VietQR Section */}
-            <div className="rounded-xl border border-emerald-100 bg-gradient-to-br from-emerald-50/60 to-white p-4">
-              <div className="flex flex-wrap items-center justify-between gap-2 mb-3 border-b border-emerald-100/80 pb-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-emerald-800 flex items-center gap-1.5">
+            <div className="rounded-lg border border-emerald-200 dark:border-emerald-800/70 bg-emerald-50/40 dark:bg-emerald-950/20 p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-3 border-b border-emerald-200/70 dark:border-emerald-800/60 pb-2">
+                <span className="font-display text-xs font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300 flex items-center gap-1.5">
                   <Building2 size={14} /> {t("refunds.bank_details_title", tr("Thông tin tài khoản ngân hàng", "Bank Account Details"))}
                 </span>
-                <span className="text-xs font-bold text-emerald-700">
+                <span className="font-mono tabular-nums text-xs font-bold text-emerald-700 dark:text-emerald-300">
                   {tr("Số tiền hoàn:", "Refund Amount:")} {formatVnd(refundAmount)}
                 </span>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
                 {/* VietQR Preview */}
-                <div className="md:col-span-5 flex flex-col items-center justify-center p-2 rounded-lg bg-white border border-slate-200/80 shadow-sm text-center">
+                <div className="md:col-span-5 flex flex-col items-center justify-center p-2.5 rounded-lg bg-white border border-[#D4D7DF] dark:border-zinc-700 text-center">
                   <div className="relative">
                     <img
                       src={vietQrUrl}
@@ -343,40 +343,40 @@ export default function ProcessRefundPayoutModal({
                         e.currentTarget.style.display = "none";
                       }}
                     />
-                    <div className="hidden mt-2 text-[10px] text-slate-400 items-center justify-center gap-1">
+                    <div className="hidden mt-2 text-[10px] text-zinc-400 items-center justify-center gap-1">
                       <QrCode size={12} /> {t("refunds.scan_qr_payout", tr("Quét mã để chuyển nhanh", "Scan QR for quick transfer"))}
                     </div>
                   </div>
-                  <span className="mt-1.5 text-[11px] font-medium text-slate-500 flex items-center gap-1">
+                  <span className="mt-1.5 text-[11px] font-medium text-zinc-600 flex items-center gap-1">
                     <QrCode size={13} className="text-emerald-600" /> {t("refunds.scan_qr_payout", tr("Quét mã VietQR chuyển khoản", "Scan VietQR to transfer"))}
                   </span>
                 </div>
 
                 {/* Account Details Box */}
                 <div className="md:col-span-7 space-y-2.5 text-xs">
-                  <div className="flex justify-between items-center py-1 border-b border-slate-100">
-                    <span className="text-slate-500 flex items-center gap-1.5">
-                      <Building2 size={13} className="text-slate-400" /> {tr("Ngân hàng:", "Bank:")}
+                  <div className="flex justify-between items-center py-1 border-b border-[#E4E6EC] dark:border-zinc-800">
+                    <span className="text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5">
+                      <Building2 size={13} className="text-zinc-400" /> {tr("Ngân hàng:", "Bank:")}
                     </span>
-                    <span className="font-bold text-slate-800">{bankName}</span>
+                    <span className="font-bold text-zinc-900 dark:text-zinc-100">{bankName}</span>
                   </div>
 
-                  <div className="flex justify-between items-center py-1 border-b border-slate-100">
-                    <span className="text-slate-500 flex items-center gap-1.5">
-                      <CreditCard size={13} className="text-slate-400" /> {tr("Số tài khoản:", "Account No:")}
+                  <div className="flex justify-between items-center py-1 border-b border-[#E4E6EC] dark:border-zinc-800">
+                    <span className="text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5">
+                      <CreditCard size={13} className="text-zinc-400" /> {tr("Số tài khoản:", "Account No:")}
                     </span>
                     <div className="flex items-center gap-1.5">
-                      <span className="font-mono font-bold text-slate-900 text-sm">
+                      <span className="font-mono tabular-nums font-bold text-zinc-950 dark:text-zinc-100 text-sm">
                         {accountNumber}
                       </span>
                       <button
                         type="button"
                         onClick={() => handleCopy(accountNumber, "account")}
-                        className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition"
+                        className="rounded-md p-1 text-zinc-400 hover:bg-[#F4F5F8] dark:hover:bg-zinc-800 hover:text-zinc-700 dark:hover:text-zinc-200 transition cursor-pointer"
                         title={tr("Sao chép số tài khoản", "Copy account number")}
                       >
                         {copiedField === "account" ? (
-                          <Check size={13} className="text-emerald-600" />
+                          <Check size={13} className="text-emerald-600 dark:text-emerald-400" />
                         ) : (
                           <Copy size={13} />
                         )}
@@ -384,36 +384,36 @@ export default function ProcessRefundPayoutModal({
                     </div>
                   </div>
 
-                  <div className="flex justify-between items-center py-1 border-b border-slate-100">
-                    <span className="text-slate-500 flex items-center gap-1.5">
-                      <User size={13} className="text-slate-400" /> {tr("Chủ tài khoản:", "Account Holder:")}
+                  <div className="flex justify-between items-center py-1 border-b border-[#E4E6EC] dark:border-zinc-800">
+                    <span className="text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5">
+                      <User size={13} className="text-zinc-400" /> {tr("Chủ tài khoản:", "Account Holder:")}
                     </span>
-                    <span className="font-bold text-slate-800">{accountHolder}</span>
+                    <span className="font-bold text-zinc-900 dark:text-zinc-100">{accountHolder}</span>
                   </div>
 
-                  <div className="flex justify-between items-center py-1 border-b border-slate-100">
-                    <span className="text-slate-500 flex items-center gap-1.5">
-                      <DollarSign size={13} className="text-slate-400" /> {tr("Số tiền cần hoàn:", "Amount Due:")}
+                  <div className="flex justify-between items-center py-1 border-b border-[#E4E6EC] dark:border-zinc-800">
+                    <span className="text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5">
+                      <DollarSign size={13} className="text-zinc-400" /> {tr("Số tiền cần hoàn:", "Amount Due:")}
                     </span>
-                    <span className="font-extrabold text-emerald-600 text-sm">
+                    <span className="font-mono tabular-nums font-extrabold text-emerald-700 dark:text-emerald-400 text-sm">
                       {formatVnd(refundAmount)}
                     </span>
                   </div>
 
                   <div className="flex justify-between items-center py-1">
-                    <span className="text-slate-500">{tr("Nội dung CK:", "Transfer Memo:")}</span>
+                    <span className="text-zinc-500 dark:text-zinc-400">{tr("Nội dung CK:", "Transfer Memo:")}</span>
                     <div className="flex items-center gap-1.5">
-                      <span className="font-mono text-[11px] text-slate-700 bg-slate-100 px-1.5 py-0.5 rounded font-medium">
+                      <span className="font-mono tabular-nums text-[11px] text-zinc-800 dark:text-zinc-200 bg-[#F4F5F8] dark:bg-[#18181B] border border-[#D4D7DF] dark:border-zinc-700 px-1.5 py-0.5 rounded-sm font-medium">
                         {memo}
                       </span>
                       <button
                         type="button"
                         onClick={() => handleCopy(memo, "memo")}
-                        className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition"
+                        className="rounded-md p-1 text-zinc-400 hover:bg-[#F4F5F8] dark:hover:bg-zinc-800 hover:text-zinc-700 dark:hover:text-zinc-200 transition cursor-pointer"
                         title={tr("Sao chép nội dung", "Copy transfer memo")}
                       >
                         {copiedField === "memo" ? (
-                          <Check size={13} className="text-emerald-600" />
+                          <Check size={13} className="text-emerald-600 dark:text-emerald-400" />
                         ) : (
                           <Copy size={13} />
                         )}
@@ -427,7 +427,7 @@ export default function ProcessRefundPayoutModal({
             {/* Payout Details Input Form */}
             <div className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300 mb-1">
                   {tr("Mã giao dịch / Mã tham chiếu ngân hàng (Trace No / FT...)", "Bank Transaction Reference (Trace No / FT...)")}
                 </label>
                 <input
@@ -435,12 +435,12 @@ export default function ProcessRefundPayoutModal({
                   value={transactionRef}
                   onChange={(e) => setTransactionRef(e.target.value)}
                   placeholder={tr("VD: FT26010212345678 hoặc MB123456", "e.g. FT26010212345678 or MB123456")}
-                  className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs text-slate-800 placeholder-slate-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="w-full rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] px-3 py-2 font-mono text-xs text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 focus:border-[#2563EB] dark:focus:border-[#3B82F6] focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300 mb-1">
                   {t("refunds.payout_notes", tr("Ghi chú chuyển khoản", "Transfer Notes"))}
                 </label>
                 <textarea
@@ -448,23 +448,23 @@ export default function ProcessRefundPayoutModal({
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder={tr("Ghi chú xác nhận đã chuyển khoản thành công...", "Notes confirming successful bank transfer...")}
-                  className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs text-slate-800 placeholder-slate-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="w-full rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] px-3 py-2 text-xs text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 focus:border-[#2563EB] dark:focus:border-[#3B82F6] focus:outline-none"
                 />
               </div>
 
               {/* Upload Proof (UNC / Bill) */}
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300 mb-1">
                   {tr("Ảnh chụp màn hình chuyển khoản thành công (UNC / Bill chuyển khoản)", "Transfer Confirmation Receipt (Screenshot / PDF)")}
                 </label>
 
                 {!selectedFile ? (
-                  <label className="flex flex-col items-center justify-center border-2 border-dashed border-slate-200 rounded-xl p-5 hover:border-blue-400 hover:bg-blue-50/20 cursor-pointer transition">
-                    <UploadCloud size={24} className="text-slate-400 mb-1.5" />
-                    <span className="text-xs font-medium text-slate-700">
+                  <label className="flex flex-col items-center justify-center border border-dashed border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8]/60 dark:bg-[#18181B] rounded-lg p-5 hover:border-[#2563EB] dark:hover:border-[#3B82F6] hover:bg-blue-50/20 dark:hover:bg-blue-950/20 cursor-pointer transition">
+                    <UploadCloud size={24} className="text-zinc-400 mb-1.5" />
+                    <span className="text-xs font-semibold text-zinc-700 dark:text-zinc-200">
                       {t("refunds.upload_proof", tr("Chọn ảnh UNC / Hóa đơn", "Select Transfer Receipt"))}
                     </span>
-                    <span className="text-[11px] text-slate-400 mt-0.5">
+                    <span className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">
                       {tr("Hỗ trợ định dạng PNG, JPG, JPEG, PDF (Tối đa 10MB)", "Supports PNG, JPG, JPEG, PDF (Max 10MB)")}
                     </span>
                     <input
@@ -475,21 +475,21 @@ export default function ProcessRefundPayoutModal({
                     />
                   </label>
                 ) : (
-                  <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+                  <div className="rounded-lg border border-[#D4D7DF] dark:border-zinc-800 bg-[#F4F5F8] dark:bg-[#18181B] p-3">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2 min-w-0">
-                        <FileText size={18} className="text-blue-600 shrink-0" />
-                        <span className="text-xs font-medium text-slate-800 truncate">
+                        <FileText size={18} className="text-[#2563EB] dark:text-[#3B82F6] shrink-0" />
+                        <span className="text-xs font-medium text-zinc-900 dark:text-zinc-100 truncate">
                           {selectedFile.name}
                         </span>
-                        <span className="text-[11px] text-slate-400 shrink-0">
+                        <span className="font-mono tabular-nums text-[11px] text-zinc-500 dark:text-zinc-400 shrink-0">
                           ({(selectedFile.size / 1024).toFixed(1)} KB)
                         </span>
                       </div>
                       <button
                         type="button"
                         onClick={handleRemoveFile}
-                        className="rounded p-1 text-slate-400 hover:bg-slate-200 hover:text-rose-600 transition"
+                        className="rounded-md p-1 text-zinc-400 hover:bg-zinc-200 dark:hover:bg-zinc-700 hover:text-rose-600 dark:hover:text-rose-400 transition cursor-pointer"
                         title={tr("Xóa file", "Remove file")}
                       >
                         <Trash2 size={15} />
@@ -497,7 +497,7 @@ export default function ProcessRefundPayoutModal({
                     </div>
 
                     {filePreview && (
-                      <div className="mt-2.5 overflow-hidden rounded-lg border border-slate-200 bg-white">
+                      <div className="mt-2.5 overflow-hidden rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#121216]">
                         <img
                           src={filePreview}
                           alt={tr("Chứng từ chuyển khoản UNC", "Transfer proof receipt")}
@@ -512,19 +512,19 @@ export default function ProcessRefundPayoutModal({
           </div>
 
           {/* Footer */}
-          <div className="flex flex-wrap items-center justify-end gap-3 border-t border-slate-100 bg-slate-50/60 px-6 py-3.5 rounded-b-xl">
+          <div className="flex flex-wrap items-center justify-end gap-3 border-t border-[#E4E6EC] dark:border-zinc-800 bg-[#F4F5F8] dark:bg-[#18181B] px-6 py-3.5">
             <button
               type="button"
               onClick={onClose}
               disabled={isSubmitting || isUploading}
-              className="whitespace-nowrap rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 transition disabled:opacity-50"
+              className="whitespace-nowrap rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#121216] px-4 py-2 text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:bg-[#F4F5F8] dark:hover:bg-zinc-800 transition disabled:opacity-50 cursor-pointer"
             >
               {t("common.cancel", tr("Hủy bỏ", "Cancel"))}
             </button>
             <button
               type="submit"
               disabled={isSubmitting || isUploading}
-              className="flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-emerald-600 px-5 py-2 text-xs font-semibold text-white hover:bg-emerald-700 transition disabled:opacity-50 shadow-sm"
+              className="flex items-center gap-1.5 whitespace-nowrap rounded-md bg-emerald-600 hover:bg-emerald-700 px-5 py-2 text-xs font-bold text-white transition disabled:opacity-50 cursor-pointer"
             >
               {isSubmitting ? (
                 <>

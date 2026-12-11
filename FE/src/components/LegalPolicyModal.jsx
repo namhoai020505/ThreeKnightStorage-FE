@@ -442,9 +442,9 @@ export default function LegalPolicyModal({
         if (e.target === e.currentTarget) onClose?.();
       }}
     >
-      <div className="flex max-h-[85dvh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl dark:border-zinc-800 dark:bg-zinc-900">
-        <div className="flex items-center justify-between border-b border-zinc-200 px-5 py-3.5 dark:border-zinc-800">
-          <span className="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+      <div className="flex max-h-[85dvh] w-full max-w-2xl flex-col overflow-hidden rounded-lg border border-[#D4D7DF] bg-white shadow-[0_24px_60px_rgba(9,9,11,0.28)] dark:border-zinc-800 dark:bg-[#121216]">
+        <div className="flex items-center justify-between border-b border-zinc-800 bg-[#18181B] px-5 py-3.5 text-white">
+          <span className="font-display text-xs font-bold uppercase tracking-wider text-zinc-200">
             Three Knight · {isVi ? "Pháp lý & Hướng dẫn" : "Legal & Guide"}
           </span>
           <button
@@ -452,7 +452,7 @@ export default function LegalPolicyModal({
             type="button"
             onClick={onClose}
             aria-label={isVi ? "Đóng" : "Close"}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 cursor-pointer"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-zinc-700 bg-[#09090B] text-zinc-300 transition-colors hover:border-zinc-500 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6] cursor-pointer"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -466,11 +466,11 @@ export default function LegalPolicyModal({
           />
         </div>
 
-        <div className="flex items-center justify-end border-t border-zinc-200 bg-zinc-50/80 px-5 py-3 dark:border-zinc-800 dark:bg-zinc-950/60">
+        <div className="flex items-center justify-end border-t border-[#D4D7DF] bg-[#F4F5F8] px-5 py-3 dark:border-zinc-800 dark:bg-[#18181B]">
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex h-9 items-center justify-center rounded-xl bg-zinc-900 px-4 text-xs font-bold text-white transition-colors hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white cursor-pointer"
+            className="inline-flex h-9 items-center justify-center bastion-chamfer-sm bg-[#18181B] px-5 text-xs font-bold text-white transition-colors hover:bg-[#2563EB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:bg-[#2563EB] dark:text-white dark:hover:bg-[#3B82F6] cursor-pointer"
           >
             {isVi ? "Đã hiểu & Đóng" : "Got it & Close"}
           </button>

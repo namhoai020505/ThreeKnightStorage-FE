@@ -3,6 +3,12 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+@theme {
+  --font-display: "Archivo", "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
@@ -31,20 +37,21 @@
   }
 
   .tk-typing-dot {
-    animation: tk-typing-dot 1.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+    animation: tk-typing-dot 1.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
   }
 
   .tk-drawer-enter {
-    animation: tk-drawer-enter 180ms cubic-bezier(0.16, 1, 0.3, 1);
+    animation: tk-drawer-enter 180ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 }
 
 :root {
   color-scheme: light;
-  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-display: "Archivo", "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  /* Architectural Vault Palette — Colorized Roles (DESIGN.md normative tokens) */
+  /* Bastion Monolith Palette — Extracted directly from Three Knight BrandLogo.jsx */
   --color-brand-primary: #18181b;
   --color-brand-primary-hover: #27272a;
   --color-accent-cobalt: #2563eb;
@@ -53,27 +60,24 @@
   --color-accent-cobalt-border: #bfdbfe;
 
   --color-dark-sidebar: #09090b;
+  --color-dark-surface: #121216;
+  --color-dark-elevated: #18181b;
   --color-dark-border: #27272a;
   --color-dark-text-muted: #a1a1aa;
 
-  /* Light Mode Canvas & Surfaces */
-  --color-neutral-bg: #fafafa;
-  --color-neutral-subtle: #f4f4f5;
+  /* Light Mode Architectural Concrete & Pure Sheet Surfaces */
+  --color-neutral-bg: #eceef2;
+  --color-neutral-subtle: #f4f5f8;
   --color-neutral-card: #ffffff;
-  --color-neutral-title: #18181b;
+  --color-neutral-title: #09090b;
   --color-neutral-body: #3f3f46;
-  --color-neutral-muted: #52525b;
-  --color-neutral-border: #e4e4e7;
+  --color-neutral-muted: #5b606d;
+  --color-neutral-border: #d4d7df;
+  --color-neutral-border-strong: #b9becb;
 
-  /* Architectural Grid & Hero Atmosphere */
-  --vault-grid-line: rgba(24, 24, 27, 0.055);
-  --vault-grid-dot: rgba(24, 24, 27, 0.14);
-  --vault-hero-wash: radial-gradient(
-    ellipse 72% 55% at 50% -10%,
-    rgba(37, 99, 235, 0.11) 0%,
-    rgba(37, 99, 235, 0.03) 45%,
-    transparent 75%
-  );
+  /* Blueprint Measuring Grid (restricted strictly to Size Guide visualizer) */
+  --vault-grid-line: rgba(24, 24, 27, 0.08);
+  --vault-grid-dot: rgba(24, 24, 27, 0.16);
 
   /* Semantic Status Colors (Status-Only Chroma Rule) */
   --color-status-available-bg: #ecfdf5;
@@ -81,7 +85,7 @@
   --color-status-available-border: #a7f3d0;
 
   --color-status-occupied-bg: #eef2ff;
-  --color-status-occupied-text: #4f46e5;
+  --color-status-occupied-text: #4338ca;
   --color-status-occupied-border: #c7d2fe;
 
   --color-status-reserved-bg: #fffbeb;
@@ -96,24 +100,20 @@
 .dark {
   color-scheme: dark;
   --color-neutral-bg: #09090b;
-  --color-neutral-subtle: #111114;
+  --color-neutral-subtle: #121216;
   --color-neutral-card: #18181b;
   --color-neutral-title: #f4f4f5;
   --color-neutral-body: #d4d4d8;
   --color-neutral-muted: #a1a1aa;
   --color-neutral-border: #27272a;
+  --color-neutral-border-strong: #3f3f46;
   --color-accent-cobalt: #3b82f6;
-  --color-accent-cobalt-soft: rgba(37, 99, 235, 0.16);
-  --color-accent-cobalt-border: rgba(59, 130, 246, 0.35);
+  --color-accent-cobalt-deep: #2563eb;
+  --color-accent-cobalt-soft: rgba(59, 130, 246, 0.14);
+  --color-accent-cobalt-border: rgba(59, 130, 246, 0.36);
 
-  --vault-grid-line: rgba(255, 255, 255, 0.045);
-  --vault-grid-dot: rgba(255, 255, 255, 0.14);
-  --vault-hero-wash: radial-gradient(
-    ellipse 72% 55% at 50% -10%,
-    rgba(37, 99, 235, 0.22) 0%,
-    rgba(37, 99, 235, 0.06) 45%,
-    transparent 75%
-  );
+  --vault-grid-line: rgba(244, 244, 245, 0.07);
+  --vault-grid-dot: rgba(244, 244, 245, 0.16);
 }
 
 * {
@@ -170,22 +170,68 @@ body {
   background-color: rgba(113, 113, 122, 0.55);
 }
 
-/* Subtle Architectural Vault Grid Surface (Light #FAFAFA / Dark #09090B) */
-.vault-architectural-grid {
-  background-color: var(--color-neutral-bg);
+/* Bastion Monolith Typography & 45° Architectural Chamfer Utilities
+   Echoes the 45° beveled shield geometry of BrandLogo.jsx without visual clutter. */
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.025em;
+}
+
+.bastion-chamfer {
+  clip-path: polygon(
+    0 0,
+    calc(100% - 14px) 0,
+    100% 14px,
+    100% 100%,
+    14px 100%,
+    0 calc(100% - 14px)
+  );
+}
+
+.bastion-chamfer-tr {
+  clip-path: polygon(
+    0 0,
+    calc(100% - 14px) 0,
+    100% 14px,
+    100% 100%,
+    0 100%
+  );
+}
+
+.bastion-chamfer-sm {
+  clip-path: polygon(
+    0 0,
+    calc(100% - 8px) 0,
+    100% 8px,
+    100% 100%,
+    8px 100%,
+    0 calc(100% - 8px)
+  );
+}
+
+/* Blueprint measuring surface — used strictly inside the interactive Size Guide visualizer */
+.vault-architectural-grid,
+.bastion-blueprint {
+  background-color: var(--color-neutral-subtle);
   background-image:
     linear-gradient(to right, var(--vault-grid-line) 1px, transparent 1px),
     linear-gradient(to bottom, var(--vault-grid-line) 1px, transparent 1px);
-  background-size: 36px 36px;
+  background-size: 24px 24px;
 }
 
 .vault-architectural-dots {
   background-image: radial-gradient(var(--vault-grid-dot) 1px, transparent 1px);
-  background-size: 20px 20px;
+  background-size: 16px 16px;
 }
 
-.vault-hero-spotlight {
-  background-image: var(--vault-hero-wash);
+/* Browser craft: consistent focus underline & caret */
+a {
+  text-underline-offset: 4px;
+}
+
+input,
+textarea {
+  caret-color: var(--color-accent-cobalt);
 }
 
 .material-symbols-outlined {
@@ -610,105 +656,45 @@ html.lenis body {
 }
 
 /* =========================================================================
-   AUTHENTICATION EXPERIENCE — THREE KNIGHT ARCHITECTURAL VAULT
-   Scoped strictly to AuthScene (.auth-*) to preserve Three Knight tokens
-   across both Light (#FAFAFA) and Night Shift (#09090B) modes.
+   AUTHENTICATION EXPERIENCE — BASTION MONOLITH SPLIT ARCHITECTURE
+   Scoped strictly to AuthScene (.auth-*) across Light (#ECEEF2/#FFFFFF)
+   and Night Shift (#09090B/#18181B).
    ========================================================================= */
 .auth-input:user-invalid {
-  border-color: #ef4444 !important;
+  border-color: #dc2626 !important;
 }
 
 .auth-input:focus-visible {
-  outline: 2px solid rgba(37, 99, 235, 0.4);
+  outline: 2px solid rgba(37, 99, 235, 0.36);
   outline-offset: 1px;
 }
 
-.auth-topbar,
-.auth-footer {
-  border-color: rgba(228, 228, 231, 0.88);
-  background: rgba(255, 255, 255, 0.84);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset;
-}
-
-.dark .auth-topbar,
-.dark .auth-footer {
-  border-color: rgba(39, 39, 42, 0.9);
-  background: rgba(9, 9, 11, 0.84);
-  box-shadow: none;
-}
-
 .auth-console {
-  overflow: hidden;
-  border-color: rgba(228, 228, 231, 0.95);
-  background: rgba(255, 255, 255, 0.94);
-  box-shadow:
-    0 24px 64px rgba(24, 24, 27, 0.09),
-    0 2px 8px rgba(24, 24, 27, 0.035),
-    0 1px 0 rgba(255, 255, 255, 0.96) inset;
-}
-
-.auth-console::before {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  content: "";
-  background: linear-gradient(90deg, #18181b 0%, #2563eb 55%, #10b981 100%);
+  border-color: var(--color-neutral-border);
+  background: var(--color-neutral-card);
 }
 
 .dark .auth-console {
-  border-color: rgba(39, 39, 42, 0.95);
-  background: rgba(24, 24, 27, 0.92);
-  box-shadow:
-    0 28px 72px rgba(0, 0, 0, 0.5),
-    0 1px 0 rgba(255, 255, 255, 0.05) inset;
-}
-
-.dark .auth-console::before {
-  background: linear-gradient(90deg, #2563eb 0%, #3b82f6 55%, #10b981 100%);
-}
-
-.auth-console-content {
-  padding-top: 1.65rem;
-}
-
-.auth-tabs {
-  height: 2.75rem;
-  padding: 0.25rem;
+  border-color: var(--color-dark-border);
+  background: var(--color-dark-elevated);
 }
 
 .auth-console .auth-input {
-  height: 2.875rem;
-  border-radius: 0.75rem;
+  height: 2.75rem;
+  border-radius: 0.5rem;
 }
 
 .auth-console .auth-input:focus {
   border-color: #2563eb;
-  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
 }
 
 .dark .auth-console .auth-input:focus {
   border-color: #3b82f6;
-  box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.18);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.22);
 }
 
 .auth-console button[type="submit"] {
-  height: 2.875rem;
-  border-radius: 0.75rem;
-}
-
-.auth-console button[type="submit"]:hover:not(:disabled) {
-  transform: translateY(-1px);
-}
-
-@media (max-width: 767px) {
-  .auth-main {
-    padding-top: 1.25rem;
-    padding-bottom: 1.25rem;
-  }
-
-  .auth-console-content {
-    padding-top: 1.35rem;
-  }
+  height: 2.75rem;
+  border-radius: 0.5rem;
 }

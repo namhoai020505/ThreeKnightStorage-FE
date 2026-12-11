@@ -26,13 +26,13 @@ import { DECISION_STATUS } from "../constants/managerConstants";
 import ProcessRefundPayoutModal from "../components/ProcessRefundPayoutModal";
 
 const STATUS_BADGE = {
-  [DECISION_STATUS.PENDING]: "bg-amber-50 text-amber-700 border border-amber-200",
-  [DECISION_STATUS.APPROVED]: "bg-emerald-50 text-emerald-700 border border-emerald-200",
-  [DECISION_STATUS.REJECTED]: "bg-rose-50 text-rose-700 border border-rose-200",
-  pending_manager_payout: "bg-blue-50 text-blue-700 border border-blue-200",
-  pending_counter_payout: "bg-amber-50 text-amber-700 border border-amber-200",
-  completed: "bg-emerald-50 text-emerald-700 border border-emerald-200",
-  processing: "bg-sky-50 text-sky-700 border border-sky-200",
+  [DECISION_STATUS.PENDING]: "bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800",
+  [DECISION_STATUS.APPROVED]: "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800",
+  [DECISION_STATUS.REJECTED]: "bg-rose-50 dark:bg-rose-950/50 text-rose-800 dark:text-rose-300 border border-rose-200 dark:border-rose-800",
+  pending_manager_payout: "bg-indigo-50 dark:bg-indigo-950/50 text-indigo-800 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800",
+  pending_counter_payout: "bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800",
+  completed: "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800",
+  processing: "bg-indigo-50 dark:bg-indigo-950/50 text-indigo-800 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800",
 };
 
 const CP1252_REVERSE_MAP = {
@@ -349,11 +349,11 @@ export default function ManagerRefundApprovals() {
       {/* Top Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold text-slate-900 flex items-center gap-2">
+          <h1 className="font-display text-xl font-bold text-zinc-950 dark:text-zinc-100 flex items-center gap-2">
             <span className="material-symbols-outlined text-zinc-900 dark:text-zinc-100 text-[24px]">assignment_return</span>
             {t("refunds.title", "Quản lý Trả kho & Hoàn cọc (Refund Approvals)")}
           </h1>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
             {t("refunds.desc", "Duyệt cấn trừ hư hại, kiểm tra thông tin ngân hàng của khách và xác nhận chuyển khoản hoàn cọc trực tiếp.")}
           </p>
         </div>
@@ -362,36 +362,36 @@ export default function ManagerRefundApprovals() {
           type="button"
           onClick={load}
           disabled={loading}
-          className="flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 shadow-xs hover:bg-slate-50 transition cursor-pointer"
+          className="flex items-center gap-1.5 whitespace-nowrap rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] px-3.5 py-1.5 text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:bg-[#F4F5F8] dark:hover:bg-zinc-800 transition cursor-pointer"
         >
-          <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
+          <RefreshCw size={14} className={loading ? "animate-spin text-[#2563EB] dark:text-[#3B82F6]" : ""} />
           {t("common.refresh", tr("Làm mới", "Refresh"))}
         </button>
       </div>
 
       {notice && (
-        <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-bold text-emerald-900 shadow-xs">
-          <CheckCircle2 size={16} className="text-emerald-600 shrink-0" />
+        <div className="flex items-center gap-2 rounded-lg border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 p-3 text-xs font-bold text-emerald-900 dark:text-emerald-200">
+          <CheckCircle2 size={16} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
           <span>{notice}</span>
         </div>
       )}
 
       {error && (
-        <div className="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs font-bold text-rose-800">
-          <span className="material-symbols-outlined text-rose-600 text-[18px]">error</span>
+        <div className="flex items-center gap-2 rounded-lg border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 p-3 text-xs font-bold text-rose-800 dark:text-rose-200">
+          <span className="material-symbols-outlined text-rose-600 dark:text-rose-400 text-[18px]">error</span>
           <span>{error}</span>
         </div>
       )}
 
       {/* Search Filter */}
       <div className="relative max-w-md">
-        <Search size={15} className="absolute left-3 top-2.5 text-slate-400" />
+        <Search size={15} className="absolute left-3 top-2.5 text-zinc-400" />
         <input
           type="search"
           placeholder={t("common.search", "Tìm theo tên khách hàng, số hợp đồng, mã hoàn cọc...")}
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          className="w-full rounded-xl border border-slate-200 bg-white pl-9 pr-3 py-2 text-xs text-slate-800 placeholder-slate-400 focus:border-blue-500 focus:outline-none shadow-xs"
+          className="w-full rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#121216] pl-9 pr-3 py-2 text-xs text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 focus:border-[#2563EB] dark:focus:border-[#3B82F6] focus:outline-none"
         />
       </div>
 
@@ -399,10 +399,10 @@ export default function ManagerRefundApprovals() {
       <div className="space-y-4">
         {loading ? (
           <div className="flex justify-center p-12">
-            <RefreshCw size={24} className="animate-spin text-blue-600" />
+            <RefreshCw size={24} className="animate-spin text-[#2563EB] dark:text-[#3B82F6]" />
           </div>
         ) : filteredRefunds.length === 0 ? (
-          <div className="rounded-xl border border-slate-200 bg-white p-12 text-center text-xs text-slate-400">
+          <div className="rounded-lg border border-dashed border-[#D4D7DF] dark:border-zinc-800 bg-white dark:bg-[#121216] p-12 text-center text-xs text-zinc-500 dark:text-zinc-400">
             {searchTerm ? t("common.no_data", "Không tìm thấy yêu cầu hoàn cọc phù hợp.") : t("common.no_data", "Không có yêu cầu hoàn cọc nào cho cơ sở này.")}
           </div>
         ) : (
@@ -476,22 +476,22 @@ export default function ManagerRefundApprovals() {
             return (
               <div
                 key={refund.refundId}
-                className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm hover:border-slate-300 transition"
+                className="rounded-lg border border-[#D4D7DF] dark:border-zinc-800 bg-white dark:bg-[#121216] p-5 transition"
               >
                 {/* Header Row: Customer & Agreement & Status */}
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-                  <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
-                    <User size={16} className="text-slate-400" />
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E4E6EC] dark:border-zinc-800 pb-3">
+                  <div className="flex items-center gap-2 text-sm font-bold text-zinc-950 dark:text-zinc-100">
+                    <User size={16} className="text-zinc-400" />
                     <span>{cleanCustomerName}</span>
                     {refund.agreementNo && (
-                      <span className="font-medium text-xs text-slate-600 bg-slate-100 px-2 py-0.5 rounded font-sans">
+                      <span className="font-mono tabular-nums font-semibold text-xs text-zinc-700 dark:text-zinc-300 bg-[#F4F5F8] dark:bg-[#18181B] border border-[#D4D7DF] dark:border-zinc-700 px-2 py-0.5 rounded-sm">
                         #{refund.agreementNo}
                       </span>
                     )}
                   </div>
                   <span
-                    className={`inline-flex items-center whitespace-nowrap px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
-                      STATUS_BADGE[refund.status] || "bg-slate-50 text-slate-600 border border-slate-200"
+                    className={`inline-flex items-center whitespace-nowrap px-2 py-0.5 rounded-sm text-[11px] font-semibold ${
+                      STATUS_BADGE[refund.status] || "bg-[#F4F5F8] dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 border border-[#D4D7DF] dark:border-zinc-700"
                     }`}
                   >
                     {getRefundStatusLabel(refund.status, isVi)}
@@ -499,15 +499,15 @@ export default function ManagerRefundApprovals() {
                 </div>
 
                 {/* Reason description / Customer Note */}
-                <div className="mt-3 flex items-start gap-2.5 rounded-lg border border-slate-200/80 bg-slate-50/80 px-3 py-2 text-xs text-slate-700">
-                  <span className="material-symbols-outlined text-[16px] text-slate-400 shrink-0 mt-0.5">
+                <div className="mt-3 flex items-start gap-2.5 rounded-md border border-[#E4E6EC] dark:border-zinc-800 bg-[#F4F5F8] dark:bg-[#18181B] px-3 py-2 text-xs text-zinc-700 dark:text-zinc-300">
+                  <span className="material-symbols-outlined text-[16px] text-zinc-400 shrink-0 mt-0.5">
                     chat
                   </span>
                   <div className="min-w-0">
-                    <span className="font-semibold text-slate-600 mr-1.5">
+                    <span className="font-semibold text-zinc-600 dark:text-zinc-400 mr-1.5">
                       {t("common.reason", "Lý do / Ghi chú")}:
                     </span>
-                    <span className="text-slate-800">
+                    <span className="text-zinc-900 dark:text-zinc-100">
                       {displayReason || t("refund.default_reason", "Khách yêu cầu hoàn cọc qua chuyển khoản ngân hàng.")}
                     </span>
                   </div>
@@ -515,69 +515,69 @@ export default function ManagerRefundApprovals() {
 
                 {/* Financial Summary Calculation Breakdown */}
                 <div className="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-center">
-                  <div className="rounded-lg border border-slate-100 bg-slate-50/70 p-2.5">
-                    <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                  <div className="rounded-md border border-[#E4E6EC] dark:border-zinc-800 bg-[#F4F5F8] dark:bg-[#18181B] p-2.5">
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                       {t("common.deposit", "Tiền cọc ban đầu (Deposit)")}
                     </div>
-                    <div className="mt-0.5 text-xs font-bold text-slate-800">
+                    <div className="mt-0.5 font-mono tabular-nums text-xs font-bold text-zinc-900 dark:text-zinc-100">
                       {formatCurrency(cleanOriginalDeposit)}
                     </div>
                   </div>
 
-                  <div className="rounded-lg border border-slate-100 bg-slate-50/70 p-2.5">
-                    <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                  <div className="rounded-md border border-[#E4E6EC] dark:border-zinc-800 bg-[#F4F5F8] dark:bg-[#18181B] p-2.5">
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                       {t("common.deductions", "Khấu trừ hư hại / Công nợ")}
                     </div>
-                    <div className="mt-0.5 text-xs font-bold text-rose-600">
+                    <div className="mt-0.5 font-mono tabular-nums text-xs font-bold text-rose-600 dark:text-rose-400">
                       -{formatCurrency(cleanEstimatedDeductions)}
                     </div>
                   </div>
 
-                  <div className="rounded-lg border border-emerald-100 bg-emerald-50/60 p-2.5">
-                    <div className="text-[10px] font-semibold uppercase tracking-wider text-emerald-800">
+                  <div className="rounded-md border border-emerald-200 dark:border-emerald-800 bg-emerald-50/60 dark:bg-emerald-950/30 p-2.5">
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
                       {t("common.net_refund", "Số tiền thực nhận (Net Refund)")}
                     </div>
-                    <div className="mt-0.5 text-sm font-extrabold text-emerald-700">
+                    <div className="mt-0.5 font-display font-mono tabular-nums text-sm font-extrabold text-emerald-700 dark:text-emerald-400">
                       {formatCurrency(cleanRecommendedRefund)}
                     </div>
                   </div>
                 </div>
 
                 {/* Customer Bank Information Block */}
-                <div className="mt-3.5 rounded-xl border border-emerald-200/90 bg-gradient-to-r from-emerald-50/80 via-emerald-50/30 to-white p-3.5">
-                  <div className="flex items-center justify-between border-b border-emerald-200/60 pb-2 mb-2.5">
-                    <span className="text-xs font-bold uppercase tracking-wider text-emerald-900 flex items-center gap-1.5">
-                      <Building2 size={15} className="text-emerald-700" />
+                <div className="mt-3.5 rounded-lg border border-emerald-200 dark:border-emerald-800/70 bg-emerald-50/40 dark:bg-emerald-950/20 p-3.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-200/70 dark:border-emerald-800/60 pb-2 mb-2.5">
+                    <span className="font-display text-xs font-bold uppercase tracking-wider text-emerald-900 dark:text-emerald-300 flex items-center gap-1.5">
+                      <Building2 size={15} className="text-emerald-700 dark:text-emerald-400" />
                       {t("common.bank_info", "Thông tin tài khoản nhận hoàn cọc của khách hàng")}
                     </span>
-                    <span className="text-[11px] font-bold text-emerald-800 bg-emerald-100/70 px-2 py-0.5 rounded">
+                    <span className="font-mono tabular-nums text-[11px] font-bold text-emerald-800 dark:text-emerald-300 bg-emerald-100/70 dark:bg-emerald-900/50 border border-emerald-200 dark:border-emerald-800 px-2 py-0.5 rounded-sm">
                       {t("common.refund", "Cần hoàn")}: {formatCurrency(refundAmount)}
                     </span>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
                     <div>
-                      <span className="text-[11px] text-slate-500 block mb-0.5">{t("common.bank_name", "Ngân hàng")}:</span>
-                      <span className="font-bold text-slate-800 flex items-center gap-1">
-                        <Building2 size={13} className="text-emerald-600" />
+                      <span className="text-[11px] text-zinc-500 dark:text-zinc-400 block mb-0.5">{t("common.bank_name", "Ngân hàng")}:</span>
+                      <span className="font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-1">
+                        <Building2 size={13} className="text-emerald-600 dark:text-emerald-400" />
                         {bankName}
                       </span>
                     </div>
 
                     <div>
-                      <span className="text-[11px] text-slate-500 block mb-0.5">{t("common.account_number", "Số tài khoản")}:</span>
+                      <span className="text-[11px] text-zinc-500 dark:text-zinc-400 block mb-0.5">{t("common.account_number", "Số tài khoản")}:</span>
                       <div className="flex items-center gap-1.5">
-                        <span className="font-mono font-extrabold text-slate-900 text-sm">
+                        <span className="font-mono tabular-nums font-extrabold text-zinc-950 dark:text-zinc-100 text-sm">
                           {accountNumber}
                         </span>
                         <button
                           type="button"
                           onClick={() => handleCopyAccount(accountNumber, refund.refundId)}
-                          className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition cursor-pointer"
+                          className="rounded-md p-1 text-zinc-400 hover:bg-[#F4F5F8] dark:hover:bg-zinc-800 hover:text-zinc-700 dark:hover:text-zinc-200 transition cursor-pointer"
                           title={tr("Sao chép số tài khoản", "Copy account number")}
                         >
                           {copiedId === refund.refundId ? (
-                            <Check size={13} className="text-emerald-600" />
+                            <Check size={13} className="text-emerald-600 dark:text-emerald-400" />
                           ) : (
                             <Copy size={13} />
                           )}
@@ -586,17 +586,17 @@ export default function ManagerRefundApprovals() {
                     </div>
 
                     <div>
-                      <span className="text-[11px] text-slate-500 block mb-0.5">{t("common.account_holder", "Chủ tài khoản")}:</span>
-                      <span className="font-bold text-slate-800 flex items-center gap-1">
-                        <User size={13} className="text-slate-400" />
+                      <span className="text-[11px] text-zinc-500 dark:text-zinc-400 block mb-0.5">{t("common.account_holder", "Chủ tài khoản")}:</span>
+                      <span className="font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-1">
+                        <User size={13} className="text-zinc-400" />
                         {accountHolder}
                       </span>
                     </div>
 
                     <div>
-                      <span className="text-[11px] text-slate-500 block mb-0.5">{t("common.amount", "Số tiền cần hoàn")}:</span>
-                      <span className="font-extrabold text-emerald-700 text-sm flex items-center gap-0.5">
-                        <DollarSign size={13} className="text-emerald-600" />
+                      <span className="text-[11px] text-zinc-500 dark:text-zinc-400 block mb-0.5">{t("common.amount", "Số tiền cần hoàn")}:</span>
+                      <span className="font-mono tabular-nums font-extrabold text-emerald-700 dark:text-emerald-400 text-sm flex items-center gap-0.5">
+                        <DollarSign size={13} className="text-emerald-600 dark:text-emerald-400" />
                         {formatCurrency(refundAmount)}
                       </span>
                     </div>
@@ -604,19 +604,19 @@ export default function ManagerRefundApprovals() {
                 </div>
 
                 {/* Timestamp */}
-                <div className="mt-2.5 text-[11px] text-slate-400">
+                <div className="mt-2.5 font-mono tabular-nums text-[11px] text-zinc-500 dark:text-zinc-400">
                   {t("tickets.created_at", "Thời gian gửi yêu cầu")}: {formatDate(refund.createdAt)}
                 </div>
 
                 {/* Action Section for Pending Refund */}
                 {isPending ? (
-                  <div className="mt-4 rounded-xl border border-slate-200/90 bg-slate-50/60 p-3.5 space-y-3">
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/70 pb-2">
-                      <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-                        <CheckCircle2 size={15} className="text-emerald-600" />
+                  <div className="mt-4 rounded-lg border border-[#E4E6EC] dark:border-zinc-800 bg-[#F4F5F8] dark:bg-[#18181B] p-3.5 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E4E6EC] dark:border-zinc-800 pb-2">
+                      <span className="font-display text-xs font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-1.5">
+                        <CheckCircle2 size={15} className="text-emerald-600 dark:text-emerald-400" />
                         {t("refunds.payout_action_title", "Xác nhận chuyển khoản & Nộp chứng từ hoàn cọc")}
                       </span>
-                      <span className="text-[11px] text-slate-500">
+                      <span className="text-[11px] text-zinc-500 dark:text-zinc-400">
                         {t("refunds.payout_action_subtitle", "Tải ảnh biên lai UNC hoặc mở mã VietQR để quét thanh toán")}
                       </span>
                     </div>
@@ -625,29 +625,29 @@ export default function ManagerRefundApprovals() {
                     <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
                       {/* Upload button & Attached file preview */}
                       <div className="md:col-span-5 space-y-1">
-                        <span className="block text-[11px] font-semibold text-slate-700">
+                        <span className="block text-[11px] font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300">
                           {t("common.proof_receipt_label", "Ảnh biên lai / Chứng từ UNC đã chuyển khoản *")}
                         </span>
 
                         {attachedFiles[refund.refundId] ? (
-                          <div className="flex items-center justify-between rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-xs">
+                          <div className="flex items-center justify-between rounded-md border border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 px-3 py-1.5 text-xs">
                             <div className="flex items-center gap-2 min-w-0">
                               {attachedFiles[refund.refundId].previewUrl ? (
                                   <img
                                     src={attachedFiles[refund.refundId].previewUrl}
                                     alt={tr("Xem trước biên lai", "Receipt preview")}
-                                    className="h-8 w-8 object-cover rounded border border-emerald-300 cursor-pointer hover:opacity-80 shrink-0"
+                                    className="h-8 w-8 object-cover rounded-sm border border-emerald-300 dark:border-emerald-700 cursor-pointer hover:opacity-80 shrink-0"
                                     onClick={() => setPreviewImageModal(attachedFiles[refund.refundId].previewUrl)}
                                     title={tr("Bấm để xem ảnh lớn", "Click to enlarge")}
                                   />
                               ) : (
-                                <FileText size={18} className="text-emerald-600 shrink-0" />
+                                <FileText size={18} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
                               )}
                               <div className="min-w-0">
-                                <span className="font-semibold text-emerald-950 block truncate max-w-[150px]">
+                                <span className="font-semibold text-emerald-950 dark:text-emerald-100 block truncate max-w-[150px]">
                                   {attachedFiles[refund.refundId].file.name}
                                 </span>
-                                <span className="text-[10px] text-emerald-700">
+                                <span className="font-mono tabular-nums text-[10px] text-emerald-700 dark:text-emerald-400">
                                   {(attachedFiles[refund.refundId].file.size / 1024).toFixed(1)} KB • {t("common.ready_to_submit", "Đã chọn")}
                                 </span>
                               </div>
@@ -657,7 +657,7 @@ export default function ManagerRefundApprovals() {
                                   <button
                                     type="button"
                                     onClick={() => setPreviewImageModal(attachedFiles[refund.refundId].previewUrl)}
-                                    className="rounded p-1 text-emerald-700 hover:bg-emerald-200/60 transition cursor-pointer"
+                                    className="rounded-md p-1 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-200/60 dark:hover:bg-emerald-900/60 transition cursor-pointer"
                                     title={tr("Xem trước ảnh", "Preview image")}
                                   >
                                     <Eye size={14} />
@@ -666,7 +666,7 @@ export default function ManagerRefundApprovals() {
                                 <button
                                   type="button"
                                   onClick={() => handleCardFileRemove(refund.refundId)}
-                                  className="rounded p-1 text-slate-400 hover:bg-rose-100 hover:text-rose-600 transition cursor-pointer"
+                                  className="rounded-md p-1 text-zinc-400 hover:bg-rose-100 dark:hover:bg-rose-950/60 hover:text-rose-600 dark:hover:text-rose-400 transition cursor-pointer"
                                   title={tr("Xóa file", "Remove file")}
                                 >
                                 <Trash2 size={14} />
@@ -674,8 +674,8 @@ export default function ManagerRefundApprovals() {
                             </div>
                           </div>
                         ) : (
-                          <label className="flex items-center justify-center gap-2 rounded-lg border-2 border-dashed border-blue-300 bg-blue-50/70 hover:bg-blue-100/60 hover:border-blue-500 px-3 py-2 text-xs font-semibold text-blue-700 cursor-pointer transition shadow-xs">
-                            <UploadCloud size={16} className="text-blue-600 shrink-0" />
+                          <label className="flex items-center justify-center gap-2 rounded-md border border-dashed border-[#2563EB] dark:border-[#3B82F6] bg-white dark:bg-[#121216] hover:bg-blue-50/40 dark:hover:bg-blue-950/30 px-3 py-2 text-xs font-semibold text-[#2563EB] dark:text-[#3B82F6] cursor-pointer transition">
+                            <UploadCloud size={16} className="shrink-0" />
                             <span>{t("common.upload_receipt_btn", "Tải ảnh chuyển khoản (UNC / Bill)")}</span>
                             <input
                               type="file"
@@ -689,35 +689,35 @@ export default function ManagerRefundApprovals() {
 
                       {/* Tx Ref */}
                       <div className="md:col-span-3">
-                        <label className="flex flex-col gap-1 text-[11px] font-semibold text-slate-700">
+                        <label className="flex flex-col gap-1 text-[11px] font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300">
                           <span>{t("common.tx_ref_label", "Mã GD ngân hàng (Tx Ref)")}</span>
                           <input
                             placeholder={tr("VD: FT2411030912...", "e.g. FT2411030912...")}
                             value={draft.txRef || ""}
                             onChange={(e) => updateDraft(refund.refundId, "txRef", e.target.value)}
-                            className="w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-800 placeholder-slate-400 focus:border-blue-500 focus:outline-none"
+                            className="w-full rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#121216] px-3 py-1.5 font-mono text-xs font-normal text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 focus:border-[#2563EB] dark:focus:border-[#3B82F6] focus:outline-none"
                           />
                         </label>
                       </div>
 
                       {/* Notes */}
                       <div className="md:col-span-4">
-                        <label className="flex flex-col gap-1 text-[11px] font-semibold text-slate-700">
+                        <label className="flex flex-col gap-1 text-[11px] font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300">
                           <span>{t("common.notes", tr("Ghi chú phê duyệt", "Approval Notes"))}</span>
                           <input
                             placeholder={tr("Ghi chú xác nhận đã chuyển khoản...", "Transfer confirmation notes...")}
                             value={draft.reason || ""}
                             onChange={(e) => updateDraft(refund.refundId, "reason", e.target.value)}
-                            className="w-full rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-800 placeholder-slate-400 focus:border-blue-500 focus:outline-none"
+                            className="w-full rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#121216] px-3 py-1.5 text-xs font-normal text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 focus:border-[#2563EB] dark:focus:border-[#3B82F6] focus:outline-none"
                           />
                         </label>
                       </div>
                     </div>
 
                     {/* Buttons Action Bar */}
-                    <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200/60">
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#E4E6EC] dark:border-zinc-800">
                       <div className="flex items-center gap-2">
-                        <label className="flex items-center gap-1.5 text-[11px] font-medium text-slate-600">
+                        <label className="flex items-center gap-1.5 text-[11px] font-semibold text-zinc-600 dark:text-zinc-400">
                           <span>{t("common.adjust_amount_short", tr("Số tiền điều chỉnh (nếu có)", "Adjusted amount (optional)"))}:</span>
                           <input
                             type="number"
@@ -725,7 +725,7 @@ export default function ManagerRefundApprovals() {
                             placeholder={tr("Mặc định đề xuất", "Recommended default")}
                             value={draft.overrideAmount || ""}
                             onChange={(e) => updateDraft(refund.refundId, "overrideAmount", e.target.value)}
-                            className="w-32 rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs text-slate-800 focus:border-blue-500 focus:outline-none"
+                            className="w-32 rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#121216] px-2 py-1 font-mono tabular-nums text-xs text-zinc-900 dark:text-zinc-100 focus:border-[#2563EB] dark:focus:border-[#3B82F6] focus:outline-none"
                           />
                         </label>
                       </div>
@@ -735,9 +735,9 @@ export default function ManagerRefundApprovals() {
                         <button
                           type="button"
                           onClick={() => handleOpenPayoutModal(refund)}
-                          className="flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition shadow-xs cursor-pointer"
+                          className="flex items-center gap-1.5 whitespace-nowrap rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#121216] px-3 py-2 text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:bg-[#ECEEF2] dark:hover:bg-zinc-800 transition cursor-pointer"
                         >
-                          <QrCode size={14} className="text-emerald-600" />
+                          <QrCode size={14} className="text-emerald-600 dark:text-emerald-400" />
                           <span>{t("common.view_vietqr", tr("Mã VietQR", "VietQR Code"))}</span>
                         </button>
 
@@ -746,7 +746,7 @@ export default function ManagerRefundApprovals() {
                           type="button"
                           disabled={submittingPayoutId === refund.refundId}
                           onClick={() => handleConfirmPayout(refund)}
-                          className="flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700 transition shadow-sm cursor-pointer disabled:opacity-50"
+                          className="flex items-center gap-1.5 whitespace-nowrap rounded-md bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-700 transition cursor-pointer disabled:opacity-50"
                         >
                           {submittingPayoutId === refund.refundId ? (
                             <>
@@ -766,7 +766,7 @@ export default function ManagerRefundApprovals() {
                           type="button"
                           disabled={decidingId === refund.refundId || submittingPayoutId === refund.refundId}
                           onClick={() => handleReject(refund.refundId)}
-                          className="whitespace-nowrap rounded-lg border border-rose-200 bg-white px-3 py-2 text-xs font-medium text-rose-700 hover:bg-rose-50 transition disabled:opacity-50 cursor-pointer"
+                          className="whitespace-nowrap rounded-md border border-rose-200 dark:border-rose-800 bg-white dark:bg-[#121216] px-3 py-2 text-xs font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition disabled:opacity-50 cursor-pointer"
                         >
                           {tr("Từ chối", "Reject")}
                         </button>
@@ -774,14 +774,14 @@ export default function ManagerRefundApprovals() {
                     </div>
                   </div>
                 ) : isCompleted ? (
-                  <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3.5 text-xs">
+                  <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-[#E4E6EC] dark:border-zinc-800 pt-3.5 text-xs">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="flex items-center gap-1.5 font-semibold text-emerald-700">
-                        <CheckCircle2 size={16} className="text-emerald-600" />
+                      <span className="flex items-center gap-1.5 font-semibold text-emerald-700 dark:text-emerald-400">
+                        <CheckCircle2 size={16} className="text-emerald-600 dark:text-emerald-400" />
                         {t("common.refund_success", tr("Đã hoàn tất thanh toán chuyển khoản ngân hàng", "Bank transfer payout completed"))}
                       </span>
                       {refund.transactionReference && (
-                        <span className="font-mono bg-emerald-50 border border-emerald-200 text-emerald-800 px-2 py-0.5 rounded text-[11px]">
+                        <span className="font-mono tabular-nums bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 px-2 py-0.5 rounded-sm text-[11px]">
                           {tr("Mã GD:", "Tx Ref:")} {refund.transactionReference}
                         </span>
                       )}
@@ -791,7 +791,7 @@ export default function ManagerRefundApprovals() {
                         <button
                           type="button"
                           onClick={() => setPreviewImageModal(refund.proofImageUrl)}
-                          className="whitespace-nowrap text-xs font-semibold text-blue-600 hover:text-blue-800 flex items-center gap-1 bg-blue-50 px-2.5 py-1 rounded-lg border border-blue-200 cursor-pointer"
+                          className="whitespace-nowrap text-xs font-semibold text-[#2563EB] dark:text-[#3B82F6] hover:underline flex items-center gap-1 bg-indigo-50 dark:bg-indigo-950/40 px-2.5 py-1 rounded-md border border-indigo-200 dark:border-indigo-800 cursor-pointer"
                         >
                           <Eye size={13} />
                           {t("common.view_proof", tr("Xem ảnh UNC / Biên lai", "View Transfer Receipt"))}
@@ -800,7 +800,7 @@ export default function ManagerRefundApprovals() {
                           href={refund.proofImageUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-xs text-slate-500 hover:text-slate-800 flex items-center gap-0.5"
+                          className="text-xs text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 flex items-center gap-0.5"
                           title={tr("Mở tab mới", "Open in new tab")}
                         >
                           <ExternalLink size={13} />
@@ -837,27 +837,27 @@ export default function ManagerRefundApprovals() {
           onClick={() => setPreviewImageModal(null)}
         >
           <div
-            className="relative max-w-2xl max-h-[85vh] bg-white rounded-xl p-3 shadow-2xl"
+            className="relative max-w-2xl max-h-[85vh] overflow-hidden bg-white dark:bg-[#121216] border border-[#D4D7DF] dark:border-zinc-800 rounded-lg shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between pb-2 mb-2 border-b border-slate-100">
-              <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-                <FileText size={15} className="text-blue-600" />
+            <div className="flex items-center justify-between px-4 py-3 border-b border-zinc-800 bg-[#18181B] text-white">
+              <span className="font-display text-xs font-bold flex items-center gap-1.5">
+                <FileText size={15} className="text-[#3B82F6]" />
                 {t("common.proof_receipt_view", "Chứng từ chuyển khoản / Ủy nhiệm chi (UNC)")}
               </span>
               <button
                 type="button"
                 onClick={() => setPreviewImageModal(null)}
-                className="p-1 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600 cursor-pointer"
+                className="p-1 rounded-md text-zinc-400 hover:bg-zinc-800 hover:text-white cursor-pointer"
               >
                 <X size={18} />
               </button>
             </div>
-            <div className="overflow-auto max-h-[70vh] flex justify-center">
+            <div className="p-4 overflow-auto max-h-[70vh] flex justify-center">
               <img
                 src={previewImageModal}
                 alt={tr("Biên lai chuyển khoản", "Transfer receipt")}
-                className="object-contain max-h-[70vh] w-auto rounded-lg"
+                className="object-contain max-h-[65vh] w-auto rounded-md"
               />
             </div>
           </div>

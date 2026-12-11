@@ -113,25 +113,25 @@ export default function StaffAssignedTicketModal({ ticket, isOpen, onClose, onSu
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55 backdrop-blur-xs"
     >
-      <div className="relative w-full max-w-2xl rounded-2xl bg-white shadow-2xl border border-slate-200 max-h-[92vh] flex flex-col overflow-hidden">
+      <div className="relative w-full max-w-2xl rounded-lg bg-white dark:bg-[#18181B] shadow-2xl border border-[#D4D7DF] dark:border-zinc-800 max-h-[92vh] flex flex-col overflow-hidden text-zinc-950 dark:text-zinc-100">
         {/* Header */}
-        <div className="flex items-start justify-between border-b border-slate-100 p-4 sm:p-5 bg-gradient-to-r from-slate-50 to-white shrink-0">
+        <div className="flex items-start justify-between border-b border-zinc-800 p-4 sm:p-5 bg-[#18181B] text-zinc-100 shrink-0">
           <div>
-            <div className="flex items-center gap-2">
-              <span className="material-symbols-outlined text-[24px] text-zinc-900 dark:text-zinc-100">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="material-symbols-outlined text-[22px] text-zinc-200">
                 assignment_turned_in
               </span>
-              <h2 className="text-base sm:text-lg font-bold text-slate-900">
-                {tr("Ticket công việc:", "Work Ticket:")} #{ticket.ticketNo || ticket.id}
+              <h2 className="font-display text-base sm:text-lg font-bold text-white">
+                {tr("Ticket công việc:", "Work Ticket:")} <span className="font-mono tabular-nums">#{ticket.ticketNo || ticket.id}</span>
               </h2>
               {ticket.priority && (
                 <span
-                  className={`whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                  className={`whitespace-nowrap rounded-md px-2 py-0.5 text-[11px] font-bold border ${
                     ticket.priority === "urgent" || ticket.priority === "critical"
-                      ? "bg-rose-100 text-rose-800 border border-rose-200"
-                      : "bg-blue-100 text-blue-800 border border-blue-200"
+                      ? "bg-rose-950/70 text-rose-300 border-rose-800"
+                      : "bg-indigo-950/70 text-indigo-300 border-indigo-800"
                   }`}
                 >
                   {formatPriority(ticket.priority)}
@@ -139,20 +139,20 @@ export default function StaffAssignedTicketModal({ ticket, isOpen, onClose, onSu
               )}
             </div>
 
-            <p className="mt-1 text-xs text-slate-600 flex flex-wrap items-center gap-x-3 gap-y-1">
+            <p className="mt-1 text-xs text-zinc-400 flex flex-wrap items-center gap-x-3 gap-y-1">
               {ticket.unitCode && (
-                <span className="font-semibold text-slate-800">
-                  {tr("Ô kho:", "Unit:")} <strong className="text-zinc-900 dark:text-zinc-100">{ticket.unitCode}</strong>
+                <span className="font-semibold text-zinc-300">
+                  {tr("Ô kho:", "Unit:")} <strong className="font-mono tabular-nums text-white">{ticket.unitCode}</strong>
                 </span>
               )}
               {ticket.customerName && (
                 <span>
-                  {tr("Khách:", "Customer:")} <strong>{ticket.customerName}</strong>
+                  {tr("Khách:", "Customer:")} <strong className="text-zinc-200">{ticket.customerName}</strong>
                 </span>
               )}
               {ticket.createdAt && (
-                <span className="text-slate-400">
-                  {tr("Giao việc lúc:", "Assigned at:")} {formatDate(ticket.createdAt, isVi)}
+                <span className="font-mono tabular-nums text-zinc-400">
+                  <span className="font-sans">{tr("Giao việc lúc:", "Assigned at:")}</span> {formatDate(ticket.createdAt, isVi)}
                 </span>
               )}
             </p>
@@ -161,7 +161,7 @@ export default function StaffAssignedTicketModal({ ticket, isOpen, onClose, onSu
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition cursor-pointer"
+            className="rounded-md border border-zinc-700 bg-[#121216] p-1.5 text-zinc-400 hover:bg-zinc-800 hover:text-white transition-colors cursor-pointer"
           >
             <span className="material-symbols-outlined text-[20px]">close</span>
           </button>
@@ -170,15 +170,15 @@ export default function StaffAssignedTicketModal({ ticket, isOpen, onClose, onSu
         {/* Modal Scrollable Body */}
         <div className="p-4 sm:p-5 space-y-4 overflow-y-auto flex-1 text-xs">
           {/* Thông tin sự cố / yêu cầu */}
-          <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5 space-y-1.5">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">
+          <div className="rounded-md border border-[#E4E6EC] dark:border-zinc-800 bg-[#F4F5F8] dark:bg-[#121216] p-3.5 space-y-1.5">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 block">
               {tr("Nội dung yêu cầu / Sự cố:", "Request / Issue Details:")}
             </span>
-            <p className="font-semibold text-slate-900 text-sm">
+            <p className="font-display font-bold text-zinc-950 dark:text-zinc-100 text-sm">
               {ticket.subject || tr("Yêu cầu kiểm tra & dọn dẹp kho", "Unit inspection & cleaning request")}
             </p>
             {ticket.description && (
-              <p className="text-slate-600 whitespace-pre-line leading-relaxed">
+              <p className="text-zinc-600 dark:text-zinc-400 whitespace-pre-line leading-relaxed">
                 {ticket.description}
               </p>
             )}
@@ -186,19 +186,19 @@ export default function StaffAssignedTicketModal({ ticket, isOpen, onClose, onSu
 
           {/* Đã hoàn thành Banner (Read-only) */}
           {isResolvedOrClosed && (
-            <div className="rounded-xl border border-emerald-300 bg-emerald-50/80 p-4 space-y-1.5 text-emerald-950">
-              <div className="flex items-center gap-2 font-bold text-emerald-900">
-                <span className="material-symbols-outlined text-[18px] text-emerald-700">
+            <div className="rounded-md border border-emerald-300 dark:border-emerald-900/70 bg-emerald-50 dark:bg-emerald-950/30 p-4 space-y-1.5 text-emerald-950 dark:text-emerald-200">
+              <div className="flex items-center gap-2 font-bold text-emerald-900 dark:text-emerald-300">
+                <span className="material-symbols-outlined text-[18px] text-emerald-700 dark:text-emerald-400">
                   check_circle
                 </span>
                 <span>{t("staff_tickets.completed_notice", tr("Công việc đã được nghiệm thu hoàn tất", "Work has been completed and verified"))}</span>
               </div>
-              <p className="text-emerald-800">
+              <p className="text-emerald-800 dark:text-emerald-300">
                 <strong>{tr("Kết quả:", "Result:")}</strong> {ticket.resolution || tr("Đã xử lý xong", "Resolved")}
               </p>
               {ticket.resolvedAt && (
-                <p className="text-[11px] text-emerald-700">
-                  {tr("Thời gian hoàn thành:", "Completed at:")} {formatDate(ticket.resolvedAt, isVi)}
+                <p className="text-[11px] font-mono tabular-nums text-emerald-700 dark:text-emerald-400">
+                  <span className="font-sans">{tr("Thời gian hoàn thành:", "Completed at:")}</span> {formatDate(ticket.resolvedAt, isVi)}
                 </p>
               )}
             </div>
@@ -206,14 +206,14 @@ export default function StaffAssignedTicketModal({ ticket, isOpen, onClose, onSu
 
           {/* Cảnh báo Hư hỏng nặng (Severe) */}
           {isSevere && (
-            <div className="rounded-xl border border-rose-300 bg-rose-50/90 p-4 space-y-1.5 text-rose-950">
-              <div className="flex items-center gap-2 font-bold text-rose-900">
-                <span className="material-symbols-outlined text-[18px] text-rose-700">
+            <div className="rounded-md border border-rose-300 dark:border-rose-900/70 bg-rose-50 dark:bg-rose-950/30 p-4 space-y-1.5 text-rose-950 dark:text-rose-200">
+              <div className="flex items-center gap-2 font-bold text-rose-900 dark:text-rose-300">
+                <span className="material-symbols-outlined text-[18px] text-rose-700 dark:text-rose-400">
                   warning
                 </span>
                 <span>{t("staff_tickets.severe_notice", tr("Đã báo cáo hư hỏng nặng — Cần Manager đổi kho", "Severe damage reported — Awaiting Manager relocation"))}</span>
               </div>
-              <p className="text-rose-800">
+              <p className="text-rose-800 dark:text-rose-300">
                 {ticket.resolution || tr("Chờ Quản lý cơ sở điều phối ô kho mới thay thế cho khách.", "Awaiting Facility Manager to assign a replacement unit.")}
               </p>
             </div>
@@ -221,9 +221,9 @@ export default function StaffAssignedTicketModal({ ticket, isOpen, onClose, onSu
 
           {/* Thao tác thực thi công việc (Chỉ hiện khi chưa xong) */}
           {!isResolvedOrClosed && (
-            <div className="rounded-xl border border-blue-200 bg-blue-50/30 p-4 space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-blue-100 pb-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
+            <div className="rounded-lg border border-[#D4D7DF] dark:border-zinc-800 bg-[#F4F5F8] dark:bg-[#121216] p-4 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E4E6EC] dark:border-zinc-800 pb-2.5">
+                <span className="font-display text-xs font-bold uppercase tracking-wider text-zinc-950 dark:text-zinc-100 flex items-center gap-1.5">
                   <span className="material-symbols-outlined text-[16px] text-zinc-900 dark:text-zinc-100">
                     handyman
                   </span>
@@ -231,20 +231,21 @@ export default function StaffAssignedTicketModal({ ticket, isOpen, onClose, onSu
                 </span>
 
                 {/* Sub-tabs điều hướng thao tác */}
-                <div className="flex flex-wrap items-center gap-1 bg-white p-1 rounded-lg border border-slate-200">
+                <div className="flex flex-wrap items-center gap-1 bg-white dark:bg-[#18181B] p-1 rounded-md border border-[#D4D7DF] dark:border-zinc-800">
                   <button
                     type="button"
                     onClick={() => {
                       setActiveAction("resolve");
                       setError("");
                     }}
-                    className={`whitespace-nowrap px-2.5 py-1 rounded text-[11px] font-bold transition cursor-pointer ${
+                    className={`inline-flex h-8 items-center gap-1 whitespace-nowrap px-2.5 rounded-md text-[11px] font-bold transition-colors cursor-pointer ${
                       activeAction === "resolve"
-                        ? "bg-emerald-600 text-white shadow-xs"
-                        : "text-slate-600 hover:bg-slate-100"
+                        ? "bg-[#047857] text-white"
+                        : "text-zinc-600 dark:text-zinc-400 hover:bg-[#F4F5F8] dark:hover:bg-zinc-800"
                     }`}
                   >
-                    {tr("✓ Báo cáo xong", "✓ Mark Resolved")}
+                    <span className="material-symbols-outlined text-[14px]">check_circle</span>
+                    <span>{tr("Báo cáo xong", "Mark Resolved")}</span>
                   </button>
 
                   <button
@@ -253,13 +254,14 @@ export default function StaffAssignedTicketModal({ ticket, isOpen, onClose, onSu
                       setActiveAction("severe");
                       setError("");
                     }}
-                    className={`whitespace-nowrap px-2.5 py-1 rounded text-[11px] font-bold transition cursor-pointer ${
+                    className={`inline-flex h-8 items-center gap-1 whitespace-nowrap px-2.5 rounded-md text-[11px] font-bold transition-colors cursor-pointer ${
                       activeAction === "severe"
-                        ? "bg-rose-600 text-white shadow-xs"
-                        : "text-slate-600 hover:bg-slate-100"
+                        ? "bg-rose-600 text-white"
+                        : "text-zinc-600 dark:text-zinc-400 hover:bg-[#F4F5F8] dark:hover:bg-zinc-800"
                     }`}
                   >
-                    {tr("🚨 Hư hỏng nặng", "🚨 Severe Damage")}
+                    <span className="material-symbols-outlined text-[14px]">warning</span>
+                    <span>{tr("Hư hỏng nặng", "Severe Damage")}</span>
                   </button>
 
                   <button
@@ -268,19 +270,20 @@ export default function StaffAssignedTicketModal({ ticket, isOpen, onClose, onSu
                       setActiveAction("charge");
                       setError("");
                     }}
-                    className={`whitespace-nowrap px-2.5 py-1 rounded text-[11px] font-bold transition cursor-pointer ${
+                    className={`inline-flex h-8 items-center gap-1 whitespace-nowrap px-2.5 rounded-md text-[11px] font-bold transition-colors cursor-pointer ${
                       activeAction === "charge"
-                        ? "bg-amber-600 text-white shadow-xs"
-                        : "text-slate-600 hover:bg-slate-100"
+                        ? "bg-amber-600 text-white"
+                        : "text-zinc-600 dark:text-zinc-400 hover:bg-[#F4F5F8] dark:hover:bg-zinc-800"
                     }`}
                   >
-                    {tr("+ Phụ phí", "+ Charge")}
+                    <span className="material-symbols-outlined text-[14px]">add_circle</span>
+                    <span>{tr("Phụ phí", "Charge")}</span>
                   </button>
                 </div>
               </div>
 
               {error && (
-                <div className="rounded-lg bg-rose-50 border border-rose-200 p-2 text-rose-700 font-medium">
+                <div className="rounded-md bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 p-2.5 text-rose-700 dark:text-rose-300 font-medium">
                   {error}
                 </div>
               )}
@@ -288,7 +291,7 @@ export default function StaffAssignedTicketModal({ ticket, isOpen, onClose, onSu
               {/* Form 1: Báo cáo hoàn thành */}
               {activeAction === "resolve" && (
                 <form onSubmit={handleResolveSubmit} className="space-y-3">
-                  <label className="block text-slate-700 font-semibold">
+                  <label className="block text-zinc-700 dark:text-zinc-300 font-semibold">
                     {tr("Ghi chú nghiệm thu hoàn thành: *", "Resolution inspection notes: *")}
                     <textarea
                       rows={2}
@@ -299,13 +302,13 @@ export default function StaffAssignedTicketModal({ ticket, isOpen, onClose, onSu
                         setError("");
                       }}
                       placeholder={tr("VD: Đã lau chùi kho sạch sẽ, kiểm tra khóa và đèn chiếu sáng hoạt động tốt...", "e.g., Unit cleaned thoroughly, lock and lighting verified working...")}
-                      className="mt-1 w-full rounded-lg border border-slate-300 bg-white p-2.5 text-xs text-slate-800 placeholder-slate-400 focus:border-emerald-500 focus:outline-none"
+                      className="mt-1 w-full rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] p-2.5 text-xs text-zinc-950 dark:text-zinc-100 placeholder-zinc-400 focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 focus:outline-none"
                     />
                   </label>
 
                   {/* Ảnh bằng chứng */}
                   <div>
-                    <span className="block font-semibold text-slate-700 mb-1">
+                    <span className="block font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
                       {tr("Ảnh chụp sau khi sửa / dọn dẹp (tùy chọn):", "After-service photos (optional):")}
                     </span>
                     <MediaUpload
@@ -320,14 +323,14 @@ export default function StaffAssignedTicketModal({ ticket, isOpen, onClose, onSu
                             <img
                               src={url}
                               alt={tr("Ảnh bằng chứng", "Proof")}
-                              className="h-14 w-14 object-cover rounded-lg border border-slate-200"
+                              className="h-14 w-14 object-cover rounded-md border border-[#D4D7DF] dark:border-zinc-700"
                             />
                             <button
                               type="button"
                               onClick={() => handleRemovePhoto(idx)}
-                              className="absolute -top-1 -right-1 bg-rose-600 text-white rounded-full p-0.5 text-[10px] hover:bg-rose-700"
+                              className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center bg-rose-600 text-white rounded-full hover:bg-rose-700 cursor-pointer"
                             >
-                              ✕
+                              <span className="material-symbols-outlined text-[12px]">close</span>
                             </button>
                           </div>
                         ))}
@@ -339,7 +342,7 @@ export default function StaffAssignedTicketModal({ ticket, isOpen, onClose, onSu
                     <button
                       type="submit"
                       disabled={submitting || !resolveNote.trim()}
-                      className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-emerald-600 hover:bg-emerald-700 px-4 py-2 font-bold text-white shadow-xs transition disabled:opacity-50 cursor-pointer"
+                      className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap bastion-chamfer-sm bg-[#047857] hover:bg-[#065f46] px-4 font-bold text-white transition-colors disabled:opacity-50 cursor-pointer"
                     >
                       <span className="material-symbols-outlined text-[16px]">
                         task_alt
@@ -355,15 +358,18 @@ export default function StaffAssignedTicketModal({ ticket, isOpen, onClose, onSu
               {/* Form 2: Báo cáo hư hỏng nặng */}
               {activeAction === "severe" && (
                 <form onSubmit={handleSevereSubmit} className="space-y-3">
-                  <div className="rounded-lg bg-rose-50 border border-rose-200 p-2.5 text-rose-800 text-[11px]">
-                    {isVi ? (
-                      <>⚠️ Báo cáo mức độ này khi ô kho bị hư hỏng nghiêm trọng không thể sửa chữa kịp thời lúc bàn giao cho khách. Hệ thống sẽ khóa ô kho và chuyển yêu cầu tới Quản lý cơ sở để kích hoạt <strong>Đổi kho khẩn cấp</strong>.</>
-                    ) : (
-                      <>⚠️ Use this when the unit has severe damage that cannot be repaired in time for handover. The system will lock the unit and escalate to the Facility Manager for an <strong>Emergency Reassignment</strong>.</>
-                    )}
+                  <div className="flex items-start gap-2 rounded-md bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 p-2.5 text-rose-800 dark:text-rose-200 text-[11px]">
+                    <span className="material-symbols-outlined text-[16px] text-rose-600 dark:text-rose-400 shrink-0 mt-0.5">warning</span>
+                    <div>
+                      {isVi ? (
+                        <>Báo cáo mức độ này khi ô kho bị hư hỏng nghiêm trọng không thể sửa chữa kịp thời lúc bàn giao cho khách. Hệ thống sẽ khóa ô kho và chuyển yêu cầu tới Quản lý cơ sở để kích hoạt <strong>Đổi kho khẩn cấp</strong>.</>
+                      ) : (
+                        <>Use this when the unit has severe damage that cannot be repaired in time for handover. The system will lock the unit and escalate to the Facility Manager for an <strong>Emergency Reassignment</strong>.</>
+                      )}
+                    </div>
                   </div>
 
-                  <label className="block text-slate-700 font-semibold">
+                  <label className="block text-zinc-700 dark:text-zinc-300 font-semibold">
                     {tr("Mô tả mức độ hư hỏng nặng: *", "Describe severe damage details: *")}
                     <textarea
                       id="staff-ticket-severe-note"
@@ -375,12 +381,12 @@ export default function StaffAssignedTicketModal({ ticket, isOpen, onClose, onSu
                         setError("");
                       }}
                       placeholder={tr("VD: Cửa cuốn bị kẹt ray méo mó không kéo được, trần kho bị rò rỉ nước ngập sàn...", "e.g., Bent roller door track won't open, ceiling leak flooding the floor...")}
-                      className="mt-1 w-full rounded-lg border border-rose-300 bg-white p-2.5 text-xs text-slate-800 placeholder-slate-400 focus:border-rose-500 focus:outline-none"
+                      className="mt-1 w-full rounded-md border border-rose-300 dark:border-rose-800 bg-white dark:bg-[#18181B] p-2.5 text-xs text-zinc-950 dark:text-zinc-100 placeholder-zinc-400 focus:border-rose-500 focus:outline-none"
                     />
                   </label>
 
                   <div>
-                    <span className="block font-semibold text-slate-700 mb-1">
+                    <span className="block font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
                       {tr("Ảnh hiện trường hư hỏng:", "Damage scene photos:")}
                     </span>
                     <MediaUpload
@@ -395,14 +401,14 @@ export default function StaffAssignedTicketModal({ ticket, isOpen, onClose, onSu
                             <img
                               src={url}
                               alt={tr("Ảnh bằng chứng", "Proof")}
-                              className="h-14 w-14 object-cover rounded-lg border border-slate-200"
+                              className="h-14 w-14 object-cover rounded-md border border-[#D4D7DF] dark:border-zinc-700"
                             />
                             <button
                               type="button"
                               onClick={() => handleRemovePhoto(idx)}
-                              className="absolute -top-1 -right-1 bg-rose-600 text-white rounded-full p-0.5 text-[10px] hover:bg-rose-700"
+                              className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center bg-rose-600 text-white rounded-full hover:bg-rose-700 cursor-pointer"
                             >
-                              ✕
+                              <span className="material-symbols-outlined text-[12px]">close</span>
                             </button>
                           </div>
                         ))}
@@ -414,7 +420,7 @@ export default function StaffAssignedTicketModal({ ticket, isOpen, onClose, onSu
                     <button
                       type="submit"
                       disabled={submitting || !severeNote.trim()}
-                      className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-rose-600 hover:bg-rose-700 px-4 py-2 font-bold text-white shadow-xs transition disabled:opacity-50 cursor-pointer"
+                      className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap bastion-chamfer-sm bg-rose-600 hover:bg-rose-700 px-4 font-bold text-white transition-colors disabled:opacity-50 cursor-pointer"
                     >
                       <span className="material-symbols-outlined text-[16px]">
                         emergency
@@ -442,9 +448,9 @@ export default function StaffAssignedTicketModal({ ticket, isOpen, onClose, onSu
           )}
 
           {/* Trao đổi nội bộ giữa Staff & Manager */}
-          <div className="rounded-xl border border-slate-200 bg-white p-3.5 space-y-2">
-            <span className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
-              <span className="material-symbols-outlined text-[16px] text-blue-600">
+          <div className="rounded-lg border border-[#D4D7DF] dark:border-zinc-800 bg-white dark:bg-[#121216] p-3.5 space-y-2">
+            <span className="font-display text-xs font-bold text-zinc-950 dark:text-zinc-100 uppercase tracking-wider flex items-center gap-1.5">
+              <span className="material-symbols-outlined text-[16px] text-[#2563EB] dark:text-blue-400">
                 forum
               </span>
               <span>{t("staff_tickets.internal_notes", "Ghi chú nội bộ")}</span>
@@ -458,11 +464,11 @@ export default function StaffAssignedTicketModal({ ticket, isOpen, onClose, onSu
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-end border-t border-slate-100 p-3 bg-slate-50 shrink-0">
+        <div className="flex items-center justify-end border-t border-[#E4E6EC] dark:border-zinc-800 p-3 bg-[#F4F5F8] dark:bg-[#121216] shrink-0">
           <button
             type="button"
             onClick={onClose}
-            className="whitespace-nowrap rounded-lg border border-slate-300 bg-white px-4 py-1.5 font-semibold text-slate-700 hover:bg-slate-100 transition cursor-pointer text-xs"
+            className="h-9 whitespace-nowrap rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] px-4 font-semibold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer text-xs"
           >
             {t("common.close", tr("Đóng", "Close"))}
           </button>

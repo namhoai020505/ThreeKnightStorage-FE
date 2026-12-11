@@ -305,9 +305,61 @@ export default function CustomerStoragePass() {
   };
 
   return (
-    <div className="relative flex min-h-screen flex-col text-[#0b1c30]">
+    <div className="relative flex min-h-screen flex-col text-zinc-950 transition-colors dark:text-zinc-100">
       <PageBackground />
       <Header active="access" />
+
+      {/* Full-Width Obsidian Gate Pass Header Band */}
+      <section className="border-b border-zinc-800 bg-[#18181B] text-zinc-100">
+        <div className="mx-auto flex max-w-[1280px] flex-wrap items-end justify-between gap-4 px-4 py-6 lg:px-6">
+          <div className="space-y-2">
+            <button
+              type="button"
+              onClick={handleBackToAccess}
+              disabled={navigatingBack}
+              className="inline-flex min-h-[36px] items-center gap-1.5 text-xs font-semibold text-zinc-300 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6] disabled:opacity-50 cursor-pointer"
+            >
+              <span className="material-symbols-outlined text-[16px]">arrow_back</span>
+              {t("common.back", "Back")}
+            </button>
+            <div className="flex flex-wrap items-center gap-3">
+              <h1 className="font-display text-2xl font-black tracking-tight text-white sm:text-3xl tabular-nums">
+                {t("common.unit", "Unit")} <span className="font-mono">{activeUnitCode}</span>
+              </h1>
+              <span className="inline-flex items-center gap-1.5 rounded-sm border border-zinc-700 bg-[#09090B] px-2.5 py-1 text-xs font-bold text-zinc-100">
+                <span className="material-symbols-outlined text-[14px] text-[#3B82F6]" aria-hidden="true">qr_code_scanner</span>
+                {t("my_units.storage_pass", "Storage Pass")}
+              </span>
+            </div>
+          </div>
+
+          {hasLiveRentals && activeRentals.length > 1 && (
+            <div className="flex items-center gap-1 overflow-x-auto rounded-md border border-zinc-700 bg-[#09090B] p-1">
+              {activeRentals.map((r) => {
+                const isActive = r.agreementId === selectedRentalId;
+                return (
+                  <button
+                    key={r.agreementId}
+                    type="button"
+                    onClick={() => {
+                      setSelectedRentalId(r.agreementId);
+                      setSearchParams({ agreementId: String(r.agreementId) });
+                    }}
+                    className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-md border px-3 py-1.5 font-mono text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6] cursor-pointer tabular-nums ${
+                      isActive
+                        ? "border-[#3B82F6] bg-[#2563EB] text-white"
+                        : "border-transparent text-zinc-400 hover:bg-zinc-800 hover:text-white"
+                    }`}
+                  >
+                    <span className="material-symbols-outlined text-[14px]">door_front</span>
+                    {t("common.unit", "Unit")} {r.unitCode}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </section>
 
       <motion.main
         initial={{ opacity: 0, y: 16, filter: "blur(4px)" }}
@@ -319,69 +371,17 @@ export default function CustomerStoragePass() {
         transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
         className="mx-auto w-full max-w-[1280px] flex-1 px-4 py-6 lg:px-6"
       >
-        <div className="mb-4">
-          <button
-            type="button"
-            onClick={handleBackToAccess}
-            disabled={navigatingBack}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#dfe7f5] bg-white px-3.5 py-2 text-xs font-bold text-zinc-900 dark:text-zinc-100 shadow-xs hover:bg-[#eef4ff] active:scale-[0.98] transition disabled:opacity-50"
-          >
-            <span className="material-symbols-outlined text-[16px]">arrow_back</span>
-            {t("common.back", "Back")}
-          </button>
-        </div>
-
-        <div className="rounded-2xl border border-[#dfe7f5] bg-white p-5 shadow-xs sm:p-6">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <div className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-bold text-zinc-900 dark:text-zinc-100">
-                <span className="material-symbols-outlined text-[16px]">qr_code_scanner</span>
-                {t("my_units.storage_pass", "Storage Pass")}
-              </div>
-              <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-[#0b1c30] sm:text-3xl">
-                {t("common.unit", "Unit")} {activeUnitCode}
-              </h1>
-            </div>
-
-            {hasLiveRentals && activeRentals.length > 1 && (
-              <div className="flex items-center gap-1.5 overflow-x-auto rounded-xl border border-[#dfe7f5] bg-[#f8faff] p-1.5">
-                {activeRentals.map((r) => {
-                  const isActive = r.agreementId === selectedRentalId;
-                  return (
-                    <button
-                      key={r.agreementId}
-                      type="button"
-                      onClick={() => {
-                        setSelectedRentalId(r.agreementId);
-                        setSearchParams({ agreementId: String(r.agreementId) });
-                      }}
-                      className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
-                        isActive
-                          ? "bg-zinc-900 text-white text-white shadow-xs"
-                          : "text-[#58657a] hover:bg-white hover:text-[#0b1c30]"
-                      }`}
-                    >
-                      <span className="material-symbols-outlined text-[14px]">door_front</span>
-                      {t("common.unit", "Unit")} {r.unitCode}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-        </div>
-
-        <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[1.15fr_0.85fr]">
-          <div className="rounded-2xl border border-[#dfe7f5] bg-white p-6 shadow-sm">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#dfe7f5] pb-4">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.15fr_0.85fr]">
+          <div className="rounded-lg border border-[#D4D7DF] bg-white p-5 sm:p-6 dark:border-zinc-800 dark:bg-[#121216]">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E4E6EC] pb-4 dark:border-zinc-800">
               <div>
-                <div className="text-xs font-bold uppercase tracking-wider text-[#8996a9]">{t("my_units.storage_pass", "Gate Pass")}</div>
-                <div className="text-lg font-extrabold text-[#0b1c30]">
+                <h2 className="font-display text-lg font-extrabold tracking-tight text-zinc-950 dark:text-white">
                   {selectedRental?.facilityName || t("common.facility", "Facility")}
-                </div>
+                </h2>
+                <p className="text-xs text-zinc-500 dark:text-zinc-400">{t("my_units.storage_pass", "Gate Pass")}</p>
               </div>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">
-                <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+              <span className="inline-flex items-center gap-1.5 rounded-sm border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
                 {t("status.active", "Active")}
               </span>
             </div>
@@ -398,8 +398,8 @@ export default function CustomerStoragePass() {
               </div>
             )}
 
-            <div className="mt-6 flex flex-col items-center rounded-2xl border border-[#dfe7f5] bg-[#f8faff] p-6 text-center">
-              <div className="relative rounded-2xl border-4 border-zinc-900 dark:border-zinc-100/15 bg-white p-4 shadow-md transition hover:scale-[1.01]">
+            <div className="mt-6 flex flex-col items-center rounded-lg border border-[#D4D7DF] bg-[#F4F5F8] p-5 sm:p-6 text-center dark:border-zinc-800 dark:bg-[#18181B]">
+              <div className="relative rounded-lg border-2 border-[#18181B] bg-white p-4 dark:border-zinc-600">
                 {qrImageUrl ? (
                   <img
                     src={qrImageUrl}
@@ -412,21 +412,21 @@ export default function CustomerStoragePass() {
                     <span>{isSuspended ? (isVi ? "Mã QR tạm khóa" : "Access pass suspended") : (isVi ? "Đang tải mã truy cập..." : "Loading access pass...")}</span>
                   </div>
                 )}
-                <div className="absolute -bottom-2.5 left-1/2 -translate-x-1/2 rounded-full bg-zinc-900 text-white px-3 py-0.5 text-[10px] font-extrabold uppercase tracking-widest text-white shadow">
+                <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 rounded-sm border border-zinc-700 bg-[#18181B] px-3 py-0.5 font-mono text-[10px] font-extrabold uppercase tracking-widest text-white">
                   {t("my_units.storage_pass", "GATE")}
                 </div>
               </div>
 
-              <div className="mt-6 w-full max-w-[420px] rounded-xl border border-[#dfe7f5] bg-white p-3 shadow-xs">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-[#8996a9]">{t("table.code", "Code")}</div>
-                <div className="mt-1 flex items-center justify-between gap-2">
-                  <code className="truncate font-mono text-xs font-bold text-[#0b1c30]">
+              <div className="mt-6 w-full max-w-[420px] rounded-md border border-[#D4D7DF] bg-white p-3 dark:border-zinc-700 dark:bg-[#121216]">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">{t("table.code", "Code")}</div>
+                <div className="mt-1.5 flex items-center justify-between gap-2">
+                  <code className="truncate font-mono text-xs font-bold text-zinc-950 tabular-nums dark:text-zinc-100">
                     {checkInQrValue || (isSuspended ? (isVi ? "MÃ TẠM KHÓA" : "SUSPENDED") : (isVi ? "Đang tải mã..." : "Loading..."))}
                   </code>
                   <button
                     type="button"
                     onClick={handleCopyQrValue}
-                    className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[#eef4ff] px-3 py-1.5 text-xs font-bold text-zinc-900 dark:text-zinc-100 hover:bg-[#dce8ff] transition"
+                    className="inline-flex min-h-[40px] shrink-0 items-center gap-1 rounded-md border border-[#D4D7DF] bg-[#F4F5F8] px-3 py-1.5 text-xs font-bold text-zinc-900 hover:border-[#18181B] hover:text-[#2563EB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-100 dark:hover:border-[#3B82F6] transition cursor-pointer"
                   >
                     <span className="material-symbols-outlined text-[15px]">
                       {qrCopied ? "check" : "content_copy"}
@@ -437,11 +437,11 @@ export default function CustomerStoragePass() {
               </div>
 
               {currentFacilityCheckIn && (
-                <div className="mt-4 flex w-full max-w-[420px] items-center gap-3 rounded-xl border border-[#abefc6] bg-[#ecfdf3] p-3 text-left text-[#027a48]">
-                  <span className="material-symbols-outlined text-[24px] text-[#12b76a]">verified</span>
+                <div className="mt-4 flex w-full max-w-[420px] items-center gap-3 rounded-md border border-emerald-200 bg-emerald-50 p-3 text-left text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200">
+                  <span className="material-symbols-outlined text-[22px] text-emerald-600 dark:text-emerald-400">verified</span>
                   <div className="text-xs">
                     <div className="font-bold">{t("status.checked_in", "Checked In")}</div>
-                    <div className="text-[11px] text-[#067647]">
+                    <div className="font-mono text-[11px] text-emerald-700 tabular-nums dark:text-emerald-300">
                       {currentFacilityCheckIn.timeLabel || t("status.checked_in", "Checked In")}
                     </div>
                   </div>
@@ -451,16 +451,16 @@ export default function CustomerStoragePass() {
 
             <div className="mt-6">
               {isUnitUnlocked ? (
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#abefc6] bg-[#ecfdf3] p-4">
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-emerald-200 bg-emerald-50 p-4 dark:border-emerald-800 dark:bg-emerald-950/40">
                   <div className="flex items-center gap-2.5">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#12b76a] text-white">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-md bg-emerald-600 text-white">
                       <span className="material-symbols-outlined text-[20px]">lock_open</span>
                     </span>
                     <div>
-                      <div className="text-sm font-extrabold text-[#027a48]">
+                      <div className="font-display text-sm font-extrabold text-emerald-900 dark:text-emerald-200">
                         {t("access.lock_status_unlocked", "Unlocked")}
                       </div>
-                      <div className="text-xs text-[#067647]">
+                      <div className="font-mono text-xs text-emerald-700 tabular-nums dark:text-emerald-300">
                         {t("common.unit", "Unit")} {activeUnitCode}
                       </div>
                     </div>
@@ -469,7 +469,7 @@ export default function CustomerStoragePass() {
                     <button
                       type="button"
                       onClick={handleOpenDeclareModal}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#12b76a] px-3.5 py-2 text-xs font-bold text-white shadow-xs hover:bg-[#0e9f5d] transition"
+                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] transition cursor-pointer"
                     >
                       <span className="material-symbols-outlined text-[16px]">add_box</span>
                       {t("common.add", "Declare Items")}
@@ -477,7 +477,7 @@ export default function CustomerStoragePass() {
                     <button
                       type="button"
                       onClick={() => lockUnit(selectedRentalId)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-[#abefc6] bg-white px-3 py-2 text-xs font-bold text-[#027a48] hover:bg-[#f0fbf5] transition"
+                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-emerald-300 bg-white px-3.5 py-2 text-xs font-bold text-emerald-800 hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-emerald-700 dark:bg-[#121216] dark:text-emerald-200 dark:hover:bg-emerald-950 transition cursor-pointer"
                     >
                       <span className="material-symbols-outlined text-[15px]">lock</span>
                       {t("access.lock_status_locked", "Lock Unit")}
@@ -489,56 +489,58 @@ export default function CustomerStoragePass() {
                   type="button"
                   onClick={handleOpenUnlockModal}
                   disabled={!selectedRentalId || credentialsLoading || isSuspended}
-                  className="w-full flex items-center justify-center gap-2 rounded-xl bg-zinc-900 text-white px-4 py-3.5 text-sm font-bold shadow-sm hover:bg-zinc-800 transition disabled:opacity-50 cursor-pointer"
+                  className="w-full min-h-[48px] flex items-center justify-center gap-2 bastion-chamfer-sm bg-[#18181B] px-4 py-3.5 text-sm font-bold text-white hover:bg-[#2563EB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] dark:focus-visible:ring-offset-[#121216] transition disabled:opacity-50 cursor-pointer"
                 >
                   <span className="material-symbols-outlined text-[18px]">lock</span>
                   <span>{isVi ? "Kho đang khóa" : "Unit is Locked"}</span>
-                  <span className="text-xs font-normal opacity-75">({isVi ? "Bấm để mở" : "Tap to unlock"})</span>
+                  <span className="text-xs font-normal opacity-80">({isVi ? "Bấm để mở" : "Tap to unlock"})</span>
                 </button>
               )}
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[#dfe7f5] bg-white p-6 shadow-sm">
+          <div className="rounded-lg border border-[#D4D7DF] bg-white p-5 sm:p-6 dark:border-zinc-800 dark:bg-[#121216]">
             <div>
-              <div className="flex items-center justify-between border-b border-[#dfe7f5] pb-3.5">
-                <h3 className="text-base font-extrabold text-[#0b1c30]">{t("common.details", "Unit Information")}</h3>
-                <span className="rounded-full bg-[#eef4ff] px-2.5 py-0.5 text-xs font-bold text-zinc-900 dark:text-zinc-100">
+              <div className="flex items-center justify-between border-b border-[#E4E6EC] pb-3.5 dark:border-zinc-800">
+                <h3 className="font-display text-base font-extrabold tracking-tight text-zinc-950 dark:text-white">
+                  {t("common.details", "Unit Information")}
+                </h3>
+                <span className="rounded-sm border border-[#D4D7DF] bg-[#F4F5F8] px-2.5 py-0.5 font-mono text-xs font-bold text-zinc-900 tabular-nums dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-100">
                   {t("common.unit", "Unit")} {activeUnitCode}
                 </span>
               </div>
 
-              <div className="mt-4 divide-y divide-[#dfe7f5] text-xs">
+              <div className="mt-4 divide-y divide-[#E4E6EC] text-xs dark:divide-zinc-800">
                 <div className="flex items-center justify-between py-3">
-                  <span className="text-[#58657a]">{t("common.unit", "Unit Code")}</span>
-                  <span className="font-bold text-[#0b1c30]">{activeUnitCode}</span>
+                  <span className="text-zinc-500 dark:text-zinc-400">{t("common.unit", "Unit Code")}</span>
+                  <span className="font-mono font-bold text-zinc-950 tabular-nums dark:text-zinc-100">{activeUnitCode}</span>
                 </div>
                 <div className="flex items-center justify-between py-3">
-                  <span className="text-[#58657a]">{t("common.facility", "Facility")}</span>
-                  <span className="font-bold text-[#0b1c30]">
+                  <span className="text-zinc-500 dark:text-zinc-400">{t("common.facility", "Facility")}</span>
+                  <span className="font-bold text-zinc-950 dark:text-zinc-100">
                     {selectedRental?.facilityName || t("common.facility", "Facility")}
                   </span>
                 </div>
                 <div className="flex items-center justify-between py-3">
-                  <span className="text-[#58657a]">{t("common.agreement", "Agreement")}</span>
-                  <span className="font-mono font-bold text-[#0b1c30]">
+                  <span className="text-zinc-500 dark:text-zinc-400">{t("common.agreement", "Agreement")}</span>
+                  <span className="font-mono font-bold text-zinc-950 tabular-nums dark:text-zinc-100">
                     {selectedRental?.agreementNo || "AGR-HN-1006"}
                   </span>
                 </div>
                 <div className="flex items-center justify-between py-3">
-                  <span className="text-[#58657a]">{t("common.status", "Status")}</span>
-                  <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 font-bold text-emerald-700">
+                  <span className="text-zinc-500 dark:text-zinc-400">{t("common.status", "Status")}</span>
+                  <span className="inline-flex items-center gap-1.5 rounded-sm border border-emerald-200 bg-emerald-50 px-2 py-0.5 font-bold text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
                     <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
                     {t("status.active", "Active")}
                   </span>
                 </div>
                 <div className="flex items-center justify-between py-3">
-                  <span className="text-[#58657a]">{t("access.title", "Lock State")}</span>
+                  <span className="text-zinc-500 dark:text-zinc-400">{t("access.title", "Lock State")}</span>
                   <span
-                    className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-bold ${
+                    className={`inline-flex items-center gap-1 rounded-sm border px-2 py-0.5 font-bold ${
                       isUnitUnlocked
-                        ? "bg-emerald-50 text-emerald-700"
-                        : "bg-slate-100 text-[#58657a]"
+                        ? "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
+                        : "border-[#D4D7DF] bg-[#F4F5F8] text-zinc-600 dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-300"
                     }`}
                   >
                     <span className="material-symbols-outlined text-[13px]">
@@ -553,20 +555,20 @@ export default function CustomerStoragePass() {
         </div>
 
         {selectedRentalId ? (
-          <div className="mt-8 space-y-8 animate-in fade-in duration-300">
-            <div className="rounded-2xl border border-[#dfe7f5] bg-white p-6 shadow-sm">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#dfe7f5] pb-4">
+          <div className="mt-6 space-y-6 animate-in fade-in duration-300">
+            <div className="rounded-lg border border-[#D4D7DF] bg-white p-5 sm:p-6 dark:border-zinc-800 dark:bg-[#121216]">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E4E6EC] pb-4 dark:border-zinc-800">
                 <div>
-                  <div className="text-xs font-bold uppercase tracking-wider text-[#8996a9]">{t("common.details", "Inventory")}</div>
-                  <h3 className="text-lg font-extrabold text-[#0b1c30]">
-                    {t("common.unit", "Unit")} {activeUnitCode}
+                  <h3 className="font-display text-lg font-extrabold tracking-tight text-zinc-950 dark:text-white">
+                    {t("common.unit", "Unit")} <span className="font-mono tabular-nums">{activeUnitCode}</span>
                   </h3>
+                  <p className="text-xs text-zinc-500 dark:text-zinc-400">{t("common.details", "Inventory")}</p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
                     onClick={handleOpenHistoryModal}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#dfe7f5] bg-[#f8faff] px-3.5 py-2 text-xs font-bold text-[#0b1c30] hover:bg-[#eef4ff] transition cursor-pointer"
+                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md border border-[#D4D7DF] bg-[#F4F5F8] px-3.5 py-2 text-xs font-bold text-zinc-900 hover:border-[#18181B] hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-100 dark:hover:border-zinc-500 transition cursor-pointer"
                   >
                     <span className="material-symbols-outlined text-[16px]">history</span>
                     {t("storage_pass.item_history", tr("Lịch sử khai báo", "Declaration History"))}
@@ -574,7 +576,7 @@ export default function CustomerStoragePass() {
                   <button
                     type="button"
                     onClick={handleOpenDeclareModal}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-zinc-900 text-white px-4 py-2 text-xs font-bold shadow-xs hover:bg-zinc-800 transition cursor-pointer"
+                    className="inline-flex min-h-[40px] items-center gap-1.5 bastion-chamfer-sm bg-[#18181B] px-4 py-2 text-xs font-bold text-white hover:bg-[#2563EB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] transition cursor-pointer"
                   >
                     <span className="material-symbols-outlined text-[16px]">add</span>
                     {t("common.add", "Declare Items")}
@@ -584,12 +586,12 @@ export default function CustomerStoragePass() {
 
               <div className="mt-4">
                 {itemsLoading ? (
-                  <div className="py-8 text-center text-xs text-[#8996a9]">{t("common.loading", "Loading...")}</div>
+                  <div className="py-8 text-center text-xs text-zinc-500 dark:text-zinc-400">{t("common.loading", "Loading...")}</div>
                 ) : storedItems && storedItems.length > 0 ? (
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs">
                       <thead>
-                        <tr className="border-b border-[#dfe7f5] text-[#8996a9]">
+                        <tr className="border-b border-[#D4D7DF] text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
                           <th className="py-2.5 font-bold">{t("table.name", "Item Name")}</th>
                           <th className="py-2.5 font-bold">{t("common.type", "Category")}</th>
                           <th className="py-2.5 font-bold text-center">{t("common.size", "Quantity")}</th>
@@ -597,30 +599,30 @@ export default function CustomerStoragePass() {
                           <th className="py-2.5 font-bold text-right">{t("common.actions", "Actions")}</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#dfe7f5]">
+                      <tbody className="divide-y divide-[#E4E6EC] dark:divide-zinc-800">
                         {storedItems.map((item) => {
                           const isVerified = item.verificationStatus === "verified";
                           return (
-                            <tr key={item.id} className="hover:bg-[#f8faff] transition">
-                              <td className="py-3 font-semibold text-[#0b1c30]">{item.itemName}</td>
-                              <td className="py-3 text-[#58657a]">
+                            <tr key={item.id} className="hover:bg-[#F4F5F8] dark:hover:bg-[#18181B] transition">
+                              <td className="py-3 font-semibold text-zinc-950 dark:text-zinc-100">{item.itemName}</td>
+                              <td className="py-3 text-zinc-600 dark:text-zinc-400">
                                 {CATEGORY_LABELS[item.category] || item.category || t("common.optional", "General")}
                               </td>
-                              <td className="py-3 text-center font-bold text-[#0b1c30]">{item.quantity}</td>
+                              <td className="py-3 text-center font-mono font-bold text-zinc-950 tabular-nums dark:text-zinc-100">{item.quantity}</td>
                               <td className="py-3">
                                 {isVerified ? (
                                   <div className="space-y-0.5">
-                                    <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800">
+                                    <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-sm border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
                                       <span className="material-symbols-outlined text-[13px]">verified</span>
                                       {t("storage_pass.verified_by", tr("Đã xác minh bởi", "Verified by"))} {item.verifiedByName || tr("Nhân viên", "Staff")}
                                       {item.verifiedAt ? ` • ${new Date(item.verifiedAt).toLocaleString(isVi ? "vi-VN" : "en-US")}` : ""}
                                     </span>
                                     {item.verificationNote && (
-                                      <p className="text-[11px] text-[#58657a] italic">{item.verificationNote}</p>
+                                      <p className="text-[11px] text-zinc-500 dark:text-zinc-400 italic">{item.verificationNote}</p>
                                     )}
                                   </div>
                                 ) : (
-                                  <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-amber-800">
+                                  <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-sm border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-700 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
                                     <span className="material-symbols-outlined text-[13px]">pending</span>
                                     {t("storage_pass.unverified_badge", tr("Khách tự khai • Chưa xác minh", "Self-declared • Unverified"))}
                                   </span>
@@ -630,14 +632,14 @@ export default function CustomerStoragePass() {
                                 <button
                                   type="button"
                                   onClick={() => handleOpenEditItemModal(item)}
-                                  className="text-blue-700 hover:underline font-semibold cursor-pointer"
+                                  className="text-[#2563EB] dark:text-[#60A5FA] hover:underline font-semibold cursor-pointer"
                                 >
                                   {t("common.edit", tr("Sửa", "Edit"))}
                                 </button>
                                 <button
                                   type="button"
                                   onClick={() => handleDeleteStoredItem(item.id)}
-                                  className="text-[#b3261e] hover:underline font-semibold cursor-pointer"
+                                  className="text-red-600 dark:text-red-400 hover:underline font-semibold cursor-pointer"
                                 >
                                   {t("common.delete", "Remove")}
                                 </button>
@@ -649,7 +651,7 @@ export default function CustomerStoragePass() {
                     </table>
                   </div>
                 ) : (
-                  <div className="py-8 text-center text-xs text-[#8996a9]">
+                  <div className="py-8 text-center text-xs text-zinc-500 dark:text-zinc-400">
                     {t("common.no_data", "No items declared")}
                   </div>
                 )}
@@ -664,32 +666,28 @@ export default function CustomerStoragePass() {
       {unlockModalOpen &&
         createPortal(
           <div
-            className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
+            className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 backdrop-blur-xs p-4"
             onClick={(e) => e.target === e.currentTarget && setUnlockModalOpen(false)}
           >
-            <div className="w-full max-w-[420px] rounded-[22px] border border-[#dfe7f5] bg-white p-6 shadow-2xl animate-in fade-in zoom-in-95 duration-200">
-              <div className="flex items-start justify-between gap-3">
+            <div className="w-full max-w-[420px] rounded-lg border border-[#D4D7DF] bg-white p-6 text-zinc-950 shadow-2xl dark:border-zinc-800 dark:bg-[#121216] dark:text-zinc-100 animate-in fade-in zoom-in-95 duration-200">
+              <div className="flex items-start justify-between gap-3 border-b border-[#E4E6EC] pb-3.5 dark:border-zinc-800">
                 <div>
-                  <div className="inline-flex items-center gap-1.5 rounded-full bg-[#eef4ff] px-2.5 py-0.5 text-[11px] font-bold text-zinc-900 dark:text-zinc-100">
-                    <span className="material-symbols-outlined text-[14px]">dialpad</span>
-                    {t("access.pin_display", "PIN Verification")}
-                  </div>
-                  <h3 className="mt-1.5 text-lg font-extrabold text-[#0b1c30]">
-                    {t("access.lock_status_unlocked", "Unlock Unit")} {activeUnitCode}
+                  <h3 className="font-display text-lg font-extrabold tracking-tight text-zinc-950 dark:text-white">
+                    {t("access.lock_status_unlocked", "Unlock Unit")} <span className="font-mono tabular-nums">{activeUnitCode}</span>
                   </h3>
-                  <p className="text-xs text-[#58657a]">{t("access.keypad_instructions", "Enter PIN")}</p>
+                  <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">{t("access.keypad_instructions", "Enter PIN")}</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setUnlockModalOpen(false)}
-                  className="flex h-8 w-8 items-center justify-center rounded-full bg-[#f8faff] text-[#8996a9] hover:bg-[#eef4ff] hover:text-[#0b1c30]"
+                  className="flex h-9 w-9 items-center justify-center rounded-md text-zinc-500 hover:bg-[#F4F5F8] hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-[#18181B] dark:hover:text-zinc-100 cursor-pointer"
                 >
                   <span className="material-symbols-outlined text-[20px]">close</span>
                 </button>
               </div>
 
               {unlockError && (
-                <div className="mt-3.5 rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-semibold text-red-700">
+                <div className="mt-3.5 rounded-md border border-red-200 bg-red-50 p-3 text-xs font-semibold text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300">
                   {unlockError}
                 </div>
               )}
@@ -697,11 +695,11 @@ export default function CustomerStoragePass() {
               <form onSubmit={handleVerifyUnlockSubmit} className="mt-5 space-y-4">
                 <div>
                   <div className="flex items-center justify-between">
-                    <label className="text-xs font-bold text-[#0b1c30]">{t("access.pin_display", "Keypad PIN")}</label>
+                    <label className="text-xs font-bold text-zinc-900 dark:text-zinc-200">{t("access.pin_display", "Keypad PIN")}</label>
                     <button
                       type="button"
                       onClick={() => setShowUnlockPin(!showUnlockPin)}
-                      className="text-xs text-zinc-900 dark:text-zinc-100 hover:underline"
+                      className="text-xs font-semibold text-[#2563EB] dark:text-[#60A5FA] hover:underline cursor-pointer"
                     >
                       {showUnlockPin ? t("my_units.hide_pin", "Hide PIN") : t("my_units.show_pin", "Show PIN")}
                     </button>
@@ -717,7 +715,7 @@ export default function CustomerStoragePass() {
                       setUnlockPin(e.target.value.replace(/\D/g, "").slice(0, 8));
                       setUnlockError("");
                     }}
-                    className="mt-2 w-full rounded-xl border border-[#dfe7f5] bg-white px-4 py-3 text-center text-2xl font-black tracking-widest text-[#0b1c30] outline-none focus:border-zinc-900 dark:border-zinc-100 focus:ring-4 focus:ring-zinc-900/20 dark:ring-zinc-100/20/15 transition"
+                    className="mt-2 w-full rounded-md border border-[#D4D7DF] bg-white px-4 py-3 text-center font-mono text-2xl font-black tracking-[0.25em] text-zinc-950 tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-100 transition"
                   />
                 </div>
 
@@ -725,14 +723,14 @@ export default function CustomerStoragePass() {
                   <button
                     type="button"
                     onClick={() => setUnlockModalOpen(false)}
-                    className="flex-1 rounded-xl border border-[#dfe7f5] bg-white py-2.5 text-xs font-bold text-[#58657a] hover:bg-[#f8faff]"
+                    className="flex-1 min-h-[44px] rounded-md border border-[#D4D7DF] bg-white py-2.5 text-xs font-bold text-zinc-700 hover:bg-[#F4F5F8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-300 dark:hover:bg-zinc-800 cursor-pointer"
                   >
                     {t("common.cancel", "Cancel")}
                   </button>
                   <button
                     type="submit"
                     disabled={unlockPin.length < 4 || unlockLoading}
-                    className="flex-1 rounded-xl bg-zinc-900 text-white py-2.5 text-xs font-bold text-white shadow-xs hover:bg-zinc-800 disabled:opacity-50 cursor-pointer"
+                    className="flex-1 min-h-[44px] bastion-chamfer-sm bg-[#18181B] py-2.5 text-xs font-bold text-white hover:bg-[#2563EB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] disabled:opacity-50 dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] cursor-pointer"
                   >
                     {unlockLoading ? t("common.loading", "Verifying...") : t("common.confirm", "Verify & Unlock")}
                   </button>
@@ -746,32 +744,28 @@ export default function CustomerStoragePass() {
       {declareModalOpen &&
         createPortal(
           <div
-            className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
+            className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 backdrop-blur-xs p-4"
             onClick={(e) => e.target === e.currentTarget && !declareSaving && setDeclareModalOpen(false)}
           >
-            <div className="w-full max-w-[480px] rounded-[22px] border border-[#dfe7f5] bg-white p-6 shadow-2xl animate-in fade-in zoom-in-95 duration-200">
-              <div className="flex items-start justify-between gap-3">
+            <div className="w-full max-w-[480px] rounded-lg border border-[#D4D7DF] bg-white p-6 text-zinc-950 shadow-2xl dark:border-zinc-800 dark:bg-[#121216] dark:text-zinc-100 animate-in fade-in zoom-in-95 duration-200">
+              <div className="flex items-start justify-between gap-3 border-b border-[#E4E6EC] pb-3.5 dark:border-zinc-800">
                 <div>
-                  <div className="inline-flex items-center gap-1.5 rounded-full bg-[#eef4ff] px-2.5 py-0.5 text-[11px] font-bold text-zinc-900 dark:text-zinc-100">
-                    <span className="material-symbols-outlined text-[14px]">inventory_2</span>
-                    {t("common.details", "Inventory")}
-                  </div>
-                  <h3 className="mt-1.5 text-lg font-extrabold text-[#0b1c30]">
-                    {t("storage_pass.add_items", tr("Khai báo đồ đạc", "Declare Items"))} • {t("common.unit", tr("Ô kho", "Unit"))} {activeUnitCode}
+                  <h3 className="font-display text-lg font-extrabold tracking-tight text-zinc-950 dark:text-white">
+                    {t("storage_pass.add_items", tr("Khai báo đồ đạc", "Declare Items"))} • {t("common.unit", tr("Ô kho", "Unit"))} <span className="font-mono tabular-nums">{activeUnitCode}</span>
                   </h3>
-                  <p className="text-xs text-[#58657a]">{t("storage_pass.add_items_desc", tr("Thêm danh sách đồ đạc để quản lý và theo dõi tài sản", "Add your stored items to manage and track your inventory"))}</p>
+                  <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">{t("storage_pass.add_items_desc", tr("Thêm danh sách đồ đạc để quản lý và theo dõi tài sản", "Add your stored items to manage and track your inventory"))}</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => !declareSaving && setDeclareModalOpen(false)}
-                  className="flex h-8 w-8 items-center justify-center rounded-full bg-[#f8faff] text-[#8996a9] hover:bg-[#eef4ff] hover:text-[#0b1c30] cursor-pointer"
+                  className="flex h-9 w-9 items-center justify-center rounded-md text-zinc-500 hover:bg-[#F4F5F8] hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-[#18181B] dark:hover:text-zinc-100 cursor-pointer"
                 >
                   <span className="material-symbols-outlined text-[20px]">close</span>
                 </button>
               </div>
 
               {declareError && (
-                <div className="mt-3.5 rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-semibold text-red-700">
+                <div className="mt-3.5 rounded-md border border-red-200 bg-red-50 p-3 text-xs font-semibold text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300">
                   {declareError}
                 </div>
               )}
@@ -779,9 +773,9 @@ export default function CustomerStoragePass() {
               <form onSubmit={handleSaveDeclaredItemsSubmit} className="mt-5 space-y-4">
                 <div className={`space-y-3 pr-1 ${declareRows.length > 2 ? "max-h-[380px] overflow-y-auto pb-36 overscroll-contain" : "overflow-visible pb-4"}`}>
                   {declareRows.map((item, idx) => (
-                    <div key={idx} className="rounded-xl border border-[#dfe7f5] dark:border-zinc-800 bg-[#f8faff] dark:bg-zinc-800/60 p-3.5 space-y-2.5">
+                    <div key={idx} className="rounded-md border border-[#D4D7DF] dark:border-zinc-800 bg-[#F4F5F8] dark:bg-[#18181B] p-3.5 space-y-2.5">
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
+                        <span className="font-mono text-xs font-bold text-zinc-900 dark:text-zinc-100">
                           {t("storage_pass.item", tr("Vật phẩm", "Item"))} #{idx + 1}
                         </span>
                         {declareRows.length > 1 && (
@@ -791,7 +785,7 @@ export default function CustomerStoragePass() {
                               const next = declareRows.filter((_, i) => i !== idx);
                               setDeclareRows(next);
                             }}
-                            className="text-xs font-semibold text-red-600 hover:underline cursor-pointer"
+                            className="text-xs font-semibold text-red-600 dark:text-red-400 hover:underline cursor-pointer"
                           >
                             {t("common.delete", tr("Xóa", "Remove"))}
                           </button>
@@ -806,7 +800,7 @@ export default function CustomerStoragePass() {
                           next[idx].itemName = e.target.value;
                           setDeclareRows(next);
                         }}
-                        className="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-xs text-zinc-900 dark:text-zinc-100 outline-none focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/10"
+                        className="w-full rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#121216] px-3 py-2 text-xs text-zinc-950 dark:text-zinc-100 outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
                       />
                       <div className="grid grid-cols-2 gap-2">
                         <SelectDropdown
@@ -832,7 +826,7 @@ export default function CustomerStoragePass() {
                             next[idx].quantity = Math.max(1, parseInt(e.target.value, 10) || 1);
                             setDeclareRows(next);
                           }}
-                          className="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-xs text-zinc-900 dark:text-zinc-100 outline-none focus:border-zinc-400 focus:ring-2 focus:ring-zinc-900/10"
+                          className="rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#121216] px-3 py-2 font-mono text-xs text-zinc-950 tabular-nums dark:text-zinc-100 outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
                         />
                       </div>
                     </div>
@@ -842,7 +836,7 @@ export default function CustomerStoragePass() {
                 <button
                   type="button"
                   onClick={() => setDeclareRows([...declareRows, createEmptyItemRow()])}
-                  className="w-full rounded-xl border border-dashed border-zinc-400 dark:border-zinc-600 bg-zinc-50 dark:bg-zinc-800/40 py-2.5 text-xs font-bold text-zinc-900 dark:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition cursor-pointer"
+                  className="w-full min-h-[40px] rounded-md border border-dashed border-[#B9BECB] dark:border-zinc-600 bg-[#F4F5F8] dark:bg-[#18181B] py-2.5 text-xs font-bold text-zinc-900 dark:text-zinc-100 hover:border-[#18181B] dark:hover:border-zinc-400 transition cursor-pointer"
                 >
                   + {t("storage_pass.add_another_item", tr("Thêm đồ đạc khác", "Add another item"))}
                 </button>
@@ -851,14 +845,14 @@ export default function CustomerStoragePass() {
                   <button
                     type="button"
                     onClick={() => setDeclareModalOpen(false)}
-                    className="flex-1 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 py-2.5 text-xs font-bold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-700 transition cursor-pointer"
+                    className="flex-1 min-h-[44px] rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] py-2.5 text-xs font-bold text-zinc-700 dark:text-zinc-300 hover:bg-[#F4F5F8] dark:hover:bg-zinc-800 transition cursor-pointer"
                   >
                     {t("common.cancel", tr("Hủy", "Cancel"))}
                   </button>
                   <button
                     type="submit"
                     disabled={declareSaving}
-                    className="flex-1 rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 py-2.5 text-xs font-bold shadow-xs hover:opacity-90 disabled:opacity-50 transition cursor-pointer"
+                    className="flex-1 min-h-[44px] bastion-chamfer-sm bg-[#18181B] dark:bg-[#2563EB] text-white py-2.5 text-xs font-bold hover:bg-[#2563EB] dark:hover:bg-[#3B82F6] disabled:opacity-50 transition cursor-pointer"
                   >
                     {declareSaving ? t("common.loading", tr("Đang lưu...", "Saving...")) : t("storage_pass.save_items", tr("Lưu danh sách đồ đạc", "Save Declared Items"))}
                   </button>
@@ -872,30 +866,30 @@ export default function CustomerStoragePass() {
       {editItemModal &&
         createPortal(
           <div
-            className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
+            className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 backdrop-blur-xs p-4"
             onClick={(e) => e.target === e.currentTarget && !editSaving && setEditItemModal(null)}
           >
-            <div className="w-full max-w-[460px] rounded-[22px] border border-[#dfe7f5] bg-white p-6 text-[#0b1c30] shadow-2xl dark:border-zinc-800 dark:bg-[#18181B] dark:text-[#F4F4F5] animate-in fade-in zoom-in-95 duration-200">
-              <div className="flex items-start justify-between gap-3">
+            <div className="w-full max-w-[460px] rounded-lg border border-[#D4D7DF] bg-white p-6 text-zinc-950 shadow-2xl dark:border-zinc-800 dark:bg-[#121216] dark:text-zinc-100 animate-in fade-in zoom-in-95 duration-200">
+              <div className="flex items-start justify-between gap-3 border-b border-[#E4E6EC] pb-3.5 dark:border-zinc-800">
                 <div>
-                  <h3 className="text-lg font-extrabold text-[#0b1c30] dark:text-zinc-100">
+                  <h3 className="font-display text-lg font-extrabold tracking-tight text-zinc-950 dark:text-white">
                     {t("storage_pass.edit_item", tr("Cập nhật vật phẩm", "Edit Stored Item"))}
                   </h3>
-                  <p className="text-xs text-[#58657a] dark:text-zinc-400">
+                  <p className="font-mono text-xs text-zinc-500 tabular-nums dark:text-zinc-400">
                     {t("common.unit", tr("Ô kho", "Unit"))} {activeUnitCode}
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => !editSaving && setEditItemModal(null)}
-                  className="flex h-8 w-8 items-center justify-center rounded-full bg-[#f8faff] text-[#8996a9] hover:bg-[#eef4ff] dark:bg-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-700 cursor-pointer"
+                  className="flex h-9 w-9 items-center justify-center rounded-md text-zinc-500 hover:bg-[#F4F5F8] hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-[#18181B] dark:hover:text-zinc-100 cursor-pointer"
                 >
                   <span className="material-symbols-outlined text-[20px]">close</span>
                 </button>
               </div>
 
               {editItemModal.verificationStatus === "verified" && (
-                <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900 dark:border-amber-500/30 dark:bg-amber-950/30 dark:text-amber-200">
+                <div className="mt-3 rounded-md border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900 dark:border-amber-800 dark:bg-amber-950/35 dark:text-amber-200">
                   {t(
                     "storage_pass.edit_verified_warning",
                     tr(
@@ -907,7 +901,7 @@ export default function CustomerStoragePass() {
               )}
 
               {editError && (
-                <div className="mt-3 rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-semibold text-red-700 dark:border-rose-500/30 dark:bg-rose-950/40 dark:text-rose-200">
+                <div className="mt-3 rounded-md border border-red-200 bg-red-50 p-3 text-xs font-semibold text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300">
                   {editError}
                 </div>
               )}
@@ -919,7 +913,7 @@ export default function CustomerStoragePass() {
                   placeholder={t("storage_pass.item_name_placeholder", tr("Nhập tên đồ đạc, vật phẩm...", "Enter item name..."))}
                   value={editItemModal.itemName}
                   onChange={(e) => setEditItemModal((prev) => ({ ...prev, itemName: e.target.value }))}
-                  className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-900 outline-none focus:border-zinc-400 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
+                  className="w-full rounded-md border border-[#D4D7DF] bg-white px-3 py-2 text-xs text-zinc-950 outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-100"
                 />
                 <div className="grid grid-cols-2 gap-2">
                   <SelectDropdown
@@ -936,7 +930,7 @@ export default function CustomerStoragePass() {
                     min="1"
                     value={editItemModal.quantity}
                     onChange={(e) => setEditItemModal((prev) => ({ ...prev, quantity: Math.max(1, parseInt(e.target.value, 10) || 1) }))}
-                    className="rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs tabular-nums text-zinc-900 outline-none focus:border-zinc-400 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
+                    className="rounded-md border border-[#D4D7DF] bg-white px-3 py-2 font-mono text-xs tabular-nums text-zinc-950 outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-100"
                   />
                 </div>
                 <input
@@ -945,20 +939,20 @@ export default function CustomerStoragePass() {
                   placeholder={t("storage_pass.estimated_value", tr("Giá trị ước tính (VNĐ, tùy chọn)", "Estimated value (VND, optional)"))}
                   value={editItemModal.estimatedValue}
                   onChange={(e) => setEditItemModal((prev) => ({ ...prev, estimatedValue: e.target.value }))}
-                  className="w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs tabular-nums text-zinc-900 outline-none focus:border-zinc-400 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
+                  className="w-full rounded-md border border-[#D4D7DF] bg-white px-3 py-2 font-mono text-xs tabular-nums text-zinc-950 outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-100"
                 />
                 <div className="flex gap-2.5 pt-2">
                   <button
                     type="button"
                     onClick={() => setEditItemModal(null)}
-                    className="flex-1 rounded-xl border border-zinc-200 bg-white py-2.5 text-xs font-bold text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 cursor-pointer"
+                    className="flex-1 min-h-[44px] rounded-md border border-[#D4D7DF] bg-white py-2.5 text-xs font-bold text-zinc-700 hover:bg-[#F4F5F8] dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-300 dark:hover:bg-zinc-800 cursor-pointer"
                   >
                     {t("common.cancel", tr("Hủy", "Cancel"))}
                   </button>
                   <button
                     type="submit"
                     disabled={editSaving}
-                    className="flex-1 rounded-xl bg-zinc-900 text-white py-2.5 text-xs font-bold hover:opacity-90 disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900 cursor-pointer"
+                    className="flex-1 min-h-[44px] bastion-chamfer-sm bg-[#18181B] text-white py-2.5 text-xs font-bold hover:bg-[#2563EB] disabled:opacity-50 dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] cursor-pointer"
                   >
                     {editSaving ? t("common.loading", tr("Đang lưu...", "Saving...")) : t("common.save", tr("Lưu thay đổi", "Save Changes"))}
                   </button>
@@ -972,56 +966,56 @@ export default function CustomerStoragePass() {
       {historyModalOpen &&
         createPortal(
           <div
-            className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
+            className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 backdrop-blur-xs p-4"
             onClick={(e) => e.target === e.currentTarget && setHistoryModalOpen(false)}
           >
-            <div className="w-full max-w-[620px] max-h-[85vh] flex flex-col rounded-[22px] border border-[#dfe7f5] bg-white p-6 text-[#0b1c30] shadow-2xl dark:border-zinc-800 dark:bg-[#18181B] dark:text-[#F4F4F5]">
-              <div className="flex items-start justify-between gap-3 border-b border-[#dfe7f5] dark:border-zinc-800 pb-3">
+            <div className="w-full max-w-[620px] max-h-[85vh] flex flex-col rounded-lg border border-[#D4D7DF] bg-white p-6 text-zinc-950 shadow-2xl dark:border-zinc-800 dark:bg-[#121216] dark:text-zinc-100">
+              <div className="flex items-start justify-between gap-3 border-b border-[#E4E6EC] dark:border-zinc-800 pb-3.5">
                 <div>
-                  <h3 className="text-lg font-extrabold text-[#0b1c30] dark:text-zinc-100">
+                  <h3 className="font-display text-lg font-extrabold tracking-tight text-zinc-950 dark:text-white">
                     {t("storage_pass.item_history", tr("Lịch sử khai báo & xác minh", "Declaration & Verification History"))}
                   </h3>
-                  <p className="text-xs text-[#58657a] dark:text-zinc-400">
+                  <p className="font-mono text-xs text-zinc-500 tabular-nums dark:text-zinc-400">
                     {t("common.unit", tr("Ô kho", "Unit"))} {activeUnitCode}
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setHistoryModalOpen(false)}
-                  className="flex h-8 w-8 items-center justify-center rounded-full bg-[#f8faff] text-[#8996a9] hover:bg-[#eef4ff] dark:bg-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-700 cursor-pointer"
+                  className="flex h-9 w-9 items-center justify-center rounded-md text-zinc-500 hover:bg-[#F4F5F8] hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-[#18181B] dark:hover:text-zinc-100 cursor-pointer"
                 >
                   <span className="material-symbols-outlined text-[20px]">close</span>
                 </button>
               </div>
               <div className="mt-4 overflow-y-auto space-y-2.5 pr-1 text-xs">
                 {historyLoading ? (
-                  <p className="py-8 text-center text-[#8996a9] dark:text-zinc-400">{t("common.loading", tr("Đang tải...", "Loading..."))}</p>
+                  <p className="py-8 text-center text-zinc-500 dark:text-zinc-400">{t("common.loading", tr("Đang tải...", "Loading..."))}</p>
                 ) : historyError ? (
-                  <p className="rounded-xl bg-red-50 border border-red-200 p-3 text-red-700 dark:border-rose-500/30 dark:bg-rose-950/40 dark:text-rose-200">{historyError}</p>
+                  <p className="rounded-md bg-red-50 border border-red-200 p-3 text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300">{historyError}</p>
                 ) : historyItems.length === 0 ? (
-                  <p className="py-8 text-center text-[#8996a9] dark:text-zinc-400">{t("common.no_data", tr("Chưa có lịch sử thay đổi.", "No change history yet."))}</p>
+                  <p className="py-8 text-center text-zinc-500 dark:text-zinc-400">{t("common.no_data", tr("Chưa có lịch sử thay đổi.", "No change history yet."))}</p>
                 ) : (
                   historyItems.map((entry) => (
-                    <div key={entry.auditLogId} className="rounded-xl border border-[#dfe7f5] bg-[#f8faff] p-3 space-y-1 dark:border-zinc-800 dark:bg-zinc-900/80">
+                    <div key={entry.auditLogId} className="rounded-md border border-[#D4D7DF] bg-[#F4F5F8] p-3 space-y-1 dark:border-zinc-800 dark:bg-[#18181B]">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-1.5 font-bold text-[#0b1c30] dark:text-zinc-100">
-                          <span className="rounded bg-zinc-900 text-white px-1.5 py-0.5 text-[10px] dark:bg-zinc-100 dark:text-zinc-900">{entry.action}</span>
+                        <span className="inline-flex items-center gap-1.5 font-bold text-zinc-950 dark:text-zinc-100">
+                          <span className="rounded-sm bg-[#18181B] text-white px-1.5 py-0.5 font-mono text-[10px] dark:bg-[#2563EB]">{entry.action}</span>
                           <span>{entry.actorName || `${tr("Người dùng", "User")} #${entry.actorUserId}`}</span>
-                          <span className="text-[11px] font-normal text-[#58657a] dark:text-zinc-400">({entry.actorRole})</span>
+                          <span className="text-[11px] font-normal text-zinc-500 dark:text-zinc-400">({entry.actorRole})</span>
                         </span>
-                        <span className="text-[11px] tabular-nums text-[#58657a] dark:text-zinc-400">
+                        <span className="font-mono text-[11px] tabular-nums text-zinc-500 dark:text-zinc-400">
                           {entry.occurredAt ? new Date(entry.occurredAt).toLocaleString(isVi ? "vi-VN" : "en-US") : ""}
                         </span>
                       </div>
                       {entry.oldValuesJson && (
-                        <p className="text-[11px] text-[#58657a] dark:text-zinc-400 break-words">
-                          <strong className="text-[#0b1c30] dark:text-zinc-200">{tr("Trước:", "Before:")}</strong>{" "}
+                        <p className="text-[11px] text-zinc-600 dark:text-zinc-400 break-words">
+                          <strong className="text-zinc-950 dark:text-zinc-200">{tr("Trước:", "Before:")}</strong>{" "}
                           {formatStoredItemAuditJson(entry.oldValuesJson)}
                         </p>
                       )}
                       {entry.newValuesJson && (
-                        <p className="text-[11px] text-[#58657a] dark:text-zinc-400 break-words">
-                          <strong className="text-[#0b1c30] dark:text-zinc-200">{tr("Sau:", "After:")}</strong>{" "}
+                        <p className="text-[11px] text-zinc-600 dark:text-zinc-400 break-words">
+                          <strong className="text-zinc-950 dark:text-zinc-200">{tr("Sau:", "After:")}</strong>{" "}
                           {formatStoredItemAuditJson(entry.newValuesJson)}
                         </p>
                       )}

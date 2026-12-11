@@ -87,28 +87,35 @@ function CustomerSupport() {
   };
 
   return (
-    <div className="relative flex min-h-screen flex-col text-[#0b1c30]">
+    <div className="relative flex min-h-screen flex-col text-zinc-950 transition-colors dark:text-zinc-100">
       <PageBackground />
       <Header active="support" />
 
-      <main className="mx-auto w-full max-w-[1280px] flex-1 px-4 py-6 lg:px-6">
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#0b1c30] px-6 py-5 text-white shadow-sm">
+      {/* Full-Width Obsidian Support Header Band */}
+      <section className="border-b border-zinc-800 bg-[#18181B] text-zinc-100">
+        <div className="mx-auto flex max-w-[1280px] flex-wrap items-end justify-between gap-4 px-4 py-6 lg:px-6">
           <div>
-            <div className="flex items-center gap-2 text-xs font-semibold text-[#8f9cbd]">
-              <span className="material-symbols-outlined text-[15px] text-zinc-900 dark:text-zinc-100">support_agent</span>
-              {facilityName || t("nav.support", "Support")}
+            <div className="flex flex-wrap items-center gap-3">
+              <h1 className="font-display text-2xl font-black tracking-tight text-white sm:text-3xl">
+                {t("support.title", "Support Tickets")}
+              </h1>
+              <span className="inline-flex items-center gap-1.5 rounded-sm border border-zinc-700 bg-[#09090B] px-2.5 py-1 text-xs font-semibold text-zinc-200">
+                <span className="material-symbols-outlined text-[14px] text-[#3B82F6]" aria-hidden="true">support_agent</span>
+                {facilityName || t("nav.support", "Support")}
+              </span>
             </div>
-            <h1 className="mt-1 text-2xl font-black tracking-tight">{t("support.title", "Support Tickets")}</h1>
-            <p className="mt-0.5 text-xs text-[#b8c6e0]">{t("support.subtitle", "Submit maintenance or assistance requests")}</p>
+            <p className="mt-1.5 text-xs sm:text-sm text-zinc-300">
+              {t("support.subtitle", "Submit maintenance or assistance requests")}
+            </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => openLegalTopic(LEGAL_DOC_IDS.TERMS)}
-              className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition cursor-pointer ${
+              className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6] cursor-pointer ${
                 activeLegalTopic === LEGAL_DOC_IDS.TERMS
-                  ? "border-white bg-white text-zinc-950"
-                  : "border-white/20 bg-white/10 text-white hover:bg-white/20"
+                  ? "border-[#3B82F6] bg-[#2563EB] text-white"
+                  : "border-zinc-700 bg-[#09090B] text-zinc-200 hover:border-zinc-500 hover:text-white"
               }`}
             >
               <FileText className="h-3.5 w-3.5" aria-hidden="true" />
@@ -117,10 +124,10 @@ function CustomerSupport() {
             <button
               type="button"
               onClick={() => openLegalTopic(LEGAL_DOC_IDS.PRIVACY)}
-              className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition cursor-pointer ${
+              className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6] cursor-pointer ${
                 activeLegalTopic === LEGAL_DOC_IDS.PRIVACY
-                  ? "border-white bg-white text-zinc-950"
-                  : "border-white/20 bg-white/10 text-white hover:bg-white/20"
+                  ? "border-[#3B82F6] bg-[#2563EB] text-white"
+                  : "border-zinc-700 bg-[#09090B] text-zinc-200 hover:border-zinc-500 hover:text-white"
               }`}
             >
               <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
@@ -128,14 +135,16 @@ function CustomerSupport() {
             </button>
           </div>
         </div>
+      </section>
 
+      <main className="mx-auto w-full max-w-[1280px] flex-1 px-4 py-6 lg:px-6">
         {activeLegalTopic && (
           <section
             ref={legalSectionRef}
             aria-label={isVi ? "Điều khoản và chính sách" : "Terms and policies"}
-            className="mt-5 rounded-2xl border border-zinc-200 bg-white p-5 sm:p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900"
+            className="mb-6 rounded-lg border border-[#D4D7DF] bg-white p-5 sm:p-6 dark:border-zinc-800 dark:bg-[#121216]"
           >
-            <div className="mb-3 flex items-center justify-between gap-2">
+            <div className="mb-3 flex items-center justify-between gap-2 border-b border-[#E4E6EC] pb-3 dark:border-zinc-800">
               <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                 Three Knight · {isVi ? "Pháp lý & Chính sách khách hàng" : "Legal & Customer Policies"}
               </span>
@@ -143,7 +152,7 @@ function CustomerSupport() {
                 type="button"
                 onClick={closeLegalTopic}
                 aria-label={isVi ? "Đóng phần điều khoản" : "Close legal section"}
-                className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-xs font-semibold text-zinc-600 transition hover:bg-zinc-100 hover:text-zinc-950 dark:border-zinc-800 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:text-white cursor-pointer"
+                className="inline-flex items-center gap-1 rounded-md border border-[#D4D7DF] bg-[#F4F5F8] px-2.5 py-1 text-xs font-semibold text-zinc-700 transition hover:border-[#18181B] hover:text-zinc-950 dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-300 dark:hover:text-white cursor-pointer"
               >
                 <X className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{isVi ? "Đóng" : "Close"}</span>
@@ -163,33 +172,35 @@ function CustomerSupport() {
         )}
 
         {!user && (
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-blue-200 bg-blue-50 p-4 text-xs font-semibold text-blue-900">
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#BFDBFE] bg-[#EFF6FF] p-4 text-xs font-semibold text-[#1D4ED8] dark:border-[#3B82F6]/35 dark:bg-[#2563EB]/15 dark:text-[#93C5FD]">
             <div className="flex items-center gap-2">
-              <span className="material-symbols-outlined text-[18px] text-zinc-900 dark:text-zinc-100">info</span>
+              <span className="material-symbols-outlined text-[18px]">info</span>
               <span>{t("auth.sign_in", "Sign In")}</span>
             </div>
             <button
               type="button"
               onClick={() => navigate("/login", { state: { from: { pathname: "/support" } } })}
-              className="rounded-lg bg-zinc-900 text-white px-3.5 py-1.5 font-bold text-white shadow-xs hover:bg-zinc-800 transition"
+              className="min-h-[40px] bastion-chamfer-sm bg-[#18181B] px-4 py-1.5 font-bold text-white hover:bg-[#2563EB] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] transition cursor-pointer"
             >
               {t("auth.sign_in", "Sign In")}
             </button>
           </div>
         )}
 
-        <section id="request-form" className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <div className="rounded-2xl border border-[#dfe7f5] bg-white p-5 sm:p-6 shadow-sm">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#f0f4fc] pb-3">
+        <section id="request-form" className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <div className="rounded-lg border border-[#D4D7DF] bg-white p-5 sm:p-6 dark:border-zinc-800 dark:bg-[#121216]">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E4E6EC] pb-3.5 dark:border-zinc-800">
               <div className="flex items-center gap-2">
-                <span className="material-symbols-outlined text-[20px] text-zinc-900 dark:text-zinc-100">add_task</span>
-                <h2 className="text-base font-bold text-[#0b1c30]">{t("support.create_new_ticket", "New Request")}</h2>
+                <span className="material-symbols-outlined text-[20px] text-[#2563EB] dark:text-[#3B82F6]">add_task</span>
+                <h2 className="font-display text-base font-extrabold tracking-tight text-zinc-950 dark:text-white">
+                  {t("support.create_new_ticket", "New Request")}
+                </h2>
               </div>
               {user && (
                 <button
                   type="button"
                   onClick={() => navigate("/compensation-claims")}
-                  className="inline-flex items-center gap-1 whitespace-nowrap rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1 text-[11px] font-bold text-amber-900 hover:bg-amber-100 cursor-pointer"
+                  className="inline-flex min-h-[34px] items-center gap-1 whitespace-nowrap rounded-md border border-amber-300 bg-amber-50 px-2.5 py-1 text-[11px] font-bold text-amber-800 hover:bg-amber-100 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-300 dark:hover:bg-amber-950 cursor-pointer"
                 >
                   <span className="material-symbols-outlined text-[14px]">gavel</span>
                   {isVi ? "Yêu cầu bồi thường hàng hóa" : "Goods Compensation Claims"}
@@ -198,21 +209,21 @@ function CustomerSupport() {
             </div>
 
             {submitSuccess && (
-              <div className="mt-3 flex items-center gap-2 rounded-xl border border-[#bbf7d0] bg-[#f0fdf4] p-3 text-xs font-medium text-[#166534]">
+              <div className="mt-3.5 flex items-center gap-2 rounded-md border border-emerald-200 bg-emerald-50 p-3 text-xs font-medium text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200">
                 <span className="material-symbols-outlined text-[18px]">check_circle</span>
                 {t("support.ticket_created", "Ticket submitted successfully")}
               </div>
             )}
 
             {submitError && (
-              <div className="mt-3 flex items-center gap-2 rounded-xl border border-[#fecdca] bg-[#fff1f1] p-3 text-xs font-medium text-[#b3261e]">
+              <div className="mt-3.5 flex items-center gap-2 rounded-md border border-red-200 bg-red-50 p-3 text-xs font-medium text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300">
                 <span className="material-symbols-outlined text-[18px]">error</span>
                 {submitError}
               </div>
             )}
 
             <form className="mt-4 space-y-3.5" onSubmit={handleSubmit}>
-              <fieldset disabled={submitting} className="space-y-3">
+              <fieldset disabled={submitting} className="space-y-3.5">
                 <div>
                   <SupportDropdown
                     label={t("common.unit", "Storage Unit")}
@@ -239,54 +250,54 @@ function CustomerSupport() {
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-[11px] font-semibold text-slate-700">{t("support.priority", "Priority")}</label>
+                  <label className="mb-1.5 block text-xs font-semibold text-zinc-700 dark:text-zinc-300">{t("support.priority", "Priority")}</label>
                   <div className="flex gap-2 text-xs">
-                    <label className="flex flex-1 cursor-pointer items-center gap-1.5 rounded-xl border border-[#dfe7f5] bg-[#f8faff] p-2.5 transition hover:bg-white">
+                    <label className="flex flex-1 cursor-pointer items-center gap-2 rounded-md border border-[#D4D7DF] bg-[#F4F5F8] p-2.5 transition hover:border-[#18181B] hover:bg-white dark:border-zinc-700 dark:bg-[#18181B] dark:hover:border-zinc-500">
                       <input
                         type="radio"
                         name="priority"
                         checked={priority === "normal"}
                         onChange={() => setPriority("normal")}
-                        className="h-3.5 w-3.5 accent-[#1d5fe5]"
+                        className="h-3.5 w-3.5 accent-[#2563EB]"
                       />
-                      <span className="font-semibold text-[#0b1c30]">{t("status.normal", "Normal")}</span>
+                      <span className="font-semibold text-zinc-950 dark:text-zinc-100">{t("status.normal", "Normal")}</span>
                     </label>
-                    <label className="flex flex-1 cursor-pointer items-center gap-1.5 rounded-xl border border-[#dfe7f5] bg-[#f8faff] p-2.5 transition hover:bg-white">
+                    <label className="flex flex-1 cursor-pointer items-center gap-2 rounded-md border border-[#D4D7DF] bg-[#F4F5F8] p-2.5 transition hover:border-red-400 hover:bg-white dark:border-zinc-700 dark:bg-[#18181B] dark:hover:border-red-700">
                       <input
                         type="radio"
                         name="priority"
                         checked={priority === "urgent"}
                         onChange={() => setPriority("urgent")}
-                        className="h-3.5 w-3.5 accent-[#c0362c]"
+                        className="h-3.5 w-3.5 accent-red-600"
                       />
-                      <span className="font-semibold text-[#c0362c]">{t("status.urgent", "Urgent")}</span>
+                      <span className="font-semibold text-red-600 dark:text-red-400">{t("status.urgent", "Urgent")}</span>
                     </label>
                   </div>
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-[11px] font-semibold text-slate-700">{t("common.details", "Details")}</label>
+                  <label className="mb-1.5 block text-xs font-semibold text-zinc-700 dark:text-zinc-300">{t("common.details", "Details")}</label>
                   <textarea
                     required
                     rows={3}
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
                     placeholder={t("support.description", "Describe your request...")}
-                    className="w-full rounded-xl border border-[#dfe7f5] bg-[#f8faff] px-3 py-2 text-xs outline-none transition focus:border-zinc-900 dark:border-zinc-100 focus:bg-white"
+                    className="w-full rounded-md border border-[#D4D7DF] bg-[#F4F5F8] px-3 py-2 text-xs text-zinc-950 outline-none transition focus:bg-white focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-100"
                   />
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-[11px] font-semibold text-slate-700">{t("support.attachment", "Attachments")}</label>
+                  <label className="mb-1.5 block text-xs font-semibold text-zinc-700 dark:text-zinc-300">{t("support.attachment", "Attachments")}</label>
                   <MediaUpload label={t("common.upload", "Upload")} accept="image/*" multiple dropzone disabled={submitting} onUploaded={addAttachment} />
                   {attachments.length > 0 && (
                     <ul className="mt-2 w-full space-y-1.5 text-left text-xs">
                       {attachments.map((file) => (
-                        <li key={file.url} className="flex items-center justify-between gap-2 rounded-xl bg-[#f8faff] border border-[#eef1f8] p-2">
-                          <a href={file.url} target="_blank" rel="noreferrer" className="min-w-0 truncate text-zinc-900 dark:text-zinc-100 underline font-medium text-xs">
+                        <li key={file.url} className="flex items-center justify-between gap-2 rounded-md bg-[#F4F5F8] border border-[#D4D7DF] p-2 dark:border-zinc-800 dark:bg-[#18181B]">
+                          <a href={file.url} target="_blank" rel="noreferrer" className="min-w-0 truncate text-[#2563EB] dark:text-[#60A5FA] underline font-medium text-xs">
                             {file.originalName || file.fileName}
                           </a>
-                          <button type="button" onClick={() => removeAttachment(file.url)} className="text-red-600 font-semibold text-[11px] hover:underline">
+                          <button type="button" onClick={() => removeAttachment(file.url)} className="text-red-600 dark:text-red-400 font-semibold text-[11px] hover:underline cursor-pointer">
                             {t("common.delete", "Remove")}
                           </button>
                         </li>
@@ -295,12 +306,12 @@ function CustomerSupport() {
                   )}
                 </div>
 
-                <label className="flex items-center gap-2 text-xs text-[#3a475a] cursor-pointer pt-1">
+                <label className="flex items-center gap-2 text-xs text-zinc-700 dark:text-zinc-300 cursor-pointer pt-1">
                   <input
                     type="checkbox"
                     checked={allowMasterKey}
                     onChange={() => setAllowMasterKey((v) => !v)}
-                    className="h-4 w-4 rounded accent-[#1d5fe5]"
+                    className="h-4 w-4 rounded accent-[#2563EB]"
                   />
                   <span>{t("access.share_access", "Allow staff master key inspection if absent")}</span>
                 </label>
@@ -308,7 +319,7 @@ function CustomerSupport() {
                 <button
                   type="submit"
                   disabled={submitting || rentalsLoading || ticketsLoading || activeRentals.length === 0}
-                  className="mt-2 inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-zinc-900 text-white text-xs font-bold text-white transition hover:bg-[#154ec1] disabled:opacity-50 shadow-sm"
+                  className="mt-2 inline-flex min-h-[44px] w-full items-center justify-center gap-2 bastion-chamfer-sm bg-[#18181B] text-xs font-bold text-white transition hover:bg-[#2563EB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] disabled:opacity-50 dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] cursor-pointer"
                 >
                   <span className="material-symbols-outlined text-[16px]">send</span>
                   {submitting ? t("common.loading", "Submitting...") : t("support.submit_ticket", "Submit Request")}
@@ -317,20 +328,24 @@ function CustomerSupport() {
             </form>
           </div>
 
-          <div className="rounded-2xl border border-[#dfe7f5] bg-white p-5 sm:p-6 shadow-sm">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#f0f4fc] pb-3">
+          <div className="rounded-lg border border-[#D4D7DF] bg-white p-5 sm:p-6 dark:border-zinc-800 dark:bg-[#121216]">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E4E6EC] pb-3.5 dark:border-zinc-800">
               <div className="flex items-center gap-2">
-                <span className="material-symbols-outlined text-[20px] text-zinc-900 dark:text-zinc-100">list_alt</span>
-                <h2 className="text-base font-bold text-[#0b1c30]">{t("support.my_tickets", "My Tickets")}</h2>
+                <span className="material-symbols-outlined text-[20px] text-[#2563EB] dark:text-[#3B82F6]">list_alt</span>
+                <h2 className="font-display text-base font-extrabold tracking-tight text-zinc-950 dark:text-white">
+                  {t("support.my_tickets", "My Tickets")}
+                </h2>
               </div>
 
-              <div className="inline-flex rounded-xl bg-[#f0f4fc] p-1 border border-[#e2eaf8]">
+              <div className="inline-flex flex-wrap gap-1 rounded-md bg-[#F4F5F8] p-1 border border-[#D4D7DF] dark:border-zinc-800 dark:bg-[#18181B]">
                 {ticketTabs.map((tab) => (
                   <button
                     key={tab.id}
                     onClick={() => setActiveTicketTab(tab.id)}
-                    className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold transition ${
-                      activeTicketTab === tab.id ? "bg-[#0b1c30] text-white shadow-xs" : "text-[#58657a] hover:text-[#0b1c30]"
+                    className={`rounded-md border px-2.5 py-1 text-[11px] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] cursor-pointer ${
+                      activeTicketTab === tab.id
+                        ? "border-[#18181B] bg-[#18181B] text-white dark:border-[#3B82F6] dark:bg-[#2563EB]"
+                        : "border-transparent text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100"
                     }`}
                   >
                     {tab.label}
@@ -341,56 +356,56 @@ function CustomerSupport() {
 
             <div className="mt-4 space-y-2.5">
               {ticketsError && (
-                <p role="alert" className="text-xs text-red-600 font-semibold">{ticketsError}</p>
+                <p role="alert" className="text-xs text-red-600 dark:text-red-400 font-semibold">{ticketsError}</p>
               )}
               {ticketsLoading ? (
-                <div className="flex items-center justify-center gap-2 py-10 text-xs text-[#58657a]">
-                  <span className="material-symbols-outlined animate-spin text-[18px] text-zinc-900 dark:text-zinc-100">progress_activity</span>
+                <div className="flex items-center justify-center gap-2 py-10 text-xs text-zinc-500 dark:text-zinc-400">
+                  <span className="material-symbols-outlined animate-spin text-[18px] text-[#2563EB] dark:text-[#3B82F6]">progress_activity</span>
                   {t("common.loading", "Loading...")}
                 </div>
               ) : ticketsError && filteredTickets.length === 0 ? null : filteredTickets.length === 0 ? (
-                <div className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#dfe7f5] bg-[#f8faff] py-12 px-6 text-center">
-                  <span className="material-symbols-outlined text-[32px] text-[#8996a9]">support_agent</span>
-                  <div className="mt-2 text-xs font-semibold text-slate-600">{t("common.no_data", "No tickets found")}</div>
+                <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-[#D4D7DF] bg-[#F4F5F8] py-12 px-6 text-center dark:border-zinc-800 dark:bg-[#18181B]">
+                  <span className="material-symbols-outlined text-[32px] text-zinc-400 dark:text-zinc-500">support_agent</span>
+                  <div className="mt-2 text-xs font-semibold text-zinc-600 dark:text-zinc-400">{t("common.no_data", "No tickets found")}</div>
                 </div>
               ) : (
                 filteredTickets.map((ticket) => (
                   <div
                     key={ticket.id}
-                    className="flex items-center justify-between gap-3 rounded-xl border border-[#eef1f8] bg-[#f8faff] p-3 text-xs transition hover:border-[#b9ccf0] hover:bg-white hover:shadow-xs"
+                    className="flex items-center justify-between gap-3 rounded-md border border-[#D4D7DF] bg-[#F4F5F8] p-3.5 text-xs transition hover:border-[#18181B] hover:bg-white dark:border-zinc-800 dark:bg-[#18181B] dark:hover:border-zinc-600"
                   >
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100 shrink-0">{ticket.ticketNo}</span>
+                        <span className="font-mono text-xs font-bold text-zinc-950 tabular-nums dark:text-zinc-100 shrink-0">{ticket.ticketNo}</span>
                         <span
-                          className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold shrink-0 ${
+                          className={`inline-flex items-center gap-1 rounded-sm border px-2 py-0.5 text-[10px] font-bold shrink-0 ${
                             ticket.status === "pending"
-                              ? "bg-[#fffcf5] text-[#b54708] border border-[#fedf89]"
+                              ? "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800"
                               : ticket.status === "assigned"
-                              ? "bg-[#0b1c30] text-white"
-                              : "bg-[#ecfdf3] text-[#027a48] border border-[#abefc6]"
+                              ? "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-800"
+                              : "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800"
                           }`}
                         >
                           <span
                             className={`h-1.5 w-1.5 rounded-full ${
                               ticket.status === "pending"
-                                ? "bg-[#f79009] animate-pulse"
+                                ? "bg-amber-500 animate-pulse"
                                 : ticket.status === "assigned"
-                                ? "bg-white"
-                                : "bg-[#12b76a]"
+                                ? "bg-indigo-500"
+                                : "bg-emerald-500"
                             }`}
                           />
                           {translateStatus(ticket.status || ticket.statusLabel)}
                         </span>
                       </div>
-                      <p className="mt-1 truncate font-medium text-slate-800">{ticket.title}</p>
-                      <div className="mt-0.5 text-[10px] text-[#8996a9]">{ticket.time}</div>
+                      <p className="mt-1 truncate font-semibold text-zinc-900 dark:text-zinc-100">{ticket.title}</p>
+                      <div className="mt-0.5 font-mono text-[10px] text-zinc-500 tabular-nums dark:text-zinc-400">{ticket.time}</div>
                     </div>
 
                     <button
                       type="button"
                       onClick={() => setDetailTicketId(ticket.id)}
-                      className="inline-flex h-8 shrink-0 items-center justify-center gap-1 rounded-xl border border-[#dfe7f5] bg-white px-3 text-xs font-semibold text-zinc-900 dark:text-zinc-100 shadow-xs transition hover:bg-[#f0f5ff] hover:border-[#b9ccf0]"
+                      className="inline-flex min-h-[36px] shrink-0 items-center justify-center gap-1 rounded-md border border-[#D4D7DF] bg-white px-3 text-xs font-semibold text-zinc-900 transition hover:border-[#18181B] hover:text-[#2563EB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-zinc-700 dark:bg-[#121216] dark:text-zinc-100 dark:hover:border-[#3B82F6] cursor-pointer"
                     >
                       <span className="material-symbols-outlined text-[15px]">visibility</span>
                       {t("common.details", "Details")}

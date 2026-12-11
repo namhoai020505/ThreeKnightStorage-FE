@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Menu, ChevronDown, Box, Users, History, Scale } from "lucide-react";
+import { Menu, ChevronDown, Box, Users, History, Scale, UserCog } from "lucide-react";
 import { useLanguage } from "../context/LanguageContext";
 import LanguageSwitcher from "./LanguageSwitcher";
 import ThemeSwitcher from "./ThemeSwitcher";
@@ -68,12 +68,12 @@ export default function AdminTopbar({
             <BrandLogo size="sm" subtitle={t("admin.console", "Admin Console")} />
           </Link>
         ) : (
-          <div className="flex min-w-0 items-center gap-2">
-            <h1 className="truncate text-sm font-bold text-slate-800 dark:text-zinc-100">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <h1 className="font-display truncate text-[15px] font-extrabold tracking-tight text-zinc-950 dark:text-zinc-100">
               {pageTitle || defaultTitle}
             </h1>
             {profile?.isOperations && (
-              <span className="hidden rounded bg-blue-50 dark:bg-blue-950/60 px-2 py-0.5 font-mono text-[10px] font-bold tracking-wider text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 sm:inline-block">
+              <span className="hidden rounded-xs border border-[#2563EB]/30 bg-[#EFF6FF] dark:bg-[#2563EB]/15 px-2 py-0.5 font-mono text-[10px] font-bold tracking-wider text-[#1D4ED8] dark:text-[#60A5FA] dark:border-[#3B82F6]/35 sm:inline-block">
                 SYS-OPS
               </span>
             )}
@@ -145,9 +145,9 @@ export default function AdminTopbar({
               <Link
                 to="/profile"
                 onClick={() => setProfileOpen(false)}
-                className="flex items-center gap-2 px-3 py-2 text-xs font-semibold text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-800 transition border-b border-slate-100 dark:border-zinc-800"
+                className="flex items-center gap-2 px-3 py-2 text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:bg-[#F4F5F8] dark:hover:bg-zinc-800 transition border-b border-[#E4E6EC] dark:border-zinc-800"
               >
-                <span className="material-symbols-outlined text-[16px] text-slate-500 dark:text-zinc-400">manage_accounts</span>
+                <UserCog className="h-4 w-4 text-zinc-500 dark:text-zinc-400" aria-hidden="true" />
                 {t("nav.profile", "Hồ sơ cá nhân")}
               </Link>
               <button
