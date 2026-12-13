@@ -7,7 +7,11 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "npm run test:unit",
+    "test:unit": "node --test tests/unit/*.test.mjs",
+    "test:e2e": "node tests/e2e/flows_1_to_8.e2e.mjs",
+    "test:e2e:contrast": "node tests/e2e/dark_contrast_audit.e2e.mjs"
   },
   "dependencies": {
     "@ark-ui/react": "^5.40.0",
