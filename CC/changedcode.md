@@ -214,3 +214,9 @@
    - **Mở rộng Xuất CSV & In phiếu (`AdminAuditLog.jsx`, `ManagerAgreements.jsx`, `CustomerReservationDetail.jsx`):** Thêm nút `Xuất CSV` cho Nhật ký kiểm toán/Đăng nhập và Danh sách hợp đồng; thêm nút `In phiếu` (`window.print()`) trên chi tiết đặt chỗ.
    - **Trang `NotFoundPage` (404) & `NetworkStatusBanner`:** Bổ sung `FE/src/pages/NotFoundPage.jsx` cho route `*` (thay vì nhảy thẳng về `/`) và `FE/src/components/NetworkStatusBanner.jsx` cảnh báo mất/khôi phục kết nối mạng.
    - **Mở rộng Test & CI:** Bổ sung `apiResponse.test.mjs` (nâng tổng Unit Test lên `23` cases), 3 bộ Playwright E2E tương tác thật (`stored_items_crud.e2e.mjs`, `manager_shifts_bulk.e2e.mjs`, `billing_and_404.e2e.mjs`) và workflow GitHub Actions `.github/workflows/fe-ci.yml`.
+
+6. **Chuẩn hóa kiến trúc i18n tách file JSON (`vi.json` / `en.json`) & hỗ trợ Interpolation (`{{var}}`)**:
+   - Tách `FE/src/locales/translations.js` (2.300+ dòng JS) thành 2 resource bundle độc lập `FE/src/locales/vi.json` và `FE/src/locales/en.json` (1.161 keys đồng bộ 1-1), giữ `translations.js` làm module re-export tương thích ngược.
+   - Tạo `FE/src/utils/i18n.js` (`interpolate`, `translateKey`) và nâng cấp `LanguageContext.jsx` hỗ trợ truyền biến `t("validation.too_many_files", { maxFiles: 8 })` song song với fallback cũ.
+   - Thay thế các chuỗi ternary inline (`isVi ? ... : ...` / `tr(...)`) bằng key `t(...)` chuẩn trong `NotFoundPage.jsx`, `NetworkStatusBanner.jsx`, `Profile.jsx`, `CustomerCompensationClaims.jsx`, `StaffCompensationClaimsPanel.jsx`, `AdminAuditLog.jsx`, `ManagerAgreements.jsx`, và `CustomerReservationDetail.jsx`.
+   - Thêm bộ unit test `FE/tests/unit/i18n.test.mjs` kiểm tra tự động độ khớp 100% giữa `vi.json` và `en.json`, interpolation `{{param}}`, và fallback (nâng tổng số unit test lên **26/26 PASS**).
