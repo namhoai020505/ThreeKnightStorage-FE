@@ -1,8 +1,10 @@
 import { useLanguage } from "../context/LanguageContext";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useSearchParams } from "react-router-dom";
 import managerService from "../api/managerCoreService";
 import { useManagerFacility } from "../context/ManagerFacilityContext";
+import { useSignalR } from "../context/SignalRContext";
 import { useAuth } from "../hooks/useAuth";
 import { DUTY_ROLES } from "../constants/managerConstants";
 import { MANAGER_ROLES, OPERATIONS_ROLES, USER_ROLES, hasAnyRole } from "../constants/roles";
@@ -91,6 +93,33 @@ const getStaffAvatar = (id) => {
   return AVATAR_LIST[Math.abs(num) % AVATAR_LIST.length];
 };
 
+// Build buffered UTC range for getShiftRoster so Sunday Afternoon (EndsAt 22:00Z)
+// and overnight Sunday Night/24h shifts (EndsAt on Monday UTC) are never clipped by BE EndsAt <= toDate
+function buildRosterUtcFetchRange(mondayKey, sundayKey) {
+  const [my, mm, md] = mondayKey.split("-").map(Number);
+  const [sy, sm, sd] = sundayKey.split("-").map(Number);
+  const fromDate = new Date(Date.UTC(my, mm - 1, md - 1, 0, 0, 0)).toISOString();
+  const toDate = new Date(Date.UTC(sy, sm - 1, sd + 2, 0, 0, 0)).toISOString();
+  return { fromDate, toDate };
+}
+
+function getPresetUtcIntervalMs(dayKey, preset) {
+  const [year, month, day] = dayKey.split("-").map(Number);
+  const startHour = preset.startHour ?? 6;
+  const endHour = preset.endHour ?? 14;
+  const startDate = new Date(Date.UTC(year, month - 1, day, startHour, 0, 0));
+  const endDate = new Date(Date.UTC(year, month - 1, day, endHour % 24, 0, 0));
+  if (endHour >= 24) {
+    endDate.setUTCDate(endDate.getUTCDate() + Math.floor(endHour / 24));
+  }
+  return {
+    startDate,
+    endDate,
+    startsAtMs: startDate.getTime(),
+    endsAtMs: endDate.getTime(),
+  };
+}
+
 // Compute 7 dynamic week days (Monday - Sunday)
 const computeWeekDays = (baseDate, isVi = true) => {
   const d = new Date(baseDate);
@@ -131,27 +160,57 @@ const computeWeekDays = (baseDate, isVi = true) => {
 };
 
 // Component: Individual Shift Card (Compact Mode)
-function ShiftCard({ shift, onDelete, isVi = true }) {
+function ShiftCard({ shift, onDelete, isVi = true, selectable = false, selected = false, onToggleSelect }) {
   const displayName = getShiftDisplayName(shift, isVi);
-  const DeleteButton = () => (
-    <button
-      type="button"
-      onClick={(e) => {
-        e.stopPropagation();
-        onDelete?.();
-      }}
-      className="absolute -top-1 -right-1 z-10 hidden group-hover:flex h-4 w-4 items-center justify-center rounded-full bg-white text-[#d92d20] shadow-sm border border-[#fda29b] hover:bg-[#fee4e2] transition cursor-pointer"
-      title={isVi ? "Xóa ca này" : "Delete shift"}
-    >
-      <span className="text-[10px] font-bold leading-none">✕</span>
-    </button>
-  );
+  const DeleteButton = () =>
+    selectable ? null : (
+      <button
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation();
+          onDelete?.();
+        }}
+        className="absolute -top-1 -right-1 z-10 hidden group-hover:flex h-4 w-4 items-center justify-center rounded-full bg-white text-[#d92d20] shadow-sm border border-[#fda29b] hover:bg-[#fee4e2] transition cursor-pointer"
+        title={isVi ? "Xóa ca này" : "Delete shift"}
+      >
+        <span className="text-[10px] font-bold leading-none">✕</span>
+      </button>
+    );
+
+  const SelectionIndicator = () =>
+    selectable ? (
+      <span
+        className={`absolute -top-1.5 -right-1.5 z-10 flex h-4 w-4 items-center justify-center rounded border text-[10px] font-black shadow-xs transition ${
+          selected
+            ? "border-rose-600 bg-rose-600 text-white"
+            : "border-zinc-300 bg-white text-transparent dark:border-zinc-600 dark:bg-zinc-900"
+        }`}
+      >
+        ✓
+      </span>
+    ) : null;
+
+  const selectionRingClass = selectable
+    ? selected
+      ? "cursor-pointer ring-2 ring-rose-500 ring-offset-1 dark:ring-offset-zinc-900 opacity-100"
+      : "cursor-pointer opacity-80 hover:opacity-100 hover:ring-1 hover:ring-zinc-400"
+    : "";
+
+  const handleCardClick = (e) => {
+    if (!selectable) return;
+    e.stopPropagation();
+    onToggleSelect?.();
+  };
 
   // 1. Morning Shift (MS)
   if (shift.type === "morning") {
     return (
-      <div className="group relative rounded-lg border border-[#a6f4c5] dark:border-emerald-800 bg-[#eefdf5] dark:bg-emerald-950/60 py-1 px-2 transition hover:shadow-xs">
+      <div
+        onClick={handleCardClick}
+        className={`group relative rounded-lg border border-[#a6f4c5] dark:border-emerald-800 bg-[#eefdf5] dark:bg-emerald-950/60 py-1 px-2 transition hover:shadow-xs ${selectionRingClass}`}
+      >
         <DeleteButton />
+        <SelectionIndicator />
         <div className="flex items-center justify-between gap-1">
           <span className="truncate text-[11px] font-bold text-[#027a48] dark:text-emerald-300">{displayName}</span>
           <span className="shrink-0 rounded bg-[#d1fadf] dark:bg-emerald-900/80 px-1 py-0.2 text-[9px] font-black uppercase text-[#027a48] dark:text-emerald-200">
@@ -173,8 +232,12 @@ function ShiftCard({ shift, onDelete, isVi = true }) {
   // 2. Afternoon Shift (AS)
   if (shift.type === "afternoon") {
     return (
-      <div className="group relative rounded-lg border border-[#fedf89] dark:border-amber-800 bg-[#fef9ee] dark:bg-amber-950/60 py-1 px-2 transition hover:shadow-xs">
+      <div
+        onClick={handleCardClick}
+        className={`group relative rounded-lg border border-[#fedf89] dark:border-amber-800 bg-[#fef9ee] dark:bg-amber-950/60 py-1 px-2 transition hover:shadow-xs ${selectionRingClass}`}
+      >
         <DeleteButton />
+        <SelectionIndicator />
         <div className="flex items-center justify-between gap-1">
           <span className="truncate text-[11px] font-bold text-[#b54708] dark:text-amber-300">{displayName}</span>
           <span className="shrink-0 rounded bg-[#fef0c7] dark:bg-amber-900/80 px-1 py-0.2 text-[9px] font-black uppercase text-[#b54708] dark:text-amber-200">
@@ -196,8 +259,12 @@ function ShiftCard({ shift, onDelete, isVi = true }) {
   // 3. Night Shift (NS)
   if (shift.type === "night") {
     return (
-      <div className="group relative rounded-lg border border-[#c7d7fe] dark:border-indigo-800 bg-[#f5f6ff] dark:bg-indigo-950/60 py-1 px-2 transition hover:shadow-xs">
+      <div
+        onClick={handleCardClick}
+        className={`group relative rounded-lg border border-[#c7d7fe] dark:border-indigo-800 bg-[#f5f6ff] dark:bg-indigo-950/60 py-1 px-2 transition hover:shadow-xs ${selectionRingClass}`}
+      >
         <DeleteButton />
+        <SelectionIndicator />
         <div className="flex items-center justify-between gap-1">
           <span className="truncate text-[11px] font-bold text-[#3538cd] dark:text-indigo-300">{displayName}</span>
           <span className="shrink-0 rounded bg-[#e0eaff] dark:bg-indigo-900/80 px-1 py-0.2 text-[9px] font-black uppercase text-[#3538cd] dark:text-indigo-200">
@@ -219,8 +286,12 @@ function ShiftCard({ shift, onDelete, isVi = true }) {
   // 4. Night Shift - Conflict / Warning
   if (shift.type === "night_conflict" || shift.warning) {
     return (
-      <div className="group relative rounded-lg border border-[#fecdca] dark:border-rose-800 bg-[#fff1f3] dark:bg-rose-950/60 py-1 px-2 transition hover:shadow-xs">
+      <div
+        onClick={handleCardClick}
+        className={`group relative rounded-lg border border-[#fecdca] dark:border-rose-800 bg-[#fff1f3] dark:bg-rose-950/60 py-1 px-2 transition hover:shadow-xs ${selectionRingClass}`}
+      >
         <DeleteButton />
+        <SelectionIndicator />
         <div className="flex items-center justify-between gap-1">
           <span className="truncate text-[11px] font-bold text-[#b42318] dark:text-rose-300">{displayName}</span>
           <span className="shrink-0 inline-flex items-center gap-0.5 rounded bg-[#fee4e2] dark:bg-rose-900/80 px-1 py-0.2 text-[9px] font-extrabold text-[#d92d20] dark:text-rose-200">
@@ -242,8 +313,12 @@ function ShiftCard({ shift, onDelete, isVi = true }) {
   // 5. Leave
   if (shift.type === "leave") {
     return (
-      <div className="group relative flex min-h-[44px] flex-col items-center justify-center rounded-lg border border-[#e9d7fe] dark:border-purple-800 bg-[#faf5ff] dark:bg-purple-950/60 py-1 px-2 text-center transition hover:shadow-xs">
+      <div
+        onClick={handleCardClick}
+        className={`group relative flex min-h-[44px] flex-col items-center justify-center rounded-lg border border-[#e9d7fe] dark:border-purple-800 bg-[#faf5ff] dark:bg-purple-950/60 py-1 px-2 text-center transition hover:shadow-xs ${selectionRingClass}`}
+      >
         <DeleteButton />
+        <SelectionIndicator />
         <div className="text-[11px] font-extrabold text-[#6941c6] dark:text-purple-300">{displayName}</div>
         <div className="text-[9px] font-medium text-[#7f56d9] dark:text-purple-300/80">{shift.location || (isVi ? "Nghỉ phép năm" : "Annual Leave")}</div>
       </div>
@@ -253,8 +328,12 @@ function ShiftCard({ shift, onDelete, isVi = true }) {
   // 6. Rest Day / REST
   if (shift.type === "rest") {
     return (
-      <div className="group relative flex min-h-[44px] flex-col items-center justify-center rounded-lg border border-[#e4e7ec] dark:border-zinc-700 bg-[#f8f9fc] dark:bg-zinc-800/80 py-1 px-2 text-center transition hover:shadow-xs">
+      <div
+        onClick={handleCardClick}
+        className={`group relative flex min-h-[44px] flex-col items-center justify-center rounded-lg border border-[#e4e7ec] dark:border-zinc-700 bg-[#f8f9fc] dark:bg-zinc-800/80 py-1 px-2 text-center transition hover:shadow-xs ${selectionRingClass}`}
+      >
         <DeleteButton />
+        <SelectionIndicator />
         <div className="text-[11px] font-black uppercase tracking-wider text-[#475467] dark:text-zinc-200">{displayName}</div>
         <div className="text-[9px] font-bold uppercase tracking-widest text-[#98a2b3] dark:text-zinc-400">{shift.code || (isVi ? "NGHỈ" : "REST")}</div>
       </div>
@@ -264,8 +343,12 @@ function ShiftCard({ shift, onDelete, isVi = true }) {
   // 7. 24h Shift
   if (shift.type === "duty24h") {
     return (
-      <div className="group relative rounded-lg border border-[#99f6e4] dark:border-teal-800 bg-[#f0fdf9] dark:bg-teal-950/60 py-1 px-2 transition hover:shadow-xs">
+      <div
+        onClick={handleCardClick}
+        className={`group relative rounded-lg border border-[#99f6e4] dark:border-teal-800 bg-[#f0fdf9] dark:bg-teal-950/60 py-1 px-2 transition hover:shadow-xs ${selectionRingClass}`}
+      >
         <DeleteButton />
+        <SelectionIndicator />
         <div className="flex items-center justify-between gap-1">
           <span className="truncate text-[11px] font-bold text-[#0f766e] dark:text-teal-300">{displayName}</span>
           <span className="shrink-0 rounded bg-[#ccfbf1] dark:bg-teal-900/80 px-1 py-0.2 text-[9px] font-black text-[#0f766e] dark:text-teal-200">24H</span>
@@ -283,8 +366,12 @@ function ShiftCard({ shift, onDelete, isVi = true }) {
   }
 
   return (
-    <div className="group relative rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] py-1 px-2 text-xs text-zinc-950 dark:text-zinc-100 transition">
+    <div
+      onClick={handleCardClick}
+      className={`group relative rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] py-1 px-2 text-xs text-zinc-950 dark:text-zinc-100 transition ${selectionRingClass}`}
+    >
       <DeleteButton />
+      <SelectionIndicator />
       <div className="font-bold text-[11px]">{displayName}</div>
       <div className="font-mono tabular-nums text-[9px] text-zinc-500 dark:text-zinc-400">{shift.time}</div>
     </div>
@@ -298,6 +385,7 @@ function ManagerShifts() {
   const { user } = useAuth();
   const [searchParams] = useSearchParams();
   const { facilityId, setFacilityId } = useManagerFacility();
+  const { joinFacility, subscribe } = useSignalR();
 
   const userRoles = (user?.roles || []).map((r) => String(r || "").toLowerCase());
   const isFacilityManager = hasAnyRole(userRoles, MANAGER_ROLES);
@@ -354,7 +442,39 @@ function ManagerShifts() {
   const [selectedBrush, setSelectedBrush] = useState(null);
   const [activeCellPopover, setActiveCellPopover] = useState(null); // { staffId, dayKey }
   const [isAutoFilling, setIsAutoFilling] = useState(false);
+  const [isSelectMode, setIsSelectMode] = useState(false);
+  const [selectedShiftKeys, setSelectedShiftKeys] = useState([]); // Array of `${employeeId}_${dayKey}_${shiftId}`
+  const [confirmBulkDelete, setConfirmBulkDelete] = useState(null); // { mode: "selected" | "all", items: Array }
+  const [isBulkDeleting, setIsBulkDeleting] = useState(false);
   const popoverRef = useRef(null);
+
+  // Join facility SignalR group & auto-refresh when shift/swap notifications arrive
+  useEffect(() => {
+    if (!facilityId) return;
+    joinFacility?.(facilityId);
+    const handleNotif = (payload) => {
+      const text = `${payload?.title || ""} ${payload?.message || ""} ${JSON.stringify(payload?.extra || "")}`.toLowerCase();
+      if (text.includes("shift") || text.includes("ca trực") || text.includes("đổi ca") || text.includes("swap")) {
+        setRosterReloadKey((k) => k + 1);
+      }
+    };
+    const unsub1 = subscribe?.("NotificationReceived", handleNotif);
+    const unsub2 = subscribe?.("ReceiveNotification", handleNotif);
+    return () => {
+      unsub1?.();
+      unsub2?.();
+    };
+  }, [facilityId, joinFacility, subscribe]);
+
+  // Escape closes bulk-delete confirmation modal
+  useEffect(() => {
+    if (!confirmBulkDelete) return;
+    const onKeyDown = (e) => {
+      if (e.key === "Escape" && !isBulkDeleting) setConfirmBulkDelete(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [confirmBulkDelete, isBulkDeleting]);
 
   // Close floating quick-assign popover when clicking outside
   useEffect(() => {
@@ -385,10 +505,11 @@ function ManagerShifts() {
     setLoading(true);
     setError("");
 
-    const fromDate = weekDays[0].dateObj.toISOString();
-    const toDate = new Date(
-      weekDays[weekDays.length - 1].dateObj.getTime() + 86399999
-    ).toISOString();
+    const weekDayKeySet = new Set(weekDays.map((wd) => wd.key));
+    const { fromDate, toDate } = buildRosterUtcFetchRange(
+      weekDays[0].key,
+      weekDays[weekDays.length - 1].key
+    );
 
     Promise.allSettled([
       managerService.getFacilityStaff(facilityId),
@@ -432,7 +553,10 @@ function ManagerShifts() {
 
         // 3. Merge Live Roster Assignments (shifts can be multiple per day)
         if (rosterRes.status === "fulfilled" && Array.isArray(rosterRes.value)) {
-          const rosterItems = rosterRes.value;
+          const rosterItems = rosterRes.value.filter((item) => {
+            const d = new Date(item.startsAt).toISOString().slice(0, 10);
+            return weekDayKeySet.has(d);
+          });
 
           // Merge any employee from roster not yet in initialStaff (excluding managers)
           rosterItems.forEach((item) => {
@@ -457,23 +581,20 @@ function ManagerShifts() {
             const target = initialStaff.find((s) => s.id === item.employeeId);
             if (!target) return;
 
+            const startsAtMs = new Date(item.startsAt).getTime();
+            const endsAtMs = new Date(item.endsAt).getTime();
+            const durationHours =
+              Number.isFinite(startsAtMs) && Number.isFinite(endsAtMs) && endsAtMs > startsAtMs
+                ? Math.round((endsAtMs - startsAtMs) / 3600000)
+                : 8;
+
             const d = new Date(item.startsAt).toISOString().slice(0, 10);
             const nameLower = (item.shiftName || "").toLowerCase();
 
             let type = "morning";
             let code = "MS";
-            let hours = 8;
-            if (nameLower.includes("chiều") || nameLower.includes("afternoon")) {
-              type = "afternoon";
-              code = "AS";
-            } else if (nameLower.includes("đêm") || nameLower.includes("night")) {
-              type = "night";
-              code = "NS";
-            } else if (nameLower.includes("24h") || nameLower.includes("24")) {
-              type = "duty24h";
-              code = "24H";
-              hours = 24;
-            } else if (nameLower.includes("phép") || nameLower.includes("leave")) {
+            let hours = durationHours || 8;
+            if (nameLower.includes("phép") || nameLower.includes("leave")) {
               type = "leave";
               code = "P";
               hours = 0;
@@ -481,6 +602,21 @@ function ManagerShifts() {
               type = "rest";
               code = "REST";
               hours = 0;
+            } else if (
+              nameLower.includes("24h") ||
+              nameLower.includes("24") ||
+              nameLower.includes("cả ngày") ||
+              durationHours >= 20
+            ) {
+              type = "duty24h";
+              code = "24H";
+              hours = durationHours || 24;
+            } else if (nameLower.includes("chiều") || nameLower.includes("afternoon")) {
+              type = "afternoon";
+              code = "AS";
+            } else if (nameLower.includes("đêm") || nameLower.includes("night")) {
+              type = "night";
+              code = "NS";
             }
 
             const startTime = new Date(item.startsAt).toLocaleTimeString("en-GB", {
@@ -508,6 +644,8 @@ function ManagerShifts() {
               time: `${startTime} - ${endTime}`,
               location: item.dutyRole ? `Role: ${item.dutyRole}` : "Operations Area",
               hours,
+              startsAtMs,
+              endsAtMs,
             });
           });
         }
@@ -790,7 +928,7 @@ function ManagerShifts() {
           }
         }
 
-        // 3. Assign the new shift
+        // 3. Assign the new shift and replace tempShiftId with real matchingShift.id
         if (matchingShift?.id) {
           await managerService.createShiftAssignment(facilityId, {
             shiftId: matchingShift.id,
@@ -798,6 +936,28 @@ function ManagerShifts() {
             dutyRole: DUTY_ROLES[0].value,
             allowPast: true,
           });
+          setStaffList((prev) =>
+            prev.map((s) => {
+              if (s.id !== staff.id) return s;
+              const dayShifts = (s.shifts?.[dayKey] || []).map((cur) =>
+                cur.shiftId === tempShiftId
+                  ? {
+                      ...cur,
+                      shiftId: matchingShift.id,
+                      startsAtMs: startDate.getTime(),
+                      endsAtMs: endDate.getTime(),
+                    }
+                  : cur
+              );
+              return {
+                ...s,
+                shifts: {
+                  ...s.shifts,
+                  [dayKey]: dayShifts,
+                },
+              };
+            })
+          );
         }
       } catch (err) {
         // Rollback optimistic state when backend save fails
@@ -887,17 +1047,122 @@ function ManagerShifts() {
       return;
     }
 
+    const previousStaffList = staffList;
+    const previousShifts = shifts;
+
     setIsAutoFilling(true);
     setNotice(tr("Đang tính toán phân bổ tối ưu 7 ngày (Sáng, Chiều, Đêm)...", "Calculating optimal 7-day shift distribution (Morning, Afternoon, Night)..."));
     setError("");
 
     try {
-      // 1. Chuẩn bị bản sao dữ liệu staff và shifts
+      // 1. Đồng bộ lại danh sách shifts và roster thực tế từ máy chủ (có buffer qua đêm Chủ Nhật -> Thứ Hai)
+      const fetchRange = buildRosterUtcFetchRange(
+        weekDays[0].key,
+        weekDays[weekDays.length - 1].key
+      );
+      const [latestShiftsRes, latestRosterRes] = await Promise.all([
+        managerService.getShifts(facilityId),
+        managerService.getShiftRoster(facilityId, fetchRange),
+      ]);
+
+      let newShiftsPool = Array.isArray(latestShiftsRes) ? [...latestShiftsRes] : [...shifts];
+      const liveRoster = Array.isArray(latestRosterRes) ? latestRosterRes : [];
+      const weekDayKeySet = new Set(weekDays.map((wd) => wd.key));
+
+      // Tập hợp các phân công thực tế đang tồn tại trong DB (kể cả ca giao nhau qua ranh giới tuần)
+      const existingDbAssignmentKeys = new Set();
+      const employeeBusyIntervals = new Map(); // empId -> Array<{ startsAtMs, endsAtMs }>
+      const addBusyInterval = (empId, startsAtMs, endsAtMs) => {
+        if (!Number.isFinite(startsAtMs) || !Number.isFinite(endsAtMs)) return;
+        if (!employeeBusyIntervals.has(empId)) employeeBusyIntervals.set(empId, []);
+        employeeBusyIntervals.get(empId).push({ startsAtMs, endsAtMs });
+      };
+
+      liveRoster.forEach((item) => {
+        if (String(item.status || "").toLowerCase() === "absent") return;
+        existingDbAssignmentKeys.add(`${item.shiftId}_${item.employeeId}`);
+        addBusyInterval(
+          item.employeeId,
+          new Date(item.startsAt).getTime(),
+          new Date(item.endsAt).getTime()
+        );
+      });
+
+      // Dựng lại bản sao dữ liệu staff tuần hiện tại khớp 100% với DB trước khi xếp ca tự động
       let updatedStaffList = staffList.map((s) => ({
         ...s,
-        shifts: { ...(s.shifts || {}) },
+        shifts: {},
       }));
-      let newShiftsPool = [...shifts];
+
+      liveRoster.forEach((item) => {
+        const d = new Date(item.startsAt).toISOString().slice(0, 10);
+        if (!weekDayKeySet.has(d)) return;
+        const target = updatedStaffList.find((s) => s.id === item.employeeId);
+        if (!target) return;
+
+        const startsAtMs = new Date(item.startsAt).getTime();
+        const endsAtMs = new Date(item.endsAt).getTime();
+        const durationHours =
+          Number.isFinite(startsAtMs) && Number.isFinite(endsAtMs) && endsAtMs > startsAtMs
+            ? Math.round((endsAtMs - startsAtMs) / 3600000)
+            : 8;
+        const nameLower = (item.shiftName || "").toLowerCase();
+
+        let type = "morning";
+        let code = "MS";
+        let hours = durationHours || 8;
+        if (nameLower.includes("phép") || nameLower.includes("leave")) {
+          type = "leave";
+          code = "P";
+          hours = 0;
+        } else if (nameLower.includes("bù") || nameLower.includes("rest")) {
+          type = "rest";
+          code = "REST";
+          hours = 0;
+        } else if (
+          nameLower.includes("24h") ||
+          nameLower.includes("24") ||
+          nameLower.includes("cả ngày") ||
+          durationHours >= 20
+        ) {
+          type = "duty24h";
+          code = "24H";
+          hours = durationHours || 24;
+        } else if (nameLower.includes("chiều") || nameLower.includes("afternoon")) {
+          type = "afternoon";
+          code = "AS";
+        } else if (nameLower.includes("đêm") || nameLower.includes("night")) {
+          type = "night";
+          code = "NS";
+        }
+
+        const startTime = new Date(item.startsAt).toLocaleTimeString("en-GB", {
+          timeZone: "UTC",
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: false,
+        });
+        const endTime = new Date(item.endsAt).toLocaleTimeString("en-GB", {
+          timeZone: "UTC",
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: false,
+        });
+
+        if (!target.shifts[d]) target.shifts[d] = [];
+        target.shifts[d].push({
+          shiftId: item.shiftId,
+          type,
+          name: item.shiftName,
+          code,
+          time: `${startTime} - ${endTime}`,
+          location: item.dutyRole ? `Role: ${item.dutyRole}` : "Operations Area",
+          hours,
+          startsAtMs,
+          endsAtMs,
+        });
+      });
+
       const shiftCache = new Map();
 
       // Tính tổng số giờ làm việc hiện tại của từng nhân viên trong tuần
@@ -927,6 +1192,11 @@ function ManagerShifts() {
         return n;
       };
 
+      const hasTimeOverlap = (empId, startsAtMs, endsAtMs) => {
+        const intervals = employeeBusyIntervals.get(empId) || [];
+        return intervals.some((iv) => iv.startsAtMs < endsAtMs && iv.endsAtMs > startsAtMs);
+      };
+
       // 3 ca chính bắt buộc cho mỗi ngày
       // ƯU TIÊN SỐ 1: Phân ca Đêm (Night) trước để triệt tiêu cảnh báo "Night Shortage"
       const targetShiftPresets = [
@@ -944,20 +1214,34 @@ function ManagerShifts() {
         const dayKey = day.key;
 
         for (const preset of targetShiftPresets) {
-          // Kiểm tra xem ca này trong ngày đã có nhân viên nào trực chưa
+          const { startDate, endDate, startsAtMs, endsAtMs } = getPresetUtcIntervalMs(dayKey, preset);
+
+          // Kiểm tra xem ca này trong ngày đã có nhân viên nào trực chưa (bao gồm cả ca 24h bao phủ khung giờ này)
           const alreadyCovered = updatedStaffList.some((s) => {
             const curShifts = s.shifts[dayKey] || [];
             return curShifts.some(
-              (sh) => sh.type === preset.type || sh.name?.toLowerCase() === preset.name?.toLowerCase()
+              (sh) =>
+                sh.type === preset.type ||
+                sh.type === "duty24h" ||
+                sh.name?.toLowerCase() === preset.name?.toLowerCase() ||
+                (sh.hours > 0 &&
+                  Number.isFinite(sh.startsAtMs) &&
+                  Number.isFinite(sh.endsAtMs) &&
+                  sh.startsAtMs < endsAtMs &&
+                  sh.endsAtMs > startsAtMs)
             );
           });
           if (alreadyCovered) continue;
 
           // Tìm ứng viên phù hợp:
-          // Tiêu chí 1: Chưa được gán ca này trong ngày
+          // Tiêu chí 1: Chưa được gán ca này VÀ không có ca nào trùng khung giờ [startsAtMs, endsAtMs) trong DB
           let candidates = updatedStaffList.filter((s) => {
             const curShifts = s.shifts[dayKey] || [];
-            return !curShifts.some((sh) => sh.type === preset.type);
+            const hasLeaveOrSameType = curShifts.some(
+              (sh) => sh.type === preset.type || sh.type === "leave" || sh.type === "rest"
+            );
+            if (hasLeaveOrSameType) return false;
+            return !hasTimeOverlap(s.id, startsAtMs, endsAtMs);
           });
 
           if (candidates.length === 0) continue;
@@ -985,7 +1269,6 @@ function ManagerShifts() {
 
           // Tiêu chí 4: Sắp xếp theo:
           // - Giờ làm việc hiện tại thấp nhất (Công bằng định mức 40h)
-          // - Ưu tiên người chưa đạt 40h
           // - Nếu là ca đêm: ưu tiên người có số ca đêm ít hơn (xoay tua trực đêm)
           candidates.sort((a, b) => {
             const aHours = hoursMap[a.id] || 0;
@@ -1013,6 +1296,8 @@ function ManagerShifts() {
             time: preset.time,
             location: preset.defaultLocation || "Operations Area",
             hours: preset.hours || 8,
+            startsAtMs,
+            endsAtMs,
           };
 
           const staffIdx = updatedStaffList.findIndex((s) => s.id === chosen.id);
@@ -1021,7 +1306,7 @@ function ManagerShifts() {
             : [];
           updatedStaffList[staffIdx].shifts[dayKey] = [...currentDayShifts, newShiftItem];
 
-          // Cập nhật giờ làm tích lũy
+          addBusyInterval(chosen.id, startsAtMs, endsAtMs);
           hoursMap[chosen.id] = (hoursMap[chosen.id] || 0) + (preset.hours || 8);
           autoFilledCount++;
 
@@ -1029,14 +1314,17 @@ function ManagerShifts() {
             staffId: chosen.id,
             dayKey,
             preset,
+            tempShiftId,
+            startDate,
+            endDate,
           });
         }
       }
 
-      // Cập nhật state ngay lập tức (Roster & Summary đổi màu xanh tức thì!)
       setStaffList(updatedStaffList);
 
       if (autoFilledCount === 0) {
+        setShifts(newShiftsPool);
         setNotice(tr("Tất cả các ca (Sáng, Chiều, Đêm) trong 7 ngày đã được phân bổ đầy đủ!", "All 7-day shifts (Morning, Afternoon, Night) are already fully covered!"));
         setIsAutoFilling(false);
         setTimeout(() => setNotice(""), 3500);
@@ -1051,14 +1339,9 @@ function ManagerShifts() {
 
       // 3. Đồng bộ các ca mới tạo lên backend bằng Batch API
       const autoFillAssignmentsToAdd = [];
-      for (const item of assignmentsToPersist) {
-        const [year, month, day] = item.dayKey.split("-").map(Number);
-        const startHour = item.preset.startHour || 6;
-        const endHour = item.preset.endHour || 14;
-        const startDate = new Date(Date.UTC(year, month - 1, day, startHour, 0, 0));
-        const endDate = new Date(Date.UTC(year, month - 1, day, endHour % 24, 0, 0));
-        if (endHour >= 24) endDate.setUTCDate(endDate.getUTCDate() + 1);
+      const batchPairKeys = new Set();
 
+      for (const item of assignmentsToPersist) {
         const cacheKey = `${item.preset.name.toLowerCase()}_${item.dayKey}`;
         let matchingShift = shiftCache.get(cacheKey) || newShiftsPool.find(
           (sh) =>
@@ -1069,8 +1352,8 @@ function ManagerShifts() {
         if (!matchingShift) {
           const created = await managerService.createShift(facilityId, {
             shiftName: item.preset.name,
-            startsAt: startDate.toISOString(),
-            endsAt: endDate.toISOString(),
+            startsAt: item.startDate.toISOString(),
+            endsAt: item.endDate.toISOString(),
             status: "open",
             allowPast: true,
           });
@@ -1082,12 +1365,24 @@ function ManagerShifts() {
         }
 
         if (matchingShift?.id) {
-          autoFillAssignmentsToAdd.push({
-            shiftId: matchingShift.id,
-            employeeId: item.staffId,
-            dutyRole: DUTY_ROLES[0].value,
-            allowPast: true,
-          });
+          // Cập nhật ngay shiftId thực tế vào updatedStaffList để nút xóa hoạt động tức thì mà không cần F5
+          const sIdx = updatedStaffList.findIndex((s) => s.id === item.staffId);
+          if (sIdx !== -1 && Array.isArray(updatedStaffList[sIdx].shifts[item.dayKey])) {
+            updatedStaffList[sIdx].shifts[item.dayKey] = updatedStaffList[sIdx].shifts[item.dayKey].map((sh) =>
+              sh.shiftId === item.tempShiftId ? { ...sh, shiftId: matchingShift.id } : sh
+            );
+          }
+
+          const pairKey = `${matchingShift.id}_${item.staffId}`;
+          if (!existingDbAssignmentKeys.has(pairKey) && !batchPairKeys.has(pairKey)) {
+            batchPairKeys.add(pairKey);
+            autoFillAssignmentsToAdd.push({
+              shiftId: matchingShift.id,
+              employeeId: item.staffId,
+              dutyRole: DUTY_ROLES[0].value,
+              allowPast: true,
+            });
+          }
         }
       }
 
@@ -1098,14 +1393,23 @@ function ManagerShifts() {
       }
 
       setShifts(newShiftsPool);
+      setStaffList([...updatedStaffList]);
       setNotice(
         isVi
-          ? `Đã tự động phân ca tối ưu 7 ngày (Sáng, Chiều, Đêm) cho toàn bộ nhân viên! (${autoFilledCount} ca đã tạo)`
-          : `Auto-filled 7-day shifts (Morning, Afternoon, Night) for all staff! (${autoFilledCount} shifts created)`
+          ? `Đã tự động phân ca tối ưu 7 ngày (Sáng, Chiều, Đêm) cho toàn bộ nhân viên! (${autoFilledCount} ca đã lưu)`
+          : `Auto-filled 7-day shifts (Morning, Afternoon, Night) for all staff! (${autoFilledCount} shifts saved)`
       );
       setTimeout(() => setNotice(""), 4500);
     } catch (err) {
-      setError(err?.message || tr("Không thể tự động phân ca cho cả tuần.", "Failed to auto-fill weekly shifts."));
+      setStaffList(previousStaffList);
+      setShifts(previousShifts);
+      setNotice("");
+      const errorMessage =
+        err?.response?.data?.message ||
+        err?.response?.data?.errors?.join?.(", ") ||
+        err?.message ||
+        tr("Không thể tự động phân ca cho cả tuần.", "Failed to auto-fill weekly shifts.");
+      setError(errorMessage);
     } finally {
       setIsAutoFilling(false);
     }
@@ -1121,28 +1425,41 @@ function ManagerShifts() {
       return;
     }
 
+    const previousStaffList = staffList;
+    const previousShifts = shifts;
+
     setIsAutoFilling(true);
     setNotice(tr("Đang kiểm tra lịch phân ca của tuần trước...", "Checking previous week's shift roster..."));
     setError("");
 
     try {
-      // 1. Xác định chính xác ngày bắt đầu & kết thúc của tuần trước (-7 ngày)
-      const currentMonday = weekDays[0].dateObj;
-      const prevMonday = new Date(currentMonday);
-      prevMonday.setDate(currentMonday.getDate() - 7);
-      prevMonday.setHours(0, 0, 0, 0);
+      // 1. Xác định chính xác 7 ngày tuần trước (UTC keys)
+      const prevBaseDate = new Date(weekDays[0].dateObj);
+      prevBaseDate.setDate(prevBaseDate.getDate() - 7);
+      const prevWeekDays = computeWeekDays(prevBaseDate, isVi);
+      const prevWeekKeySet = new Set(prevWeekDays.map((wd) => wd.key));
 
-      const prevSunday = new Date(prevMonday);
-      prevSunday.setDate(prevMonday.getDate() + 6);
-      prevSunday.setHours(23, 59, 59, 999);
+      const prevRange = buildRosterUtcFetchRange(
+        prevWeekDays[0].key,
+        prevWeekDays[prevWeekDays.length - 1].key
+      );
+      const curRange = buildRosterUtcFetchRange(
+        weekDays[0].key,
+        weekDays[weekDays.length - 1].key
+      );
 
-      // 2. Gọi API lấy roster của tuần trước
-      const prevRoster = await managerService.getShiftRoster(facilityId, {
-        fromDate: prevMonday.toISOString(),
-        toDate: prevSunday.toISOString(),
-      });
+      // 2. Gọi API lấy roster tuần trước + dữ liệu thực tế tuần hiện tại
+      const [rawPrevRoster, latestShiftsRes, curLiveRosterRes] = await Promise.all([
+        managerService.getShiftRoster(facilityId, prevRange),
+        managerService.getShifts(facilityId),
+        managerService.getShiftRoster(facilityId, curRange),
+      ]);
 
-      if (!Array.isArray(prevRoster) || prevRoster.length === 0) {
+      const prevRoster = Array.isArray(rawPrevRoster)
+        ? rawPrevRoster.filter((item) => prevWeekKeySet.has(new Date(item.startsAt).toISOString().slice(0, 10)))
+        : [];
+
+      if (prevRoster.length === 0) {
         setNotice(tr("Tuần trước không có lịch phân ca để sao chép.", "No shifts found in the previous week to copy."));
         setIsAutoFilling(false);
         setTimeout(() => setNotice(""), 4000);
@@ -1153,7 +1470,26 @@ function ManagerShifts() {
 
       // 3. Phân tích các ca tuần trước và ánh xạ sang tuần hiện tại
       let copiedCount = 0;
-      let newShiftsPool = [...shifts];
+      let newShiftsPool = Array.isArray(latestShiftsRes) ? [...latestShiftsRes] : [...shifts];
+      const curLiveRoster = Array.isArray(curLiveRosterRes) ? curLiveRosterRes : [];
+
+      const existingDbAssignmentKeys = new Set();
+      const employeeBusyIntervals = new Map();
+      const addBusyInterval = (empId, startsAtMs, endsAtMs) => {
+        if (!Number.isFinite(startsAtMs) || !Number.isFinite(endsAtMs)) return;
+        if (!employeeBusyIntervals.has(empId)) employeeBusyIntervals.set(empId, []);
+        employeeBusyIntervals.get(empId).push({ startsAtMs, endsAtMs });
+      };
+      curLiveRoster.forEach((item) => {
+        if (String(item.status || "").toLowerCase() === "absent") return;
+        existingDbAssignmentKeys.add(`${item.shiftId}_${item.employeeId}`);
+        addBusyInterval(
+          item.employeeId,
+          new Date(item.startsAt).getTime(),
+          new Date(item.endsAt).getTime()
+        );
+      });
+
       let updatedStaffList = staffList.map((s) => ({
         ...s,
         shifts: { ...(s.shifts || {}) },
@@ -1161,13 +1497,12 @@ function ManagerShifts() {
 
       const shiftCache = new Map();
       const copyAssignmentsToAdd = [];
+      const batchPairKeys = new Set();
 
       for (const item of prevRoster) {
-        // Tìm staff tương ứng
         const staffIndex = updatedStaffList.findIndex((s) => s.id === item.employeeId);
         if (staffIndex === -1) continue;
 
-        // Tính ngày trong tuần hiện tại dựa trên thứ tương ứng
         const itemStartDate = new Date(item.startsAt);
         const itemDayOfWeek = itemStartDate.getUTCDay(); // 0 is Sunday, 1 is Monday...
         const dayIdx = itemDayOfWeek === 0 ? 6 : itemDayOfWeek - 1;
@@ -1176,47 +1511,26 @@ function ManagerShifts() {
         const targetDay = weekDays[dayIdx];
         const targetDayKey = targetDay.key;
 
-        // Nhận diện preset
         const nameLower = (item.shiftName || "").toLowerCase();
         let presetType = "morning";
         if (nameLower.includes("chiều") || nameLower.includes("afternoon")) presetType = "afternoon";
         else if (nameLower.includes("đêm") || nameLower.includes("night")) presetType = "night";
-        else if (nameLower.includes("24h") || nameLower.includes("24")) presetType = "duty24h";
+        else if (nameLower.includes("24h") || nameLower.includes("24") || nameLower.includes("cả ngày")) presetType = "duty24h";
         else if (nameLower.includes("phép") || nameLower.includes("leave")) presetType = "leave";
         else if (nameLower.includes("bù") || nameLower.includes("rest")) presetType = "rest";
 
         const preset = SHIFT_PRESETS.find((p) => p.type === presetType) || SHIFT_PRESETS[0];
+        const { startDate, endDate, startsAtMs, endsAtMs } = getPresetUtcIntervalMs(targetDayKey, preset);
 
-        // Bỏ qua nếu nhân viên đó ở ngày đó đã có ca này rồi
         const staffObj = updatedStaffList[staffIndex];
         const existingShifts = Array.isArray(staffObj.shifts[targetDayKey]) ? staffObj.shifts[targetDayKey] : [];
         const alreadyHasThisShift = existingShifts.some(
           (s) => s.type === preset.type || s.name?.toLowerCase() === preset.name?.toLowerCase()
         );
-        if (alreadyHasThisShift) continue;
-
-        // Thêm vào state
-        const tempShiftId = Date.now() + Math.floor(Math.random() * 100000) + copiedCount;
-        const newShiftItem = {
-          shiftId: tempShiftId,
-          type: preset.type,
-          name: preset.name,
-          code: preset.code,
-          time: preset.time,
-          location: item.dutyRole ? `Role: ${item.dutyRole}` : preset.defaultLocation || "Operations Area",
-          hours: preset.hours || 8,
-        };
-
-        updatedStaffList[staffIndex].shifts[targetDayKey] = [...existingShifts, newShiftItem];
-        copiedCount++;
-
-        // Đồng bộ lên backend bằng Batch API
-        const [year, month, day] = targetDayKey.split("-").map(Number);
-        const startHour = preset.startHour || 6;
-        const endHour = preset.endHour || 14;
-        const startDate = new Date(Date.UTC(year, month - 1, day, startHour, 0, 0));
-        const endDate = new Date(Date.UTC(year, month - 1, day, endHour % 24, 0, 0));
-        if (endHour >= 24) endDate.setUTCDate(endDate.getUTCDate() + 1);
+        const overlapsInDb = (employeeBusyIntervals.get(staffObj.id) || []).some(
+          (iv) => iv.startsAtMs < endsAtMs && iv.endsAtMs > startsAtMs
+        );
+        if (alreadyHasThisShift || overlapsInDb) continue;
 
         const cacheKey = `${preset.name.toLowerCase()}_${targetDayKey}`;
         let matchingShift = shiftCache.get(cacheKey) || newShiftsPool.find(
@@ -1240,14 +1554,34 @@ function ManagerShifts() {
           }
         }
 
-        if (matchingShift?.id) {
-          copyAssignmentsToAdd.push({
-            shiftId: matchingShift.id,
-            employeeId: staffObj.id,
-            dutyRole: item.dutyRole || DUTY_ROLES[0].value,
-            allowPast: true,
-          });
-        }
+        if (!matchingShift?.id) continue;
+        const pairKey = `${matchingShift.id}_${staffObj.id}`;
+        if (existingDbAssignmentKeys.has(pairKey) || batchPairKeys.has(pairKey)) continue;
+
+        batchPairKeys.add(pairKey);
+        addBusyInterval(staffObj.id, startsAtMs, endsAtMs);
+
+        const newShiftItem = {
+          shiftId: matchingShift.id,
+          type: preset.type,
+          name: preset.name,
+          code: preset.code,
+          time: preset.time,
+          location: item.dutyRole ? `Role: ${item.dutyRole}` : preset.defaultLocation || "Operations Area",
+          hours: preset.hours || 8,
+          startsAtMs,
+          endsAtMs,
+        };
+
+        updatedStaffList[staffIndex].shifts[targetDayKey] = [...existingShifts, newShiftItem];
+        copiedCount++;
+
+        copyAssignmentsToAdd.push({
+          shiftId: matchingShift.id,
+          employeeId: staffObj.id,
+          dutyRole: item.dutyRole || DUTY_ROLES[0].value,
+          allowPast: true,
+        });
       }
 
       if (copyAssignmentsToAdd.length > 0) {
@@ -1260,7 +1594,7 @@ function ManagerShifts() {
       setStaffList(updatedStaffList);
 
       if (copiedCount === 0) {
-        setNotice(tr("Tất cả các ca của tuần trước đã có sẵn trong tuần hiện tại.", "All shifts from last week already exist in the current week."));
+        setNotice(tr("Tất cả các ca của tuần trước đã có sẵn hoặc trùng giờ trong tuần hiện tại.", "All shifts from last week already exist or overlap in the current week."));
       } else {
         setNotice(
           isVi
@@ -1270,7 +1604,15 @@ function ManagerShifts() {
       }
       setTimeout(() => setNotice(""), 4000);
     } catch (err) {
-      setError(err?.message || tr("Không thể sao chép lịch phân ca của tuần trước.", "Failed to copy previous week's roster."));
+      setStaffList(previousStaffList);
+      setShifts(previousShifts);
+      setNotice("");
+      const errorMessage =
+        err?.response?.data?.message ||
+        err?.response?.data?.errors?.join?.(", ") ||
+        err?.message ||
+        tr("Không thể sao chép lịch phân ca của tuần trước.", "Failed to copy previous week's roster.");
+      setError(errorMessage);
     } finally {
       setIsAutoFilling(false);
     }
@@ -1278,15 +1620,137 @@ function ManagerShifts() {
 
   // Navigation handlers
   const handlePrevWeek = () => {
+    setSelectedShiftKeys([]);
     setBaseDate((prev) => new Date(prev.getTime() - 7 * 86400000));
   };
 
   const handleNextWeek = () => {
+    setSelectedShiftKeys([]);
     setBaseDate((prev) => new Date(prev.getTime() + 7 * 86400000));
   };
 
   const handleCurrentWeek = () => {
+    setSelectedShiftKeys([]);
     setBaseDate(new Date());
+  };
+
+  // Multi-select & bulk delete helpers
+  const allWeekShiftEntries = useMemo(() => {
+    const list = [];
+    const weekSet = new Set(weekDays.map((d) => d.key));
+    staffList.forEach((s) => {
+      Object.entries(s.shifts || {}).forEach(([dayKey, dayShifts]) => {
+        if (!weekSet.has(dayKey) || !Array.isArray(dayShifts)) return;
+        dayShifts.forEach((sh) => {
+          if (!sh?.shiftId) return;
+          list.push({
+            key: `${s.id}_${dayKey}_${sh.shiftId}`,
+            employeeId: s.id,
+            dayKey,
+            shiftId: sh.shiftId,
+          });
+        });
+      });
+    });
+    return list;
+  }, [staffList, weekDays]);
+
+  const selectedShiftKeySet = useMemo(() => new Set(selectedShiftKeys), [selectedShiftKeys]);
+
+  const toggleSelectMode = () => {
+    setIsSelectMode((prev) => {
+      if (prev) setSelectedShiftKeys([]);
+      return !prev;
+    });
+    setSelectedBrush(null);
+    setActiveCellPopover(null);
+  };
+
+  const toggleSelectShift = (employeeId, dayKey, shiftId) => {
+    if (!shiftId) return;
+    const key = `${employeeId}_${dayKey}_${shiftId}`;
+    setSelectedShiftKeys((prev) =>
+      prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]
+    );
+  };
+
+  const handleSelectAllWeekShifts = () => {
+    setSelectedShiftKeys(allWeekShiftEntries.map((item) => item.key));
+  };
+
+  const openDeleteSelectedConfirm = () => {
+    const items = allWeekShiftEntries.filter((entry) => selectedShiftKeySet.has(entry.key));
+    if (items.length === 0) return;
+    setConfirmBulkDelete({ mode: "selected", items });
+  };
+
+  const openDeleteAllConfirm = () => {
+    if (allWeekShiftEntries.length === 0) return;
+    setConfirmBulkDelete({ mode: "all", items: allWeekShiftEntries });
+  };
+
+  const handleBulkDeleteConfirmed = async () => {
+    if (!confirmBulkDelete?.items?.length || isBulkDeleting) return;
+    const items = confirmBulkDelete.items;
+    const keysToRemove = new Set(items.map((x) => x.key));
+    const previousStaffList = staffList;
+
+    setIsBulkDeleting(true);
+    setError("");
+    try {
+      const uniquePairs = [];
+      const seenPairs = new Set();
+      items.forEach((item) => {
+        const pairKey = `${item.shiftId}_${item.employeeId}`;
+        if (!seenPairs.has(pairKey)) {
+          seenPairs.add(pairKey);
+          uniquePairs.push({ shiftId: item.shiftId, employeeId: item.employeeId });
+        }
+      });
+
+      await managerService.batchSaveShiftAssignments(facilityId, {
+        assignmentsToDelete: uniquePairs,
+      });
+
+      setStaffList((prev) =>
+        prev.map((s) => {
+          const nextShifts = {};
+          Object.entries(s.shifts || {}).forEach(([dayKey, dayShifts]) => {
+            if (!Array.isArray(dayShifts)) {
+              nextShifts[dayKey] = dayShifts;
+              return;
+            }
+            nextShifts[dayKey] = dayShifts.filter(
+              (sh) => !keysToRemove.has(`${s.id}_${dayKey}_${sh.shiftId}`)
+            );
+          });
+          return { ...s, shifts: nextShifts };
+        })
+      );
+
+      setSelectedShiftKeys([]);
+      if (confirmBulkDelete.mode === "selected") {
+        setIsSelectMode(false);
+      }
+      setConfirmBulkDelete(null);
+      setNotice(
+        isVi
+          ? `Đã xóa thành công ${uniquePairs.length} ca làm việc.`
+          : `Successfully deleted ${uniquePairs.length} shift assignment(s).`
+      );
+      setTimeout(() => setNotice(""), 3500);
+    } catch (err) {
+      setStaffList(previousStaffList);
+      setConfirmBulkDelete(null);
+      const errorMessage =
+        err?.response?.data?.message ||
+        err?.response?.data?.errors?.join?.(", ") ||
+        err?.message ||
+        tr("Không thể xóa hàng loạt ca làm việc.", "Failed to bulk delete shift assignments.");
+      setError(errorMessage);
+    } finally {
+      setIsBulkDeleting(false);
+    }
   };
 
   return (
@@ -1464,16 +1928,88 @@ function ManagerShifts() {
           })}
         </div>
 
-        {selectedBrush && (
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            onClick={() => setSelectedBrush(null)}
-            className="inline-flex items-center gap-1 whitespace-nowrap rounded-md border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/60 px-2.5 py-1 text-[11px] font-bold text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/70 transition cursor-pointer"
+            disabled={isAutoFilling || isBulkDeleting || allWeekShiftEntries.length === 0}
+            onClick={toggleSelectMode}
+            className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border px-2.5 py-1.5 text-[11px] font-bold transition disabled:opacity-40 cursor-pointer ${
+              isSelectMode
+                ? "border-[#2563EB] bg-[#2563EB] text-white hover:bg-[#1D4ED8]"
+                : "border-[#D4D7DF] bg-[#F4F5F8] text-zinc-800 hover:bg-zinc-200/70 dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-200 dark:hover:bg-zinc-800"
+            }`}
           >
-            {tr("Hủy cọ", "Cancel")} ({getPresetDisplayName(selectedBrush, isVi)})
+            <span className="material-symbols-outlined text-[15px]">checklist</span>
+            <span>{isSelectMode ? tr("Đang chọn nhiều", "Selecting...") : tr("Chọn nhiều ca", "Multi-select")}</span>
           </button>
-        )}
+
+          <button
+            type="button"
+            disabled={isAutoFilling || isBulkDeleting || allWeekShiftEntries.length === 0}
+            onClick={openDeleteAllConfirm}
+            className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-rose-200 bg-rose-50 px-3 py-1.5 text-[11px] font-bold text-rose-700 hover:bg-rose-100 dark:border-rose-800/70 dark:bg-rose-950/50 dark:text-rose-300 dark:hover:bg-rose-900/60 transition shadow-2xs disabled:opacity-40 cursor-pointer"
+          >
+            <span className="material-symbols-outlined text-[15px]">delete_sweep</span>
+            <span>{tr("Xóa tất cả ca", "Delete All Shifts")}</span>
+          </button>
+
+          {selectedBrush && (
+            <button
+              type="button"
+              onClick={() => setSelectedBrush(null)}
+              className="inline-flex items-center gap-1 whitespace-nowrap rounded-xl border border-[#fda29b] dark:border-rose-800 bg-[#fffbfa] dark:bg-rose-950/60 px-2.5 py-1.5 text-[11px] font-bold text-[#b42318] dark:text-rose-300 hover:bg-[#fee4e2] dark:hover:bg-rose-900/70 transition shadow-2xs cursor-pointer"
+            >
+              {tr("Hủy chọn", "Cancel")} ({getPresetDisplayName(selectedBrush, isVi)})
+            </button>
+          )}
+        </div>
       </div>
+
+      {isSelectMode && (
+        <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-blue-200 bg-blue-50/80 px-4 py-2.5 text-xs dark:border-blue-800/70 dark:bg-blue-950/40">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="font-extrabold text-blue-900 dark:text-blue-200 tabular-nums">
+              {isVi
+                ? `Đã chọn ${selectedShiftKeys.length} / ${allWeekShiftEntries.length} ca trong tuần`
+                : `Selected ${selectedShiftKeys.length} / ${allWeekShiftEntries.length} shifts this week`}
+            </span>
+            <button
+              type="button"
+              onClick={handleSelectAllWeekShifts}
+              className="rounded-lg border border-blue-200 bg-white px-2.5 py-1 text-[11px] font-bold text-blue-700 hover:bg-blue-100 dark:border-blue-700 dark:bg-zinc-900 dark:text-blue-300 dark:hover:bg-zinc-800 cursor-pointer"
+            >
+              {tr("Chọn tất cả tuần", "Select All")}
+            </button>
+            {selectedShiftKeys.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setSelectedShiftKeys([])}
+                className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-bold text-slate-600 hover:bg-slate-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 cursor-pointer"
+              >
+                {tr("Bỏ chọn", "Deselect")}
+              </button>
+            )}
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              disabled={selectedShiftKeys.length === 0 || isBulkDeleting}
+              onClick={openDeleteSelectedConfirm}
+              className="inline-flex items-center gap-1 rounded-lg bg-rose-600 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-rose-700 disabled:opacity-40 cursor-pointer"
+            >
+              <span className="material-symbols-outlined text-[14px]">delete</span>
+              {tr(`Xóa đã chọn (${selectedShiftKeys.length})`, `Delete Selected (${selectedShiftKeys.length})`)}
+            </button>
+            <button
+              type="button"
+              onClick={toggleSelectMode}
+              className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-[11px] font-bold text-slate-700 hover:bg-slate-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 cursor-pointer"
+            >
+              {tr("Hủy chọn", "Cancel")}
+            </button>
+          </div>
+        </div>
+      )}
 
       {notice && (
         <div role="status" className="flex items-center gap-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 px-4 py-2.5 text-xs font-bold text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
@@ -1662,6 +2198,9 @@ function ManagerShifts() {
                                   key={sh.shiftId || idx}
                                   shift={sh}
                                   isVi={isVi}
+                                  selectable={isSelectMode}
+                                  selected={selectedShiftKeySet.has(`${staff.id}_${day.key}_${sh.shiftId}`)}
+                                  onToggleSelect={() => toggleSelectShift(staff.id, day.key, sh.shiftId)}
                                   onDelete={() => handleDeleteShift(staff, day.key, idx, sh)}
                                 />
                               ))
@@ -1785,6 +2324,72 @@ function ManagerShifts() {
       </div>
         </>
       )}
+
+      {confirmBulkDelete &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
+            onClick={(e) => e.target === e.currentTarget && !isBulkDeleting && setConfirmBulkDelete(null)}
+          >
+            <div className="w-full max-w-md rounded-lg border border-[#D4D7DF] bg-white p-6 text-zinc-950 shadow-2xl dark:border-zinc-800 dark:bg-[#121216] dark:text-zinc-100 space-y-4">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-center gap-2.5">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-md bg-rose-100 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400">
+                    <span className="material-symbols-outlined text-[20px]">delete_forever</span>
+                  </span>
+                  <div>
+                    <h3 className="font-display text-base font-extrabold tracking-tight text-zinc-950 dark:text-zinc-100">
+                      {confirmBulkDelete.mode === "all"
+                        ? tr("Xác nhận xóa tất cả ca trong tuần", "Confirm Delete All Weekly Shifts")
+                        : tr("Xác nhận xóa các ca đã chọn", "Confirm Delete Selected Shifts")}
+                    </h3>
+                    <p className="font-mono text-xs text-zinc-500 tabular-nums dark:text-zinc-400">{weekLabel}</p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  disabled={isBulkDeleting}
+                  onClick={() => setConfirmBulkDelete(null)}
+                  className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-700 cursor-pointer"
+                >
+                  <span className="material-symbols-outlined text-[18px]">close</span>
+                </button>
+              </div>
+
+              <p className="text-xs leading-relaxed text-slate-600 dark:text-zinc-300">
+                {confirmBulkDelete.mode === "all"
+                  ? isVi
+                    ? `Bạn sắp xóa toàn bộ ${confirmBulkDelete.items.length} ca làm việc đã xếp trong tuần (${weekLabel}). Thao tác này sẽ đồng bộ trực tiếp lên máy chủ và không thể hoàn tác.`
+                    : `You are about to delete all ${confirmBulkDelete.items.length} scheduled shifts in week (${weekLabel}). This cannot be undone.`
+                  : isVi
+                  ? `Bạn sắp xóa ${confirmBulkDelete.items.length} ca làm việc đã chọn trong tuần (${weekLabel}). Thao tác này sẽ đồng bộ trực tiếp lên máy chủ và không thể hoàn tác.`
+                  : `You are about to delete ${confirmBulkDelete.items.length} selected shift(s) in week (${weekLabel}). This cannot be undone.`}
+              </p>
+
+              <div className="flex justify-end gap-2 pt-1">
+                <button
+                  type="button"
+                  disabled={isBulkDeleting}
+                  onClick={() => setConfirmBulkDelete(null)}
+                  className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800 cursor-pointer"
+                >
+                  {tr("Hủy", "Cancel")}
+                </button>
+                <button
+                  type="button"
+                  disabled={isBulkDeleting}
+                  onClick={handleBulkDeleteConfirmed}
+                  className="rounded-xl bg-rose-600 px-4 py-2 text-xs font-bold text-white hover:bg-rose-700 disabled:opacity-50 cursor-pointer"
+                >
+                  {isBulkDeleting
+                    ? tr("Đang xóa...", "Deleting...")
+                    : tr(`Xóa ${confirmBulkDelete.items.length} ca`, `Delete ${confirmBulkDelete.items.length} Shift(s)`)}
+                </button>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
     </div>
   );
 }

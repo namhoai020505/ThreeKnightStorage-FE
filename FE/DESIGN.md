@@ -1,20 +1,22 @@
 ---
-name: Three Knight
-description: Architectural monochrome surfaces, brushed-metal calm, and high-contrast operational precision for smart self-storage in Vietnam.
+name: Three Knight — Bastion Monolith
+description: Bastion Monolith architectural surfaces, crisp structural borders, chamfered Obsidian/Cobalt CTAs, and high-contrast operational precision for Three Knight smart self-storage in Vietnam.
 colors:
   vault-obsidian: "#18181B"
   vault-obsidian-hover: "#27272A"
   command-cobalt: "#2563EB"
+  command-cobalt-bright: "#3B82F6"
   command-cobalt-deep: "#1D4ED8"
-  command-cobalt-ops: "#3659DF"
-  brushed-silver: "#F2F3F5"
+  bastion-canvas: "#ECEEF2"
+  bastion-muted: "#F4F5F8"
   pure-surface: "#FFFFFF"
-  slate-hairline: "#E4E4E7"
-  slate-border: "#E2E8F0"
-  deep-ink: "#0B1C30"
-  body-slate: "#3A475A"
+  bastion-border: "#D4D7DF"
+  bastion-hairline: "#E4E6EC"
+  deep-ink: "#09090B"
+  body-slate: "#3F3F46"
   steel-muted: "#71717A"
   night-shift-pitch: "#09090B"
+  night-card: "#121216"
   night-surface: "#18181B"
   night-elevated: "#27272A"
   night-ink: "#F4F4F5"
@@ -33,47 +35,47 @@ colors:
   status-overdue-border: "#FECACA"
 typography:
   display:
-    fontFamily: "Inter, -apple-system, BlinkMacSystemFont, sans-serif"
+    fontFamily: "Archivo, \"Be Vietnam Pro\", -apple-system, BlinkMacSystemFont, sans-serif"
     fontSize: "1.875rem"
-    fontWeight: 800
-    lineHeight: 1.2
+    fontWeight: 900
+    lineHeight: 1.15
     letterSpacing: "-0.025em"
   headline:
-    fontFamily: "Inter, -apple-system, BlinkMacSystemFont, sans-serif"
+    fontFamily: "Archivo, \"Be Vietnam Pro\", -apple-system, BlinkMacSystemFont, sans-serif"
     fontSize: "1.5rem"
-    fontWeight: 700
-    lineHeight: 1.3
-    letterSpacing: "-0.03em"
+    fontWeight: 800
+    lineHeight: 1.25
+    letterSpacing: "-0.025em"
   title:
-    fontFamily: "Inter, -apple-system, BlinkMacSystemFont, sans-serif"
+    fontFamily: "Archivo, \"Be Vietnam Pro\", -apple-system, BlinkMacSystemFont, sans-serif"
     fontSize: "0.9375rem"
-    fontWeight: 600
-    lineHeight: 1.4
+    fontWeight: 700
+    lineHeight: 1.35
     letterSpacing: "-0.015em"
   body:
-    fontFamily: "Inter, -apple-system, BlinkMacSystemFont, sans-serif"
+    fontFamily: "\"Be Vietnam Pro\", -apple-system, BlinkMacSystemFont, sans-serif"
     fontSize: "0.875rem"
     fontWeight: 400
     lineHeight: 1.5
     letterSpacing: "0em"
   label:
-    fontFamily: "Inter, -apple-system, BlinkMacSystemFont, sans-serif"
+    fontFamily: "\"Be Vietnam Pro\", -apple-system, BlinkMacSystemFont, sans-serif"
     fontSize: "0.6875rem"
     fontWeight: 700
     lineHeight: 1.2
     letterSpacing: "0.06em"
   mono:
-    fontFamily: "\"PP Supply Mono\", ui-monospace, SFMono-Regular, Menlo, monospace"
+    fontFamily: "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, monospace"
     fontSize: "0.75rem"
     fontWeight: 600
     lineHeight: 1.3
     letterSpacing: "0.04em"
     fontFeature: "tnum"
 rounded:
-  sm: "6px"
-  md: "8px"
-  lg: "12px"
-  xl: "16px"
+  sm: "4px"
+  md: "6px"
+  lg: "8px"
+  xl: "12px"
   full: "9999px"
 spacing:
   xs: "4px"
@@ -93,7 +95,7 @@ components:
     backgroundColor: "{colors.vault-obsidian-hover}"
     textColor: "{colors.pure-surface}"
   button-operational:
-    backgroundColor: "{colors.command-cobalt-ops}"
+    backgroundColor: "{colors.command-cobalt}"
     textColor: "{colors.pure-surface}"
     typography: "{typography.label}"
     rounded: "{rounded.md}"
@@ -157,21 +159,21 @@ components:
     padding: "8px 12px"
 ---
 
-# Design System: Three Knight
+# Design System: Three Knight — Bastion Monolith
 
 ## Overview
 
-**Creative North Star: "The Architectural Vault"**
+**Creative North Star: "Bastion Monolith"**
 
-Three Knight looks and behaves like a modern, climate-controlled storage facility translated into software: engineered monochrome planes, crisp hairline tolerances, and unmistakable operational signals. Across both customer self-service and multi-facility staff, manager, and administrator consoles, the interface stays clinical, calm, and high-contrast so physical-world tasks—verifying a QR Gate Pass, reading a 6-digit PIN, reconciling a security deposit, or auditing an inspection—never compete with visual noise.
+Three Knight looks and behaves like a modern, climate-controlled storage facility translated into software: engineered monochrome planes, crisp `1px` structural borders, chamfered action triggers (`bastion-chamfer-sm`), and unmistakable operational signals. Across both customer self-service and multi-facility staff, manager, and administrator consoles, the interface stays clinical, calm, and high-contrast so physical-world tasks—verifying a QR Gate Pass, reading a 6-digit PIN, reconciling a security deposit, or auditing an inspection—never compete with visual noise. Original brand assets (`BrandLogo.jsx`, `ThreeKnightLogo.jsx`, `favicon.svg`) are preserved untouched.
 
-Customer discovery and authentication routes introduce a quiet brushed-metal WebGL atmosphere behind frosted translucent surfaces, grounding the brand in physical steel and security without sacrificing legibility. Operational routes (Staff, Manager, Admin, Billing, and Access Control) strip that atmosphere away completely into solid neutral canvases and a high-contrast Night Shift dark mode (`#09090B` / `#18181B`) built for on-site lighting and long shifts. Loud promotional banners, neon gradients, and playful cartoon illustrations are explicitly rejected across the entire product.
+Customer discovery and authentication routes introduce a quiet brushed-metal WebGL atmosphere behind structured surfaces, grounding the brand in physical steel and security without sacrificing legibility. Operational routes (Staff, Manager, Admin, Billing, and Access Control) strip that atmosphere away completely into solid neutral canvases (`#ECEEF2`) and a high-contrast Night Shift dark mode (`#09090B` canvas / `#121216` card / `#18181B` elevated surface) built for on-site lighting and long shifts. Loud promotional banners, neon gradients, and playful cartoon illustrations are explicitly rejected across the entire product.
 
 **Key Characteristics:**
-- Machined monochrome foundation (`#18181B` ink on `#FFFFFF` cards over a `#F2F3F5` Brushed Silver canvas) with full high-contrast Night Shift dark mode inversion.
-- Command Cobalt (`#2563EB` / `#3659DF`) reserved strictly for operational states, focus rings, active navigation indicators, and high-trust administrative controls.
+- Machined monochrome foundation (`#09090B` ink on `#FFFFFF` cards over an `#ECEEF2` Bastion Canvas with `#D4D7DF` structural borders) and full high-contrast Night Shift dark mode inversion (`#09090B` / `#121216` / `#18181B`).
+- Command Cobalt (`#2563EB` / `#3B82F6`) reserved strictly for operational states, focus rings, active navigation indicators, and high-trust administrative controls.
 - Border-first flat surfaces at rest (`1px` structural hairlines), keeping diffused elevation exclusively for floating overlays and dropdowns.
-- Bilingual Vietnamese and English (`vi` / `en`) typographic discipline with `tabular-nums` alignment for unit codes, PINs, and VND currency figures.
+- Bilingual Vietnamese and English (`vi` / `en`) typographic discipline pairing `Archivo` display headings, `Be Vietnam Pro` UI body, and `JetBrains Mono` (`tabular-nums`) for unit codes, PINs, and VND currency figures.
 
 ## Colors
 
@@ -182,9 +184,9 @@ A disciplined monochrome ink-and-silver system punctuated by Command Cobalt for 
 - **Vault Obsidian Hover** (`#27272A`): Hover state for monochrome primary actions, dark-mode borders, and elevated dark pills.
 
 ### Secondary
-- **Command Cobalt** (`#2563EB`): Operational accent used for active admin navigation underlines, focus rings, selected dropdown options, area badges, and interactive links.
-- **Command Cobalt Deep** (`#1D4ED8`): Hover and pressed states for operational blue triggers and admin avatar badges.
-- **Command Cobalt Ops** (`#3659DF`): Featured metric card fills, primary admin/manager action buttons, and active sidebar indicators in management views.
+- **Command Cobalt** (`#2563EB`): Operational accent used for active navigation indicators, focus rings, selected dropdown options, primary dark-mode CTAs, and interactive links.
+- **Command Cobalt Bright** (`#3B82F6`): Dark-mode hover/accent cobalt for borders, icons, and active tab highlights on `#09090B`/`#18181B` surfaces.
+- **Command Cobalt Deep** (`#1D4ED8`): Hover and pressed states for operational blue triggers in light mode.
 
 ### Tertiary
 - **Available Emerald** (`#059669` text on `#ECFDF5` surface with `#A7F3D0` border): Ready-to-rent units, active facilities, passed inspections, and settled payments. Inverts to `#6EE7B7` text over translucent emerald (`rgba(6, 78, 59, 0.6)`) in Night Shift mode.
@@ -193,12 +195,12 @@ A disciplined monochrome ink-and-silver system punctuated by Command Cobalt for 
 - **Overdue Crimson** (`#DC2626` text on `#FEF2F2` surface with `#FECACA` border): Delinquent rent, locked PIN access warnings, negative deposit debt, and destructive actions. Inverts to `#FDA4AF` over translucent crimson (`rgba(136, 19, 55, 0.6)`).
 
 ### Neutral
-- **Brushed Silver** (`#F2F3F5`): Default light-mode page canvas across customer, staff, and operations routes.
-- **Pure Surface** (`#FFFFFF`): Card interiors, form controls, tables, and modal backgrounds (`rgba(255, 255, 255, 0.85–0.90)` over the chrome shader header/cards).
-- **Slate Hairline** (`#E4E4E7`) & **Slate Border** (`#E2E8F0`): Crisp `1px` structural borders separating cards, filter bars, table cells, and inputs.
-- **Deep Ink** (`#0B1C30`): High-contrast primary headings and body copy in light mode.
-- **Body Slate** (`#3A475A`) & **Steel Muted** (`#71717A`): Secondary descriptions, table metadata, helper captions, and inactive navigation links.
-- **Night Shift Pitch** (`#09090B`), **Night Surface** (`#18181B`), **Night Elevated** (`#27272A`), **Night Ink** (`#F4F4F5`), **Night Muted** (`#A1A1AA`): Full system-wide dark palette triggered by the header Night Shift toggle for zero washed-out contrast during evening operations.
+- **Bastion Canvas** (`#ECEEF2`) & **Bastion Muted** (`#F4F5F8`): Default light-mode page canvas and nested control/table-header surfaces across customer, staff, and operations routes.
+- **Pure Surface** (`#FFFFFF`): Card interiors, form controls, tables, and modal backgrounds.
+- **Bastion Border** (`#D4D7DF`) & **Bastion Hairline** (`#E4E6EC`): Crisp `1px` structural borders separating cards, filter bars, table cells, and inputs.
+- **Deep Ink** (`#09090B`): High-contrast primary headings and body copy in light mode.
+- **Body Slate** (`#3F3F46`) & **Steel Muted** (`#71717A`): Secondary descriptions, table metadata, helper captions, and inactive navigation links.
+- **Night Shift Pitch** (`#09090B`), **Night Card** (`#121216`), **Night Surface** (`#18181B`), **Night Elevated** (`#27272A`), **Night Ink** (`#F4F4F5`), **Night Muted** (`#A1A1AA`): Full system-wide dark palette triggered by the header Night Shift toggle for zero washed-out contrast during evening operations.
 
 ### Named Rules
 **The Status-Only Chroma Rule.** Beyond Vault Obsidian and Command Cobalt, chromatic color exists solely to communicate operational state (Available, Occupied, Reserved, Overdue). Never use emerald, amber, indigo, or crimson purely for marketing decoration.
@@ -207,10 +209,11 @@ A disciplined monochrome ink-and-silver system punctuated by Command Cobalt for 
 
 ## Typography
 
-**Display & Body Font:** `Inter` (with `-apple-system, BlinkMacSystemFont, sans-serif` fallback)
-**Label / Mono Font:** `PP Supply Mono` (with `ui-monospace, SFMono-Regular, Menlo, monospace` fallback) and OpenType `tabular-nums`
+**Display & Headline Font:** `Archivo` (`font-display`, with `"Be Vietnam Pro", -apple-system, BlinkMacSystemFont, sans-serif` fallback)
+**Body & UI Font:** `Be Vietnam Pro` (with `-apple-system, BlinkMacSystemFont, sans-serif` fallback)
+**Label / Mono Font:** `JetBrains Mono` (with `ui-monospace, SFMono-Regular, Menlo, monospace` fallback) and OpenType `tabular-nums`
 
-**Character:** Engineered Swiss-neutral clarity. `Inter` carries dense Vietnamese diacritics and English labels cleanly at small operational sizes (`11px–14px`) while tight negative tracking on bold headings (`-0.025em` to `-0.03em`) gives page titles an architectural presence.
+**Character:** Engineered industrial clarity. `Archivo` brings tight, architectural weight to headings while `Be Vietnam Pro` renders dense Vietnamese diacritics and English UI labels cleanly at compact operational sizes (`11px–14px`), and `JetBrains Mono` anchors every unit code, PIN, timestamp, and VND figure.
 
 ### Hierarchy
 - **Display** (`800` ExtraBold, `24px–30px` / `1.5rem–1.875rem`, `1.2` line-height, `-0.025em` tracking): Customer page titles and primary section headers (`CustomerHome`, portal hero titles).
@@ -227,7 +230,7 @@ A disciplined monochrome ink-and-silver system punctuated by Command Cobalt for 
 
 ## Layout
 
-G1 SelfStorage separates its spatial architecture cleanly by user context:
+Three Knight Storage separates its spatial architecture cleanly by user context:
 
 - **Customer Self-Service Shell:** Centered max-width layout (`1280px` sticky `64px` topbar and footer; `1152px` / `max-w-6xl` primary content container) with `16px` mobile horizontal padding expanding to `24px` on `sm+` viewports. Search and filter panels use a 12-column responsive grid (`4 / 3 / 3 / 2` on `lg`, 2 columns on `sm`, stacked on mobile).
 - **Manager & Operations Shell:** Persistent `268px` dark-zinc left sidebar (`240px` between `1024px` and `1279px`, collapsing to a `280px` accessible modal drawer below `1024px`) paired with a sticky topbar (`64px–78px`) and fluid workspace. KPI grids render 4 columns at `≥1280px`, 2 columns below `1280px`, and stack cleanly on small mobile viewports (`<640px`), while two-column insight grids (`1.1fr 1fr`) collapse to a single column below `1280px`.
@@ -236,7 +239,7 @@ G1 SelfStorage separates its spatial architecture cleanly by user context:
 
 ## Elevation & Depth
 
-Surfaces are **border-first and flat at rest**. Depth across G1 SelfStorage comes from crisp `1px` structural borders (`#E4E4E7` / `#E2E8F0` in light mode; `#27272A` in Night Shift mode) and clean tonal contrast between the Brushed Silver canvas (`#F2F3F5`) and Pure Surface cards (`#FFFFFF`), rather than stacked drop shadows. Diffused shadows are reserved strictly for elements that break the document plane—dropdown menus, popovers, dialogs, and active carousel slides—while sticky topbars use frosted translucency (`backdrop-filter: blur(12px–16px)`) when passing over content.
+Surfaces are **border-first and flat at rest**. Depth across Three Knight Storage comes from crisp `1px` structural borders (`#E4E4E7` / `#E2E8F0` in light mode; `#27272A` in Night Shift mode) and clean tonal contrast between the Brushed Silver canvas (`#F2F3F5`) and Pure Surface cards (`#FFFFFF`), rather than stacked drop shadows. Diffused shadows are reserved strictly for elements that break the document plane—dropdown menus, popovers, dialogs, and active carousel slides—while sticky topbars use frosted translucency (`backdrop-filter: blur(12px–16px)`) when passing over content.
 
 ### Shadow Vocabulary
 - **Resting Hairline Lift** (`box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03)`): Subtle grounding on sticky topbars, interactive buttons, and pill switchers.
@@ -253,10 +256,10 @@ Surfaces are **border-first and flat at rest**. Depth across G1 SelfStorage come
 
 Form language is machined, restrained, and strictly graduated by container scale—avoiding both raw `0px` brutalism and overly soft consumer bubbles:
 
-- **Compact Badges & Nav Pills (`6px` radius):** Status tags, sidebar links, header nav items, and table status indicators.
-- **Standard Controls (`8px` radius):** Primary and secondary buttons, theme switcher icon buttons, admin inputs, and dropdown menu items.
-- **Interactive Inputs & Icon Badges (`12px` radius):** Customer search inputs, `SelectDropdown` triggers and menus, brand mark containers, and avatar tiles.
-- **Primary Containers (`16px` radius):** Search/filter panels, unit showcase cards, and primary content panels.
+- **Compact Badges & Status Tags (`4px` / `rounded-sm`):** Status tags, code chips, and compact metadata badges.
+- **Standard Controls (`6px` / `rounded-md`):** Secondary buttons, inputs, tabs, `SelectDropdown` triggers, and inner metric tiles.
+- **Primary Containers & Modals (`8px` / `rounded-lg`):** Cards, filter panels, data tables, and dialog shells.
+- **Chamfered Primary CTAs (`bastion-chamfer-sm`):** Signature Bastion Monolith clipped-corner primary buttons (`#18181B` light / `#2563EB` dark).
 - **Circular / Full Pill (`9999px` radius):** User avatar triggers, the `[ VIE | ENG ]` language switcher capsule, notification count pills, and status indicator dots (`5px–6px`).
 
 ## Components
@@ -286,7 +289,7 @@ Every primitive follows a **machined and restrained** feel: crisp `1px` framing,
 - **Custom Select (`SelectDropdown`):** Auto-flips upward when viewport bottom clearance is under `240px`, supports keyboard navigation, and highlights the selected option with a subtle cobalt tint (`#EFF6FF`) and check icon.
 
 ### Navigation
-- **Customer Topbar:** Sticky `64px` translucent white bar (`rgba(255,255,255,0.85)`, `backdrop-filter: blur(12px)`) with a `1px` bottom border, `G1SelfStorage` wordmark mark (`36px` rounded-xl Vault Obsidian tile), soft/hard active tab pills, and right-aligned utility cluster (Support link, `32px` Night Shift toggle, `[ VIE | ENG ]` capsule pill, and avatar dropdown).
+- **Customer Topbar:** Sticky `64px` translucent architectural bar with a `1px` `#D4D7DF` / `zinc-800` bottom border, the original `Three Knight` wordmark (`BrandLogo.jsx` / `ThreeKnightLogo.jsx`), crisp active tab states, and right-aligned utility cluster (Support link, Night Shift toggle, `[ VIE | ENG ]` capsule pill, and avatar dropdown).
 - **Manager Sidebar:** `268px` fixed dark-zinc (`#09090B`) rail with `10px` uppercase tracked section labels (`VẬN HÀNH`, `TÀI CHÍNH`), `6px`-radius links highlighting active pages in `#27272A` with a subtle `1px` `#3F3F46` ring, and pulsing rose count pills for pending approvals.
 - **Admin Topbar:** `64px` solid white sticky bar with centered horizontal navigation links (`13px` medium) underlined by a crisp `2px` Command Cobalt bar on the active route.
 

@@ -23,6 +23,7 @@ import CompensationClaimDetailView, {
   formatClaimDateTime,
   formatMoneyOrEmpty,
 } from "../components/CompensationClaimDetailView";
+import SelectDropdown from "@/components/ui/select-dropdown";
 
 function getStatusOptions(isVi) {
   return [
@@ -280,8 +281,8 @@ export default function ManagerCompensationClaims() {
       </div>
 
       {notice && (
-        <div role="status" className="flex items-center gap-2 rounded-lg bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-800 border border-emerald-200">
-          <CheckCircle2 size={16} className="text-emerald-600 shrink-0" />
+        <div role="status" className="flex items-center gap-2 rounded-md bg-emerald-50 dark:bg-emerald-950/50 px-4 py-3 text-xs font-semibold text-emerald-800 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800">
+          <CheckCircle2 size={16} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
           <span>{notice}</span>
         </div>
       )}
@@ -295,7 +296,7 @@ export default function ManagerCompensationClaims() {
       {/* Filter Bar */}
       <section className="reference-card p-4">
         <div className="flex flex-wrap items-center gap-3">
-          <select
+          <SelectDropdown
             value={filters.status}
             onChange={(e) => setFilters({ ...filters, status: e.target.value, pageNumber: 1 })}
             className="reference-select !w-auto text-xs"
@@ -305,9 +306,9 @@ export default function ManagerCompensationClaims() {
                 {opt.label}
               </option>
             ))}
-          </select>
+          </SelectDropdown>
 
-          <select
+          <SelectDropdown
             value={filters.offsetConsentStatus}
             onChange={(e) =>
               setFilters({ ...filters, offsetConsentStatus: e.target.value, pageNumber: 1 })
@@ -319,7 +320,7 @@ export default function ManagerCompensationClaims() {
             <option value="pending_customer_consent">{tr("Chờ khách đồng thuận", "Pending Customer Consent")}</option>
             <option value="consented">{tr("Khách đã đồng ý", "Customer Consented")}</option>
             <option value="declined">{tr("Khách từ chối", "Customer Declined")}</option>
-          </select>
+          </SelectDropdown>
         </div>
       </section>
 
@@ -327,10 +328,10 @@ export default function ManagerCompensationClaims() {
       <section className="reference-card reference-table-card">
         <div className="reference-card-heading flex-wrap gap-2">
           <div className="flex items-center gap-2">
-            <Scale size={16} className="text-blue-600" />
+            <Scale size={16} className="text-[#2563EB] dark:text-[#3B82F6]" />
             <h2>{tr("Danh sách yêu cầu bồi thường tại cơ sở", "Facility Compensation Claims")}</h2>
           </div>
-          {data && <span className="reference-pill whitespace-nowrap">{data.totalCount} {tr("hồ sơ", "claims")}</span>}
+          {data && <span className="reference-pill whitespace-nowrap font-mono tabular-nums">{data.totalCount} {tr("hồ sơ", "claims")}</span>}
         </div>
 
         <div className="reference-table-scroll overflow-x-auto">
@@ -350,13 +351,13 @@ export default function ManagerCompensationClaims() {
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={8} className="py-10 text-center text-xs text-slate-400">
+                  <td colSpan={8} className="py-10 text-center text-xs text-zinc-500 dark:text-zinc-400">
                     {tr("Đang tải danh sách hồ sơ bồi thường...", "Loading compensation claims...")}
                   </td>
                 </tr>
               ) : items.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="py-10 text-center text-xs text-slate-400">
+                  <td colSpan={8} className="py-10 text-center text-xs text-zinc-500 dark:text-zinc-400">
                     {tr("Chưa có hồ sơ bồi thường nào tại cơ sở này.", "No compensation claims for this facility yet.")}
                   </td>
                 </tr>
@@ -367,44 +368,44 @@ export default function ManagerCompensationClaims() {
                   return (
                     <tr key={claim.id}>
                       <td className="whitespace-nowrap">
-                        <div className="font-mono text-xs font-bold text-blue-700">{claim.claimNo}</div>
-                        <div className="text-[10px] text-slate-400">{formatClaimDateTime(claim.createdAt, isVi)}</div>
+                        <div className="font-mono text-xs font-bold text-[#2563EB] dark:text-[#60A5FA] tabular-nums">{claim.claimNo}</div>
+                        <div className="font-mono text-[10px] text-zinc-500 dark:text-zinc-400 tabular-nums">{formatClaimDateTime(claim.createdAt, isVi)}</div>
                       </td>
                       <td>
-                        <div className="font-semibold text-slate-900 max-w-xs truncate">{claim.title}</div>
-                        <div className="font-mono text-[11px] text-slate-500">
+                        <div className="font-semibold text-zinc-950 dark:text-zinc-100 max-w-xs truncate">{claim.title}</div>
+                        <div className="font-mono text-[11px] text-zinc-500 dark:text-zinc-400 tabular-nums">
                           {claim.agreementNo || tr(`HĐ #${claim.agreementId}`, `Agmt #${claim.agreementId}`)}
                           {claim.unitCode ? ` • ${tr("Ô", "Unit")} ${claim.unitCode}` : ""}
                         </div>
                       </td>
-                      <td className="text-xs font-medium text-slate-800">
+                      <td className="text-xs font-medium text-zinc-800 dark:text-zinc-200">
                         {claim.customerName || `#${claim.customerId}`}
                       </td>
-                      <td className="text-xs whitespace-nowrap">
+                      <td className="text-xs whitespace-nowrap font-mono tabular-nums text-zinc-700 dark:text-zinc-300">
                         <div>
                           {claim.itemCount} {tr("món", "items")} • {claim.evidenceCount} {tr("chứng cứ", "files")}
                         </div>
                         {claim.hasUnverifiedItems && (
-                          <span className="inline-block mt-0.5 rounded bg-amber-100 px-1.5 py-0.2 text-[10px] font-bold text-amber-800">
+                          <span className="inline-block mt-0.5 rounded-sm border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-bold text-amber-800 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
                             {claim.unverifiedItemsCount} {tr("chưa xác minh", "unverified")}
                           </span>
                         )}
                       </td>
-                      <td className="text-xs whitespace-nowrap">
-                        <div>
-                          {tr("YC:", "Req:")} <strong>{formatMoneyOrEmpty(claim.requestedAmount, isVi)}</strong>
+                      <td className="text-xs whitespace-nowrap font-mono tabular-nums">
+                        <div className="text-zinc-700 dark:text-zinc-300">
+                          {tr("YC:", "Req:")} <strong className="text-zinc-950 dark:text-zinc-100">{formatMoneyOrEmpty(claim.requestedAmount, isVi)}</strong>
                         </div>
-                        <div className="text-indigo-700">
+                        <div className="text-[#2563EB] dark:text-[#60A5FA]">
                           {tr("ĐG:", "Assessed:")} <strong>{formatMoneyOrEmpty(claim.assessedAmount, isVi)}</strong>
                         </div>
                       </td>
                       <td>
-                        <span className={`inline-block whitespace-nowrap rounded-full border px-2 py-0.5 text-[10px] font-bold ${oc.cls}`}>
+                        <span className={`inline-block whitespace-nowrap rounded-sm border px-2 py-0.5 text-[10px] font-bold ${oc.cls}`}>
                           {oc.label}
                         </span>
                       </td>
                       <td>
-                        <span className={`inline-block whitespace-nowrap rounded-full border px-2 py-0.5 text-[10px] font-bold ${st.cls}`}>
+                        <span className={`inline-block whitespace-nowrap rounded-sm border px-2 py-0.5 text-[10px] font-bold ${st.cls}`}>
                           {st.label}
                         </span>
                       </td>
@@ -427,7 +428,7 @@ export default function ManagerCompensationClaims() {
 
         {data && data.totalPages > 1 && (
           <div className="reference-pagination flex-wrap gap-2">
-            <span>
+            <span className="font-mono tabular-nums">
               {tr(
                 `Trang ${data.pageNumber} / ${data.totalPages} (${data.totalCount} hồ sơ)`,
                 `Page ${data.pageNumber} / ${data.totalPages} (${data.totalCount} claims)`
@@ -457,14 +458,14 @@ export default function ManagerCompensationClaims() {
 
       {/* Detail & Manual Assessment Modal */}
       {selectedId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4 overflow-y-auto">
-          <div className="relative w-full max-w-5xl max-h-[92vh] overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl border border-slate-200 space-y-5">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 backdrop-blur-xs p-4 overflow-y-auto">
+          <div className="relative w-full max-w-5xl max-h-[92vh] overflow-y-auto rounded-lg bg-white dark:bg-[#121216] p-6 shadow-2xl border border-[#D4D7DF] dark:border-zinc-800 space-y-5">
+            <div className="flex items-center justify-between border-b border-[#E4E6EC] dark:border-zinc-800 pb-3.5">
               <div>
-                <h2 className="text-base font-bold text-slate-900">
+                <h2 className="font-display text-base font-extrabold tracking-tight text-zinc-950 dark:text-white">
                   {tr("Chi tiết & Đánh giá Hồ sơ Bồi thường", "Compensation Claim Detail & Assessment")}
                 </h2>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-zinc-500 dark:text-zinc-400">
                   {tr(
                     "Nhập đánh giá thủ công & gửi sang Business Operations Manager duyệt cuối (không tự tính/áp trần công thức).",
                     "Enter manual assessment & submit to Business Operations Manager for final approval (no auto-formula or auto-cap)."
@@ -474,7 +475,7 @@ export default function ManagerCompensationClaims() {
               <button
                 type="button"
                 onClick={() => setSelectedId(null)}
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
+                className="rounded-md p-1.5 text-zinc-500 hover:bg-[#F4F5F8] hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-[#18181B] dark:hover:text-zinc-100 cursor-pointer"
               >
                 <X size={20} />
               </button>
@@ -488,8 +489,8 @@ export default function ManagerCompensationClaims() {
             )}
 
             {detailLoading ? (
-              <div className="py-12 text-center text-xs text-slate-400">
-                <RefreshCw size={22} className="mx-auto mb-2 animate-spin text-blue-600" />
+              <div className="py-12 text-center text-xs text-zinc-500 dark:text-zinc-400">
+                <RefreshCw size={22} className="mx-auto mb-2 animate-spin text-[#2563EB] dark:text-[#3B82F6]" />
                 {tr("Đang tải chi tiết hồ sơ...", "Loading claim details...")}
               </div>
             ) : detail ? (
@@ -498,13 +499,13 @@ export default function ManagerCompensationClaims() {
 
                 {/* Upload Additional Manager Evidence */}
                 {canAssess && (
-                  <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-                      <Paperclip size={14} className="text-blue-600" />
+                  <div className="rounded-lg border border-[#D4D7DF] dark:border-zinc-800 bg-[#F4F5F8] dark:bg-[#18181B] p-4 space-y-3">
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300 flex items-center gap-1.5">
+                      <Paperclip size={14} className="text-[#2563EB] dark:text-[#3B82F6]" />
                       {tr("Bổ sung tài liệu / chứng cứ thẩm định (Manager)", "Attach Investigation Evidence (Manager)")}
                     </h3>
                     <div className="flex flex-wrap items-center gap-2.5">
-                      <select
+                      <SelectDropdown
                         value={evidenceDocType}
                         onChange={(e) => setEvidenceDocType(e.target.value)}
                         className="reference-select !w-auto text-xs"
@@ -514,7 +515,7 @@ export default function ManagerCompensationClaims() {
                             {dt.label}
                           </option>
                         ))}
-                      </select>
+                      </SelectDropdown>
                       <input
                         type="text"
                         value={evidenceTitle}
@@ -522,7 +523,7 @@ export default function ManagerCompensationClaims() {
                         placeholder={tr("Tiêu đề tài liệu (tùy chọn)...", "Document title (optional)...")}
                         className="reference-input flex-1 min-w-[200px] text-xs"
                       />
-                      <label className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-blue-200 bg-blue-50 hover:bg-blue-100 px-3 py-2 text-xs font-bold text-blue-700 cursor-pointer">
+                      <label className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-[#2563EB]/30 bg-[#2563EB]/10 hover:bg-[#2563EB]/15 px-3 py-2 text-xs font-bold text-[#2563EB] dark:border-[#3B82F6]/40 dark:bg-[#3B82F6]/15 dark:text-[#60A5FA] cursor-pointer transition">
                         <Upload size={13} />
                         <span>{uploadingEvidence ? tr("Đang tải lên...", "Uploading...") : tr("Tải tệp đính kèm", "Upload File")}</span>
                         <input
@@ -538,12 +539,12 @@ export default function ManagerCompensationClaims() {
 
                 {/* Manual Assessment Form — NO Final Approve / Reject / Payout buttons */}
                 {canAssess ? (
-                  <div className="rounded-xl border-2 border-indigo-200 bg-indigo-50/30 p-5 space-y-4">
+                  <div className="rounded-lg border border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-[#18181B] p-5 space-y-4">
                     <div>
-                      <h3 className="text-sm font-bold text-indigo-950">
+                      <h3 className="font-display text-sm font-extrabold tracking-tight text-zinc-950 dark:text-white">
                         {tr("Biểu mẫu Xác minh Nguyên nhân & Đánh giá Thủ công", "Root Cause Investigation & Manual Assessment Form")}
                       </h3>
-                      <p className="text-xs text-slate-600 mt-0.5">
+                      <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-0.5">
                         {tr(
                           "Lưu ý Separation of Duties (Phương án A): Facility Manager chỉ lập đánh giá và đề xuất, không duyệt tài chính cuối hoặc chi trả.",
                           "Separation of Duties (Option A): Facility Manager only investigates and proposes an assessment; final financial approval and payout are handled independently."
@@ -552,8 +553,8 @@ export default function ManagerCompensationClaims() {
                     </div>
 
                     {detail.offsetConsentStatus === "consented" && (
-                      <div className="flex items-center gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs font-semibold text-amber-900">
-                        <AlertTriangle size={15} className="shrink-0 text-amber-600" />
+                      <div className="flex items-center gap-2 rounded-md border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/50 px-3.5 py-2.5 text-xs font-semibold text-amber-900 dark:text-amber-200">
+                        <AlertTriangle size={15} className="shrink-0 text-amber-600 dark:text-amber-400" />
                         <span>
                           {tr(
                             "Khách hàng đã đồng ý cấn trừ trước đó. Thay đổi Số tiền đánh giá, Đề xuất cấn trừ hoặc Hóa đơn đích sẽ tự động đặt lại đồng thuận cấn trừ của khách về trạng thái chờ xác nhận lại.",
@@ -565,7 +566,7 @@ export default function ManagerCompensationClaims() {
 
                     <div className="grid gap-3.5 sm:grid-cols-2">
                       <label className="block sm:col-span-2">
-                        <span className="mb-1 block text-xs font-semibold text-slate-700">
+                        <span className="mb-1 block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
                           {tr("Tóm tắt nguyên nhân gốc rễ", "Root Cause Summary")} <span className="text-rose-500">*</span>
                         </span>
                         <input
@@ -584,10 +585,10 @@ export default function ManagerCompensationClaims() {
                       </label>
 
                       <label className="block">
-                        <span className="mb-1 block text-xs font-semibold text-slate-700">
+                        <span className="mb-1 block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
                           {tr("Kết luận trách nhiệm", "Liability Finding")} <span className="text-rose-500">*</span>
                         </span>
-                        <select
+                        <SelectDropdown
                           value={assessmentForm.liabilityFinding}
                           onChange={(e) =>
                             setAssessmentForm({ ...assessmentForm, liabilityFinding: e.target.value })
@@ -599,11 +600,11 @@ export default function ManagerCompensationClaims() {
                               {lbl}
                             </option>
                           ))}
-                        </select>
+                        </SelectDropdown>
                       </label>
 
                       <label className="block">
-                        <span className="mb-1 block text-xs font-semibold text-slate-700">
+                        <span className="mb-1 block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
                           {tr(
                             "Mức đánh giá thủ công (VNĐ — bắt buộc khi gửi duyệt cuối)",
                             "Manual Assessed Amount (VND — required for final approval)"
@@ -617,13 +618,13 @@ export default function ManagerCompensationClaims() {
                           onChange={(e) =>
                             setAssessmentForm({ ...assessmentForm, assessedAmount: e.target.value })
                           }
-                          className="reference-input"
+                          className="reference-input font-mono tabular-nums"
                           placeholder={tr("Nhập thủ công (không tự tính công thức)", "Enter manually (no auto-formula)")}
                         />
                       </label>
 
                       <label className="block">
-                        <span className="mb-1 block text-xs font-semibold text-slate-700">
+                        <span className="mb-1 block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
                           {tr("Đề xuất cấn trừ công nợ (VNĐ — tùy chọn)", "Proposed Invoice Offset (VND — optional)")}
                         </span>
                         <input
@@ -637,13 +638,13 @@ export default function ManagerCompensationClaims() {
                               offsetProposedAmount: e.target.value,
                             })
                           }
-                          className="reference-input"
+                          className="reference-input font-mono tabular-nums"
                           placeholder={tr("Để trống nếu không đề xuất cấn trừ", "Leave blank if no offset is proposed")}
                         />
                       </label>
 
                       <label className="block">
-                        <span className="mb-1 block text-xs font-semibold text-slate-700">
+                        <span className="mb-1 block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
                           {tr("ID Hóa đơn đích cấn trừ (tùy chọn)", "Target Offset Invoice ID (optional)")}
                         </span>
                         <input
@@ -656,13 +657,13 @@ export default function ManagerCompensationClaims() {
                               offsetTargetInvoiceId: e.target.value,
                             })
                           }
-                          className="reference-input"
+                          className="reference-input font-mono tabular-nums"
                           placeholder={tr("VD: 900", "e.g. 900")}
                         />
                       </label>
 
                       <label className="block sm:col-span-2">
-                        <span className="mb-1 block text-xs font-semibold text-slate-700">
+                        <span className="mb-1 block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
                           {tr("Ghi chú đánh giá chi tiết", "Detailed Assessment Notes")}
                         </span>
                         <textarea
@@ -680,7 +681,7 @@ export default function ManagerCompensationClaims() {
                       </label>
                     </div>
 
-                    <div className="flex flex-wrap items-center justify-end gap-2.5 pt-2 border-t border-indigo-200/70">
+                    <div className="flex flex-wrap items-center justify-end gap-2.5 pt-3 border-t border-[#D4D7DF] dark:border-zinc-700">
                       <button
                         type="button"
                         disabled={savingAssessment}
@@ -706,7 +707,7 @@ export default function ManagerCompensationClaims() {
                     </div>
                   </div>
                 ) : (
-                  <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs text-slate-600">
+                  <div className="rounded-lg border border-[#D4D7DF] dark:border-zinc-800 bg-[#F4F5F8] dark:bg-[#18181B] p-3.5 text-xs text-zinc-600 dark:text-zinc-400">
                     {isVi ? (
                       <>Hồ sơ đang ở trạng thái <strong>{getClaimStatusMeta(detail.status, true).label}</strong> — không còn trong giai đoạn đánh giá của Facility Manager.</>
                     ) : (

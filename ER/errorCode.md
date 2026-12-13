@@ -1,6 +1,6 @@
 # Nhật Ký Lỗi & Lưu Ý Phòng Tránh FE (`ER/errorCode.md`)
 
-> File này ghi lại các lỗi đã gặp hoặc các bẫy kỹ thuật đã phát hiện trong quá trình tích hợp `SelfstorageSystem-FE` với `SelfStorageSystem-BE` để quét lại trước khi code các bước tiếp theo, tránh lặp lại sai sót.
+> File này ghi lại các lỗi đã gặp hoặc các bẫy kỹ thuật đã phát hiện trong quá trình tích hợp `ThreeKnightStorage-FE` với `ThreeKnightStorage-BE` để quét lại trước khi code các bước tiếp theo, tránh lặp lại sai sót.
 
 ---
 
@@ -17,7 +17,7 @@
 - **Vị trí:** `FE/src/services/api/staffRentalApi.js` (Wave 2)
 - **Nguyên nhân:** `apiClient` (`FE/src/api/apiClient.js`) đã gắn sẵn `/api` trong `baseURL`. Một số endpoint cũ trong `staffRentalApi.js` dùng `/v1/staff/...` (`StaffV1Controller`), nhưng các endpoint `agreements/{agreementId}/items`, `items/history`, `items/{itemId}/verify` trên BE nằm ở `StaffController` với `[Route("api/staff")]` (không có `v1`). Nếu gọi `/v1/staff/agreements/...` sẽ bị `404`.
 - **Cách phòng tránh:**
-  - Trước khi thêm method API mới ở FE, luôn kiểm tra `[Route(...)]` và `[HttpGet/Post/Put(...)]` trực tiếp trong `SelfStorageSystem-BE/BE/SelfStorageSystem/Controllers/`.
+  - Trước khi thêm method API mới ở FE, luôn kiểm tra `[Route(...)]` và `[HttpGet/Post/Put(...)]` trực tiếp trong `ThreeKnightStorage-BE/BE/ThreeKnightStorage/Controllers/`.
 
 ---
 
@@ -51,3 +51,25 @@
 - **Nguyên nhân:** Khung ngoài modal đổi sang nền tối `#18181B` khi bật Night Shift (`.dark`), nhưng các thẻ `<h3>`, `<label>`, `<input className="bg-white text-slate-900">`, hoặc nút `bg-zinc-900` bên trong vẫn giữ màu chữ tối/nền tối cố định làm mất tương phản.
 - **Cách phòng tránh:**
   - Theo `.impeccable/design.json`, mọi modal `createPortal` khi thêm `dark:bg-[#18181B]` bắt buộc kiểm tra đủ 4 thành phần bên trong: tiêu đề (`dark:text-zinc-100`), nhãn phụ (`dark:text-zinc-400`), ô nhập (`dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100`), và nút chính (`dark:bg-zinc-100 dark:text-zinc-900`), đồng thời hỗ trợ phím `Escape` để đóng modal.
+
+---
+
+## 7. Trùng màu chữ sáng trên nút/huy hiệu nền hex sáng khi bật giao diện tối (`.dark`)
+- **Vị trí:** `CustomerStoragePass.jsx` (nút `Sao chép`, huy hiệu `Ô kho`), `CustomerBilling.jsx` (thanh tab lọc), `Profile.jsx` (khung `Người liên hệ khẩn cấp`), `FE/src/index.css`
+- **Nguyên nhân:**
+  1. Dùng nền mã màu hex tùy chỉnh sáng (`bg-[#eef4ff]`, `bg-[#dfe7f5]`, `bg-[#ecfdf3]`, `bg-[#fffcf5]`) kết hợp `dark:text-zinc-100` hoặc `text-[#0b1c30]` (được `index.css` đảo thành `#f4f4f5` trắng trong `.dark`), trong khi mã nền hex đó chưa có `dark:bg-*` hoặc chưa được khai báo trong `index.css` -> chữ trắng nằm trên nền sáng (`CR = 1.00:1`).
+  2. Dùng `text-amber-950` / `text-amber-800/80` trên `bg-amber-50` -> `bg-amber-50` được `index.css` chuyển sang nâu sẫm nhưng `text-*-950` trước đó chưa có trong danh sách đảo màu của `index.css` -> chữ sẫm trên nền sẫm (`CR = 1.16:1`).
+- **Cách phòng tránh:**
+  - Khi gán `dark:text-zinc-100` / `dark:text-white`, bắt buộc phải đi kèm `dark:bg-*` tối tương ứng trên chính phần tử đó.
+  - Ưu tiên dùng token chuẩn của hệ thống thiết kế (`bg-zinc-100 dark:bg-zinc-800`) thay vì mã hex lẻ `bg-[#eef4ff]`.
+
+---
+
+## 8. Cắt mất ca Chủ Nhật do lệch `toDate` (`UTC+7` vs `Date.UTC`) & giữ `tempShiftId` giả làm lỗi `Tự động xếp ca`
+- **Vị trí:** `FE/src/pages/ManagerShifts.jsx`
+- **Nguyên nhân:**
+  1. Ca trực được lưu theo giờ mặt đồng hồ UTC (`Date.UTC`), trong đó Ca chiều Chủ Nhật kết thúc lúc `22:00Z` và Ca đêm Chủ Nhật kết thúc lúc `Thứ Hai +1d 06:00Z`. Trước đây FE truyền `toDate = sundayLocal.getTime() + 86399999` (`Chủ Nhật 16:59:59.999Z` ở `UTC+7`), còn BE lọc `EndsAt <= toDate`, làm toàn bộ **Ca chiều & Ca đêm Chủ Nhật bị ẩn trên giao diện sau F5** dù vẫn còn trong DB. Khi bấm `Tự động xếp ca`, FE tưởng Chủ Nhật còn trống nên gửi gán lại ca đó -> BE ném `409 Conflict: "Employee is already assigned to this shift."` và rollback toàn bộ transaction.
+  2. Khi thêm ca mới trên giao diện, thẻ ca giữ `shiftId: tempShiftId` (`Date.now()`) thay vì cập nhật sang `matchingShift.id` thật từ DB; nếu xóa ca đó ngay không F5 thì lệnh `DELETE` gửi nhầm `tempShiftId` khiến ca thật vẫn còn nằm trong DB và gây xung đột khi bấm `Tự động xếp ca`.
+- **Cách phòng tránh:**
+  - Khi truy vấn `getShiftRoster` cho một tuần, luôn lấy buffer UTC `[Thứ Hai - 1 ngày 00:00Z, Chủ Nhật + 2 ngày 00:00Z]` rồi lọc hiển thị theo ngày bắt đầu UTC `startsAt.slice(0, 10)`.
+  - Mọi thao tác optimistic create phải cập nhật ngay `tempId` sang `id` thật trả về từ Backend, và mọi thao tác batch phải có rollback state trong `catch`.

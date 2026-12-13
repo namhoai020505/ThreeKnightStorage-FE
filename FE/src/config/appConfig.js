@@ -10,7 +10,7 @@ const isLocalHost =
 
 const defaultApiBaseUrl = isLocalHost
   ? "http://localhost:51283/api"
-  : "https://selfstoragesystem-be.onrender.com/api";
+  : "https://threeknightstorage-be.onrender.com/api";
 
 export const appConfig = Object.freeze({
   api: Object.freeze({
