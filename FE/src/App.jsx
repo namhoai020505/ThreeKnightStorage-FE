@@ -7,6 +7,7 @@ import { LanguageProvider } from "./context/LanguageContext";
 import SmoothScroll from "./components/SmoothScroll";
 import GlobalShaderBackground from "./components/GlobalShaderBackground";
 import ErrorBoundary from "./components/ErrorBoundary";
+import NetworkStatusBanner from "./components/NetworkStatusBanner";
 
 function App() {
   return (
@@ -17,6 +18,7 @@ function App() {
             <NotificationProvider>
               <LanguageProvider>
                 <GlobalShaderBackground />
+                <NetworkStatusBanner />
                 <SmoothScroll>
                   <AppRoutes />
                 </SmoothScroll>
