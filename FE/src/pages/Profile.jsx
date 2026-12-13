@@ -5,6 +5,7 @@ import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import authApi from "../services/api/authApi";
 import mediaService from "../api/mediaService";
+import { isValidVietnamCccd, isValidVietnamPhone } from "../utils/validation";
 import { DEFAULT_STAFF_AVATARS } from "../constants/assets";
 import { ADMIN_ROLES, MANAGER_ROLES, OPERATIONS_ROLES, STAFF_ROLES, hasAnyRole } from "../constants/roles";
 import {
@@ -215,10 +216,9 @@ export default function Profile() {
   const submitProfile = async (e) => {
     e.preventDefault();
 
-    // CCCD Validation for Customer when first-time entering
+    // CCCD & Phone Validation using shared validation utilities
     if (!isEmployee && !profile?.identityNumberLocked && form.identityNumber) {
-      const cccdRegex = /^\d{12}$/;
-      if (!cccdRegex.test(form.identityNumber.trim())) {
+      if (!isValidVietnamCccd(form.identityNumber)) {
         setMsg({
           type: "error",
           text: isVi
@@ -227,6 +227,26 @@ export default function Profile() {
         });
         return;
       }
+    }
+
+    if (form.phoneNumber && !isValidVietnamPhone(form.phoneNumber)) {
+      setMsg({
+        type: "error",
+        text: isVi
+          ? "Số điện thoại không hợp lệ (cần đúng định dạng SĐT Việt Nam 10 số)."
+          : "Invalid phone number (must be a valid 10-digit Vietnam phone number).",
+      });
+      return;
+    }
+
+    if (!isEmployee && form.emergencyContactPhone && !isValidVietnamPhone(form.emergencyContactPhone)) {
+      setMsg({
+        type: "error",
+        text: isVi
+          ? "Số điện thoại khẩn cấp không hợp lệ."
+          : "Invalid emergency contact phone number.",
+      });
+      return;
     }
 
     setSaving(true);

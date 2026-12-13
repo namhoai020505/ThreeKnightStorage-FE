@@ -6,6 +6,7 @@ import Footer from "../components/Footer";
 import PageBackground from "../components/PageBackground";
 import customerRentalService from "../api/customerRentalService";
 import customerSupportService from "../api/customerSupportService";
+import { parseNonNegativeAmount, validateUploadFiles } from "../utils/validation";
 import { useLanguage } from "../context/LanguageContext";
 import compensationClaimService, {
   CLAIM_STATUS_LABELS,
@@ -187,6 +188,22 @@ export default function CustomerCompensationClaims() {
     e.preventDefault();
     if (!agreementId || !title.trim() || !incidentDescription.trim()) {
       setCreateError(tr("Vui lòng chọn hợp đồng và nhập tiêu đề, mô tả sự cố.", "Please select an agreement and enter a title and incident description."));
+      return;
+    }
+    const parsedRequested = parseNonNegativeAmount(requestedAmount.trim());
+    if (!parsedRequested.valid) {
+      setCreateError(tr("Số tiền đề xuất phải lớn hơn hoặc bằng 0.", "Requested amount must be non-negative."));
+      return;
+    }
+    const fileCheck = validateUploadFiles(evidenceFiles, { maxFiles: 8 });
+    if (!fileCheck.valid) {
+      setCreateError(
+        fileCheck.code === "TOO_MANY_FILES"
+          ? tr(`Chỉ được đính kèm tối đa ${fileCheck.maxFiles} tệp.`, `Maximum ${fileCheck.maxFiles} files allowed.`)
+          : fileCheck.code === "FILE_TOO_LARGE"
+          ? tr(`Tệp "${fileCheck.fileName}" vượt quá dung lượng 10MB.`, `File "${fileCheck.fileName}" exceeds 10MB limit.`)
+          : tr(`Định dạng tệp "${fileCheck.fileName}" không được hỗ trợ.`, `Unsupported file type for "${fileCheck.fileName}".`)
+      );
       return;
     }
     setSubmitting(true);

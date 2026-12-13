@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import SelectDropdown from "@/components/ui/select-dropdown";
 import { useLanguage } from "../context/LanguageContext";
+import { validateUploadFiles } from "../utils/validation";
 import compensationClaimService, {
   CLAIM_STATUS_LABELS,
   uploadClaimEvidenceFiles,
@@ -84,6 +85,17 @@ export default function StaffCompensationClaimsPanel() {
     e.preventDefault();
     if (!reportClaim?.id || !summary.trim()) {
       setSaveError(tr("Vui lòng nhập tóm tắt biên bản hiện trường.", "Please enter an incident report summary."));
+      return;
+    }
+    const fileCheck = validateUploadFiles(files, { maxFiles: 8 });
+    if (!fileCheck.valid) {
+      setSaveError(
+        fileCheck.code === "TOO_MANY_FILES"
+          ? tr(`Chỉ được đính kèm tối đa ${fileCheck.maxFiles} tệp.`, `Maximum ${fileCheck.maxFiles} files allowed.`)
+          : fileCheck.code === "FILE_TOO_LARGE"
+          ? tr(`Tệp "${fileCheck.fileName}" vượt quá dung lượng 10MB.`, `File "${fileCheck.fileName}" exceeds 10MB limit.`)
+          : tr(`Định dạng tệp "${fileCheck.fileName}" không được hỗ trợ.`, `Unsupported file type for "${fileCheck.fileName}".`)
+      );
       return;
     }
     setSaving(true);
