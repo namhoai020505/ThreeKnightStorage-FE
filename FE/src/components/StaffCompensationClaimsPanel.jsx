@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import SelectDropdown from "@/components/ui/select-dropdown";
 import { useLanguage } from "../context/LanguageContext";
+import { validateUploadFiles } from "../utils/validation";
 import compensationClaimService, {
   CLAIM_STATUS_LABELS,
   uploadClaimEvidenceFiles,
@@ -21,7 +22,7 @@ const CLAIM_STATUS_EN = {
 };
 
 export default function StaffCompensationClaimsPanel() {
-  const { lang } = useLanguage();
+  const { t, lang } = useLanguage();
   const isVi = lang === "vi";
   const tr = (vi, en) => (isVi ? vi : en);
   const getClaimStatusLabel = (status) =>
@@ -84,6 +85,17 @@ export default function StaffCompensationClaimsPanel() {
     e.preventDefault();
     if (!reportClaim?.id || !summary.trim()) {
       setSaveError(tr("Vui lòng nhập tóm tắt biên bản hiện trường.", "Please enter an incident report summary."));
+      return;
+    }
+    const fileCheck = validateUploadFiles(files, { maxFiles: 8 });
+    if (!fileCheck.valid) {
+      setSaveError(
+        fileCheck.code === "TOO_MANY_FILES"
+          ? t("validation.too_many_files", { maxFiles: fileCheck.maxFiles })
+          : fileCheck.code === "FILE_TOO_LARGE"
+          ? t("validation.file_too_large", { fileName: fileCheck.fileName })
+          : t("validation.unsupported_file_type", { fileName: fileCheck.fileName })
+      );
       return;
     }
     setSaving(true);

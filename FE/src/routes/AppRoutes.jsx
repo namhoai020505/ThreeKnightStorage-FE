@@ -28,6 +28,7 @@ const CustomerStorageDetail = lazy(() => import("../pages/CustomerStorageDetail"
 const CustomerBilling = lazy(() => import("../pages/CustomerBilling"));
 const Profile = lazy(() => import("../pages/Profile"));
 const CustomerPaymentCheckout = lazy(() => import("../pages/CustomerPaymentCheckout"));
+const NotFoundPage = lazy(() => import("../pages/NotFoundPage"));
 const CustomerReservationDetail = lazy(() => import("../pages/CustomerReservationDetail"));
 const CustomerAccessControl = lazy(() => import("../pages/CustomerAccessControl"));
 const CustomerStoragePass = lazy(() => import("../pages/CustomerStoragePass"));
@@ -220,8 +221,8 @@ function AppRoutes() {
             </Route>
           </Route>
 
-          {/* Catch-all fallback */}
-          <Route path="*" element={<Navigate to="/" replace />} />
+          {/* Catch-all 404 fallback */}
+          <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </Suspense>
       </PageTransition>

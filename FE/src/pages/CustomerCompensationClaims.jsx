@@ -6,6 +6,7 @@ import Footer from "../components/Footer";
 import PageBackground from "../components/PageBackground";
 import customerRentalService from "../api/customerRentalService";
 import customerSupportService from "../api/customerSupportService";
+import { parseNonNegativeAmount, validateUploadFiles } from "../utils/validation";
 import { useLanguage } from "../context/LanguageContext";
 import compensationClaimService, {
   CLAIM_STATUS_LABELS,
@@ -54,7 +55,7 @@ const WITHDRAWABLE_STATUSES = new Set([
 ]);
 
 export default function CustomerCompensationClaims() {
-  const { lang, formatCurrency } = useLanguage();
+  const { t, lang, formatCurrency } = useLanguage();
   const isVi = lang === "vi";
   const tr = (vi, en) => (isVi ? vi : en);
   const formatMoney = (value) => {
@@ -187,6 +188,22 @@ export default function CustomerCompensationClaims() {
     e.preventDefault();
     if (!agreementId || !title.trim() || !incidentDescription.trim()) {
       setCreateError(tr("Vui lòng chọn hợp đồng và nhập tiêu đề, mô tả sự cố.", "Please select an agreement and enter a title and incident description."));
+      return;
+    }
+    const parsedRequested = parseNonNegativeAmount(requestedAmount.trim());
+    if (!parsedRequested.valid) {
+      setCreateError(t("validation.amount_non_negative"));
+      return;
+    }
+    const fileCheck = validateUploadFiles(evidenceFiles, { maxFiles: 8 });
+    if (!fileCheck.valid) {
+      setCreateError(
+        fileCheck.code === "TOO_MANY_FILES"
+          ? t("validation.too_many_files", { maxFiles: fileCheck.maxFiles })
+          : fileCheck.code === "FILE_TOO_LARGE"
+          ? t("validation.file_too_large", { fileName: fileCheck.fileName })
+          : t("validation.unsupported_file_type", { fileName: fileCheck.fileName })
+      );
       return;
     }
     setSubmitting(true);

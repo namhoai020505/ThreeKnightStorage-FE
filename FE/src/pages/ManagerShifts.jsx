@@ -12,6 +12,8 @@ import { DEFAULT_STAFF_AVATARS } from "../constants/assets";
 import BUSINESS_CONFIG from "../config/businessConfig";
 import PeakAccessHoursPanel from "../components/PeakAccessHoursPanel";
 import ManagerShiftSwapsTab from "../components/ManagerShiftSwapsTab";
+import { buildRosterUtcFetchRange, getPresetUtcIntervalMs } from "../utils/shiftTimeUtils";
+import { downloadCsvFile } from "../utils/csvExport";
 
 // Standard shift presets for drag-and-drop quick scheduling
 const SHIFT_PRESETS = [
@@ -92,33 +94,6 @@ const getStaffAvatar = (id) => {
   const num = Number(id) || 0;
   return AVATAR_LIST[Math.abs(num) % AVATAR_LIST.length];
 };
-
-// Build buffered UTC range for getShiftRoster so Sunday Afternoon (EndsAt 22:00Z)
-// and overnight Sunday Night/24h shifts (EndsAt on Monday UTC) are never clipped by BE EndsAt <= toDate
-function buildRosterUtcFetchRange(mondayKey, sundayKey) {
-  const [my, mm, md] = mondayKey.split("-").map(Number);
-  const [sy, sm, sd] = sundayKey.split("-").map(Number);
-  const fromDate = new Date(Date.UTC(my, mm - 1, md - 1, 0, 0, 0)).toISOString();
-  const toDate = new Date(Date.UTC(sy, sm - 1, sd + 2, 0, 0, 0)).toISOString();
-  return { fromDate, toDate };
-}
-
-function getPresetUtcIntervalMs(dayKey, preset) {
-  const [year, month, day] = dayKey.split("-").map(Number);
-  const startHour = preset.startHour ?? 6;
-  const endHour = preset.endHour ?? 14;
-  const startDate = new Date(Date.UTC(year, month - 1, day, startHour, 0, 0));
-  const endDate = new Date(Date.UTC(year, month - 1, day, endHour % 24, 0, 0));
-  if (endHour >= 24) {
-    endDate.setUTCDate(endDate.getUTCDate() + Math.floor(endHour / 24));
-  }
-  return {
-    startDate,
-    endDate,
-    startsAtMs: startDate.getTime(),
-    endsAtMs: endDate.getTime(),
-  };
-}
 
 // Compute 7 dynamic week days (Monday - Sunday)
 const computeWeekDays = (baseDate, isVi = true) => {
@@ -1810,6 +1785,34 @@ function ManagerShifts() {
 
           {/* 1-Click Roster Automation Utilities */}
           <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              disabled={loading || filteredStaff.length === 0}
+              onClick={() => {
+                const headers = [
+                  isVi ? "Mã NV" : "Staff Code",
+                  isVi ? "Họ tên" : "Full Name",
+                  isVi ? "Tổng giờ" : "Hours",
+                  ...weekDays.map((d) => `${d.dayName} (${d.dateFormatted})`),
+                ];
+                const rows = filteredStaff.map((s) => [
+                  s.code,
+                  s.name,
+                  s.hoursLabel,
+                  ...weekDays.map((d) =>
+                    (s.shifts?.[d.key] || [])
+                      .map((sh) => `${getShiftDisplayName(sh, isVi)} (${sh.time})`)
+                      .join(" | ")
+                  ),
+                ]);
+                downloadCsvFile(`shift-roster-${weekDays[0]?.key || "week"}`, headers, rows);
+              }}
+              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] px-3 py-2 text-xs font-bold text-zinc-800 dark:text-zinc-200 hover:bg-[#F4F5F8] dark:hover:bg-zinc-800 transition disabled:opacity-40 cursor-pointer"
+              title={tr("Xuất bảng phân ca CSV", "Export Roster CSV")}
+            >
+              <span className="material-symbols-outlined text-[15px]">download</span>
+              <span>{tr("Xuất CSV", "Export CSV")}</span>
+            </button>
             <button
               type="button"
               disabled={isAutoFilling}

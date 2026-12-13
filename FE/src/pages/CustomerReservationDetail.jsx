@@ -113,9 +113,19 @@ export default function CustomerReservationDetail() {
             </h1>
           </div>
           {detail && (
-            <span className="inline-flex items-center rounded-sm border border-zinc-700 bg-[#09090B] px-2.5 py-1 font-mono text-xs font-bold text-zinc-100 tabular-nums">
-              {detail.reservationCode}
-            </span>
+            <div className="flex flex-wrap items-center gap-2 print:hidden">
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="inline-flex items-center gap-1.5 rounded-sm border border-zinc-700 bg-[#09090B] px-2.5 py-1 text-xs font-bold text-zinc-100 hover:bg-zinc-800 cursor-pointer"
+              >
+                <span className="material-symbols-outlined text-[15px]" aria-hidden="true">print</span>
+                <span>{t("common.print_receipt")}</span>
+              </button>
+              <span className="inline-flex items-center rounded-sm border border-zinc-700 bg-[#09090B] px-2.5 py-1 font-mono text-xs font-bold text-zinc-100 tabular-nums">
+                {detail.reservationCode}
+              </span>
+            </div>
           )}
         </div>
       </section>

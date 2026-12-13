@@ -7,6 +7,7 @@ import { useLanguage } from "../context/LanguageContext";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 import PageBackground from "../components/PageBackground";
+import { downloadCsvFile } from "../utils/csvExport";
 
 function CustomerBilling() {
   const navigate = useNavigate();
@@ -98,25 +99,49 @@ function CustomerBilling() {
             <h2 className="font-display text-base font-extrabold tracking-tight text-zinc-950 dark:text-white">
               {t("billing.payment_history", "Transaction History")}
             </h2>
-            <div className="relative">
-              <span className="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-[16px] text-zinc-400">
-                search
-              </span>
-              <input
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder={t("common.search", "Search...")}
-                className="h-9 w-64 rounded-md border border-[#D4D7DF] bg-white py-1.5 pl-8 pr-8 text-xs text-zinc-950 outline-none transition focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-100"
-              />
-              {search && (
-                <button
-                  type="button"
-                  onClick={() => setSearch("")}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer"
-                >
-                  <span className="material-symbols-outlined text-[14px]">close</span>
-                </button>
-              )}
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="relative">
+                <span className="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-[16px] text-zinc-400">
+                  search
+                </span>
+                <input
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder={t("common.search", "Search...")}
+                  className="h-9 w-64 rounded-md border border-[#D4D7DF] bg-white py-1.5 pl-8 pr-8 text-xs text-zinc-950 outline-none transition focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-100"
+                />
+                {search && (
+                  <button
+                    type="button"
+                    onClick={() => setSearch("")}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer"
+                  >
+                    <span className="material-symbols-outlined text-[14px]">close</span>
+                  </button>
+                )}
+              </div>
+              <button
+                type="button"
+                disabled={loading || filteredInvoices.length === 0}
+                onClick={() => {
+                  const headers = isVi
+                    ? ["Mã hóa đơn", "Ngày", "Dịch vụ", "Số tiền", "Phương thức", "Trạng thái"]
+                    : ["Invoice #", "Date", "Service", "Amount", "Method", "Status"];
+                  const rows = filteredInvoices.map((inv) => [
+                    inv.id,
+                    inv.date,
+                    inv.desc,
+                    inv.amount,
+                    inv.method,
+                    translateStatus(inv.status),
+                  ]);
+                  downloadCsvFile(`three-knight-invoices-${new Date().toISOString().slice(0, 10)}`, headers, rows);
+                }}
+                className="inline-flex h-9 items-center gap-1.5 rounded-md border border-[#D4D7DF] bg-white px-3 text-xs font-bold text-zinc-800 hover:bg-[#F4F5F8] disabled:opacity-40 dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-200 dark:hover:bg-zinc-800 cursor-pointer"
+              >
+                <span className="material-symbols-outlined text-[16px]">download</span>
+                <span>{tr("Xuất CSV", "Export CSV")}</span>
+              </button>
             </div>
           </div>
 

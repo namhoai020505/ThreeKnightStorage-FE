@@ -1,4 +1,4 @@
-import { ADMIN_ROLES, MANAGER_ROLES, OPERATIONS_ROLES, STAFF_ROLES, hasAnyRole } from "./roles";
+import { ADMIN_ROLES, MANAGER_ROLES, OPERATIONS_ROLES, STAFF_ROLES, hasAnyRole } from "./roles.js";
 
 export const NOTIFICATION_ENDPOINTS = {
   LIST: "/v1/notifications",

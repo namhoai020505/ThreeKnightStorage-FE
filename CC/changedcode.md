@@ -191,3 +191,32 @@
    - Sửa nhãn nút `"Hủy cọ"` thành **`"Hủy chọn"`** (`tr("Hủy chọn", "Cancel")`).
    - Bổ sung chế độ **`Chọn nhiều ca`** (chọn từng ca hoặc **`Chọn tất cả tuần`**, xem số ca đang chọn, bấm **`Xóa đã chọn (N)`**) và nút **`Xóa tất cả ca`** trong tuần kèm modal xác nhận + hỗ trợ phím `Escape`, gọi `batchSaveShiftAssignments` (`assignmentsToDelete`).
    - Kết nối `useSignalR()` (`joinFacility(facilityId)` + lắng nghe `NotificationReceived` / `ReceiveNotification`) để tự động làm mới bảng phân ca khi có thông báo liên quan đến ca trực/đổi ca.
+
+---
+
+## Nhánh `feat/fe-redesign-autotest` (Bộ kiểm thử tự động & Tiện ích vận hành FE)
+
+1. **Tách Pure Utilities & Tiện ích dùng chung (`FE/src/utils/`):**
+   - `FE/src/utils/shiftTimeUtils.js`: Tách chuẩn hóa giờ mặt đồng hồ ca trực (`extractWallClockTime`, `formatShiftWindow`, `formatShiftName`), buffer UTC qua đêm (`buildRosterUtcFetchRange`), khung giờ qua đêm/24h (`getPresetUtcIntervalMs`), kiểm tra trùng giờ (`intervalsOverlap`) và `formatLocalDateKey`; tái sử dụng tại `ShiftCoverageNotice.jsx` và `ManagerShifts.jsx`.
+   - `FE/src/utils/validation.js`: Validate CCCD 12 số, SĐT Việt Nam, số tiền không âm và dung lượng/MIME tệp tải lên.
+   - `FE/src/utils/csvExport.js`: Xuất file CSV có UTF-8 BOM (`\uFEFF`) hiển thị chuẩn tiếng Việt trong Excel (`escapeCsvCell`, `buildCsvContent`, `downloadCsvFile`).
+2. **Xây dựng Bộ Unit Test chuẩn Node (`FE/tests/unit/`, 19 test cases):**
+   - `roles.test.mjs`, `notificationConstants.test.mjs`, `shiftTimeUtils.test.mjs`, `validationAndExport.test.mjs`, `guardrails.test.mjs` (kiểm tra chốt chặn G6, G3-POLICY-01, G3-LEGAL-01).
+   - Bổ sung script `test`, `test:unit`, `test:e2e`, `test:e2e:contrast` vào `FE/package.json` và tài liệu `FE/tests/README.md`.
+3. **Đưa Bộ Playwright E2E Suite chính thức vào Repo (`FE/tests/e2e/`):**
+   - `flows_1_to_8.e2e.mjs` (21 hạng mục API + UI trên cả 5 vai trò cho Flows 1–8).
+   - `dark_contrast_audit.e2e.mjs` (kiểm tra tự động độ tương phản Night Shift `.dark` trên toàn bộ phân hệ Customer).
+4. **Global `ErrorBoundary` & Nút `Xuất CSV`:**
+   - `FE/src/components/ErrorBoundary.jsx` bọc toàn bộ ứng dụng tại `FE/src/App.jsx` (chống crash màn hình trắng, song ngữ `VIE/ENG`, hỗ trợ `.dark`).
+   - Thêm nút `Xuất CSV` trên `CustomerBilling.jsx` (lịch sử hóa đơn) và `ManagerShifts.jsx` (bảng phân ca tuần).
+5. **Hoàn thiện tích hợp Validation, Export/Print, 404/Offline & GitHub CI (`feat/fe-redesign-autotest` đợt 2):**
+   - **Form Validation (`Profile.jsx`, `CustomerCompensationClaims.jsx`, `StaffCompensationClaimsPanel.jsx`):** Tích hợp `isValidVietnamCccd`, `isValidVietnamPhone`, `parseNonNegativeAmount`, `validateUploadFiles` kiểm tra SĐT chính/khẩn cấp, CCCD 12 số và giới hạn dung lượng/MIME tệp tải lên.
+   - **Mở rộng Xuất CSV & In phiếu (`AdminAuditLog.jsx`, `ManagerAgreements.jsx`, `CustomerReservationDetail.jsx`):** Thêm nút `Xuất CSV` cho Nhật ký kiểm toán/Đăng nhập và Danh sách hợp đồng; thêm nút `In phiếu` (`window.print()`) trên chi tiết đặt chỗ.
+   - **Trang `NotFoundPage` (404) & `NetworkStatusBanner`:** Bổ sung `FE/src/pages/NotFoundPage.jsx` cho route `*` (thay vì nhảy thẳng về `/`) và `FE/src/components/NetworkStatusBanner.jsx` cảnh báo mất/khôi phục kết nối mạng.
+   - **Mở rộng Test & CI:** Bổ sung `apiResponse.test.mjs` (nâng tổng Unit Test lên `23` cases), 3 bộ Playwright E2E tương tác thật (`stored_items_crud.e2e.mjs`, `manager_shifts_bulk.e2e.mjs`, `billing_and_404.e2e.mjs`) và workflow GitHub Actions `.github/workflows/fe-ci.yml`.
+
+6. **Chuẩn hóa kiến trúc i18n tách file JSON (`vi.json` / `en.json`) & hỗ trợ Interpolation (`{{var}}`)**:
+   - Tách `FE/src/locales/translations.js` (2.300+ dòng JS) thành 2 resource bundle độc lập `FE/src/locales/vi.json` và `FE/src/locales/en.json` (1.161 keys đồng bộ 1-1), giữ `translations.js` làm module re-export tương thích ngược.
+   - Tạo `FE/src/utils/i18n.js` (`interpolate`, `translateKey`) và nâng cấp `LanguageContext.jsx` hỗ trợ truyền biến `t("validation.too_many_files", { maxFiles: 8 })` song song với fallback cũ.
+   - Thay thế các chuỗi ternary inline (`isVi ? ... : ...` / `tr(...)`) bằng key `t(...)` chuẩn trong `NotFoundPage.jsx`, `NetworkStatusBanner.jsx`, `Profile.jsx`, `CustomerCompensationClaims.jsx`, `StaffCompensationClaimsPanel.jsx`, `AdminAuditLog.jsx`, `ManagerAgreements.jsx`, và `CustomerReservationDetail.jsx`.
+   - Thêm bộ unit test `FE/tests/unit/i18n.test.mjs` kiểm tra tự động độ khớp 100% giữa `vi.json` và `en.json`, interpolation `{{param}}`, và fallback (nâng tổng số unit test lên **26/26 PASS**).

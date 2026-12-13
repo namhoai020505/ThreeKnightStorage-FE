@@ -4,43 +4,11 @@ import { Link } from "react-router-dom";
 import catalogApi from "../services/api/catalogApi";
 import customerSupportService from "../api/customerSupportService";
 import { useLanguage } from "../context/LanguageContext";
-
-function extractWallClockTime(isoString) {
-  if (!isoString) return "";
-  const match = /T(\d{2}:\d{2})/.exec(String(isoString));
-  if (match) return match[1];
-  const d = new Date(isoString);
-  if (Number.isNaN(d.getTime())) return "";
-  return d.toLocaleTimeString("en-GB", {
-    timeZone: "UTC",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  });
-}
-
-function formatShiftWindow(startsAt, endsAt) {
-  if (!startsAt || !endsAt) return "";
-  const s = extractWallClockTime(startsAt);
-  const e = extractWallClockTime(endsAt);
-  return s && e ? `${s} – ${e}` : "";
-}
-
-function formatShiftName(name, isVi) {
-  if (!name) return isVi ? "Ca trực" : "Shift";
-  const lower = String(name).trim().toLowerCase();
-  if (isVi) {
-    if (lower === "morning shift" || lower === "morning") return "Ca sáng";
-    if (lower === "afternoon shift" || lower === "afternoon") return "Ca chiều";
-    if (lower === "night shift" || lower === "night" || lower === "evening shift") return "Ca tối / đêm";
-    if (lower.includes("full-day") || lower.includes("full day")) return "Ca cả ngày";
-  } else {
-    if (lower === "ca sáng") return "Morning Shift";
-    if (lower === "ca chiều") return "Afternoon Shift";
-    if (lower === "ca tối" || lower === "ca đêm" || lower === "ca tối / đêm") return "Night Shift";
-  }
-  return name;
-}
+import {
+  extractWallClockTime,
+  formatShiftName,
+  formatShiftWindow,
+} from "../utils/shiftTimeUtils";
 
 function mapUrgentError(err, isVi = true) {
   const code = String(err?.code || err?.errorCode || "").toLowerCase();
