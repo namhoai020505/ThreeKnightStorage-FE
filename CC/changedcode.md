@@ -209,3 +209,8 @@
 4. **Global `ErrorBoundary` & Nút `Xuất CSV`:**
    - `FE/src/components/ErrorBoundary.jsx` bọc toàn bộ ứng dụng tại `FE/src/App.jsx` (chống crash màn hình trắng, song ngữ `VIE/ENG`, hỗ trợ `.dark`).
    - Thêm nút `Xuất CSV` trên `CustomerBilling.jsx` (lịch sử hóa đơn) và `ManagerShifts.jsx` (bảng phân ca tuần).
+5. **Hoàn thiện tích hợp Validation, Export/Print, 404/Offline & GitHub CI (`feat/fe-redesign-autotest` đợt 2):**
+   - **Form Validation (`Profile.jsx`, `CustomerCompensationClaims.jsx`, `StaffCompensationClaimsPanel.jsx`):** Tích hợp `isValidVietnamCccd`, `isValidVietnamPhone`, `parseNonNegativeAmount`, `validateUploadFiles` kiểm tra SĐT chính/khẩn cấp, CCCD 12 số và giới hạn dung lượng/MIME tệp tải lên.
+   - **Mở rộng Xuất CSV & In phiếu (`AdminAuditLog.jsx`, `ManagerAgreements.jsx`, `CustomerReservationDetail.jsx`):** Thêm nút `Xuất CSV` cho Nhật ký kiểm toán/Đăng nhập và Danh sách hợp đồng; thêm nút `In phiếu` (`window.print()`) trên chi tiết đặt chỗ.
+   - **Trang `NotFoundPage` (404) & `NetworkStatusBanner`:** Bổ sung `FE/src/pages/NotFoundPage.jsx` cho route `*` (thay vì nhảy thẳng về `/`) và `FE/src/components/NetworkStatusBanner.jsx` cảnh báo mất/khôi phục kết nối mạng.
+   - **Mở rộng Test & CI:** Bổ sung `apiResponse.test.mjs` (nâng tổng Unit Test lên `23` cases), 3 bộ Playwright E2E tương tác thật (`stored_items_crud.e2e.mjs`, `manager_shifts_bulk.e2e.mjs`, `billing_and_404.e2e.mjs`) và workflow GitHub Actions `.github/workflows/fe-ci.yml`.
