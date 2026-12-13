@@ -191,3 +191,21 @@
    - Sửa nhãn nút `"Hủy cọ"` thành **`"Hủy chọn"`** (`tr("Hủy chọn", "Cancel")`).
    - Bổ sung chế độ **`Chọn nhiều ca`** (chọn từng ca hoặc **`Chọn tất cả tuần`**, xem số ca đang chọn, bấm **`Xóa đã chọn (N)`**) và nút **`Xóa tất cả ca`** trong tuần kèm modal xác nhận + hỗ trợ phím `Escape`, gọi `batchSaveShiftAssignments` (`assignmentsToDelete`).
    - Kết nối `useSignalR()` (`joinFacility(facilityId)` + lắng nghe `NotificationReceived` / `ReceiveNotification`) để tự động làm mới bảng phân ca khi có thông báo liên quan đến ca trực/đổi ca.
+
+---
+
+## Nhánh `feat/fe-redesign-autotest` (Bộ kiểm thử tự động & Tiện ích vận hành FE)
+
+1. **Tách Pure Utilities & Tiện ích dùng chung (`FE/src/utils/`):**
+   - `FE/src/utils/shiftTimeUtils.js`: Tách chuẩn hóa giờ mặt đồng hồ ca trực (`extractWallClockTime`, `formatShiftWindow`, `formatShiftName`), buffer UTC qua đêm (`buildRosterUtcFetchRange`), khung giờ qua đêm/24h (`getPresetUtcIntervalMs`), kiểm tra trùng giờ (`intervalsOverlap`) và `formatLocalDateKey`; tái sử dụng tại `ShiftCoverageNotice.jsx` và `ManagerShifts.jsx`.
+   - `FE/src/utils/validation.js`: Validate CCCD 12 số, SĐT Việt Nam, số tiền không âm và dung lượng/MIME tệp tải lên.
+   - `FE/src/utils/csvExport.js`: Xuất file CSV có UTF-8 BOM (`\uFEFF`) hiển thị chuẩn tiếng Việt trong Excel (`escapeCsvCell`, `buildCsvContent`, `downloadCsvFile`).
+2. **Xây dựng Bộ Unit Test chuẩn Node (`FE/tests/unit/`, 19 test cases):**
+   - `roles.test.mjs`, `notificationConstants.test.mjs`, `shiftTimeUtils.test.mjs`, `validationAndExport.test.mjs`, `guardrails.test.mjs` (kiểm tra chốt chặn G6, G3-POLICY-01, G3-LEGAL-01).
+   - Bổ sung script `test`, `test:unit`, `test:e2e`, `test:e2e:contrast` vào `FE/package.json` và tài liệu `FE/tests/README.md`.
+3. **Đưa Bộ Playwright E2E Suite chính thức vào Repo (`FE/tests/e2e/`):**
+   - `flows_1_to_8.e2e.mjs` (21 hạng mục API + UI trên cả 5 vai trò cho Flows 1–8).
+   - `dark_contrast_audit.e2e.mjs` (kiểm tra tự động độ tương phản Night Shift `.dark` trên toàn bộ phân hệ Customer).
+4. **Global `ErrorBoundary` & Nút `Xuất CSV`:**
+   - `FE/src/components/ErrorBoundary.jsx` bọc toàn bộ ứng dụng tại `FE/src/App.jsx` (chống crash màn hình trắng, song ngữ `VIE/ENG`, hỗ trợ `.dark`).
+   - Thêm nút `Xuất CSV` trên `CustomerBilling.jsx` (lịch sử hóa đơn) và `ManagerShifts.jsx` (bảng phân ca tuần).
