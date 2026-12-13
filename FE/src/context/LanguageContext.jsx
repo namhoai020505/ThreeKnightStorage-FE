@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
 import { translations } from "../locales/translations";
+import { translateKey } from "../utils/i18n";
 
 const LanguageContext = createContext({
   lang: "vi",
@@ -25,16 +26,6 @@ export function LanguageProvider({ children }) {
     }
   });
 
-  useEffect(() => {
-    if (typeof document !== "undefined") {
-      document.documentElement.lang = lang;
-      document.title =
-        lang === "vi"
-          ? "Three Knight — Hệ thống kho tự quản thông minh 24/7"
-          : "Three Knight — 24/7 Smart Self-Storage System";
-    }
-  }, [lang]);
-
   const setLang = useCallback((newLang) => {
     if (newLang === "vi" || newLang === "en") {
       setLangState(newLang);
@@ -51,21 +42,22 @@ export function LanguageProvider({ children }) {
   }, [lang, setLang]);
 
   const t = useCallback(
-    (key, fallback) => {
-      if (!key) return "";
-      const currentDict = translations[lang] || {};
-      if (currentDict[key] !== undefined) {
-        return currentDict[key];
-      }
-      // Fallback to Vietnamese dictionary if key missing in English
-      const fallbackDict = translations.vi || {};
-      if (fallbackDict[key] !== undefined) {
-        return fallbackDict[key];
-      }
-      return fallback !== undefined ? fallback : key;
-    },
+    (key, fallbackOrParams, maybeParams) =>
+      translateKey(translations, lang, key, fallbackOrParams, maybeParams),
     [lang]
   );
+
+  useEffect(() => {
+    if (typeof document !== "undefined") {
+      document.documentElement.lang = lang;
+      document.title = translateKey(
+        translations,
+        lang,
+        "app.document_title",
+        "Three Knight — Hệ thống kho tự quản thông minh 24/7"
+      );
+    }
+  }, [lang]);
 
   const formatDate = useCallback(
     (date, options = { dateStyle: "medium" }) => {
