@@ -9,8 +9,8 @@
 */
 
 .admin-reference {
-  background: #ffffff;
-  color: #0f172a;
+  background: var(--color-neutral-bg);
+  color: var(--color-neutral-title);
   min-height: 100vh;
 }
 
@@ -34,11 +34,11 @@
   min-height: 64px;
   padding: 0 24px;
   border: 0;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--color-neutral-border);
   border-radius: 0;
-  background: #ffffff;
+  background: var(--color-neutral-card);
   gap: 20px;
-  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.03);
+  box-shadow: none;
 }
 
 .reference-brand {
@@ -46,13 +46,11 @@
   align-items: center;
   gap: 10px;
   white-space: nowrap;
-  font-size: 19px;
-  font-weight: 700;
-  letter-spacing: -0.5px;
-  color: #0f172a;
-}
-.reference-brand svg {
-  color: #2563eb;
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--color-neutral-title);
 }
 
 .reference-nav {
@@ -71,13 +69,13 @@
   font-size: 13px;
   font-weight: 500;
   white-space: nowrap;
-  color: #64748b;
-  padding: 0 8px;
+  color: var(--color-neutral-muted);
+  padding: 0 10px;
   transition: color 0.15s ease;
 }
 
 .reference-nav a:hover {
-  color: #0f172a;
+  color: var(--color-neutral-title);
 }
 
 .reference-nav a::after {
@@ -86,18 +84,17 @@
   bottom: 0;
   left: 0;
   right: 0;
-  height: 2px;
+  height: 3px;
   background: transparent;
-  border-radius: 2px 2px 0 0;
 }
 
 .reference-nav a[aria-current="page"]::after {
-  background: #2563eb;
+  background: var(--color-accent-cobalt);
 }
 
 .reference-nav a[aria-current="page"] {
-  color: #2563eb;
-  font-weight: 600;
+  color: var(--color-neutral-title);
+  font-weight: 700;
 }
 
 .admin-reference .admin-topbar > :last-child {
@@ -105,11 +102,17 @@
 }
 
 .admin-reference .admin-avatar {
-  border: 1px solid #dbeafe;
-  border-radius: 8px;
-  color: #1d4ed8;
-  background: #eff6ff;
+  border: 1px solid #27272a;
+  border-radius: 6px;
+  color: #f4f4f5;
+  background: #18181b;
   font-weight: 700;
+}
+
+.dark .admin-reference .admin-avatar {
+  border-color: #3b82f6;
+  background: #2563eb;
+  color: #ffffff;
 }
 
 .admin-reference .admin-profile-trigger {
@@ -120,13 +123,13 @@
   font-weight: 600;
   max-width: 140px;
   font-size: 12px;
-  color: #0f172a;
+  color: var(--color-neutral-title);
 }
 
 .admin-reference .admin-profile-trigger small {
   display: block;
   font-size: 10px;
-  color: #64748b;
+  color: var(--color-neutral-muted);
 }
 
 .admin-reference .admin-content {
@@ -152,10 +155,11 @@
 
 .reference-toolbar h1 {
   margin: 0;
+  font-family: var(--font-display);
   font-size: 22px;
-  font-weight: 700;
-  letter-spacing: -0.5px;
-  color: #0f172a;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--color-neutral-title);
 }
 
 .reference-toolbar-actions {

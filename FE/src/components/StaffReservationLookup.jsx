@@ -218,11 +218,11 @@ export default function StaffReservationLookup({ facilityId: propFacilityId = nu
   }, [resolvedFacilityId, query]);
 
   return (
-    <section className="mt-5 rounded-[16px] border border-[#dfe7f5] bg-white p-4 shadow-[0_10px_26px_rgba(15,23,42,0.03)]">
-      <div className="flex items-center justify-between">
+    <section className="mt-4 rounded-lg border border-[#D4D7DF] dark:border-zinc-800 bg-white dark:bg-[#18181B] p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <span className="material-symbols-outlined text-zinc-900">qr_code_scanner</span>
-          <h2 className="text-[14px] font-bold text-slate-900">
+          <span className="material-symbols-outlined text-zinc-950 dark:text-zinc-100">qr_code_scanner</span>
+          <h2 className="font-display text-sm font-bold text-zinc-950 dark:text-zinc-100">
             {t("staff.checkin_handover", "Check-in & Bàn giao tại quầy")}
           </h2>
         </div>
@@ -230,10 +230,10 @@ export default function StaffReservationLookup({ facilityId: propFacilityId = nu
         <button
           type="button"
           onClick={() => setCameraActive((v) => !v)}
-          className={`inline-flex items-center gap-1.5 rounded-[9px] px-3.5 py-1.5 text-xs font-bold transition shadow-xs ${
+          className={`inline-flex h-10 items-center gap-1.5 px-3.5 text-xs font-bold transition-colors cursor-pointer ${
             cameraActive
-              ? "border border-emerald-500 bg-emerald-50 text-emerald-800 hover:bg-emerald-100"
-              : "bg-zinc-900 text-white hover:bg-zinc-800"
+              ? "rounded-md border border-emerald-500 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-950"
+              : "bastion-chamfer-sm bg-[#18181B] text-white hover:bg-[#2563EB] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6]"
           }`}
         >
           <span className="material-symbols-outlined text-[16px]">
@@ -250,14 +250,14 @@ export default function StaffReservationLookup({ facilityId: propFacilityId = nu
       )}
 
       <form onSubmit={submitSearch} className="mt-3 flex flex-wrap items-end gap-3">
-        <label className="min-w-[260px] flex-1 text-xs font-semibold text-[#58657a]">
+        <label className="min-w-[260px] flex-1 text-xs font-semibold text-zinc-600 dark:text-zinc-400">
           {t("staff_lookup.enter_code", "Mã đặt chỗ (RSV-...) / Tên / SĐT hoặc Token QR (v1...)")}
           <input
             autoComplete="off"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={tr("VD: RSV-20261117-00001, SĐT khách, hoặc dán token QR...", "e.g., RSV-20261117-00001, customer phone, or paste QR token...")}
-            className="mt-1 w-full rounded-[9px] border border-[#dfe7f5] px-3 py-2 text-sm text-[#0b1c30] outline-none focus:border-zinc-900"
+            className="mt-1.5 h-10 w-full rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-[#121216] px-3 font-mono text-sm text-zinc-950 dark:text-zinc-100 placeholder:font-sans placeholder:text-zinc-400 outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20"
           />
         </label>
 
@@ -265,7 +265,7 @@ export default function StaffReservationLookup({ facilityId: propFacilityId = nu
           <button
             type="submit"
             disabled={loading}
-            className="rounded-[9px] bg-zinc-900 px-4 py-2 text-sm font-bold text-white transition hover:bg-zinc-800 disabled:opacity-50"
+            className="h-10 bastion-chamfer-sm bg-[#18181B] px-4 text-xs font-bold text-white transition-colors hover:bg-[#2563EB] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] disabled:opacity-50 cursor-pointer"
           >
             {loading ? t("staff_lookup.searching", "Đang tìm...") : t("staff_lookup.search_action", "Tra cứu")}
           </button>
@@ -274,7 +274,7 @@ export default function StaffReservationLookup({ facilityId: propFacilityId = nu
             type="button"
             disabled={loading || !query.trim()}
             onClick={() => verifyQrCode(query.trim())}
-            className="rounded-[9px] border border-indigo-300 bg-indigo-50 px-3 py-2 text-xs font-bold text-indigo-700 transition hover:bg-indigo-100 disabled:opacity-50"
+            className="h-10 rounded-md border border-indigo-300 dark:border-indigo-800 bg-indigo-50 dark:bg-indigo-950/50 px-3.5 text-xs font-bold text-indigo-700 dark:text-indigo-300 transition-colors hover:bg-indigo-100 dark:hover:bg-indigo-950 disabled:opacity-50 cursor-pointer"
           >
             {t("staff_lookup.verify_qr", "Xác minh QR")}
           </button>
@@ -282,29 +282,29 @@ export default function StaffReservationLookup({ facilityId: propFacilityId = nu
       </form>
 
       {toastMsg && (
-        <div role="status" className="mt-3 flex items-center gap-2 rounded-xl border border-[#abefc6] bg-[#ecfdf3] p-3 text-xs font-bold text-[#027a48]">
-          <span className="material-symbols-outlined text-[18px] text-[#12b76a]">verified</span>
+        <div role="status" className="mt-3 flex items-center gap-2 rounded-md border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50 dark:bg-emerald-950/30 p-3 text-xs font-bold text-emerald-800 dark:text-emerald-300">
+          <span className="material-symbols-outlined text-[18px] text-emerald-600 dark:text-emerald-400">verified</span>
           <span>{toastMsg}</span>
         </div>
       )}
 
-      {error && <p role="alert" className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+      {error && <p role="alert" className="mt-3 rounded-md border border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/30 p-3 text-xs font-semibold text-red-700 dark:text-red-300">{error}</p>}
 
       {/* 1-Time Issued PIN Display Banner after Atomic Check-in */}
       {completedCheckIn && (
-        <div className="mt-4 rounded-2xl border-2 border-emerald-400 bg-emerald-50 p-4 shadow-sm">
+        <div className="mt-4 rounded-lg border-2 border-emerald-500 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950/30 p-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <div className="text-xs font-bold uppercase tracking-wider text-emerald-700">{tr("Check-in & Bàn giao thành công", "Check-in & Handover Complete")}</div>
-              <div className="mt-1 text-sm font-bold text-slate-900">
-                {tr("Hợp đồng", "Agreement")} {completedCheckIn.agreementNo} · {tr("Ô kho", "Unit")} {completedCheckIn.unitCode} ({translateStatus ? translateStatus(completedCheckIn.unitStatus) : completedCheckIn.unitStatus})
+              <div className="font-display text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">{tr("Check-in & Bàn giao thành công", "Check-in & Handover Complete")}</div>
+              <div className="mt-1 text-sm font-bold text-zinc-950 dark:text-zinc-100">
+                {tr("Hợp đồng", "Agreement")} <span className="font-mono tabular-nums">{completedCheckIn.agreementNo}</span> · {tr("Ô kho", "Unit")} <span className="font-mono tabular-nums">{completedCheckIn.unitCode}</span> ({translateStatus ? translateStatus(completedCheckIn.unitStatus) : completedCheckIn.unitStatus})
               </div>
-              <div className="mt-1 text-xs text-slate-600">
+              <div className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
                 {tr("Mã PIN 6 số dùng 1 lần để mở khóa thông minh (vui lòng cấp trực tiếp cho khách):", "One-time 6-digit Smart Lock PIN (provide directly to the customer):")}
               </div>
             </div>
-            <div className="flex items-center gap-3">
-              <div className="rounded-xl bg-white px-4 py-2 font-mono text-2xl font-black tracking-[0.25em] text-emerald-700 border border-emerald-300">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <div className="rounded-md bg-white dark:bg-[#121216] px-4 py-2 font-mono tabular-nums text-2xl font-black tracking-[0.25em] text-emerald-700 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-800">
                 {completedCheckIn.issuedPin}
               </div>
               <button
@@ -313,14 +313,14 @@ export default function StaffReservationLookup({ facilityId: propFacilityId = nu
                   navigator.clipboard?.writeText(completedCheckIn.issuedPin);
                   setToastMsg(tr("Đã sao chép mã PIN.", "PIN copied to clipboard."));
                 }}
-                className="whitespace-nowrap rounded-lg border border-emerald-300 bg-white px-3 py-1.5 text-xs font-bold text-emerald-800 hover:bg-emerald-100"
+                className="h-10 whitespace-nowrap rounded-md border border-emerald-300 dark:border-emerald-800 bg-white dark:bg-[#18181B] px-3.5 text-xs font-bold text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-950/60 transition-colors cursor-pointer"
               >
                 {tr("Sao chép PIN", "Copy PIN")}
               </button>
               <button
                 type="button"
                 onClick={() => setCompletedCheckIn(null)}
-                className="text-xs text-slate-500 hover:text-slate-800 whitespace-nowrap"
+                className="h-10 rounded-md px-2.5 text-xs font-semibold text-zinc-500 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100 whitespace-nowrap cursor-pointer"
               >
                 {t("common.close", tr("Đóng", "Close"))}
               </button>
@@ -331,42 +331,44 @@ export default function StaffReservationLookup({ facilityId: propFacilityId = nu
 
       {/* Verified Check-in QR Card */}
       {qrData && (
-        <div className="mt-4 rounded-2xl border border-indigo-200 bg-linear-to-br from-indigo-50/70 via-white to-blue-50/60 p-4 shadow-sm">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-indigo-100 pb-3">
+        <div className="mt-4 rounded-lg border border-indigo-200 dark:border-indigo-900/70 bg-indigo-50/40 dark:bg-indigo-950/20 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-indigo-200/70 dark:border-indigo-900/60 pb-3">
             <div className="flex items-center gap-2">
-              <span className="material-symbols-outlined text-indigo-600 text-[22px]">verified_user</span>
+              <span className="material-symbols-outlined text-indigo-600 dark:text-indigo-400 text-[22px]">verified_user</span>
               <div>
-                <h3 className="font-bold text-slate-900 text-sm">
-                  {tr("QR Hợp lệ · Đơn", "Valid QR · Reservation")} {qrData.reservation?.reservationCode}
+                <h3 className="font-display font-bold text-zinc-950 dark:text-zinc-100 text-sm">
+                  {tr("QR Hợp lệ · Đơn", "Valid QR · Reservation")} <span className="font-mono tabular-nums">{qrData.reservation?.reservationCode}</span>
                 </h3>
-                <p className="text-xs text-slate-600">{tr("Khách hàng:", "Customer:")} {qrData.customer?.fullName} ({qrData.customer?.phoneNumber || "—"})</p>
+                <p className="text-xs text-zinc-600 dark:text-zinc-400">
+                  {tr("Khách hàng:", "Customer:")} {qrData.customer?.fullName} (<span className="font-mono tabular-nums">{qrData.customer?.phoneNumber || "—"}</span>)
+                </p>
               </div>
             </div>
-            <span className="whitespace-nowrap rounded-full bg-indigo-100 px-2.5 py-0.5 text-[11px] font-bold text-indigo-700 uppercase">
+            <span className="whitespace-nowrap rounded-md border border-indigo-200 dark:border-indigo-800 bg-indigo-50 dark:bg-indigo-950/60 px-2.5 py-0.5 text-[11px] font-bold text-indigo-700 dark:text-indigo-300 uppercase">
               {translateStatus ? translateStatus(qrData.reservation?.status) : qrData.reservation?.status}
             </span>
           </div>
 
           <div className="mt-3 grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-            <div className="rounded-xl border border-slate-200 bg-white p-3 space-y-1">
-              <div className="font-bold text-slate-800">{tr("Thông tin khách hàng", "Customer Information")}</div>
-              <div className="font-semibold text-slate-900">{qrData.customer?.fullName}</div>
-              <div className="text-slate-600">{tr("SĐT:", "Phone:")} {qrData.customer?.phoneNumber || "—"}</div>
-              <div className="text-slate-600">{tr("CCCD đăng ký:", "Registered ID:")} <strong>{qrData.customer?.identityNumberMasked || "—"}</strong></div>
-              <div className="text-slate-600 truncate">Email: {qrData.customer?.email || "—"}</div>
+            <div className="rounded-md border border-[#D4D7DF] dark:border-zinc-800 bg-white dark:bg-[#121216] p-3 space-y-1">
+              <div className="font-display font-bold text-zinc-950 dark:text-zinc-100">{tr("Thông tin khách hàng", "Customer Information")}</div>
+              <div className="font-semibold text-zinc-900 dark:text-zinc-200">{qrData.customer?.fullName}</div>
+              <div className="text-zinc-600 dark:text-zinc-400">{tr("SĐT:", "Phone:")} <span className="font-mono tabular-nums">{qrData.customer?.phoneNumber || "—"}</span></div>
+              <div className="text-zinc-600 dark:text-zinc-400">{tr("CCCD đăng ký:", "Registered ID:")} <strong className="font-mono tabular-nums text-zinc-950 dark:text-zinc-100">{qrData.customer?.identityNumberMasked || "—"}</strong></div>
+              <div className="text-zinc-600 dark:text-zinc-400 truncate">Email: {qrData.customer?.email || "—"}</div>
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-white p-3 space-y-1">
-              <div className="font-bold text-slate-800">{tr("Ô kho & Hợp đồng", "Unit & Agreement")}</div>
-              <div>{tr("Ô kho:", "Unit:")} <strong>{qrData.unit?.unitCode || tr("Chưa gán", "Unassigned")}</strong> ({qrData.unit?.unitTypeName || "—"})</div>
-              <div>{tr("Hợp đồng:", "Agreement:")} <strong>{qrData.agreement?.agreementNo || tr("Bản nháp", "Draft")}</strong></div>
-              <div>{tr("Thời hạn:", "Period:")} {qrData.reservation?.startDate} → {qrData.reservation?.endDate}</div>
+            <div className="rounded-md border border-[#D4D7DF] dark:border-zinc-800 bg-white dark:bg-[#121216] p-3 space-y-1">
+              <div className="font-display font-bold text-zinc-950 dark:text-zinc-100">{tr("Ô kho & Hợp đồng", "Unit & Agreement")}</div>
+              <div className="text-zinc-700 dark:text-zinc-300">{tr("Ô kho:", "Unit:")} <strong className="font-mono tabular-nums text-zinc-950 dark:text-zinc-100">{qrData.unit?.unitCode || tr("Chưa gán", "Unassigned")}</strong> ({qrData.unit?.unitTypeName || "—"})</div>
+              <div className="text-zinc-700 dark:text-zinc-300">{tr("Hợp đồng:", "Agreement:")} <strong className="font-mono tabular-nums text-zinc-950 dark:text-zinc-100">{qrData.agreement?.agreementNo || tr("Bản nháp", "Draft")}</strong></div>
+              <div className="text-zinc-600 dark:text-zinc-400">{tr("Thời hạn:", "Period:")} <span className="font-mono tabular-nums">{qrData.reservation?.startDate} → {qrData.reservation?.endDate}</span></div>
             </div>
           </div>
 
           {Array.isArray(qrData.availableBackupUnits) && qrData.availableBackupUnits.length > 0 && (
-            <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50/60 p-3 text-xs">
-              <div className="font-bold text-amber-900 mb-1.5">
+            <div className="mt-3 rounded-md border border-amber-200 dark:border-amber-900/60 bg-amber-50/70 dark:bg-amber-950/30 p-3 text-xs">
+              <div className="font-bold text-amber-900 dark:text-amber-300 mb-1.5">
                 {tr(
                   `Ô kho dự phòng cùng loại & kích thước (${qrData.availableBackupUnits.length} ô sẵn sàng):`,
                   `Backup units of same type & size (${qrData.availableBackupUnits.length} available):`
@@ -392,16 +394,16 @@ export default function StaffReservationLookup({ facilityId: propFacilityId = nu
                         setLoading(false);
                       }
                     }}
-                    className="whitespace-nowrap rounded-lg border border-amber-300 bg-white px-2.5 py-1 font-semibold text-amber-900 hover:bg-amber-100"
+                    className="h-9 whitespace-nowrap rounded-md border border-amber-300 dark:border-amber-800 bg-white dark:bg-[#18181B] px-2.5 font-semibold text-amber-900 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-950/60 transition-colors cursor-pointer"
                   >
-                    {tr("Đổi sang", "Switch to")} {bu.unitCode}
+                    {tr("Đổi sang", "Switch to")} <span className="font-mono tabular-nums">{bu.unitCode}</span>
                   </button>
                 ))}
               </div>
             </div>
           )}
 
-          <div className="mt-3 flex flex-wrap items-center justify-end gap-2 border-t border-indigo-100 pt-3">
+          <div className="mt-3 flex flex-wrap items-center justify-end gap-2 border-t border-indigo-200/70 dark:border-indigo-900/60 pt-3">
             <button
               type="button"
               onClick={() =>
@@ -415,7 +417,7 @@ export default function StaffReservationLookup({ facilityId: propFacilityId = nu
                   customerName: qrData.customer?.fullName,
                 })
               }
-              className="whitespace-nowrap rounded-lg border border-rose-300 bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-700 hover:bg-rose-100"
+              className="h-10 whitespace-nowrap rounded-md border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 px-3 text-xs font-bold text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-950/70 transition-colors cursor-pointer"
             >
               {tr("Báo sự cố", "Report Issue")}
             </button>
@@ -423,7 +425,7 @@ export default function StaffReservationLookup({ facilityId: propFacilityId = nu
             <button
               type="button"
               onClick={() => setQrReassignOpen((v) => !v)}
-              className="inline-flex items-center gap-1 whitespace-nowrap rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-800 hover:bg-amber-100"
+              className="inline-flex h-10 items-center gap-1 whitespace-nowrap rounded-md border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 px-3 text-xs font-bold text-amber-800 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-950/70 transition-colors cursor-pointer"
             >
               <span className="material-symbols-outlined text-[16px]">swap_horiz</span>
               <span>{qrReassignOpen ? tr("Đóng đổi kho", "Close Reassign") : tr("Đổi ô kho", "Reassign Unit")}</span>
@@ -439,7 +441,7 @@ export default function StaffReservationLookup({ facilityId: propFacilityId = nu
                   unitCode: qrData.unit?.unitCode,
                 })
               }
-              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-[#0e7b4c] px-4 py-1.5 text-xs font-bold text-white hover:bg-[#0b633d]"
+              className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap bastion-chamfer-sm bg-[#047857] px-4 text-xs font-bold text-white hover:bg-[#065f46] transition-colors cursor-pointer"
             >
               <span className="material-symbols-outlined text-[16px]">how_to_reg</span>
               <span>{tr("Tiến hành KYC & Bàn giao", "Proceed to KYC & Handover")}</span>
@@ -447,7 +449,7 @@ export default function StaffReservationLookup({ facilityId: propFacilityId = nu
           </div>
 
           {qrReassignOpen && qrData.reservation?.reservationId && (
-            <div className="mt-2 rounded-lg border border-amber-200 bg-amber-50/70 p-2.5">
+            <div className="mt-2 rounded-md border border-amber-200 dark:border-amber-900/60 bg-amber-50/70 dark:bg-amber-950/30 p-2.5">
               <StaffAssignUnit
                 reservationId={qrData.reservation.reservationId}
                 facilityId={qrData.unit?.facilityId || resolvedFacilityId}
@@ -465,28 +467,32 @@ export default function StaffReservationLookup({ facilityId: propFacilityId = nu
 
       {/* Counter KYC + Inspection Check-in Panel */}
       {checkInTarget && (
-        <form onSubmit={submitCheckInConfirm} className="mt-4 rounded-2xl border-2 border-emerald-300 bg-emerald-50/40 p-4 space-y-3">
-          <div className="flex items-center justify-between border-b border-emerald-200 pb-2">
-            <div>
-              <h3 className="text-sm font-bold text-slate-900">
+        <form onSubmit={submitCheckInConfirm} className="mt-4 rounded-lg border border-emerald-300 bg-emerald-50/45 p-4 sm:p-5 space-y-4 dark:border-emerald-800/80 dark:bg-emerald-950/20">
+          <div className="flex items-start justify-between gap-3 border-b border-emerald-200 pb-3 dark:border-emerald-900/70">
+            <div className="min-w-0">
+              <h3 className="font-display text-sm font-bold text-zinc-950 dark:text-zinc-100">
                 {tr("Xác thực KYC & Bàn giao kho ·", "KYC Verification & Handover ·")} {checkInTarget.reservationCode}
               </h3>
-              <p className="text-xs text-slate-600">
+              <p className="mt-0.5 text-xs text-zinc-600 dark:text-zinc-400">
                 {tr("Khách hàng:", "Customer:")} {checkInTarget.customerName} · {tr("Ô kho:", "Unit:")} {checkInTarget.unitCode || tr("Chưa gán", "Unassigned")}
               </p>
             </div>
-            <button type="button" onClick={() => setCheckInTarget(null)} className="text-xs font-semibold text-slate-500 hover:text-slate-800 whitespace-nowrap">
+            <button
+              type="button"
+              onClick={() => setCheckInTarget(null)}
+              className="rounded-md px-2 py-1 text-xs font-semibold text-zinc-600 transition-colors hover:bg-emerald-100 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-white whitespace-nowrap cursor-pointer"
+            >
               {t("common.cancel", tr("Hủy", "Cancel"))}
             </button>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-            <label className="font-semibold text-slate-700">
-              {tr("Loại giấy tờ (KYC)", "Document Type (KYC)")}
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3 items-end text-xs">
+            <label className="flex min-w-0 flex-col gap-1.5 font-semibold text-zinc-700 dark:text-zinc-300">
+              <span className="leading-snug">{tr("Loại giấy tờ (KYC)", "Document Type (KYC)")}</span>
               <select
                 value={kycMethod}
                 onChange={(e) => setKycMethod(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-[#dfe7f5] bg-white px-2.5 py-2 text-xs"
+                className="h-10 w-full rounded-md border border-[#D4D7DF] bg-white px-3 text-xs font-medium text-zinc-950 outline-none transition-colors focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 dark:border-zinc-700 dark:bg-[#121216] dark:text-zinc-100"
               >
                 <option value="government_id">{tr("CCCD / CMND", "National ID / Citizen ID")}</option>
                 <option value="passport">{tr("Hộ chiếu", "Passport")}</option>
@@ -495,23 +501,23 @@ export default function StaffReservationLookup({ facilityId: propFacilityId = nu
               </select>
             </label>
 
-            <label className="font-semibold text-slate-700">
-              {tr("Số giấy tờ (CCCD / Hộ chiếu)", "Document Number (ID / Passport)")}
+            <label className="flex min-w-0 flex-col gap-1.5 font-semibold text-zinc-700 dark:text-zinc-300">
+              <span className="leading-snug">{tr("Số giấy tờ (CCCD / Hộ chiếu)", "Document Number (ID / Passport)")}</span>
               <input
                 required
                 value={documentNumber}
                 onChange={(e) => setDocumentNumber(e.target.value)}
                 placeholder={tr("VD: 079200008901", "e.g., 079200008901")}
-                className="mt-1 w-full rounded-lg border border-[#dfe7f5] bg-white px-2.5 py-2 text-xs"
+                className="h-10 w-full rounded-md border border-[#D4D7DF] bg-white px-3 font-mono text-xs font-medium text-zinc-950 placeholder:font-sans placeholder:text-zinc-400 outline-none transition-colors focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 dark:border-zinc-700 dark:bg-[#121216] dark:text-zinc-100"
               />
             </label>
 
-            <label className="font-semibold text-slate-700">
-              {tr("Tình trạng kho bàn giao", "Handover Unit Condition")}
+            <label className="flex min-w-0 flex-col gap-1.5 font-semibold text-zinc-700 sm:col-span-2 xl:col-span-1 dark:text-zinc-300">
+              <span className="leading-snug">{tr("Tình trạng kho bàn giao", "Handover Unit Condition")}</span>
               <select
                 value={overallCondition}
                 onChange={(e) => setOverallCondition(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-[#dfe7f5] bg-white px-2.5 py-2 text-xs"
+                className="h-10 w-full rounded-md border border-[#D4D7DF] bg-white px-3 text-xs font-medium text-zinc-950 outline-none transition-colors focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 dark:border-zinc-700 dark:bg-[#121216] dark:text-zinc-100"
               >
                 <option value="good">{tr("Tốt", "Good")}</option>
                 <option value="acceptable">{tr("Đạt yêu cầu", "Acceptable")}</option>
@@ -520,20 +526,20 @@ export default function StaffReservationLookup({ facilityId: propFacilityId = nu
             </label>
           </div>
 
-          <label className="flex items-center gap-2 text-xs font-semibold text-slate-800">
+          <label className="flex items-start gap-2.5 text-xs font-semibold text-zinc-800 dark:text-zinc-200 cursor-pointer">
             <input
               type="checkbox"
               checked={fullNameMatched}
               onChange={(e) => setFullNameMatched(e.target.checked)}
-              className="h-4 w-4 accent-emerald-600"
+              className="mt-0.5 h-4 w-4 shrink-0 rounded-xs accent-emerald-600"
             />
-            <span>{tr("Xác nhận ảnh & họ tên trên giấy tờ khớp với tài khoản đặt chỗ", "Confirm photo & full name on ID match the reservation account")}</span>
+            <span className="leading-snug">{tr("Xác nhận ảnh & họ tên trên giấy tờ khớp với tài khoản đặt chỗ", "Confirm photo & full name on ID match the reservation account")}</span>
           </label>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 text-xs">
             {checklistItems.map((item, idx) => (
-              <div key={item.key || item.itemName} className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2">
-                <span className="font-medium text-slate-800">{isVi ? (item.viLabel || item.itemName) : item.itemName}</span>
+              <div key={item.key || item.itemName} className="flex items-center justify-between gap-3 rounded-md border border-[#D4D7DF] bg-white px-3 py-2.5 dark:border-zinc-700 dark:bg-[#121216]">
+                <span className="min-w-0 font-medium leading-snug text-zinc-800 dark:text-zinc-200">{isVi ? (item.viLabel || item.itemName) : item.itemName}</span>
                 <select
                   value={item.condition}
                   onChange={(e) =>
@@ -541,7 +547,7 @@ export default function StaffReservationLookup({ facilityId: propFacilityId = nu
                       prev.map((p, i) => (i === idx ? { ...p, condition: e.target.value } : p))
                     )
                   }
-                  className="rounded border border-slate-200 px-2 py-1 text-xs shrink-0"
+                  className="h-8 w-[108px] shrink-0 rounded-md border border-[#D4D7DF] bg-[#F4F5F8] px-2 text-xs font-medium text-zinc-900 dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-100"
                 >
                   <option value="good">{tr("Tốt", "Good")}</option>
                   <option value="acceptable">{tr("Đạt yêu cầu", "Acceptable")}</option>
@@ -552,28 +558,28 @@ export default function StaffReservationLookup({ facilityId: propFacilityId = nu
             ))}
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 text-xs">
             <input
               type="text"
               value={kycNotes}
               onChange={(e) => setKycNotes(e.target.value)}
               placeholder={tr("Ghi chú xác minh CCCD (tùy chọn)", "KYC verification notes (optional)")}
-              className="rounded-lg border border-[#dfe7f5] bg-white px-3 py-2 text-xs"
+              className="h-10 w-full rounded-md border border-[#D4D7DF] bg-white px-3 text-xs text-zinc-950 placeholder:text-zinc-400 outline-none transition-colors focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 dark:border-zinc-700 dark:bg-[#121216] dark:text-zinc-100"
             />
             <input
               type="text"
               value={handoverNotes}
               onChange={(e) => setHandoverNotes(e.target.value)}
               placeholder={tr("Ghi chú biên bản bàn giao (tùy chọn)", "Handover inspection notes (optional)")}
-              className="rounded-lg border border-[#dfe7f5] bg-white px-3 py-2 text-xs"
+              className="h-10 w-full rounded-md border border-[#D4D7DF] bg-white px-3 text-xs text-zinc-950 placeholder:text-zinc-400 outline-none transition-colors focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 dark:border-zinc-700 dark:bg-[#121216] dark:text-zinc-100"
             />
           </div>
 
-          <div className="flex justify-end gap-2">
+          <div className="flex justify-end gap-2 pt-1">
             <button
               type="submit"
               disabled={submittingCheckIn}
-              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-[#0e7b4c] px-4 py-2 text-xs font-bold text-white hover:bg-[#0b633d] disabled:opacity-50"
+              className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap bastion-chamfer-sm bg-[#047857] px-5 text-xs font-bold text-white transition-colors hover:bg-[#065f46] disabled:opacity-50 cursor-pointer"
             >
               <span className="material-symbols-outlined text-[16px]">check_circle</span>
               <span>{submittingCheckIn ? tr("Đang kích hoạt...", "Activating...") : tr("Hoàn tất bàn giao & Cấp mã PIN", "Complete Handover & Issue PIN")}</span>
@@ -588,29 +594,29 @@ export default function StaffReservationLookup({ facilityId: propFacilityId = nu
           {results.map((item) => {
             const isReassignOpen = reassignReservationId === item.reservationId;
             return (
-              <article key={item.reservationId} className="rounded-xl border border-[#dfe7f5] bg-[#f8faff] p-3.5 text-xs shadow-xs">
+              <article key={item.reservationId} className="rounded-lg border border-[#D4D7DF] dark:border-zinc-800 bg-[#F4F5F8] dark:bg-[#121216] p-3.5 text-xs">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <strong className="text-sm font-bold text-[#0b1c30]">{item.reservationCode}</strong>
-                    <span className="whitespace-nowrap rounded-full bg-[#eef4ff] px-2 py-0.5 text-[11px] font-semibold text-zinc-900">
+                    <strong className="font-mono tabular-nums text-sm font-bold text-zinc-950 dark:text-zinc-100">{item.reservationCode}</strong>
+                    <span className="whitespace-nowrap rounded-md border border-indigo-200 dark:border-indigo-900 bg-indigo-50 dark:bg-indigo-950/50 px-2 py-0.5 text-[11px] font-bold text-indigo-700 dark:text-indigo-300">
                       {translateStatus ? translateStatus(item.status) : item.status}
                     </span>
                   </div>
-                  <span className="font-bold text-slate-900">{formatMoney(item.quotedTotal)}</span>
+                  <span className="font-mono tabular-nums font-bold text-zinc-950 dark:text-zinc-100">{formatMoney(item.quotedTotal)}</span>
                 </div>
 
                 <div className="mt-2 grid grid-cols-2 gap-2 text-xs">
-                  <span className="font-semibold text-slate-800">{item.customerName}</span>
-                  <span className="text-right text-slate-500">{item.customerPhone || "—"}</span>
-                  <span className="text-slate-600">
-                    {tr("Ô kho:", "Unit:")} <strong>{item.assignedUnitCode || tr("Chưa gán", "Unassigned")}</strong> ({item.unitTypeName})
+                  <span className="font-semibold text-zinc-900 dark:text-zinc-200">{item.customerName}</span>
+                  <span className="text-right font-mono tabular-nums text-zinc-500 dark:text-zinc-400">{item.customerPhone || "—"}</span>
+                  <span className="text-zinc-600 dark:text-zinc-400">
+                    {tr("Ô kho:", "Unit:")} <strong className="font-mono tabular-nums text-zinc-950 dark:text-zinc-100">{item.assignedUnitCode || tr("Chưa gán", "Unassigned")}</strong> ({item.unitTypeName})
                   </span>
-                  <span className="text-right text-slate-500">
+                  <span className="text-right font-mono tabular-nums text-zinc-500 dark:text-zinc-400">
                     {item.startDate} → {item.endDate}
                   </span>
                 </div>
 
-                <div className="mt-3 flex flex-wrap justify-end gap-2 border-t border-[#dfe7f5] pt-2.5">
+                <div className="mt-3 flex flex-wrap justify-end gap-2 border-t border-[#E4E6EC] dark:border-zinc-800 pt-2.5">
                   <button
                     type="button"
                     onClick={() =>
@@ -622,7 +628,7 @@ export default function StaffReservationLookup({ facilityId: propFacilityId = nu
                         customerName: item.customerName,
                       })
                     }
-                    className="whitespace-nowrap rounded-lg border border-rose-300 bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-700 hover:bg-rose-100"
+                    className="h-10 whitespace-nowrap rounded-md border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 px-3 text-xs font-bold text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-950/70 transition-colors cursor-pointer"
                   >
                     {tr("Báo sự cố", "Report Issue")}
                   </button>
@@ -630,7 +636,7 @@ export default function StaffReservationLookup({ facilityId: propFacilityId = nu
                   <button
                     type="button"
                     onClick={() => setReassignReservationId(isReassignOpen ? null : item.reservationId)}
-                    className="inline-flex items-center gap-1 whitespace-nowrap rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-800 hover:bg-amber-100"
+                    className="inline-flex h-10 items-center gap-1 whitespace-nowrap rounded-md border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 px-3 text-xs font-bold text-amber-800 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-950/70 transition-colors cursor-pointer"
                   >
                     <span className="material-symbols-outlined text-[16px]">swap_horiz</span>
                     <span>{isReassignOpen ? tr("Đóng đổi kho", "Close Reassign") : tr("Đổi ô kho", "Reassign Unit")}</span>
@@ -646,7 +652,7 @@ export default function StaffReservationLookup({ facilityId: propFacilityId = nu
                         unitCode: item.assignedUnitCode,
                       })
                     }
-                    className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-[#0e7b4c] px-3.5 py-1.5 text-xs font-bold text-white hover:bg-[#0b633d]"
+                    className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap bastion-chamfer-sm bg-[#047857] px-3.5 text-xs font-bold text-white hover:bg-[#065f46] transition-colors cursor-pointer"
                   >
                     <span className="material-symbols-outlined text-[16px]">how_to_reg</span>
                     <span>{tr("KYC & Bàn giao", "KYC & Handover")}</span>
@@ -654,7 +660,7 @@ export default function StaffReservationLookup({ facilityId: propFacilityId = nu
                 </div>
 
                 {(isReassignOpen || !item.assignedUnitCode) && (
-                  <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50/70 p-2.5">
+                  <div className="mt-3 rounded-md border border-amber-200 dark:border-amber-900/60 bg-amber-50/70 dark:bg-amber-950/30 p-2.5">
                     <StaffAssignUnit
                       reservationId={item.reservationId}
                       facilityId={item.facilityId}

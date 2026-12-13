@@ -232,31 +232,33 @@ export default function OperationsPromotionsPage() {
   return (
     <div className="reference-dashboard max-w-7xl mx-auto space-y-5">
       {/* Toolbar */}
-      <div className="reference-toolbar">
+      <div className="reference-toolbar flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="flex flex-wrap items-center gap-3">
-            <h1>{tr("Khuyến mãi & Miễn giảm phí", "Promotions & Fee Waivers")}</h1>
+            <h1 className="font-display text-2xl font-extrabold tracking-tight text-zinc-950 dark:text-zinc-100">
+              {tr("Khuyến mãi & Miễn giảm phí", "Promotions & Fee Waivers")}
+            </h1>
             {data && (
-              <span className="reference-pill whitespace-nowrap">
+              <span className="inline-flex items-center rounded-sm border border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-[#18181B] px-2.5 py-0.5 font-mono text-xs font-semibold tabular-nums text-zinc-700 dark:text-zinc-300 whitespace-nowrap">
                 {tr(`${data.totalCount} chương trình`, `${data.totalCount} campaigns`)}
               </span>
             )}
           </div>
-          <p className="reference-muted mt-0.5">
+          <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
             {tr(
               "Tạo mã giảm giá, chương trình ưu đãi dài hạn và bật/tắt áp dụng toàn chuỗi hoặc theo cơ sở.",
               "Create promo codes, long-term discount campaigns, and toggle availability network-wide or per facility."
             )}
           </p>
         </div>
-        <div className="reference-toolbar-actions">
+        <div className="reference-toolbar-actions flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => {
               setFormError("");
               setShowCreate(true);
             }}
-            className="reference-button-primary whitespace-nowrap"
+            className="bastion-chamfer-sm inline-flex items-center gap-1.5 bg-[#18181B] px-4 py-2 text-xs font-semibold text-white hover:bg-[#2563EB] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] transition-colors cursor-pointer whitespace-nowrap"
           >
             <Plus size={15} /> {tr("Tạo khuyến mãi mới", "New Promotion")}
           </button>
@@ -264,7 +266,7 @@ export default function OperationsPromotionsPage() {
             type="button"
             onClick={loadPromotions}
             disabled={loading}
-            className="reference-refresh"
+            className="reference-refresh !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-600 dark:!text-zinc-300 hover:!bg-[#F4F5F8] dark:hover:!bg-zinc-800 hover:!text-zinc-950 dark:hover:!text-zinc-100"
             title={tr("Làm mới", "Refresh")}
             aria-label={tr("Làm mới", "Refresh")}
           >
@@ -276,24 +278,24 @@ export default function OperationsPromotionsPage() {
       {notice && (
         <div
           role="status"
-          className="flex items-center gap-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 px-4 py-3 text-xs font-semibold text-emerald-800 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800"
+          className="flex items-center gap-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 px-4 py-3 text-xs font-semibold text-emerald-800 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800/60"
         >
           <CheckCircle2 size={16} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
           <span>{notice}</span>
         </div>
       )}
       {error && (
-        <div role="alert" className="reference-error">
-          <AlertTriangle size={18} className="shrink-0" />
+        <div role="alert" className="flex items-start gap-2.5 rounded-lg border border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/40 px-4 py-3 text-xs text-red-700 dark:text-red-300">
+          <AlertTriangle size={18} className="shrink-0 mt-0.5" />
           <p>{error}</p>
         </div>
       )}
 
       {/* Filter Bar */}
-      <section className="reference-card p-4">
+      <section className="reference-card !rounded-lg !border-[#D4D7DF] !bg-white !shadow-none dark:!border-zinc-800 dark:!bg-[#121216] p-4">
         <div className="flex flex-wrap items-center gap-3">
-          <div className="reference-search min-w-[240px] flex-1 max-w-sm">
-            <Search size={15} className="text-slate-400" />
+          <div className="reference-search min-w-[240px] flex-1 max-w-sm !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-[#F4F5F8] dark:!bg-[#18181B] !shadow-none">
+            <Search size={15} className="text-zinc-400 dark:text-zinc-500 shrink-0" />
             <input
               type="search"
               value={searchInput}
@@ -302,13 +304,14 @@ export default function OperationsPromotionsPage() {
                 "Tìm theo mã code hoặc tên chương trình...",
                 "Search by promo code or campaign name..."
               )}
+              className="!text-zinc-950 dark:!text-zinc-100 placeholder:!text-zinc-400 dark:placeholder:!text-zinc-500"
             />
           </div>
 
           <select
             value={filters.DiscountType}
             onChange={(e) => setFilters({ ...filters, DiscountType: e.target.value, PageNumber: 1 })}
-            className="reference-select !w-auto text-xs"
+            className="reference-select !w-auto !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100 text-xs"
           >
             <option value="">{tr("Tất cả loại giảm", "All discount types")}</option>
             <option value="percentage">{tr("Phần trăm (%)", "Percentage (%)")}</option>
@@ -318,7 +321,7 @@ export default function OperationsPromotionsPage() {
           <select
             value={filters.IsActive}
             onChange={(e) => setFilters({ ...filters, IsActive: e.target.value, PageNumber: 1 })}
-            className="reference-select !w-auto text-xs"
+            className="reference-select !w-auto !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100 text-xs"
           >
             <option value="">{tr("Tất cả trạng thái", "All statuses")}</option>
             <option value="true">{tr("Đang bật", "Active")}</option>
@@ -328,14 +331,16 @@ export default function OperationsPromotionsPage() {
       </section>
 
       {/* Table */}
-      <section className="reference-card reference-table-card">
-        <div className="reference-card-heading">
+      <section className="reference-card reference-table-card !rounded-lg !border-[#D4D7DF] !bg-white !shadow-none dark:!border-zinc-800 dark:!bg-[#121216] overflow-hidden">
+        <div className="reference-card-heading flex flex-wrap items-center justify-between gap-3 border-b border-[#E4E6EC] dark:border-zinc-800">
           <div className="flex items-center gap-2">
-            <Tag size={16} className="text-blue-600 dark:text-blue-400" />
-            <h2>{tr("Danh sách chương trình khuyến mãi", "Promotions Directory")}</h2>
+            <Tag size={16} className="text-[#2563EB] dark:text-[#3B82F6]" />
+            <h2 className="font-display text-base font-bold text-zinc-950 dark:text-zinc-100">
+              {tr("Danh sách chương trình khuyến mãi", "Promotions Directory")}
+            </h2>
           </div>
           {data && (
-            <span className="reference-pill whitespace-nowrap">
+            <span className="inline-flex items-center rounded-sm border border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-[#18181B] px-2.5 py-0.5 font-mono text-xs font-semibold tabular-nums text-zinc-700 dark:text-zinc-300 whitespace-nowrap">
               {tr(
                 `Trang ${data.pageNumber} / ${Math.max(1, data.totalPages)}`,
                 `Page ${data.pageNumber} / ${Math.max(1, data.totalPages)}`
@@ -345,9 +350,9 @@ export default function OperationsPromotionsPage() {
         </div>
 
         <div className="reference-table-scroll overflow-x-auto">
-          <table className="reference-table">
-            <thead>
-              <tr>
+          <table className="reference-table w-full">
+            <thead className="bg-[#F4F5F8] dark:bg-[#18181B]">
+              <tr className="border-b border-[#D4D7DF] dark:border-zinc-800 text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                 <th className="whitespace-nowrap">{tr("Mã Code", "Promo Code")}</th>
                 <th>{tr("Tên chương trình", "Campaign Name")}</th>
                 <th className="whitespace-nowrap">{tr("Mức giảm", "Discount")}</th>
@@ -358,58 +363,58 @@ export default function OperationsPromotionsPage() {
                 <th className="text-right pr-6 whitespace-nowrap">{tr("Thao tác", "Actions")}</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="divide-y divide-[#E4E6EC] dark:divide-zinc-800">
               {loading ? (
                 <tr>
-                  <td colSpan={8} className="py-10 text-center text-xs text-slate-400 dark:text-slate-500">
+                  <td colSpan={8} className="py-10 text-center text-xs text-zinc-500 dark:text-zinc-400">
                     {tr("Đang tải danh sách khuyến mãi...", "Loading promotions...")}
                   </td>
                 </tr>
               ) : items.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="py-10 text-center text-xs text-slate-400 dark:text-slate-500">
+                  <td colSpan={8} className="py-10 text-center text-xs text-zinc-500 dark:text-zinc-400">
                     {tr("Chưa có chương trình khuyến mãi nào.", "No promotions found.")}
                   </td>
                 </tr>
               ) : (
                 items.map((promo) => (
-                  <tr key={promo.id}>
+                  <tr key={promo.id} className="hover:bg-[#F4F5F8]/70 dark:hover:bg-[#18181B]/70 transition-colors">
                     <td>
-                      <span className="font-mono text-xs font-bold px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 whitespace-nowrap">
+                      <span className="font-mono text-xs font-bold px-2 py-0.5 rounded-sm bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/60 whitespace-nowrap">
                         {promo.code}
                       </span>
                     </td>
                     <td>
-                      <div className="font-semibold text-slate-900 dark:text-slate-100">{promo.name}</div>
+                      <div className="font-semibold text-zinc-950 dark:text-zinc-100">{promo.name}</div>
                       {promo.description && (
-                        <div className="text-[11px] text-slate-500 dark:text-slate-400 max-w-xs truncate">
+                        <div className="text-[11px] text-zinc-500 dark:text-zinc-400 max-w-xs truncate">
                           {promo.description}
                         </div>
                       )}
                     </td>
                     <td className="whitespace-nowrap">
-                      <strong className="text-slate-900 dark:text-slate-100">
+                      <strong className="font-mono tabular-nums text-zinc-950 dark:text-zinc-100">
                         {promo.discountType === "percentage"
                           ? `${promo.discountValue}%`
                           : formatMoney(promo.discountValue, isVi)}
                       </strong>
                       {promo.maxDiscountAmount != null && (
-                        <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                        <div className="font-mono tabular-nums text-[11px] text-zinc-500 dark:text-zinc-400">
                           {tr("Tối đa", "Max")} {formatMoney(promo.maxDiscountAmount, isVi)}
                         </div>
                       )}
                     </td>
-                    <td className="text-xs text-slate-700 dark:text-slate-300 whitespace-nowrap">
+                    <td className="font-mono tabular-nums text-xs text-zinc-700 dark:text-zinc-300 whitespace-nowrap">
                       <div>
                         {tr("Tổng", "Total")}: {promo.usageLimit ?? tr("Không giới hạn", "Unlimited")}
                       </div>
-                      <div className="text-slate-500 dark:text-slate-400">
+                      <div className="text-zinc-500 dark:text-zinc-400">
                         {tr("Mỗi khách", "Per customer")}: {promo.perCustomerLimit ?? "∞"}
                       </div>
                     </td>
                     <td>
                       {!promo.rules?.length ? (
-                        <span className="text-xs text-slate-400 dark:text-slate-500 whitespace-nowrap">
+                        <span className="text-xs text-zinc-400 dark:text-zinc-500 whitespace-nowrap">
                           {tr("Toàn hệ thống", "System-wide")}
                         </span>
                       ) : (
@@ -417,7 +422,7 @@ export default function OperationsPromotionsPage() {
                           {promo.rules.map((r) => (
                             <span
                               key={r.id || `${r.ruleType}-${r.ruleValue}`}
-                              className="rounded bg-slate-100 dark:bg-slate-800 px-2 py-0.5 font-mono text-[10px] text-slate-700 dark:text-slate-300 whitespace-nowrap"
+                              className="rounded-sm border border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-[#18181B] px-2 py-0.5 font-mono text-[10px] text-zinc-700 dark:text-zinc-300 whitespace-nowrap"
                             >
                               {r.ruleType} {r.operator} {r.ruleValue}
                             </span>
@@ -425,16 +430,18 @@ export default function OperationsPromotionsPage() {
                         </div>
                       )}
                     </td>
-                    <td className="text-xs text-slate-600 dark:text-slate-400 whitespace-nowrap">
+                    <td className="font-mono tabular-nums text-xs text-zinc-600 dark:text-zinc-400 whitespace-nowrap">
                       <div>{formatDate(promo.validFrom, isVi)}</div>
-                      <div className="text-slate-400 dark:text-slate-500">
+                      <div className="text-zinc-400 dark:text-zinc-500">
                         → {formatDate(promo.validTo, isVi)}
                       </div>
                     </td>
                     <td>
                       <span
-                        className={`reference-status whitespace-nowrap ${
-                          promo.isActive ? "active" : "inactive"
+                        className={`inline-flex items-center rounded-sm border px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap ${
+                          promo.isActive
+                            ? "border-emerald-200 dark:border-emerald-800/60 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300"
+                            : "border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400"
                         }`}
                       >
                         {promo.isActive ? tr("Đang bật", "Active") : tr("Đã tắt", "Inactive")}
@@ -445,7 +452,7 @@ export default function OperationsPromotionsPage() {
                         type="button"
                         disabled={togglingId === promo.id}
                         onClick={() => handleToggleStatus(promo)}
-                        className="reference-button-secondary !py-1 !px-2.5 !text-[11px] whitespace-nowrap"
+                        className="inline-flex items-center gap-1 rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] px-2.5 py-1 text-[11px] font-semibold text-zinc-700 dark:text-zinc-200 hover:border-[#18181B] dark:hover:border-zinc-500 hover:text-zinc-950 dark:hover:text-white transition-colors cursor-pointer whitespace-nowrap disabled:opacity-50"
                       >
                         <Power size={12} />
                         {togglingId === promo.id
@@ -465,14 +472,14 @@ export default function OperationsPromotionsPage() {
 
       {/* Modal: Create Promotion */}
       {showCreate && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 backdrop-blur-xs p-4 overflow-y-auto">
-          <div className="w-full max-w-2xl rounded-2xl bg-white dark:bg-slate-900 p-6 shadow-2xl border border-slate-200 dark:border-slate-800">
-            <div className="flex items-start justify-between border-b border-slate-100 dark:border-slate-800 pb-3 mb-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto">
+          <div className="w-full max-w-2xl overflow-hidden rounded-lg bg-white dark:bg-[#121216] shadow-2xl border border-[#D4D7DF] dark:border-zinc-800">
+            <div className="flex items-start justify-between px-6 py-4 bg-[#18181B] text-white border-b border-zinc-800">
               <div>
-                <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
+                <h3 className="font-display text-base font-bold text-white">
                   {tr("Tạo Chương trình Khuyến mãi / Voucher", "Create Promotion / Voucher")}
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 font-mono">
+                <p className="text-xs text-zinc-400 font-mono mt-0.5">
                   POST /api/v1/operations/promotions
                 </p>
               </div>
@@ -480,238 +487,240 @@ export default function OperationsPromotionsPage() {
                 type="button"
                 onClick={() => setShowCreate(false)}
                 aria-label={tr("Đóng", "Close")}
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
+                className="rounded-md p-1.5 text-zinc-400 hover:bg-zinc-800 hover:text-white transition-colors cursor-pointer"
               >
                 <X size={18} />
               </button>
             </div>
 
-            {formError && (
-              <div role="alert" className="reference-error mb-4">
-                <AlertTriangle size={18} className="shrink-0" />
-                <p>{formError}</p>
-              </div>
-            )}
+            <div className="p-6">
+              {formError && (
+                <div role="alert" className="mb-4 flex items-start gap-2.5 rounded-lg border border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/40 px-4 py-3 text-xs text-red-700 dark:text-red-300">
+                  <AlertTriangle size={18} className="shrink-0 mt-0.5" />
+                  <p>{formError}</p>
+                </div>
+              )}
 
-            <form onSubmit={handleCreateSubmit} className="space-y-4">
-              <div className="grid gap-3.5 sm:grid-cols-2">
+              <form onSubmit={handleCreateSubmit} className="space-y-4">
+                <div className="grid gap-3.5 sm:grid-cols-2">
+                  <label className="block">
+                    <span className="mb-1 block text-xs font-semibold text-zinc-800 dark:text-zinc-300">
+                      {tr("Mã khuyến mãi (Code)", "Promo Code")} <span className="text-red-600 dark:text-red-400">*</span>
+                    </span>
+                    <input
+                      type="text"
+                      required
+                      value={form.code}
+                      onChange={(e) => setForm({ ...form, code: e.target.value })}
+                      className="reference-input w-full font-mono uppercase !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100"
+                      placeholder={tr("VD: SUMMER2026", "e.g. SUMMER2026")}
+                    />
+                  </label>
+
+                  <label className="block">
+                    <span className="mb-1 block text-xs font-semibold text-zinc-800 dark:text-zinc-300">
+                      {tr("Tên chương trình", "Campaign Name")} <span className="text-red-600 dark:text-red-400">*</span>
+                    </span>
+                    <input
+                      type="text"
+                      required
+                      value={form.name}
+                      onChange={(e) => setForm({ ...form, name: e.target.value })}
+                      className="reference-input w-full !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100"
+                      placeholder={tr("VD: Ưu đãi thuê kho mùa hè 10%", "e.g. 10% Summer Storage Promo")}
+                    />
+                  </label>
+
+                  <label className="block">
+                    <span className="mb-1 block text-xs font-semibold text-zinc-800 dark:text-zinc-300">
+                      {tr("Loại giảm giá", "Discount Type")}
+                    </span>
+                    <select
+                      value={form.discountType}
+                      onChange={(e) => setForm({ ...form, discountType: e.target.value })}
+                      className="reference-select w-full !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100"
+                    >
+                      <option value="percentage">{tr("Phần trăm (%)", "Percentage (%)")}</option>
+                      <option value="fixed">{tr("Số tiền cố định (VNĐ)", "Fixed amount (VND)")}</option>
+                    </select>
+                  </label>
+
+                  <label className="block">
+                    <span className="mb-1 block text-xs font-semibold text-zinc-800 dark:text-zinc-300">
+                      {tr("Giá trị giảm", "Discount Value")} (
+                      {form.discountType === "percentage" ? "%" : tr("VNĐ", "VND")}){" "}
+                      <span className="text-red-600 dark:text-red-400">*</span>
+                    </span>
+                    <input
+                      type="number"
+                      min="0.01"
+                      step="0.01"
+                      max={form.discountType === "percentage" ? "100" : undefined}
+                      required
+                      value={form.discountValue}
+                      onChange={(e) => setForm({ ...form, discountValue: e.target.value })}
+                      className="reference-input w-full font-mono tabular-nums !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100"
+                    />
+                  </label>
+
+                  <label className="block">
+                    <span className="mb-1 block text-xs font-semibold text-zinc-800 dark:text-zinc-300">
+                      {tr("Giảm tối đa (VNĐ — tùy chọn)", "Max Discount (VND — optional)")}
+                    </span>
+                    <input
+                      type="number"
+                      min="1"
+                      value={form.maxDiscountAmount}
+                      onChange={(e) => setForm({ ...form, maxDiscountAmount: e.target.value })}
+                      className="reference-input w-full font-mono tabular-nums !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100"
+                      placeholder={tr("Bỏ trống nếu không giới hạn", "Leave blank for no cap")}
+                    />
+                  </label>
+
+                  <div className="grid grid-cols-2 gap-2">
+                    <label className="block">
+                      <span className="mb-1 block text-xs font-semibold text-zinc-800 dark:text-zinc-300">
+                        {tr("Tổng lượt dùng", "Total Uses")}
+                      </span>
+                      <input
+                        type="number"
+                        min="1"
+                        value={form.usageLimit}
+                        onChange={(e) => setForm({ ...form, usageLimit: e.target.value })}
+                        className="reference-input w-full font-mono tabular-nums !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100"
+                        placeholder="∞"
+                      />
+                    </label>
+                    <label className="block">
+                      <span className="mb-1 block text-xs font-semibold text-zinc-800 dark:text-zinc-300">
+                        {tr("Lượt / khách", "Per Customer")}
+                      </span>
+                      <input
+                        type="number"
+                        min="1"
+                        value={form.perCustomerLimit}
+                        onChange={(e) => setForm({ ...form, perCustomerLimit: e.target.value })}
+                        className="reference-input w-full font-mono tabular-nums !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100"
+                        placeholder="1"
+                      />
+                    </label>
+                  </div>
+
+                  <label className="block">
+                    <span className="mb-1 block text-xs font-semibold text-zinc-800 dark:text-zinc-300">
+                      {tr("Từ ngày", "Valid From")} <span className="text-red-600 dark:text-red-400">*</span>
+                    </span>
+                    <input
+                      type="date"
+                      required
+                      value={form.validFrom}
+                      onChange={(e) => setForm({ ...form, validFrom: e.target.value })}
+                      className="reference-input w-full font-mono !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100"
+                    />
+                  </label>
+
+                  <label className="block">
+                    <span className="mb-1 block text-xs font-semibold text-zinc-800 dark:text-zinc-300">
+                      {tr("Đến ngày", "Valid To")} <span className="text-red-600 dark:text-red-400">*</span>
+                    </span>
+                    <input
+                      type="date"
+                      required
+                      value={form.validTo}
+                      onChange={(e) => setForm({ ...form, validTo: e.target.value })}
+                      className="reference-input w-full font-mono !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100"
+                    />
+                  </label>
+                </div>
+
                 <label className="block">
-                  <span className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                    {tr("Mã khuyến mãi (Code)", "Promo Code")} <span className="text-rose-500">*</span>
+                  <span className="mb-1 block text-xs font-semibold text-zinc-800 dark:text-zinc-300">
+                    {tr("Mô tả", "Description")}
                   </span>
                   <input
                     type="text"
-                    required
-                    value={form.code}
-                    onChange={(e) => setForm({ ...form, code: e.target.value })}
-                    className="reference-input font-mono uppercase"
-                    placeholder={tr("VD: SUMMER2026", "e.g. SUMMER2026")}
+                    value={form.description}
+                    onChange={(e) => setForm({ ...form, description: e.target.value })}
+                    className="reference-input w-full !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100"
+                    placeholder={tr("Ghi chú phạm vi chương trình...", "Notes on campaign scope...")}
                   />
                 </label>
 
-                <label className="block">
-                  <span className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                    {tr("Tên chương trình", "Campaign Name")} <span className="text-rose-500">*</span>
+                {/* Optional Rules */}
+                <div className="rounded-lg border border-[#D4D7DF] dark:border-zinc-800 bg-[#F4F5F8] dark:bg-[#18181B] p-3.5 space-y-3">
+                  <span className="font-display text-xs font-bold text-zinc-900 dark:text-zinc-100 block">
+                    {tr("Điều kiện áp dụng tùy chọn (Rules)", "Optional Eligibility Rules")}
                   </span>
-                  <input
-                    type="text"
-                    required
-                    value={form.name}
-                    onChange={(e) => setForm({ ...form, name: e.target.value })}
-                    className="reference-input"
-                    placeholder={tr("VD: Ưu đãi thuê kho mùa hè 10%", "e.g. 10% Summer Storage Promo")}
-                  />
-                </label>
+                  <div className="grid gap-3 sm:grid-cols-3">
+                    <label className="block">
+                      <span className="mb-1 block text-[11px] font-semibold text-zinc-600 dark:text-zinc-400">
+                        {tr("Cơ sở cụ thể", "Specific Facility")}
+                      </span>
+                      <select
+                        value={form.ruleFacilityId}
+                        onChange={(e) => setForm({ ...form, ruleFacilityId: e.target.value })}
+                        className="reference-select w-full !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#121216] !text-zinc-950 dark:!text-zinc-100 text-xs"
+                      >
+                        <option value="">{tr("Tất cả cơ sở", "All facilities")}</option>
+                        {facilities.map((f) => (
+                          <option key={f.id} value={f.id}>
+                            {f.code} — {f.name}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className="block">
+                      <span className="mb-1 block text-[11px] font-semibold text-zinc-600 dark:text-zinc-400">
+                        {tr("Loại kho cụ thể", "Specific Unit Type")}
+                      </span>
+                      <select
+                        value={form.ruleUnitTypeId}
+                        onChange={(e) => setForm({ ...form, ruleUnitTypeId: e.target.value })}
+                        className="reference-select w-full !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#121216] !text-zinc-950 dark:!text-zinc-100 text-xs"
+                      >
+                        <option value="">{tr("Tất cả loại kho", "All unit types")}</option>
+                        {unitTypes.map((ut) => (
+                          <option key={ut.id} value={ut.id}>
+                            {ut.code} — {ut.name}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className="block">
+                      <span className="mb-1 block text-[11px] font-semibold text-zinc-600 dark:text-zinc-400">
+                        {tr("Số tháng thuê tối thiểu (1–12)", "Minimum Rental Months (1–12)")}
+                      </span>
+                      <input
+                        type="number"
+                        min="1"
+                        max="12"
+                        value={form.ruleMinimumMonths}
+                        onChange={(e) => setForm({ ...form, ruleMinimumMonths: e.target.value })}
+                        className="reference-input w-full font-mono tabular-nums !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#121216] !text-zinc-950 dark:!text-zinc-100 text-xs"
+                        placeholder={tr("VD: 3", "e.g. 3")}
+                      />
+                    </label>
+                  </div>
+                </div>
 
-                <label className="block">
-                  <span className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                    {tr("Loại giảm giá", "Discount Type")}
-                  </span>
-                  <select
-                    value={form.discountType}
-                    onChange={(e) => setForm({ ...form, discountType: e.target.value })}
-                    className="reference-select"
+                <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-[#E4E6EC] dark:border-zinc-800">
+                  <button
+                    type="button"
+                    onClick={() => setShowCreate(false)}
+                    className="inline-flex items-center rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] px-4 py-2 text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:bg-[#F4F5F8] dark:hover:bg-zinc-800 transition-colors cursor-pointer whitespace-nowrap"
                   >
-                    <option value="percentage">{tr("Phần trăm (%)", "Percentage (%)")}</option>
-                    <option value="fixed">{tr("Số tiền cố định (VNĐ)", "Fixed amount (VND)")}</option>
-                  </select>
-                </label>
-
-                <label className="block">
-                  <span className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                    {tr("Giá trị giảm", "Discount Value")} (
-                    {form.discountType === "percentage" ? "%" : tr("VNĐ", "VND")}){" "}
-                    <span className="text-rose-500">*</span>
-                  </span>
-                  <input
-                    type="number"
-                    min="0.01"
-                    step="0.01"
-                    max={form.discountType === "percentage" ? "100" : undefined}
-                    required
-                    value={form.discountValue}
-                    onChange={(e) => setForm({ ...form, discountValue: e.target.value })}
-                    className="reference-input"
-                  />
-                </label>
-
-                <label className="block">
-                  <span className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                    {tr("Giảm tối đa (VNĐ — tùy chọn)", "Max Discount (VND — optional)")}
-                  </span>
-                  <input
-                    type="number"
-                    min="1"
-                    value={form.maxDiscountAmount}
-                    onChange={(e) => setForm({ ...form, maxDiscountAmount: e.target.value })}
-                    className="reference-input"
-                    placeholder={tr("Bỏ trống nếu không giới hạn", "Leave blank for no cap")}
-                  />
-                </label>
-
-                <div className="grid grid-cols-2 gap-2">
-                  <label className="block">
-                    <span className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                      {tr("Tổng lượt dùng", "Total Uses")}
-                    </span>
-                    <input
-                      type="number"
-                      min="1"
-                      value={form.usageLimit}
-                      onChange={(e) => setForm({ ...form, usageLimit: e.target.value })}
-                      className="reference-input"
-                      placeholder="∞"
-                    />
-                  </label>
-                  <label className="block">
-                    <span className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                      {tr("Lượt / khách", "Per Customer")}
-                    </span>
-                    <input
-                      type="number"
-                      min="1"
-                      value={form.perCustomerLimit}
-                      onChange={(e) => setForm({ ...form, perCustomerLimit: e.target.value })}
-                      className="reference-input"
-                      placeholder="1"
-                    />
-                  </label>
+                    {tr("Hủy", "Cancel")}
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={saving}
+                    className="inline-flex items-center rounded-md bg-[#18181B] px-4 py-2 text-xs font-semibold text-white hover:bg-[#2563EB] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] transition-colors cursor-pointer whitespace-nowrap disabled:opacity-50"
+                  >
+                    {saving ? tr("Đang tạo...", "Creating...") : tr("Tạo khuyến mãi", "Create Promotion")}
+                  </button>
                 </div>
-
-                <label className="block">
-                  <span className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                    {tr("Từ ngày", "Valid From")} <span className="text-rose-500">*</span>
-                  </span>
-                  <input
-                    type="date"
-                    required
-                    value={form.validFrom}
-                    onChange={(e) => setForm({ ...form, validFrom: e.target.value })}
-                    className="reference-input"
-                  />
-                </label>
-
-                <label className="block">
-                  <span className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                    {tr("Đến ngày", "Valid To")} <span className="text-rose-500">*</span>
-                  </span>
-                  <input
-                    type="date"
-                    required
-                    value={form.validTo}
-                    onChange={(e) => setForm({ ...form, validTo: e.target.value })}
-                    className="reference-input"
-                  />
-                </label>
-              </div>
-
-              <label className="block">
-                <span className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                  {tr("Mô tả", "Description")}
-                </span>
-                <input
-                  type="text"
-                  value={form.description}
-                  onChange={(e) => setForm({ ...form, description: e.target.value })}
-                  className="reference-input"
-                  placeholder={tr("Ghi chú phạm vi chương trình...", "Notes on campaign scope...")}
-                />
-              </label>
-
-              {/* Optional Rules */}
-              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-3.5 space-y-3">
-                <span className="text-xs font-bold text-slate-800 dark:text-slate-100 block">
-                  {tr("Điều kiện áp dụng tùy chọn (Rules)", "Optional Eligibility Rules")}
-                </span>
-                <div className="grid gap-3 sm:grid-cols-3">
-                  <label className="block">
-                    <span className="mb-1 block text-[11px] font-semibold text-slate-600 dark:text-slate-400">
-                      {tr("Cơ sở cụ thể", "Specific Facility")}
-                    </span>
-                    <select
-                      value={form.ruleFacilityId}
-                      onChange={(e) => setForm({ ...form, ruleFacilityId: e.target.value })}
-                      className="reference-select text-xs"
-                    >
-                      <option value="">{tr("Tất cả cơ sở", "All facilities")}</option>
-                      {facilities.map((f) => (
-                        <option key={f.id} value={f.id}>
-                          {f.code} — {f.name}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label className="block">
-                    <span className="mb-1 block text-[11px] font-semibold text-slate-600 dark:text-slate-400">
-                      {tr("Loại kho cụ thể", "Specific Unit Type")}
-                    </span>
-                    <select
-                      value={form.ruleUnitTypeId}
-                      onChange={(e) => setForm({ ...form, ruleUnitTypeId: e.target.value })}
-                      className="reference-select text-xs"
-                    >
-                      <option value="">{tr("Tất cả loại kho", "All unit types")}</option>
-                      {unitTypes.map((ut) => (
-                        <option key={ut.id} value={ut.id}>
-                          {ut.code} — {ut.name}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label className="block">
-                    <span className="mb-1 block text-[11px] font-semibold text-slate-600 dark:text-slate-400">
-                      {tr("Số tháng thuê tối thiểu (1–12)", "Minimum Rental Months (1–12)")}
-                    </span>
-                    <input
-                      type="number"
-                      min="1"
-                      max="12"
-                      value={form.ruleMinimumMonths}
-                      onChange={(e) => setForm({ ...form, ruleMinimumMonths: e.target.value })}
-                      className="reference-input text-xs"
-                      placeholder={tr("VD: 3", "e.g. 3")}
-                    />
-                  </label>
-                </div>
-              </div>
-
-              <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100 dark:border-slate-800">
-                <button
-                  type="button"
-                  onClick={() => setShowCreate(false)}
-                  className="reference-button-secondary whitespace-nowrap"
-                >
-                  {tr("Hủy", "Cancel")}
-                </button>
-                <button
-                  type="submit"
-                  disabled={saving}
-                  className="reference-button-primary whitespace-nowrap"
-                >
-                  {saving ? tr("Đang tạo...", "Creating...") : tr("Tạo khuyến mãi", "Create Promotion")}
-                </button>
-              </div>
-            </form>
+              </form>
+            </div>
           </div>
         </div>
       )}

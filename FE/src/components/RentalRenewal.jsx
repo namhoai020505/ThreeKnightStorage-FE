@@ -63,18 +63,18 @@ export default function RentalRenewal({ unit, onClose }) {
         else onClose();
       }}
       aria-labelledby="renewal-title"
-      className={`fixed inset-0 m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl bg-white p-6 text-[#0b1c30] shadow-2xl backdrop:bg-black/40 ${result ? "max-h-[85vh] overflow-y-auto" : "min-h-[380px] overflow-visible"}`}
+      className={`fixed inset-0 m-auto w-[calc(100%-2rem)] max-w-md rounded-lg border border-[#D4D7DF] bg-white p-6 text-zinc-950 shadow-2xl backdrop:bg-black/50 dark:border-zinc-800 dark:bg-[#121216] dark:text-zinc-100 ${result ? "max-h-[85vh] overflow-y-auto" : "min-h-[380px] overflow-visible"}`}
     >
-      <div className="flex items-center justify-between gap-3">
-        <h2 id="renewal-title" className="text-lg font-bold">
-          {t("renewal.title", "Renew")} • {t("common.unit", "Unit")} {unit.unitCode}
+      <div className="flex items-center justify-between gap-3 border-b border-[#E4E6EC] pb-3.5 dark:border-zinc-800">
+        <h2 id="renewal-title" className="font-display text-lg font-extrabold tracking-tight text-zinc-950 dark:text-white">
+          {t("renewal.title", "Renew")} • {t("common.unit", "Unit")} <span className="font-mono tabular-nums">{unit.unitCode}</span>
         </h2>
         <button
           id="btn-close-renewal-modal"
           type="button"
           disabled={busy}
           onClick={onClose}
-          className="rounded-lg border px-3 py-1 text-sm disabled:opacity-50 cursor-pointer"
+          className="rounded-md border border-[#D4D7DF] bg-white px-3 py-1.5 text-xs font-semibold text-zinc-700 hover:bg-[#F4F5F8] disabled:opacity-50 dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-300 dark:hover:bg-zinc-800 cursor-pointer"
         >
           {t("common.close", "Close")}
         </button>
@@ -82,21 +82,21 @@ export default function RentalRenewal({ unit, onClose }) {
 
       {result ? (
         <div className="mt-4 space-y-3 text-sm">
-          <div className="rounded-xl border border-[#fedf89] bg-[#fffcf5] p-3">
-            <div className="flex items-center justify-between text-xs font-bold text-[#b54708]">
+          <div className="rounded-md border border-amber-200 bg-amber-50 p-3 dark:border-amber-800 dark:bg-amber-950/35">
+            <div className="flex items-center justify-between text-xs font-bold text-amber-800 dark:text-amber-200">
               <span className="flex items-center gap-1.5">
-                <span className="material-symbols-outlined text-[16px] animate-pulse text-[#f79009]">
+                <span className="material-symbols-outlined text-[16px] animate-pulse text-amber-600 dark:text-amber-400">
                   timer
                 </span>
                 {t("common.due_date", "Hold Time")}:
               </span>
-              <span className="font-mono text-sm font-black text-[#b54708]">
+              <span className="font-mono text-sm font-black text-amber-800 tabular-nums dark:text-amber-300">
                 {formattedCountdown}
               </span>
             </div>
           </div>
 
-          <dl className="space-y-2 rounded-xl bg-[#f8faff] p-3 text-xs border border-[#dfe7f5]">
+          <dl className="space-y-2 rounded-md bg-[#F4F5F8] p-3.5 text-xs border border-[#D4D7DF] dark:border-zinc-800 dark:bg-[#18181B]">
             {[
               [t("table.code", "Code"), result.renewalId],
               [t("common.end_date", "Current Expiry"), result.oldEndDate ? formatDate(result.oldEndDate) : "—"],
@@ -108,8 +108,8 @@ export default function RentalRenewal({ unit, onClose }) {
               [t("common.status", "Status"), translateStatus("pending_payment")],
             ].map(([label, value]) => (
               <div key={label} className="flex flex-wrap justify-between gap-2">
-                <dt className="text-slate-600">{label}</dt>
-                <dd className="font-semibold text-slate-900">{value}</dd>
+                <dt className="text-zinc-500 dark:text-zinc-400">{label}</dt>
+                <dd className="font-mono font-semibold text-zinc-950 tabular-nums dark:text-zinc-100">{value}</dd>
               </div>
             ))}
           </dl>
@@ -128,7 +128,7 @@ export default function RentalRenewal({ unit, onClose }) {
                   },
                 });
               }}
-              className="w-full rounded-xl bg-zinc-900 text-white py-2.5 text-xs font-bold text-white transition hover:bg-[#154ec1]"
+              className="w-full min-h-[44px] bastion-chamfer-sm bg-[#18181B] py-2.5 text-xs font-bold text-white transition hover:bg-[#2563EB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] cursor-pointer"
             >
               {t("billing.pay_now", "Pay Now")}
             </button>
@@ -138,21 +138,21 @@ export default function RentalRenewal({ unit, onClose }) {
                 onClose();
                 navigate("/billing");
               }}
-              className="w-full rounded-xl border border-[#dfe7f5] bg-white py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+              className="w-full min-h-[40px] rounded-md border border-[#D4D7DF] bg-white py-2 text-xs font-semibold text-zinc-700 transition hover:bg-[#F4F5F8] dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-300 dark:hover:bg-zinc-800 cursor-pointer"
             >
               {t("nav.billing", "Invoices")}
             </button>
           </div>
         </div>
       ) : (
-        <form onSubmit={submit} aria-busy={busy} className="mt-4 space-y-4 text-sm">
-          <label className="block font-semibold">
+        <form onSubmit={submit} aria-busy={busy} className="mt-4 space-y-4 text-xs">
+          <label className="block font-semibold text-zinc-700 dark:text-zinc-300">
             {t("renewal.select_months", "Select Duration")}
             <SelectDropdown
               disabled={busy}
               value={months}
               onChange={(event) => setMonths(Number(event.target.value))}
-              className="mt-2 w-full rounded-lg border border-[#dfe7f5] p-2"
+              className="mt-2 w-full rounded-md border border-[#D4D7DF] p-2 dark:border-zinc-700"
             >
               {Array.from({ length: 12 }, (_, index) => index + 1).map((value) => (
                 <option key={value} value={value}>
@@ -161,11 +161,11 @@ export default function RentalRenewal({ unit, onClose }) {
               ))}
             </SelectDropdown>
           </label>
-          {error && <p role="alert" className="text-red-600">{error}</p>}
+          {error && <p role="alert" className="text-red-600 dark:text-red-400 font-medium">{error}</p>}
           <button
             type="submit"
             disabled={busy}
-            className="w-full rounded-lg bg-zinc-900 text-white p-3 font-semibold text-white disabled:opacity-50"
+            className="w-full min-h-[44px] bastion-chamfer-sm bg-[#18181B] p-3 font-bold text-white hover:bg-[#2563EB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] disabled:opacity-50 dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] transition cursor-pointer"
           >
             {busy ? t("common.loading", "Submitting...") : t("my_units.renew", "Renew")}
           </button>

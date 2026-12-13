@@ -305,11 +305,11 @@ export const SelectDropdown: React.FC<SelectDropdownProps> = ({
         aria-activedescendant={activeOptionId}
         aria-labelledby={label ? labelId : undefined}
         aria-label={label ? undefined : resolvedAriaLabel}
-        className={`flex h-10 w-full items-center justify-between gap-2 rounded-xl border border-zinc-200 bg-white px-3.5 text-xs font-medium text-zinc-900 shadow-xs transition-colors hover:border-zinc-300 hover:bg-zinc-50/70 focus-visible:outline-none focus-visible:border-blue-600 focus-visible:ring-2 focus-visible:ring-blue-600/20 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:border-zinc-700 dark:hover:bg-zinc-800/80 dark:focus-visible:border-blue-500 dark:focus-visible:ring-blue-500/25 cursor-pointer ${
+        className={`flex h-10 w-full items-center justify-between gap-2 rounded-lg border border-[#D4D7DF] bg-white px-3.5 text-xs font-medium text-zinc-950 transition-colors hover:border-[#B9BECB] hover:bg-[#F4F5F8] focus-visible:outline-none focus-visible:border-[#2563EB] focus-visible:ring-2 focus-visible:ring-[#2563EB]/20 dark:border-zinc-800 dark:bg-[#121216] dark:text-zinc-100 dark:hover:border-zinc-700 dark:hover:bg-zinc-900 dark:focus-visible:border-[#3B82F6] dark:focus-visible:ring-[#3B82F6]/25 cursor-pointer ${
           disabled ? "opacity-50 cursor-not-allowed" : ""
         } ${
           isOpen
-            ? "border-blue-600 ring-2 ring-blue-600/20 dark:border-blue-500 dark:ring-blue-500/25"
+            ? "border-[#2563EB] ring-2 ring-[#2563EB]/20 dark:border-[#3B82F6] dark:ring-[#3B82F6]/25"
             : ""
         } ${triggerClassName}`}
       >
@@ -339,7 +339,7 @@ export const SelectDropdown: React.FC<SelectDropdownProps> = ({
           aria-labelledby={label ? labelId : undefined}
           aria-label={label ? undefined : resolvedAriaLabel}
           tabIndex={-1}
-          className={`absolute left-0 z-[99999] max-h-64 min-w-full w-max max-w-[min(92vw,24rem)] overflow-y-auto overscroll-contain rounded-xl border border-zinc-200 bg-white p-1.5 shadow-[0_12px_28px_rgba(15,23,42,0.12)] dark:border-zinc-800 dark:bg-zinc-900 dark:shadow-[0_12px_28px_rgba(0,0,0,0.65)] ${
+          className={`absolute left-0 z-[99999] max-h-64 min-w-full w-max max-w-[min(92vw,24rem)] overflow-y-auto overscroll-contain rounded-lg border border-[#D4D7DF] bg-white p-1.5 shadow-[0_16px_36px_rgba(9,9,11,0.14)] dark:border-zinc-800 dark:bg-[#18181B] dark:shadow-[0_16px_36px_rgba(0,0,0,0.68)] ${
             openUpward ? "bottom-full mb-1.5" : "top-full mt-1.5"
           } ${menuClassName}`}
         >
@@ -368,14 +368,14 @@ export const SelectDropdown: React.FC<SelectDropdownProps> = ({
                     e.preventDefault();
                     handleSelect(opt);
                   }}
-                  className={`flex items-center justify-between rounded-lg px-3 py-2 text-xs transition-colors ${
+                  className={`flex items-center justify-between rounded-md px-3 py-2 text-xs transition-colors ${
                     opt.disabled
                       ? "cursor-not-allowed opacity-40"
                       : isSelected
-                      ? "cursor-pointer bg-blue-50 font-semibold text-blue-800 dark:bg-blue-950/60 dark:text-blue-200"
+                      ? "cursor-pointer bg-[#EFF6FF] font-semibold text-[#1D4ED8] dark:bg-[#2563EB]/20 dark:text-[#93C5FD]"
                       : isActive
-                      ? "cursor-pointer bg-zinc-100 font-medium text-zinc-950 dark:bg-zinc-800 dark:text-white"
-                      : "cursor-pointer text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white"
+                      ? "cursor-pointer bg-[#F4F5F8] font-medium text-zinc-950 dark:bg-zinc-800 dark:text-white"
+                      : "cursor-pointer text-zinc-700 hover:bg-[#F4F5F8] hover:text-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white"
                   }`}
                 >
                   <span className="truncate pr-2">{opt.label}</span>

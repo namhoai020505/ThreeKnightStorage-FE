@@ -140,19 +140,19 @@ export default function AssignInspectionModal({
       aria-labelledby="assign-inspection-title"
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"
     >
-      <div className="relative w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl border border-slate-200">
-        {/* Header */}
-        <div className="flex items-start justify-between border-b border-slate-100 pb-3">
+      <div className="relative w-full max-w-md overflow-hidden rounded-lg bg-white dark:bg-[#121216] shadow-2xl border border-[#D4D7DF] dark:border-zinc-800">
+        {/* Obsidian Header */}
+        <div className="flex items-start justify-between border-b border-zinc-800 bg-[#18181B] px-6 py-4 text-white">
           <div>
             <div className="flex items-center gap-2">
-              <span className="material-symbols-outlined text-[22px] text-zinc-900 dark:text-zinc-100">
+              <span className="material-symbols-outlined text-[20px] text-[#3B82F6]">
                 fact_check
               </span>
-              <h2 id="assign-inspection-title" className="text-base font-extrabold text-slate-900">
+              <h2 id="assign-inspection-title" className="font-display text-base font-bold text-white">
                 {t("modal.assign_inspection_title", "Phân công kiểm tra kho")}
               </h2>
             </div>
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-xs text-zinc-400">
               {t("modal.assign_inspection_desc", "Chỉ định nhân viên cùng cơ sở thực hiện kiểm tra hiện trạng trả kho.")}
             </p>
           </div>
@@ -160,102 +160,104 @@ export default function AssignInspectionModal({
             type="button"
             onClick={onClose}
             disabled={submitting}
-            className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition cursor-pointer"
+            className="rounded-md p-1 text-zinc-400 hover:bg-zinc-800 hover:text-white transition cursor-pointer"
           >
             <span className="material-symbols-outlined text-[20px]">close</span>
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="mt-4 space-y-4 text-xs">
-          {/* Agreement summary */}
-          <div className="rounded-xl border border-blue-100 bg-blue-50/50 p-3 space-y-1.5 text-slate-800">
-            <div className="flex items-center justify-between">
-              <span className="text-slate-500">{tr("Hợp đồng:", "Agreement:")}</span>
-              <span className="font-mono font-bold text-slate-900">{agreement.agreementNo}</span>
+        <form onSubmit={handleSubmit} className="text-xs">
+          <div className="p-6 space-y-4">
+            {/* Agreement summary */}
+            <div className="rounded-lg border border-[#D4D7DF] dark:border-zinc-800 bg-[#F4F5F8] dark:bg-[#18181B] p-3.5 space-y-1.5 text-zinc-800 dark:text-zinc-200">
+              <div className="flex items-center justify-between">
+                <span className="text-zinc-500 dark:text-zinc-400">{tr("Hợp đồng:", "Agreement:")}</span>
+                <span className="font-mono tabular-nums font-bold text-zinc-950 dark:text-zinc-100">{agreement.agreementNo}</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-zinc-500 dark:text-zinc-400">{tr("Ô kho:", "Unit:")}</span>
+                <span className="font-mono tabular-nums font-bold text-zinc-950 dark:text-zinc-100">{tr("Kho", "Unit")} {agreement.unitCode}</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-zinc-500 dark:text-zinc-400">{tr("Khách hàng:", "Customer:")}</span>
+                <span className="font-semibold text-zinc-950 dark:text-zinc-100">{agreement.customerName}</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-zinc-500 dark:text-zinc-400">{tr("Ngày hết hạn / Trả kho:", "Expiry / Move-out Date:")}</span>
+                <span className="font-mono tabular-nums font-semibold text-amber-700 dark:text-amber-400">
+                  {agreement.requestedMoveOutDate || agreement.endDate}
+                </span>
+              </div>
             </div>
-            <div className="flex items-center justify-between">
-              <span className="text-slate-500">{tr("Ô kho:", "Unit:")}</span>
-              <span className="font-mono font-bold text-zinc-900 dark:text-zinc-100">{tr("Kho", "Unit")} {agreement.unitCode}</span>
-            </div>
-            <div className="flex items-center justify-between">
-              <span className="text-slate-500">{tr("Khách hàng:", "Customer:")}</span>
-              <span className="font-semibold text-slate-900">{agreement.customerName}</span>
-            </div>
-            <div className="flex items-center justify-between">
-              <span className="text-slate-500">{tr("Ngày hết hạn / Trả kho:", "Expiry / Move-out Date:")}</span>
-              <span className="font-semibold text-amber-700">
-                {agreement.requestedMoveOutDate || agreement.endDate}
-              </span>
-            </div>
-          </div>
 
-          {/* Chọn Staff */}
-          <div>
-            <label className="block font-bold text-slate-700 uppercase tracking-wide mb-1">
-              {tr("Chọn nhân viên nghiệm thu kho *", "Select Inspection Staff *")}
-            </label>
-            {loadingStaff ? (
-              <p className="text-slate-400 italic">{t("common.loading", tr("Đang tải...", "Loading..."))}</p>
-            ) : staffList.length === 0 ? (
-              <p className="rounded-lg border border-amber-200 bg-amber-50 p-2 text-amber-800">
-                {t("staff.no_active_staff", tr("Không tìm thấy nhân viên đang hoạt động tại cơ sở này.", "No active staff found at this facility."))}
-              </p>
-            ) : (
-              <SelectDropdown
-                required
-                value={selectedStaffId}
-                onChange={(e) => setSelectedStaffId(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 bg-white p-2.5 text-xs text-slate-900 outline-none focus:border-zinc-900 dark:border-zinc-100"
-              >
-                {staffList.map((staff) => {
-                  const sid = getStaffId(staff);
-                  return (
-                    <option key={sid} value={sid}>
-                      {getStaffName(staff, isVi)} ({staff.assignmentRole || staff.role || tr("Nhân viên", "Staff")}) - {staff.email || staff.phoneNumber || ""}
-                    </option>
-                  );
-                })}
-              </SelectDropdown>
+            {/* Chọn Staff */}
+            <div>
+              <label className="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300 uppercase tracking-wider mb-1">
+                {tr("Chọn nhân viên nghiệm thu kho *", "Select Inspection Staff *")}
+              </label>
+              {loadingStaff ? (
+                <p className="text-zinc-400 italic">{t("common.loading", tr("Đang tải...", "Loading..."))}</p>
+              ) : staffList.length === 0 ? (
+                <p className="rounded-md border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 p-2 text-amber-800 dark:text-amber-300">
+                  {t("staff.no_active_staff", tr("Không tìm thấy nhân viên đang hoạt động tại cơ sở này.", "No active staff found at this facility."))}
+                </p>
+              ) : (
+                <SelectDropdown
+                  required
+                  value={selectedStaffId}
+                  onChange={(e) => setSelectedStaffId(e.target.value)}
+                  className="w-full rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] p-2.5 text-xs text-zinc-900 dark:text-zinc-100 outline-none focus:border-[#2563EB] dark:focus:border-[#3B82F6]"
+                >
+                  {staffList.map((staff) => {
+                    const sid = getStaffId(staff);
+                    return (
+                      <option key={sid} value={sid}>
+                        {getStaffName(staff, isVi)} ({staff.assignmentRole || staff.role || tr("Nhân viên", "Staff")}) - {staff.email || staff.phoneNumber || ""}
+                      </option>
+                    );
+                  })}
+                </SelectDropdown>
+              )}
+            </div>
+
+            {/* Hướng dẫn kiểm tra */}
+            <div>
+              <label className="block text-[11px] font-bold text-zinc-700 dark:text-zinc-300 uppercase tracking-wider mb-1">
+                {tr("Ghi chú & Chỉ dẫn nghiệm thu:", "Inspection Notes & Instructions:")}
+              </label>
+              <textarea
+                rows={3}
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                placeholder={tr(
+                  "VD: Kiểm tra kỹ hiện trạng cửa cuốn, vết ẩm trần, dọn rác và quét dọn kho sạch sẽ...",
+                  "e.g. Check shutter door, ceiling moisture, remove trash, and verify clean condition..."
+                )}
+                className="w-full rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-[#18181B] p-2.5 text-xs text-zinc-900 dark:text-zinc-100 outline-none focus:border-[#2563EB] dark:focus:border-[#3B82F6] focus:bg-white dark:focus:bg-[#121216]"
+              />
+            </div>
+
+            {error && (
+              <div role="alert" className="rounded-md border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 p-2.5 text-rose-700 dark:text-rose-300 font-semibold">
+                {error}
+              </div>
             )}
           </div>
 
-          {/* Hướng dẫn kiểm tra */}
-          <div>
-            <label className="block font-bold text-slate-700 uppercase tracking-wide mb-1">
-              {tr("Ghi chú & Chỉ dẫn nghiệm thu:", "Inspection Notes & Instructions:")}
-            </label>
-            <textarea
-              rows={3}
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              placeholder={tr(
-                "VD: Kiểm tra kỹ hiện trạng cửa cuốn, vết ẩm trần, dọn rác và quét dọn kho sạch sẽ...",
-                "e.g. Check shutter door, ceiling moisture, remove trash, and verify clean condition..."
-              )}
-              className="w-full rounded-xl border border-slate-200 bg-slate-50/50 p-2.5 text-xs text-slate-900 outline-none focus:border-zinc-900 dark:border-zinc-100 focus:bg-white"
-            />
-          </div>
-
-          {error && (
-            <div role="alert" className="rounded-lg bg-rose-50 p-2.5 text-rose-700 font-semibold">
-              {error}
-            </div>
-          )}
-
           {/* Footer */}
-          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-slate-100 pt-3">
+          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-[#E4E6EC] dark:border-zinc-800 bg-[#F4F5F8] dark:bg-[#18181B] px-6 py-3.5">
             <button
               type="button"
               disabled={submitting}
               onClick={onClose}
-              className="whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3.5 py-1.5 font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer"
+              className="whitespace-nowrap rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#121216] px-3.5 py-1.5 font-semibold text-zinc-700 dark:text-zinc-200 hover:bg-[#F4F5F8] dark:hover:bg-zinc-800 transition cursor-pointer"
             >
               {t("common.cancel", tr("Hủy", "Cancel"))}
             </button>
             <button
               type="submit"
               disabled={submitting || !selectedStaffId || staffList.length === 0}
-              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-zinc-900 text-white hover:bg-blue-700 px-4 py-2 font-bold shadow-xs transition disabled:opacity-50 cursor-pointer"
+              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md bg-[#18181B] text-white hover:bg-[#2563EB] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] px-4 py-1.5 font-bold transition disabled:opacity-50 cursor-pointer"
             >
               <span className="material-symbols-outlined text-[16px]">assignment_ind</span>
               <span>{submitting ? tr("Đang giao việc...", "Assigning...") : tr("Xác nhận phân công", "Confirm Assignment")}</span>

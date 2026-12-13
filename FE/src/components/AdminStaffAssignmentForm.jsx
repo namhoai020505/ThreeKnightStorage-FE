@@ -94,10 +94,10 @@ export default function AdminStaffAssignmentForm({
   }
 
   return (
-    <div className="mb-4 rounded-xl border border-blue-200 dark:border-blue-900/60 bg-blue-50/40 dark:bg-blue-950/20 p-4">
+    <div className="mb-4 rounded-lg border border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-[#18181B] p-4">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-        <h4 className="text-xs font-bold text-slate-900 dark:text-zinc-100 flex items-center gap-1.5">
-          <Plus size={14} className="text-blue-600 dark:text-blue-400" />
+        <h4 className="font-display text-xs font-bold text-zinc-950 dark:text-zinc-100 flex items-center gap-1.5">
+          <Plus size={14} className="text-[#2563EB] dark:text-[#3B82F6]" />
           {tr("Phân công vào cơ sở chi nhánh", "Assign to Facility Branch")}
         </h4>
         {onClose && (
@@ -105,7 +105,7 @@ export default function AdminStaffAssignmentForm({
             type="button"
             onClick={onClose}
             aria-label={tr("Đóng", "Close")}
-            className="text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 p-1 cursor-pointer"
+            className="rounded-md p-1 text-zinc-400 hover:bg-white dark:hover:bg-zinc-800 hover:text-zinc-700 dark:hover:text-zinc-200 transition-colors cursor-pointer"
           >
             <X size={14} />
           </button>
@@ -113,7 +113,7 @@ export default function AdminStaffAssignmentForm({
       </div>
 
       {error && (
-        <div role="alert" className="reference-error mb-3 !p-2.5">
+        <div role="alert" className="mb-3 flex items-center gap-2 rounded-md border border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/40 px-3 py-2 text-xs text-red-700 dark:text-red-300">
           <AlertTriangle size={15} className="shrink-0" />
           <p className="text-xs">{error}</p>
         </div>
@@ -121,14 +121,14 @@ export default function AdminStaffAssignmentForm({
 
       <form onSubmit={submit} className="flex flex-col sm:flex-row sm:items-end gap-3">
         <div className="flex-1 w-full">
-          <label className="block text-xs font-semibold text-slate-700 dark:text-zinc-200 mb-1">
-            {tr("Chọn cơ sở", "Select Facility")} <span className="text-red-500">*</span>
+          <label className="block text-xs font-semibold text-zinc-800 dark:text-zinc-200 mb-1">
+            {tr("Chọn cơ sở", "Select Facility")} <span className="text-red-600 dark:text-red-400">*</span>
           </label>
           <SelectDropdown
             value={facilityId}
             disabled={disabled || saving || loadingFacilities}
             onChange={(e) => setFacilityId(e.target.value)}
-            className="reference-select w-full"
+            className="reference-select w-full !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#121216] !text-zinc-950 dark:!text-zinc-100"
           >
             {facilities.length === 0 ? (
               <option value="">
@@ -152,7 +152,7 @@ export default function AdminStaffAssignmentForm({
               type="button"
               disabled={saving}
               onClick={onClose}
-              className="rounded-lg border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-3 py-2 text-xs font-semibold text-slate-700 dark:text-zinc-200 hover:bg-slate-50 dark:hover:bg-zinc-700 transition cursor-pointer whitespace-nowrap"
+              className="rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#121216] px-3 py-2 text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors cursor-pointer whitespace-nowrap"
             >
               {tr("Hủy", "Cancel")}
             </button>
@@ -160,7 +160,7 @@ export default function AdminStaffAssignmentForm({
           <button
             type="submit"
             disabled={disabled || saving || !facilityId}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-blue-700 transition cursor-pointer whitespace-nowrap disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-md bg-[#18181B] px-4 py-2 text-xs font-semibold text-white hover:bg-[#2563EB] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] transition-colors cursor-pointer whitespace-nowrap disabled:opacity-50"
           >
             <Plus size={14} />
             {saving ? tr("Đang phân công...", "Assigning...") : tr("Xác nhận phân công", "Confirm Assignment")}

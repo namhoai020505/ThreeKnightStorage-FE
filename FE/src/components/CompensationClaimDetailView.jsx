@@ -25,52 +25,52 @@ export const CLAIM_STATUS_META = {
   submitted: {
     label: "Mới gửi",
     labelEn: "Submitted",
-    cls: "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700",
+    cls: "bg-zinc-100 text-zinc-700 border-[#D4D7DF] dark:bg-zinc-800 dark:text-zinc-300 dark:border-zinc-700",
   },
   evidence_gathering: {
     label: "Thu thập chứng cứ",
     labelEn: "Evidence Gathering",
-    cls: "bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/50 dark:text-sky-300 dark:border-sky-800",
+    cls: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-800",
   },
   under_assessment: {
     label: "Đang đánh giá",
     labelEn: "Under Assessment",
-    cls: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/50 dark:text-indigo-300 dark:border-indigo-800",
+    cls: "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-800",
   },
   awaiting_final_approval: {
     label: "Chờ Operations duyệt cuối",
     labelEn: "Awaiting Final Approval",
-    cls: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800",
+    cls: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800",
   },
   escalated: {
     label: "Chuyển cấp xử lý",
     labelEn: "Escalated",
-    cls: "bg-purple-50 text-purple-800 border-purple-200 dark:bg-purple-950/50 dark:text-purple-300 dark:border-purple-800",
+    cls: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800",
   },
   approved: {
     label: "Đã duyệt cuối (chờ chi)",
     labelEn: "Approved (Pending Payout)",
-    cls: "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/50 dark:text-blue-300 dark:border-blue-800",
+    cls: "bg-[#EFF6FF] text-[#1D4ED8] border-[#BFDBFE] dark:bg-[#2563EB]/15 dark:text-[#93C5FD] dark:border-[#3B82F6]/40",
   },
   rejected: {
     label: "Từ chối",
     labelEn: "Rejected",
-    cls: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/50 dark:text-rose-300 dark:border-rose-800",
+    cls: "bg-red-50 text-red-700 border-red-200 dark:bg-red-950/60 dark:text-red-300 dark:border-red-900",
   },
   partially_settled: {
     label: "Đã chi trả một phần",
     labelEn: "Partially Settled",
-    cls: "bg-teal-50 text-teal-800 border-teal-200 dark:bg-teal-950/50 dark:text-teal-300 dark:border-teal-800",
+    cls: "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800",
   },
   settled: {
     label: "Đã quyết toán xong",
     labelEn: "Settled",
-    cls: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800",
+    cls: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800",
   },
   withdrawn: {
     label: "Khách đã rút đơn",
     labelEn: "Withdrawn",
-    cls: "bg-slate-100 text-slate-500 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700",
+    cls: "bg-zinc-100 text-zinc-500 border-[#D4D7DF] dark:bg-zinc-800 dark:text-zinc-400 dark:border-zinc-700",
   },
 };
 
@@ -78,22 +78,22 @@ export const OFFSET_CONSENT_META = {
   none: {
     label: "Không đề xuất cấn trừ",
     labelEn: "No Offset Proposed",
-    cls: "bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700",
+    cls: "bg-zinc-100 text-zinc-600 border-[#D4D7DF] dark:bg-zinc-800 dark:text-zinc-300 dark:border-zinc-700",
   },
   pending_customer_consent: {
     label: "Chờ khách đồng thuận cấn trừ",
     labelEn: "Pending Customer Consent",
-    cls: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800",
+    cls: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800",
   },
   consented: {
     label: "Khách đã đồng ý cấn trừ",
     labelEn: "Customer Consented",
-    cls: "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800",
+    cls: "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800",
   },
   declined: {
     label: "Khách từ chối cấn trừ",
     labelEn: "Customer Declined",
-    cls: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/50 dark:text-rose-300 dark:border-rose-800",
+    cls: "bg-red-50 text-red-700 border-red-200 dark:bg-red-950/60 dark:text-red-300 dark:border-red-900",
   },
 };
 

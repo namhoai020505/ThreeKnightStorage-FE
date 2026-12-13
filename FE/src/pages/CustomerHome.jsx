@@ -92,9 +92,9 @@ function StorageUnitCard({ unit, index, isVi, formatCurrency }) {
   const dimCompact = `${unit.length}×${unit.width}×${unit.heightNum}m`;
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white transition-all duration-200 hover:border-zinc-300 hover:shadow-[0_12px_30px_rgba(15,23,42,0.08)] dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-700 dark:hover:shadow-[0_12px_30px_rgba(0,0,0,0.45)]">
+    <article className="group flex flex-col overflow-hidden rounded-lg border border-[#D4D7DF] bg-white transition-colors duration-150 hover:border-[#18181B] dark:border-zinc-800 dark:bg-[#121216] dark:hover:border-[#3B82F6]">
       {/* 16:10 Media Frame */}
-      <div className="relative aspect-[16/10] w-full overflow-hidden bg-zinc-100 dark:bg-zinc-950">
+      <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-[#E4E6EC] bg-zinc-900 dark:border-zinc-800">
         <img
           src={imgError || !unit.image ? FALLBACK_UNIT_SVG : unit.image}
           alt={`${isVi ? "Ô kho" : "Storage Unit"} ${unit.unitCode}${
@@ -107,12 +107,12 @@ function StorageUnitCard({ unit, index, isVi, formatCurrency }) {
 
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/30 to-transparent"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/45 to-transparent"
         />
 
         {/* Top-left: Semantic Status Badge (Available) */}
-        <div className="absolute left-3 top-3">
-          <span className="inline-flex items-center gap-1.5 rounded-md border border-emerald-200 bg-emerald-50/95 px-2 py-1 text-[11px] font-bold text-emerald-700 backdrop-blur-xs dark:border-emerald-800/80 dark:bg-emerald-950/90 dark:text-emerald-300">
+        <div className="absolute left-2.5 top-2.5">
+          <span className="inline-flex items-center gap-1.5 rounded-sm border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/95 dark:text-emerald-300">
             <span
               className="h-1.5 w-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400"
               aria-hidden="true"
@@ -122,9 +122,9 @@ function StorageUnitCard({ unit, index, isVi, formatCurrency }) {
         </div>
 
         {/* Top-right: Preservation Category Badge */}
-        <div className="absolute right-3 top-3 max-w-[58%]">
+        <div className="absolute right-2.5 top-2.5 max-w-[58%]">
           <span
-            className={`inline-flex items-center gap-1 truncate rounded-md border px-2 py-1 text-[11px] font-semibold backdrop-blur-xs ${pillClass}`}
+            className={`inline-flex items-center gap-1 truncate rounded-sm border px-2 py-0.5 text-[11px] font-semibold ${pillClass}`}
           >
             <PreservationIcon className="h-3 w-3 shrink-0" aria-hidden="true" />
             <span className="truncate">{typeBadgeLabel}</span>
@@ -135,11 +135,11 @@ function StorageUnitCard({ unit, index, isVi, formatCurrency }) {
       {/* Card Body */}
       <div className="flex flex-1 flex-col p-4">
         <div className="flex items-start justify-between gap-2">
-          <h2 className="text-base font-bold tracking-tight text-zinc-950 tabular-nums dark:text-white">
+          <h2 className="font-display text-base font-extrabold tracking-tight text-zinc-950 tabular-nums dark:text-white">
             {isVi ? `Ô kho ${unit.unitCode}` : `Unit ${unit.unitCode}`}
           </h2>
           {unit.typeCode && (
-            <span className="shrink-0 rounded-md border border-zinc-200 bg-zinc-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-zinc-600 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-400">
+            <span className="shrink-0 rounded-xs border border-[#D4D7DF] bg-[#F4F5F8] px-1.5 py-0.5 font-mono text-[10px] font-bold text-zinc-700 dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-300">
               {unit.typeCode}
             </span>
           )}
@@ -158,12 +158,12 @@ function StorageUnitCard({ unit, index, isVi, formatCurrency }) {
         </p>
 
         {/* 3-Column Machined Technical Spec Strip */}
-        <div className="mb-4 mt-4 grid grid-cols-3 divide-x divide-zinc-200 rounded-xl border border-zinc-200 bg-zinc-50/80 text-center dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-950/60">
+        <div className="mb-4 mt-4 grid grid-cols-3 divide-x divide-[#D4D7DF] rounded-md border border-[#D4D7DF] bg-[#F4F5F8] text-center dark:divide-zinc-800 dark:border-zinc-800 dark:bg-[#18181B]">
           <div className="px-2 py-2">
             <div className="text-[10px] font-semibold text-zinc-500 dark:text-zinc-400">
               {isVi ? "Diện tích" : "Area"}
             </div>
-            <div className="mt-0.5 text-xs font-bold text-zinc-950 tabular-nums dark:text-zinc-100">
+            <div className="mt-0.5 font-mono text-xs font-bold text-zinc-950 tabular-nums dark:text-zinc-100">
               {unit.areaM2} m²
             </div>
           </div>
@@ -172,7 +172,7 @@ function StorageUnitCard({ unit, index, isVi, formatCurrency }) {
               {isVi ? "D × R × C" : "L × W × H"}
             </div>
             <div
-              className="mt-0.5 truncate text-xs font-bold text-zinc-950 tabular-nums dark:text-zinc-100"
+              className="mt-0.5 truncate font-mono text-xs font-bold text-zinc-950 tabular-nums dark:text-zinc-100"
               title={unit.dimensionFull}
             >
               {dimCompact}
@@ -182,20 +182,20 @@ function StorageUnitCard({ unit, index, isVi, formatCurrency }) {
             <div className="text-[10px] font-semibold text-zinc-500 dark:text-zinc-400">
               {isVi ? "Thể tích" : "Volume"}
             </div>
-            <div className="mt-0.5 text-xs font-bold text-zinc-950 tabular-nums dark:text-zinc-100">
+            <div className="mt-0.5 font-mono text-xs font-bold text-zinc-950 tabular-nums dark:text-zinc-100">
               {unit.volume}
             </div>
           </div>
         </div>
 
-        {/* Distinct Card Footer: VND Rate + Standard <Link> CTA */}
-        <div className="mt-auto flex items-end justify-between gap-3 border-t border-zinc-100 pt-3.5 dark:border-zinc-800">
+        {/* Distinct Card Footer: VND Rate + Chamfered CTA */}
+        <div className="mt-auto flex items-end justify-between gap-3 border-t border-[#E4E6EC] pt-3.5 dark:border-zinc-800">
           <div className="min-w-0">
             <div className="text-[10px] font-medium text-zinc-500 dark:text-zinc-400">
               {isVi ? "Giá thuê / tháng" : "Monthly rate"}
             </div>
-            <div className="mt-0.5 flex items-baseline gap-1 truncate tabular-nums">
-              <span className="text-base font-extrabold tracking-tight text-zinc-950 dark:text-white">
+            <div className="mt-0.5 flex items-baseline gap-1 truncate font-mono tabular-nums">
+              <span className="text-base font-bold tracking-tight text-zinc-950 dark:text-white">
                 {formatCurrency(unit.rentPrice)}
               </span>
               <span className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
@@ -207,7 +207,7 @@ function StorageUnitCard({ unit, index, isVi, formatCurrency }) {
           <Link
             to={detailUrl}
             state={{ unit }}
-            className="inline-flex h-9 shrink-0 items-center justify-center gap-1 rounded-lg bg-zinc-950 px-3.5 text-xs font-semibold text-white transition-colors hover:bg-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-blue-500 dark:hover:text-white dark:focus-visible:ring-offset-zinc-900"
+            className="inline-flex h-9 shrink-0 items-center justify-center gap-1 bastion-chamfer-sm bg-[#18181B] px-3.5 text-xs font-semibold text-white transition-colors hover:bg-[#2563EB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 dark:bg-[#2563EB] dark:text-white dark:hover:bg-[#3B82F6] dark:focus-visible:ring-offset-[#121216]"
           >
             <span>{isVi ? "Đặt kho ngay" : "Book Now"}</span>
             <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -222,16 +222,16 @@ function UnitCardSkeleton() {
   return (
     <div
       aria-hidden="true"
-      className="flex flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900"
+      className="flex flex-col overflow-hidden rounded-lg border border-[#D4D7DF] bg-white dark:border-zinc-800 dark:bg-[#121216]"
     >
       <div className="aspect-[16/10] w-full animate-pulse bg-zinc-200/80 dark:bg-zinc-800" />
       <div className="flex flex-1 flex-col p-4">
-        <div className="h-5 w-28 animate-pulse rounded-md bg-zinc-200 dark:bg-zinc-800" />
-        <div className="mt-2 h-3.5 w-44 animate-pulse rounded-md bg-zinc-100 dark:bg-zinc-800/80" />
-        <div className="mt-4 h-12 w-full animate-pulse rounded-xl bg-zinc-100 dark:bg-zinc-800/70" />
-        <div className="mt-4 flex items-center justify-between border-t border-zinc-100 pt-3.5 dark:border-zinc-800">
-          <div className="h-6 w-24 animate-pulse rounded-md bg-zinc-200 dark:bg-zinc-800" />
-          <div className="h-9 w-24 animate-pulse rounded-lg bg-zinc-200 dark:bg-zinc-800" />
+        <div className="h-5 w-28 animate-pulse rounded-sm bg-zinc-200 dark:bg-zinc-800" />
+        <div className="mt-2 h-3.5 w-44 animate-pulse rounded-sm bg-zinc-100 dark:bg-zinc-800/80" />
+        <div className="mt-4 h-12 w-full animate-pulse rounded-md bg-zinc-100 dark:bg-zinc-800/70" />
+        <div className="mt-4 flex items-center justify-between border-t border-[#E4E6EC] pt-3.5 dark:border-zinc-800">
+          <div className="h-6 w-24 animate-pulse rounded-sm bg-zinc-200 dark:bg-zinc-800" />
+          <div className="h-9 w-24 animate-pulse rounded-md bg-zinc-200 dark:bg-zinc-800" />
         </div>
       </div>
     </div>
@@ -344,20 +344,20 @@ export default function CustomerHome() {
       <PageBackground />
       <Header active="rent" />
 
-      <main className="mx-auto w-full max-w-7xl flex-1 space-y-5 px-4 py-6 sm:px-6 sm:py-8">
-        {/* Compact Catalog Header */}
-        <section className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+      {/* Full-Width Obsidian Catalog Header Band */}
+      <section className="border-b border-zinc-800 bg-[#18181B] text-zinc-100">
+        <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-7 sm:px-6 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <div className="flex flex-wrap items-center gap-3">
-              <h1 className="text-2xl font-extrabold tracking-tight text-zinc-950 sm:text-3xl dark:text-white">
+              <h1 className="font-display text-2xl font-black tracking-tight text-white sm:text-3xl">
                 {isVi ? "Danh sách ô kho sẵn sàng" : "Available Storage Units"}
               </h1>
 
               {!error && (
                 <div aria-live="polite" aria-atomic="true">
-                  <span className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-xs font-semibold text-zinc-900 tabular-nums shadow-xs dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100">
+                  <span className="inline-flex items-center gap-1.5 rounded-sm border border-zinc-700 bg-[#09090B] px-2.5 py-1 font-mono text-xs font-bold text-zinc-100 tabular-nums">
                     <span
-                      className="h-2 w-2 rounded-full bg-emerald-600 dark:bg-emerald-400"
+                      className="h-2 w-2 rounded-full bg-emerald-400"
                       aria-hidden="true"
                     />
                     {loading
@@ -374,48 +374,50 @@ export default function CustomerHome() {
               )}
             </div>
 
-            <p className="mt-1.5 text-sm text-zinc-600 dark:text-zinc-400">
+            <p className="mt-1.5 text-sm text-zinc-300">
               {isVi
                 ? "Tìm kiếm, lọc nhanh theo cơ sở, loại bảo quản và diện tích — nhấn vào từng thẻ để đặt kho trực tuyến."
                 : "Filter by facility, preservation tier, and size — select any unit to inspect specs and book online."}
             </p>
           </div>
 
-          {/* Compact Secondary Shortcuts: Quick Size Guide + About Three Knight */}
+          {/* Secondary Shortcuts: Quick Size Guide + About Three Knight */}
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => setShowSizeGuide((prev) => !prev)}
               aria-expanded={showSizeGuide}
               aria-controls="quick-size-guide"
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 text-xs font-semibold text-zinc-900 shadow-xs transition-colors hover:border-zinc-300 hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:border-zinc-700 dark:hover:bg-zinc-800 cursor-pointer"
+              className="inline-flex h-9 items-center gap-1.5 rounded-md border border-zinc-700 bg-[#09090B] px-3.5 text-xs font-semibold text-zinc-100 transition-colors hover:border-[#3B82F6] hover:bg-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6] cursor-pointer"
             >
-              <Ruler className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" aria-hidden="true" />
+              <Ruler className="h-3.5 w-3.5 text-[#60A5FA]" aria-hidden="true" />
               <span>{isVi ? "Gợi ý kích thước" : "Size Guide"}</span>
             </button>
 
             <Link
               to="/"
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 text-xs font-semibold text-zinc-700 shadow-xs transition-colors hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-white"
+              className="inline-flex h-9 items-center gap-1.5 rounded-md border border-zinc-700 bg-transparent px-3.5 text-xs font-semibold text-zinc-300 transition-colors hover:border-zinc-500 hover:bg-zinc-900 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6]"
             >
-              <Info className="h-3.5 w-3.5 text-zinc-500 dark:text-zinc-400" aria-hidden="true" />
+              <Info className="h-3.5 w-3.5 text-zinc-400" aria-hidden="true" />
               <span>{isVi ? "Giới thiệu Three Knight" : "About Three Knight"}</span>
               <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           </div>
-        </section>
+        </div>
+      </section>
 
+      <main className="mx-auto w-full max-w-7xl flex-1 space-y-5 px-4 py-6 sm:px-6 sm:py-8">
         {/* Collapsible Quick Size Guide Panel */}
         {showSizeGuide && activeSizeGuide && (
           <section
             id="quick-size-guide"
             aria-label={isVi ? "Bảng gợi ý kích thước nhanh" : "Quick size guide"}
-            className="rounded-2xl border border-zinc-200 bg-white p-4 sm:p-5 dark:border-zinc-800 dark:bg-zinc-900"
+            className="rounded-lg border border-[#D4D7DF] bg-white p-4 sm:p-5 dark:border-zinc-800 dark:bg-[#121216]"
           >
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-100 pb-3 dark:border-zinc-800">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E4E6EC] pb-3 dark:border-zinc-800">
               <div className="flex items-center gap-2">
-                <Box className="h-4 w-4 text-blue-600 dark:text-blue-400" aria-hidden="true" />
-                <h2 className="text-sm font-bold text-zinc-950 dark:text-white">
+                <Box className="h-4 w-4 text-[#2563EB] dark:text-[#60A5FA]" aria-hidden="true" />
+                <h2 className="font-display text-sm font-bold text-zinc-950 dark:text-white">
                   {isVi ? "Gợi ý chọn kích thước ô kho" : "Quick Storage Size Guide"}
                 </h2>
               </div>
@@ -423,7 +425,7 @@ export default function CustomerHome() {
                 type="button"
                 onClick={() => setShowSizeGuide(false)}
                 aria-label={isVi ? "Đóng bảng gợi ý kích thước" : "Close size guide"}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-white cursor-pointer"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-md text-zinc-500 transition-colors hover:bg-[#F4F5F8] hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-white cursor-pointer"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -439,10 +441,10 @@ export default function CustomerHome() {
                     role="tab"
                     aria-selected={isSelected}
                     onClick={() => setActiveSizeTab(tab.id)}
-                    className={`inline-flex h-8 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 cursor-pointer ${
+                    className={`inline-flex h-8 items-center gap-1.5 rounded-md border px-3 font-mono text-xs font-bold tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] cursor-pointer ${
                       isSelected
-                        ? "border-blue-600 bg-blue-600 text-white dark:border-blue-500 dark:bg-blue-500"
-                        : "border-zinc-200 bg-zinc-50 text-zinc-700 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                        ? "border-[#18181B] bg-[#18181B] text-white dark:border-[#3B82F6] dark:bg-[#2563EB]"
+                        : "border-[#D4D7DF] bg-[#F4F5F8] text-zinc-700 hover:border-zinc-400 dark:border-zinc-800 dark:bg-[#18181B] dark:text-zinc-300 dark:hover:bg-zinc-800"
                     }`}
                   >
                     <span>{tab.area}</span>
@@ -451,13 +453,13 @@ export default function CustomerHome() {
               })}
             </div>
 
-            <div className="mt-3.5 flex flex-col gap-4 rounded-xl border border-zinc-200 bg-zinc-50/80 p-4 sm:flex-row sm:items-center sm:justify-between dark:border-zinc-800 dark:bg-zinc-950/60">
+            <div className="mt-3.5 flex flex-col gap-4 rounded-md border border-[#D4D7DF] bg-[#F4F5F8] p-4 sm:flex-row sm:items-center sm:justify-between dark:border-zinc-800 dark:bg-[#18181B]">
               <div className="space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-sm font-bold text-zinc-950 dark:text-white">
+                  <span className="font-display text-sm font-bold text-zinc-950 dark:text-white">
                     {isVi ? activeSizeGuide.titleVi : activeSizeGuide.title}
                   </span>
-                  <span className="rounded-md border border-zinc-200 bg-white px-2 py-0.5 font-mono text-[11px] font-semibold text-zinc-700 tabular-nums dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300">
+                  <span className="rounded-xs border border-[#D4D7DF] bg-white px-2 py-0.5 font-mono text-[11px] font-semibold text-zinc-700 tabular-nums dark:border-zinc-700 dark:bg-[#121216] dark:text-zinc-300">
                     {activeSizeGuide.dimensions}
                   </span>
                 </div>
@@ -478,7 +480,7 @@ export default function CustomerHome() {
                   setSelectedSize(activeSizeGuide.id);
                   setShowSizeGuide(false);
                 }}
-                className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-zinc-950 px-3.5 text-xs font-semibold text-white transition-colors hover:bg-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-blue-500 dark:hover:text-white cursor-pointer"
+                className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 bastion-chamfer-sm bg-[#18181B] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#2563EB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:bg-[#2563EB] dark:text-white dark:hover:bg-[#3B82F6] cursor-pointer"
               >
                 <span>
                   {isVi
@@ -491,11 +493,35 @@ export default function CustomerHome() {
           </section>
         )}
 
-        {/* Search, Multi-Filter Toolbar & Active Filter Chips */}
+        {/* Command Filter Rail & Quick Category Tabs */}
         <section
           aria-label={isVi ? "Tìm kiếm và lọc ô kho" : "Search and filter storage units"}
-          className="space-y-3 rounded-2xl border border-zinc-200 bg-white p-4 shadow-xs dark:border-zinc-800 dark:bg-zinc-900"
+          className="space-y-3 rounded-lg border border-[#D4D7DF] bg-white p-4 dark:border-zinc-800 dark:bg-[#121216]"
         >
+          {/* Quick Preservation Tier Segmented Strip */}
+          {storageTypes.length > 1 && (
+            <div className="flex flex-wrap items-center gap-1.5 border-b border-[#E4E6EC] pb-3 dark:border-zinc-800">
+              {storageTypes.map((st) => {
+                const isSelected = selectedType === st.id;
+                return (
+                  <button
+                    key={st.id}
+                    type="button"
+                    onClick={() => setSelectedType(st.id)}
+                    aria-pressed={isSelected}
+                    className={`inline-flex h-8 items-center rounded-md border px-3 text-xs font-semibold transition-colors cursor-pointer ${
+                      isSelected
+                        ? "border-[#18181B] bg-[#18181B] text-white dark:border-[#3B82F6] dark:bg-[#2563EB] dark:text-white"
+                        : "border-[#D4D7DF] bg-[#F4F5F8] text-zinc-700 hover:border-zinc-400 hover:text-zinc-950 dark:border-zinc-800 dark:bg-[#18181B] dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:text-white"
+                    }`}
+                  >
+                    {isVi ? st.desc : st.label}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
           <div className="grid grid-cols-1 items-center gap-3 sm:grid-cols-2 lg:grid-cols-12">
             {/* 1. Search Input */}
             <div className="relative sm:col-span-2 lg:col-span-4">
@@ -519,14 +545,14 @@ export default function CustomerHome() {
                     ? "Tìm mã kho (A-101), cơ sở, loại bảo quản..."
                     : "Search unit code (A-101), facility, climate..."
                 }
-                className="h-10 w-full rounded-xl border border-zinc-200 bg-zinc-50/75 pl-10 pr-9 text-xs font-medium text-zinc-950 placeholder:text-zinc-500 transition-colors focus:border-blue-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/20 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder:text-zinc-400 dark:focus:border-blue-500 dark:focus:bg-zinc-900 dark:focus:ring-blue-500/25"
+                className="h-10 w-full rounded-lg border border-[#D4D7DF] bg-[#F4F5F8] pl-10 pr-9 text-xs font-medium text-zinc-950 placeholder:text-zinc-500 transition-colors focus:border-[#2563EB] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 dark:border-zinc-800 dark:bg-[#18181B] dark:text-zinc-100 dark:placeholder:text-zinc-400 dark:focus:border-[#3B82F6] dark:focus:bg-[#121216] dark:focus:ring-[#3B82F6]/25"
               />
               {searchKeyword && (
                 <button
                   type="button"
                   onClick={() => setSearchKeyword("")}
                   aria-label={isVi ? "Xóa từ khóa tìm kiếm" : "Clear search"}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-zinc-400 hover:bg-zinc-200/70 hover:text-zinc-800 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 cursor-pointer"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-sm p-1 text-zinc-400 hover:bg-zinc-200/70 hover:text-zinc-800 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 cursor-pointer"
                 >
                   <X className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
@@ -602,19 +628,19 @@ export default function CustomerHome() {
 
           {/* Removable Active Filter Chips */}
           {isFiltering && (
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-zinc-100 pt-3 dark:border-zinc-800">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E4E6EC] pt-3 dark:border-zinc-800">
               <div className="flex flex-wrap items-center gap-1.5">
                 {activeFilterChips.map((chip) => (
                   <span
                     key={chip.key}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50/80 px-2.5 py-1 text-xs font-medium text-blue-900 dark:border-blue-800/70 dark:bg-blue-950/60 dark:text-blue-200"
+                    className="inline-flex items-center gap-1.5 rounded-sm border border-[#BFDBFE] bg-[#EFF6FF] px-2.5 py-1 text-xs font-medium text-[#1D4ED8] dark:border-[#3B82F6]/35 dark:bg-[#2563EB]/15 dark:text-[#93C5FD]"
                   >
                     <span>{chip.label}</span>
                     <button
                       type="button"
                       onClick={chip.onRemove}
                       aria-label={`${isVi ? "Gỡ bộ lọc" : "Remove filter"} ${chip.label}`}
-                      className="rounded-sm p-0.5 text-blue-700 transition-colors hover:bg-blue-200/70 hover:text-blue-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 dark:text-blue-300 dark:hover:bg-blue-900 dark:hover:text-white cursor-pointer"
+                      className="rounded-xs p-0.5 text-[#1D4ED8] transition-colors hover:bg-[#BFDBFE]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:text-[#93C5FD] dark:hover:bg-[#2563EB]/30 cursor-pointer"
                     >
                       <X className="h-3 w-3" aria-hidden="true" />
                     </button>
@@ -625,7 +651,7 @@ export default function CustomerHome() {
               <button
                 type="button"
                 onClick={resetFilters}
-                className="inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white cursor-pointer"
+                className="inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold text-zinc-700 transition-colors hover:bg-[#F4F5F8] hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white cursor-pointer"
               >
                 <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{isVi ? "Đặt lại tất cả" : "Reset all"}</span>
@@ -638,7 +664,7 @@ export default function CustomerHome() {
         {error && (
           <div
             role="alert"
-            className="flex flex-col items-start justify-between gap-3 rounded-2xl border border-red-200 bg-red-50 px-4 py-3.5 text-xs text-red-800 sm:flex-row sm:items-center dark:border-red-900/70 dark:bg-red-950/50 dark:text-red-200"
+            className="flex flex-col items-start justify-between gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3.5 text-xs text-red-800 sm:flex-row sm:items-center dark:border-red-900/70 dark:bg-red-950/50 dark:text-red-200"
           >
             <div className="flex items-center gap-2.5 font-semibold">
               <AlertCircle className="h-4 w-4 shrink-0 text-red-600 dark:text-red-400" aria-hidden="true" />
@@ -647,7 +673,7 @@ export default function CustomerHome() {
             <button
               type="button"
               onClick={refetch}
-              className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-zinc-950 px-3.5 text-xs font-semibold text-white transition-colors hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white cursor-pointer"
+              className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-md bg-[#18181B] px-3.5 text-xs font-semibold text-white transition-colors hover:bg-[#2563EB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white cursor-pointer"
             >
               <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{isVi ? "Thử lại" : "Try Again"}</span>
@@ -657,17 +683,17 @@ export default function CustomerHome() {
 
         {/* Responsive Storage Unit Grid (1–4 Columns) */}
         {loading ? (
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {Array.from({ length: 8 }).map((_, idx) => (
               <UnitCardSkeleton key={idx} />
             ))}
           </div>
         ) : !error && filteredUnits.length === 0 ? (
-          <div className="flex flex-col items-center justify-center rounded-2xl border border-zinc-200 bg-white px-6 py-16 text-center dark:border-zinc-800 dark:bg-zinc-900">
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-zinc-200 bg-zinc-50 text-zinc-600 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-400">
+          <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-[#B9BECB] bg-white px-6 py-16 text-center dark:border-zinc-800 dark:bg-[#121216]">
+            <div className="flex h-12 w-12 items-center justify-center bastion-chamfer-sm bg-[#18181B] text-[#F4F4F5] dark:bg-[#27272A] dark:text-[#3B82F6]">
               <Search className="h-5 w-5" aria-hidden="true" />
             </div>
-            <h2 className="mt-4 text-base font-bold text-zinc-950 dark:text-white">
+            <h2 className="mt-4 font-display text-base font-bold text-zinc-950 dark:text-white">
               {isVi ? "Không tìm thấy ô kho phù hợp" : "No matching storage units found"}
             </h2>
             <p className="mt-1.5 max-w-md text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
@@ -679,7 +705,7 @@ export default function CustomerHome() {
               <button
                 type="button"
                 onClick={resetFilters}
-                className="mt-5 inline-flex h-10 items-center gap-2 rounded-lg bg-zinc-950 px-4 text-xs font-semibold text-white transition-colors hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white cursor-pointer"
+                className="mt-5 inline-flex h-10 items-center gap-2 bastion-chamfer-sm bg-[#18181B] px-5 text-xs font-semibold text-white transition-colors hover:bg-[#2563EB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:bg-[#2563EB] dark:text-white dark:hover:bg-[#3B82F6] cursor-pointer"
               >
                 <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{isVi ? "Xem tất cả ô kho" : "View All Units"}</span>
@@ -689,7 +715,7 @@ export default function CustomerHome() {
         ) : !error ? (
           <section
             aria-label={isVi ? "Lưới danh sách ô kho khả dụng" : "Available storage units grid"}
-            className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+            className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
           >
             {filteredUnits.map((unit, index) => (
               <StorageUnitCard

@@ -329,30 +329,32 @@ export default function OperationsCompensationClaims() {
   return (
     <div className="reference-dashboard max-w-7xl mx-auto space-y-5">
       {/* Header */}
-      <div className="reference-toolbar">
+      <div className="reference-toolbar flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="flex flex-wrap items-center gap-3">
-            <h1>
+            <h1 className="font-display text-2xl font-extrabold tracking-tight text-zinc-950 dark:text-zinc-100">
               {tr(
                 "Duyệt cuối & Chi trả Bồi thường (Vận hành)",
                 "Final Approval & Compensation Payouts"
               )}
             </h1>
-            <span className="reference-pill whitespace-nowrap">SYS-OPS • OPTION A</span>
+            <span className="inline-flex items-center rounded-sm border border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-[#18181B] px-2.5 py-0.5 font-mono text-[11px] font-bold text-zinc-700 dark:text-zinc-300 whitespace-nowrap">
+              SYS-OPS • OPTION A
+            </span>
           </div>
-          <p className="reference-muted mt-0.5">
+          <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
             {tr(
               "Phê duyệt tài chính độc lập toàn chuỗi và ghi nhận chi trả bồi thường kèm chứng từ UNC (tách biệt hoàn toàn khỏi Hoàn tiền).",
               "Independent network-wide financial approval and compensation payout recording with payment proof (strictly separated from Refunds)."
             )}
           </p>
         </div>
-        <div className="reference-toolbar-actions">
+        <div className="reference-toolbar-actions flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={loadClaims}
             disabled={loading}
-            className="reference-refresh"
+            className="reference-refresh !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-600 dark:!text-zinc-300 hover:!bg-[#F4F5F8] dark:hover:!bg-zinc-800 hover:!text-zinc-950 dark:hover:!text-zinc-100"
             title={tr("Làm mới", "Refresh")}
             aria-label={tr("Làm mới", "Refresh")}
           >
@@ -364,31 +366,31 @@ export default function OperationsCompensationClaims() {
       {notice && (
         <div
           role="status"
-          className="flex items-center gap-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 px-4 py-3 text-xs font-semibold text-emerald-800 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800"
+          className="flex items-center gap-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 px-4 py-3 text-xs font-semibold text-emerald-800 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800/60"
         >
           <CheckCircle2 size={16} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
           <span>{notice}</span>
         </div>
       )}
       {error && (
-        <div role="alert" className="reference-error">
-          <AlertTriangle size={18} className="shrink-0" />
+        <div role="alert" className="flex items-start gap-2.5 rounded-lg border border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/40 px-4 py-3 text-xs text-red-700 dark:text-red-300">
+          <AlertTriangle size={18} className="shrink-0 mt-0.5" />
           <p>{error}</p>
         </div>
       )}
 
       {/* Filters */}
-      <section className="reference-card p-4 space-y-3">
-        <div className="flex flex-wrap items-center gap-2">
+      <section className="reference-card !rounded-lg !border-[#D4D7DF] !bg-white !shadow-none dark:!border-zinc-800 dark:!bg-[#121216] p-4 space-y-3">
+        <div className="flex flex-wrap items-center gap-1.5">
           {statusPills.map((pill) => (
             <button
               key={pill.value || "all"}
               type="button"
               onClick={() => setFilters({ ...filters, status: pill.value, pageNumber: 1 })}
-              className={`rounded-lg px-3 py-1.5 text-xs font-bold transition cursor-pointer whitespace-nowrap ${
+              className={`rounded-md border px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                 filters.status === pill.value
-                  ? "bg-slate-900 dark:bg-blue-600 text-white shadow-2xs"
-                  : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-slate-900 dark:hover:text-white"
+                  ? "border-[#18181B] bg-[#18181B] text-white dark:border-[#3B82F6] dark:bg-[#2563EB]"
+                  : "border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-[#18181B] text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200/70 dark:hover:bg-zinc-800 hover:text-zinc-950 dark:hover:text-white"
               }`}
             >
               {pill.label}
@@ -396,11 +398,11 @@ export default function OperationsCompensationClaims() {
           ))}
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
+        <div className="flex flex-wrap items-center gap-3 pt-3 border-t border-[#E4E6EC] dark:border-zinc-800">
           <select
             value={filters.facilityId}
             onChange={(e) => setFilters({ ...filters, facilityId: e.target.value, pageNumber: 1 })}
-            className="reference-select !w-auto text-xs"
+            className="reference-select !w-auto !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100 text-xs"
           >
             <option value="">{tr("Tất cả cơ sở (Toàn hệ thống)", "All Facilities (System-wide)")}</option>
             {facilities.map((f) => (
@@ -415,7 +417,7 @@ export default function OperationsCompensationClaims() {
             onChange={(e) =>
               setFilters({ ...filters, offsetConsentStatus: e.target.value, pageNumber: 1 })
             }
-            className="reference-select !w-auto text-xs"
+            className="reference-select !w-auto !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100 text-xs"
           >
             <option value="">{tr("Tất cả trạng thái cấn trừ", "All offset consent statuses")}</option>
             <option value="none">{tr("Không đề xuất cấn trừ", "No offset proposed")}</option>
@@ -429,23 +431,25 @@ export default function OperationsCompensationClaims() {
       </section>
 
       {/* Claims Table */}
-      <section className="reference-card reference-table-card">
-        <div className="reference-card-heading">
+      <section className="reference-card reference-table-card !rounded-lg !border-[#D4D7DF] !bg-white !shadow-none dark:!border-zinc-800 dark:!bg-[#121216] overflow-hidden">
+        <div className="reference-card-heading flex flex-wrap items-center justify-between gap-3 border-b border-[#E4E6EC] dark:border-zinc-800">
           <div className="flex items-center gap-2">
-            <Scale size={16} className="text-blue-600 dark:text-blue-400" />
-            <h2>{tr("Hàng đợi Hồ sơ Bồi thường Toàn hệ thống", "System-Wide Compensation Claims Queue")}</h2>
+            <Scale size={16} className="text-[#2563EB] dark:text-[#3B82F6]" />
+            <h2 className="font-display text-base font-bold text-zinc-950 dark:text-zinc-100">
+              {tr("Hàng đợi Hồ sơ Bồi thường Toàn hệ thống", "System-Wide Compensation Claims Queue")}
+            </h2>
           </div>
           {data && (
-            <span className="reference-pill whitespace-nowrap">
+            <span className="inline-flex items-center rounded-sm border border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-[#18181B] px-2.5 py-0.5 font-mono text-xs font-semibold tabular-nums text-zinc-700 dark:text-zinc-300 whitespace-nowrap">
               {tr(`${data.totalCount} hồ sơ`, `${data.totalCount} claims`)}
             </span>
           )}
         </div>
 
         <div className="reference-table-scroll overflow-x-auto">
-          <table className="reference-table">
-            <thead>
-              <tr>
+          <table className="reference-table w-full">
+            <thead className="bg-[#F4F5F8] dark:bg-[#18181B]">
+              <tr className="border-b border-[#D4D7DF] dark:border-zinc-800 text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                 <th className="whitespace-nowrap">{tr("Mã hồ sơ", "Claim No.")}</th>
                 <th>{tr("Cơ sở & Khách hàng", "Facility & Customer")}</th>
                 <th>{tr("Tiêu đề", "Title")}</th>
@@ -455,16 +459,16 @@ export default function OperationsCompensationClaims() {
                 <th className="text-right pr-6 whitespace-nowrap">{tr("Thao tác", "Actions")}</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="divide-y divide-[#E4E6EC] dark:divide-zinc-800">
               {loading ? (
                 <tr>
-                  <td colSpan={7} className="py-10 text-center text-xs text-slate-400 dark:text-slate-500">
+                  <td colSpan={7} className="py-10 text-center text-xs text-zinc-500 dark:text-zinc-400">
                     {tr("Đang tải danh sách hồ sơ bồi thường...", "Loading compensation claims...")}
                   </td>
                 </tr>
               ) : items.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-10 text-center text-xs text-slate-400 dark:text-slate-500">
+                  <td colSpan={7} className="py-10 text-center text-xs text-zinc-500 dark:text-zinc-400">
                     {tr("Không có hồ sơ nào khớp bộ lọc hiện tại.", "No claims match the current filters.")}
                   </td>
                 </tr>
@@ -473,29 +477,29 @@ export default function OperationsCompensationClaims() {
                   const st = getClaimStatusMeta(claim.status, isVi);
                   const oc = getOffsetConsentMeta(claim.offsetConsentStatus, isVi);
                   return (
-                    <tr key={claim.id}>
+                    <tr key={claim.id} className="hover:bg-[#F4F5F8]/70 dark:hover:bg-[#18181B]/70 transition-colors">
                       <td className="whitespace-nowrap">
-                        <div className="font-mono text-xs font-bold text-blue-700 dark:text-blue-400">
+                        <div className="font-mono text-xs font-bold tabular-nums text-[#2563EB] dark:text-[#60A5FA]">
                           {claim.claimNo}
                         </div>
-                        <div className="text-[10px] text-slate-400 dark:text-slate-500">
+                        <div className="font-mono text-[10px] tabular-nums text-zinc-500 dark:text-zinc-400">
                           {formatClaimDateTime(claim.createdAt, isVi)}
                         </div>
                       </td>
                       <td className="text-xs">
-                        <div className="font-semibold text-slate-900 dark:text-slate-100">
+                        <div className="font-semibold text-zinc-950 dark:text-zinc-100">
                           {claim.facilityName || tr(`Cơ sở #${claim.facilityId}`, `Facility #${claim.facilityId}`)}
                         </div>
-                        <div className="text-slate-500 dark:text-slate-400">
-                          {claim.customerName || `#${claim.customerId}`} • {claim.agreementNo || `#${claim.agreementId}`}
+                        <div className="text-zinc-500 dark:text-zinc-400">
+                          {claim.customerName || `#${claim.customerId}`} • <span className="font-mono">{claim.agreementNo || `#${claim.agreementId}`}</span>
                         </div>
                       </td>
                       <td>
-                        <div className="font-semibold text-slate-900 dark:text-slate-100 max-w-xs truncate">
+                        <div className="font-semibold text-zinc-950 dark:text-zinc-100 max-w-xs truncate">
                           {claim.title}
                         </div>
                         {claim.hasUnverifiedItems && (
-                          <span className="inline-block mt-0.5 rounded bg-amber-100 dark:bg-amber-950/60 px-1.5 py-0.5 text-[10px] font-bold text-amber-800 dark:text-amber-300 whitespace-nowrap">
+                          <span className="inline-block mt-0.5 rounded-sm border border-amber-200 dark:border-amber-800/60 bg-amber-50 dark:bg-amber-950/60 px-1.5 py-0.5 text-[10px] font-bold text-amber-800 dark:text-amber-300 whitespace-nowrap">
                             {tr(
                               `${claim.unverifiedItemsCount} món chưa xác minh`,
                               `${claim.unverifiedItemsCount} unverified`
@@ -506,31 +510,33 @@ export default function OperationsCompensationClaims() {
                       <td className="text-xs space-y-0.5 whitespace-nowrap">
                         <div>
                           {tr("ĐG", "Assessed")}:{" "}
-                          <strong className="text-indigo-700 dark:text-indigo-400">
+                          <strong className="font-mono tabular-nums text-indigo-700 dark:text-indigo-400">
                             {formatMoneyOrEmpty(claim.assessedAmount, isVi)}
                           </strong>
                         </div>
                         <div>
                           {tr("Cấn trừ", "Offset")}:{" "}
-                          <strong>{formatMoneyOrEmpty(claim.offsetAmount ?? claim.offsetProposedAmount ?? 0, isVi)}</strong>
+                          <strong className="font-mono tabular-nums text-zinc-900 dark:text-zinc-200">
+                            {formatMoneyOrEmpty(claim.offsetAmount ?? claim.offsetProposedAmount ?? 0, isVi)}
+                          </strong>
                         </div>
                         <div>
                           {tr("Đã chi", "Paid")}:{" "}
-                          <strong className="text-emerald-700 dark:text-emerald-400">
+                          <strong className="font-mono tabular-nums text-emerald-700 dark:text-emerald-400">
                             {formatMoneyOrEmpty(claim.cashPayoutAmount, isVi)}
                           </strong>
                         </div>
                       </td>
                       <td>
                         <span
-                          className={`inline-block rounded-full border px-2 py-0.5 text-[10px] font-bold whitespace-nowrap ${oc.cls}`}
+                          className={`inline-block rounded-sm border px-2 py-0.5 text-[10px] font-bold whitespace-nowrap ${oc.cls}`}
                         >
                           {oc.label}
                         </span>
                       </td>
                       <td>
                         <span
-                          className={`inline-block rounded-full border px-2 py-0.5 text-[10px] font-bold whitespace-nowrap ${st.cls}`}
+                          className={`inline-block rounded-sm border px-2 py-0.5 text-[10px] font-bold whitespace-nowrap ${st.cls}`}
                         >
                           {st.label}
                         </span>
@@ -539,7 +545,7 @@ export default function OperationsCompensationClaims() {
                         <button
                           type="button"
                           onClick={() => openDetail(claim.id)}
-                          className="reference-button-secondary !py-1 !px-2.5 !text-[11px] whitespace-nowrap"
+                          className="inline-flex items-center gap-1 rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] px-2.5 py-1 text-[11px] font-semibold text-zinc-700 dark:text-zinc-200 hover:border-[#18181B] dark:hover:border-zinc-500 hover:text-zinc-950 dark:hover:text-white transition-colors cursor-pointer whitespace-nowrap"
                         >
                           <Eye size={13} /> {tr("Xử lý", "Review")}
                         </button>
@@ -553,8 +559,8 @@ export default function OperationsCompensationClaims() {
         </div>
 
         {data && data.totalPages > 1 && (
-          <div className="reference-pagination">
-            <span>
+          <div className="reference-pagination flex flex-wrap items-center justify-between gap-3 border-t border-[#E4E6EC] dark:border-zinc-800 bg-[#F4F5F8]/60 dark:bg-[#18181B]/60">
+            <span className="font-mono text-xs tabular-nums text-zinc-600 dark:text-zinc-400">
               {tr(
                 `Trang ${data.pageNumber} / ${data.totalPages} (${data.totalCount} hồ sơ)`,
                 `Page ${data.pageNumber} / ${data.totalPages} (${data.totalCount} claims)`
@@ -565,7 +571,7 @@ export default function OperationsCompensationClaims() {
                 type="button"
                 disabled={filters.pageNumber <= 1}
                 onClick={() => setFilters({ ...filters, pageNumber: filters.pageNumber - 1 })}
-                className="reference-button-secondary !py-1 !px-2.5 text-xs whitespace-nowrap"
+                className="inline-flex items-center gap-1 rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] px-2.5 py-1.5 text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:bg-[#F4F5F8] dark:hover:bg-zinc-800 transition-colors whitespace-nowrap disabled:opacity-40"
               >
                 <ChevronLeft size={14} /> {tr("Trước", "Previous")}
               </button>
@@ -573,7 +579,7 @@ export default function OperationsCompensationClaims() {
                 type="button"
                 disabled={filters.pageNumber >= data.totalPages}
                 onClick={() => setFilters({ ...filters, pageNumber: filters.pageNumber + 1 })}
-                className="reference-button-secondary !py-1 !px-2.5 text-xs whitespace-nowrap"
+                className="inline-flex items-center gap-1 rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] px-2.5 py-1.5 text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:bg-[#F4F5F8] dark:hover:bg-zinc-800 transition-colors whitespace-nowrap disabled:opacity-40"
               >
                 {tr("Sau", "Next")} <ChevronRight size={14} />
               </button>
@@ -584,17 +590,17 @@ export default function OperationsCompensationClaims() {
 
       {/* Detail + Final Decision + Payout Modal */}
       {selectedId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4 overflow-y-auto">
-          <div className="relative w-full max-w-5xl max-h-[92vh] overflow-y-auto rounded-2xl bg-white dark:bg-slate-900 p-6 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-5">
-            <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto">
+          <div className="relative w-full max-w-5xl max-h-[92vh] overflow-hidden flex flex-col rounded-lg bg-white dark:bg-[#121216] shadow-2xl border border-[#D4D7DF] dark:border-zinc-800">
+            <div className="flex items-start justify-between px-6 py-4 bg-[#18181B] text-white border-b border-zinc-800">
               <div>
-                <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
+                <h2 className="font-display text-base font-bold text-white">
                   {tr(
                     "Phê duyệt cuối & Ghi nhận Chi trả Bồi thường (Vận hành)",
                     "Final Approval & Compensation Payout Recording (Operations)"
                   )}
                 </h2>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
+                <p className="text-xs text-zinc-400 mt-0.5">
                   {tr(
                     "Sổ cái bồi thường tách biệt hoàn toàn khỏi Hoàn tiền (Refunds); nhập số tiền chi trả thủ công kèm chứng từ UNC.",
                     "Compensation ledger is strictly separated from Refunds; enter payout amount manually with payment proof."
@@ -605,307 +611,309 @@ export default function OperationsCompensationClaims() {
                 type="button"
                 onClick={() => setSelectedId(null)}
                 aria-label={tr("Đóng", "Close")}
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
+                className="rounded-md p-1.5 text-zinc-400 hover:bg-zinc-800 hover:text-white transition-colors cursor-pointer"
               >
-                <X size={20} />
+                <X size={18} />
               </button>
             </div>
 
-            {detailError && (
-              <div role="alert" className="reference-error">
-                <AlertTriangle size={18} className="shrink-0" />
-                <p>{detailError}</p>
-              </div>
-            )}
+            <div className="flex-1 overflow-y-auto p-6 space-y-5">
+              {detailError && (
+                <div role="alert" className="flex items-start gap-2.5 rounded-lg border border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/40 px-4 py-3 text-xs text-red-700 dark:text-red-300">
+                  <AlertTriangle size={18} className="shrink-0 mt-0.5" />
+                  <p>{detailError}</p>
+                </div>
+              )}
 
-            {detailLoading ? (
-              <div className="py-12 text-center text-xs text-slate-400 dark:text-slate-500">
-                <RefreshCw size={22} className="mx-auto mb-2 animate-spin text-blue-600 dark:text-blue-400" />
-                {tr("Đang tải chi tiết hồ sơ...", "Loading claim details...")}
-              </div>
-            ) : detail ? (
-              <>
-                <CompensationClaimDetailView detail={detail} auditTrail={auditTrail} />
+              {detailLoading ? (
+                <div className="py-12 text-center text-xs text-zinc-500 dark:text-zinc-400">
+                  <RefreshCw size={22} className="mx-auto mb-2 animate-spin text-[#2563EB] dark:text-[#3B82F6]" />
+                  {tr("Đang tải chi tiết hồ sơ...", "Loading claim details...")}
+                </div>
+              ) : detail ? (
+                <>
+                  <CompensationClaimDetailView detail={detail} auditTrail={auditTrail} />
 
-                {/* Panel 1: Final Decision (when awaiting_final_approval / escalated) */}
-                {canDecideFinal && (
-                  <div className="rounded-xl border-2 border-amber-200 dark:border-amber-800 bg-amber-50/30 dark:bg-amber-950/20 p-5 space-y-4">
-                    <div>
-                      <h3 className="text-sm font-bold text-amber-950 dark:text-amber-200">
-                        {tr("Quyết định Tài chính Cuối cùng (Final Decision)", "Final Financial Decision")}
-                      </h3>
-                      <p className="text-xs text-slate-600 dark:text-slate-400 font-mono mt-0.5">
-                        PUT /api/v1/operations/compensation-claims/{detail.id}/final-decision
-                      </p>
-                    </div>
-
-                    {blockedByPendingConsent && (
-                      <div className="flex items-center gap-2 rounded-lg border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 px-3.5 py-2.5 text-xs font-semibold text-rose-800 dark:text-rose-200">
-                        <AlertTriangle size={15} className="shrink-0 text-rose-600 dark:text-rose-400" />
-                        <span>
-                          {tr(
-                            "Nút Phê duyệt cuối đang bị khóa vì khách hàng chưa xác nhận đồng ý/từ chối đề xuất cấn trừ (pending_customer_consent). Bạn vẫn có thể Trả đánh giá lại hoặc Từ chối.",
-                            "Final Approve is locked while customer offset consent is still pending (pending_customer_consent). You can still Return for Reassessment or Reject."
-                          )}
-                        </span>
-                      </div>
-                    )}
-
-                    <label className="block">
-                      <span className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                        {tr(
-                          "Ghi chú quyết định (bắt buộc nếu Từ chối hoặc Trả đánh giá lại)",
-                          "Decision Note (required for Reject or Return for Reassessment)"
-                        )}
-                      </span>
-                      <textarea
-                        rows={2}
-                        value={decisionNote}
-                        onChange={(e) => setDecisionNote(e.target.value)}
-                        className="reference-input !h-auto py-2"
-                        placeholder={tr(
-                          "Nhập căn cứ phê duyệt, lý do từ chối hoặc yêu cầu đánh giá bổ sung...",
-                          "Enter approval rationale, rejection reason, or reassessment instructions..."
-                        )}
-                      />
-                    </label>
-
-                    <div className="flex flex-wrap items-center justify-end gap-2.5 pt-2 border-t border-amber-200/70 dark:border-amber-800/70">
-                      <button
-                        type="button"
-                        disabled={deciding}
-                        onClick={() => handleFinalDecision("return_for_reassessment")}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/50 hover:bg-amber-100 dark:hover:bg-amber-900/50 px-3.5 py-2 text-xs font-bold text-amber-900 dark:text-amber-200 transition cursor-pointer disabled:opacity-50 whitespace-nowrap"
-                      >
-                        <RotateCcw size={14} />
-                        <span>{tr("Trả đánh giá lại", "Return for Reassessment")}</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        disabled={deciding}
-                        onClick={() => handleFinalDecision("rejected")}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/50 hover:bg-rose-100 dark:hover:bg-rose-900/50 px-3.5 py-2 text-xs font-bold text-rose-700 dark:text-rose-300 transition cursor-pointer disabled:opacity-50 whitespace-nowrap"
-                      >
-                        <XCircle size={14} />
-                        <span>{tr("Từ chối", "Reject")}</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        disabled={deciding || blockedByPendingConsent}
-                        title={
-                          blockedByPendingConsent
-                            ? tr("Chờ khách xác nhận đồng thuận cấn trừ", "Waiting for customer offset consent")
-                            : tr("Phê duyệt cuối hồ sơ bồi thường", "Grant final approval for this claim")
-                        }
-                        onClick={() => handleFinalDecision("approved")}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 px-4 py-2 text-xs font-bold text-white shadow-xs transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap"
-                      >
-                        <CheckCircle2 size={14} />
-                        <span>
-                          {deciding
-                            ? tr("Đang xử lý...", "Processing...")
-                            : tr("Phê duyệt cuối", "Final Approve")}
-                        </span>
-                      </button>
-                    </div>
-                  </div>
-                )}
-
-                {/* Panel 2: Record Payout (when approved / partially_settled) */}
-                {canRecordPayout && (
-                  <form
-                    onSubmit={handleRecordPayout}
-                    className="rounded-xl border-2 border-emerald-200 dark:border-emerald-800 bg-emerald-50/30 dark:bg-emerald-950/20 p-5 space-y-4"
-                  >
-                    <div className="flex flex-wrap items-start justify-between gap-2">
+                  {/* Panel 1: Final Decision (when awaiting_final_approval / escalated) */}
+                  {canDecideFinal && (
+                    <div className="rounded-lg border border-amber-300 dark:border-amber-800/70 bg-amber-50/40 dark:bg-amber-950/20 p-5 space-y-4">
                       <div>
-                        <h3 className="text-sm font-bold text-emerald-950 dark:text-emerald-200 flex items-center gap-1.5">
-                          <Banknote size={16} className="text-emerald-700 dark:text-emerald-400" />
-                          {tr(
-                            "Ghi nhận Chi trả Bồi thường & Chứng từ UNC",
-                            "Record Compensation Payout & Payment Proof"
-                          )}
+                        <h3 className="font-display text-sm font-bold text-amber-950 dark:text-amber-200">
+                          {tr("Quyết định Tài chính Cuối cùng (Final Decision)", "Final Financial Decision")}
                         </h3>
-                        <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-                          {tr(
-                            "Hỗ trợ chi 1 lần, chi nhiều đợt (partially_settled → settled), hoặc chi 0 đ nếu cấn trừ 100%.",
-                            "Supports single payout, partial tranches (partially_settled → settled), or 0 VND if 100% settled by debt offset."
-                          )}
+                        <p className="text-xs text-zinc-600 dark:text-zinc-400 font-mono mt-0.5">
+                          PUT /api/v1/operations/compensation-claims/{detail.id}/final-decision
                         </p>
                       </div>
-                    </div>
 
-                    {/* Read-only reconciliation reference (NEVER auto-fills cashPayoutAmount!) */}
-                    <div className="rounded-lg bg-white dark:bg-slate-900 border border-emerald-200/80 dark:border-emerald-800/80 p-3 text-xs text-slate-700 dark:text-slate-300 space-y-1">
-                      <div>
-                        <strong>{tr("Đối chiếu tham khảo (chỉ đọc):", "Reference Summary (read-only):")}</strong>{" "}
-                        {tr("Mức đánh giá đã duyệt:", "Approved assessment:")}{" "}
-                        <strong>{formatMoneyOrEmpty(detail.assessedAmount, isVi)}</strong> ·{" "}
-                        {tr("Cấn trừ đã đồng thuận:", "Consented offset:")}{" "}
-                        <strong>{formatMoneyOrEmpty(detail.offsetAmount ?? 0, isVi)}</strong> ·{" "}
-                        {tr("Đã chi lũy kế trước đó:", "Previously paid:")}{" "}
-                        <strong>{formatMoneyOrEmpty(detail.cashPayoutAmount ?? 0, isVi)}</strong>.
-                      </div>
-                      <div className="text-[11px] text-amber-800 dark:text-amber-300">
-                        {tr(
-                          "Lưu ý sổ cái: Khoản chi bồi thường lưu độc lập khỏi core.refunds và khoản cấn trừ đồng thuận chưa tự động cập nhật core.invoices.paid_amount.",
-                          "Ledger note: Compensation payouts are stored independently from core.refunds, and consented offsets do not automatically mutate core.invoices.paid_amount."
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="grid gap-3.5 sm:grid-cols-3">
-                      <label className="block">
-                        <span className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                          {tr("Số tiền chi đợt này (VNĐ)", "Payout Amount This Tranche (VND)")}{" "}
-                          <span className="text-rose-500">*</span>
-                        </span>
-                        <input
-                          type="number"
-                          min="0"
-                          step="1000"
-                          required
-                          value={payoutForm.cashPayoutAmount}
-                          onChange={(e) =>
-                            setPayoutForm({ ...payoutForm, cashPayoutAmount: e.target.value })
-                          }
-                          className="reference-input"
-                          placeholder={tr(
-                            "Nhập thủ công (0 nếu cấn trừ 100%)",
-                            "Enter manually (0 if 100% offset)"
-                          )}
-                        />
-                      </label>
-
-                      <label className="block">
-                        <span className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                          {tr("Mã GD / Số UNC (bắt buộc nếu > 0)", "Transaction / Voucher Ref (required if > 0)")}
-                        </span>
-                        <input
-                          type="text"
-                          value={payoutForm.payoutReference}
-                          onChange={(e) =>
-                            setPayoutForm({ ...payoutForm, payoutReference: e.target.value })
-                          }
-                          className="reference-input font-mono"
-                          placeholder={tr("VD: VCB-UNC-20261208-01", "e.g. VCB-UNC-20261208-01")}
-                        />
-                      </label>
-
-                      <label className="block">
-                        <span className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                          {tr("Thời điểm chi trả", "Payment Date & Time")}
-                        </span>
-                        <input
-                          type="datetime-local"
-                          value={payoutForm.paidAt}
-                          onChange={(e) =>
-                            setPayoutForm({ ...payoutForm, paidAt: e.target.value })
-                          }
-                          className="reference-input"
-                        />
-                      </label>
-                    </div>
-
-                    <div className="grid gap-3.5 sm:grid-cols-2 items-end">
-                      <label className="block">
-                        <span className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                          {tr(
-                            "Đường dẫn chứng từ UNC (hoặc tải tệp bên cạnh)",
-                            "Payment Proof URL (or upload file)"
-                          )}{" "}
-                          <span className="text-rose-500">*</span>
-                        </span>
-                        <input
-                          type="text"
-                          value={payoutForm.proofDocumentUrl}
-                          onChange={(e) =>
-                            setPayoutForm({ ...payoutForm, proofDocumentUrl: e.target.value })
-                          }
-                          className="reference-input font-mono text-xs"
-                          placeholder={tr(
-                            "/uploads/payouts/unc-01.pdf hoặc https://...",
-                            "/uploads/payouts/voucher-01.pdf or https://..."
-                          )}
-                        />
-                      </label>
-
-                      <div>
-                        <label className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 dark:border-emerald-700 bg-white dark:bg-slate-900 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 px-3.5 py-2 text-xs font-bold text-emerald-800 dark:text-emerald-300 cursor-pointer whitespace-nowrap">
-                          <Upload size={14} />
+                      {blockedByPendingConsent && (
+                        <div className="flex items-center gap-2 rounded-md border border-red-300 dark:border-red-800/70 bg-red-50 dark:bg-red-950/40 px-3.5 py-2.5 text-xs font-semibold text-red-800 dark:text-red-200">
+                          <AlertTriangle size={15} className="shrink-0 text-red-600 dark:text-red-400" />
                           <span>
-                            {uploadingProof
-                              ? tr("Đang tải lên chứng từ...", "Uploading proof...")
-                              : payoutForm.uploadedEvidence
-                              ? tr(
-                                  `Đã tải: ${payoutForm.uploadedEvidence.fileName}`,
-                                  `Uploaded: ${payoutForm.uploadedEvidence.fileName}`
-                                )
-                              : tr("Tải lên ảnh / PDF Ủy nhiệm chi", "Upload Payment Proof (Image / PDF)")}
+                            {tr(
+                              "Nút Phê duyệt cuối đang bị khóa vì khách hàng chưa xác nhận đồng ý/từ chối đề xuất cấn trừ (pending_customer_consent). Bạn vẫn có thể Trả đánh giá lại hoặc Từ chối.",
+                              "Final Approve is locked while customer offset consent is still pending (pending_customer_consent). You can still Return for Reassessment or Reject."
+                            )}
+                          </span>
+                        </div>
+                      )}
+
+                      <label className="block">
+                        <span className="mb-1 block text-xs font-semibold text-zinc-800 dark:text-zinc-300">
+                          {tr(
+                            "Ghi chú quyết định (bắt buộc nếu Từ chối hoặc Trả đánh giá lại)",
+                            "Decision Note (required for Reject or Return for Reassessment)"
+                          )}
+                        </span>
+                        <textarea
+                          rows={2}
+                          value={decisionNote}
+                          onChange={(e) => setDecisionNote(e.target.value)}
+                          className="reference-input w-full !h-auto py-2 !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100"
+                          placeholder={tr(
+                            "Nhập căn cứ phê duyệt, lý do từ chối hoặc yêu cầu đánh giá bổ sung...",
+                            "Enter approval rationale, rejection reason, or reassessment instructions..."
+                          )}
+                        />
+                      </label>
+
+                      <div className="flex flex-wrap items-center justify-end gap-2.5 pt-3 border-t border-amber-200/80 dark:border-amber-800/60">
+                        <button
+                          type="button"
+                          disabled={deciding}
+                          onClick={() => handleFinalDecision("return_for_reassessment")}
+                          className="inline-flex items-center gap-1.5 rounded-md border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/50 hover:bg-amber-100 dark:hover:bg-amber-900/50 px-3.5 py-2 text-xs font-bold text-amber-900 dark:text-amber-200 transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                        >
+                          <RotateCcw size={14} />
+                          <span>{tr("Trả đánh giá lại", "Return for Reassessment")}</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          disabled={deciding}
+                          onClick={() => handleFinalDecision("rejected")}
+                          className="inline-flex items-center gap-1.5 rounded-md border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-950/50 hover:bg-red-100 dark:hover:bg-red-900/50 px-3.5 py-2 text-xs font-bold text-red-700 dark:text-red-300 transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                        >
+                          <XCircle size={14} />
+                          <span>{tr("Từ chối", "Reject")}</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          disabled={deciding || blockedByPendingConsent}
+                          title={
+                            blockedByPendingConsent
+                              ? tr("Chờ khách xác nhận đồng thuận cấn trừ", "Waiting for customer offset consent")
+                              : tr("Phê duyệt cuối hồ sơ bồi thường", "Grant final approval for this claim")
+                          }
+                          onClick={() => handleFinalDecision("approved")}
+                          className="inline-flex items-center gap-1.5 rounded-md bg-emerald-600 hover:bg-emerald-700 px-4 py-2 text-xs font-bold text-white transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap"
+                        >
+                          <CheckCircle2 size={14} />
+                          <span>
+                            {deciding
+                              ? tr("Đang xử lý...", "Processing...")
+                              : tr("Phê duyệt cuối", "Final Approve")}
+                          </span>
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Panel 2: Record Payout (when approved / partially_settled) */}
+                  {canRecordPayout && (
+                    <form
+                      onSubmit={handleRecordPayout}
+                      className="rounded-lg border border-emerald-300 dark:border-emerald-800/70 bg-emerald-50/35 dark:bg-emerald-950/20 p-5 space-y-4"
+                    >
+                      <div className="flex flex-wrap items-start justify-between gap-2">
+                        <div>
+                          <h3 className="font-display text-sm font-bold text-emerald-950 dark:text-emerald-200 flex items-center gap-1.5">
+                            <Banknote size={16} className="text-emerald-700 dark:text-emerald-400" />
+                            {tr(
+                              "Ghi nhận Chi trả Bồi thường & Chứng từ UNC",
+                              "Record Compensation Payout & Payment Proof"
+                            )}
+                          </h3>
+                          <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-0.5">
+                            {tr(
+                              "Hỗ trợ chi 1 lần, chi nhiều đợt (partially_settled → settled), hoặc chi 0 đ nếu cấn trừ 100%.",
+                              "Supports single payout, partial tranches (partially_settled → settled), or 0 VND if 100% settled by debt offset."
+                            )}
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* Read-only reconciliation reference (NEVER auto-fills cashPayoutAmount!) */}
+                      <div className="rounded-md bg-white dark:bg-[#18181B] border border-emerald-200 dark:border-emerald-800/70 p-3 text-xs text-zinc-700 dark:text-zinc-300 space-y-1">
+                        <div>
+                          <strong>{tr("Đối chiếu tham khảo (chỉ đọc):", "Reference Summary (read-only):")}</strong>{" "}
+                          {tr("Mức đánh giá đã duyệt:", "Approved assessment:")}{" "}
+                          <strong className="font-mono tabular-nums">{formatMoneyOrEmpty(detail.assessedAmount, isVi)}</strong> ·{" "}
+                          {tr("Cấn trừ đã đồng thuận:", "Consented offset:")}{" "}
+                          <strong className="font-mono tabular-nums">{formatMoneyOrEmpty(detail.offsetAmount ?? 0, isVi)}</strong> ·{" "}
+                          {tr("Đã chi lũy kế trước đó:", "Previously paid:")}{" "}
+                          <strong className="font-mono tabular-nums">{formatMoneyOrEmpty(detail.cashPayoutAmount ?? 0, isVi)}</strong>.
+                        </div>
+                        <div className="text-[11px] text-amber-800 dark:text-amber-300">
+                          {tr(
+                            "Lưu ý sổ cái: Khoản chi bồi thường lưu độc lập khỏi core.refunds và khoản cấn trừ đồng thuận chưa tự động cập nhật core.invoices.paid_amount.",
+                            "Ledger note: Compensation payouts are stored independently from core.refunds, and consented offsets do not automatically mutate core.invoices.paid_amount."
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="grid gap-3.5 sm:grid-cols-3">
+                        <label className="block">
+                          <span className="mb-1 block text-xs font-semibold text-zinc-800 dark:text-zinc-300">
+                            {tr("Số tiền chi đợt này (VNĐ)", "Payout Amount This Tranche (VND)")}{" "}
+                            <span className="text-red-600 dark:text-red-400">*</span>
                           </span>
                           <input
-                            type="file"
-                            className="hidden"
-                            disabled={uploadingProof}
-                            onChange={handleUploadPayoutProof}
+                            type="number"
+                            min="0"
+                            step="1000"
+                            required
+                            value={payoutForm.cashPayoutAmount}
+                            onChange={(e) =>
+                              setPayoutForm({ ...payoutForm, cashPayoutAmount: e.target.value })
+                            }
+                            className="reference-input w-full font-mono tabular-nums !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100"
+                            placeholder={tr(
+                              "Nhập thủ công (0 nếu cấn trừ 100%)",
+                              "Enter manually (0 if 100% offset)"
+                            )}
+                          />
+                        </label>
+
+                        <label className="block">
+                          <span className="mb-1 block text-xs font-semibold text-zinc-800 dark:text-zinc-300">
+                            {tr("Mã GD / Số UNC (bắt buộc nếu > 0)", "Transaction / Voucher Ref (required if > 0)")}
+                          </span>
+                          <input
+                            type="text"
+                            value={payoutForm.payoutReference}
+                            onChange={(e) =>
+                              setPayoutForm({ ...payoutForm, payoutReference: e.target.value })
+                            }
+                            className="reference-input w-full font-mono !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100"
+                            placeholder={tr("VD: VCB-UNC-20261208-01", "e.g. VCB-UNC-20261208-01")}
+                          />
+                        </label>
+
+                        <label className="block">
+                          <span className="mb-1 block text-xs font-semibold text-zinc-800 dark:text-zinc-300">
+                            {tr("Thời điểm chi trả", "Payment Date & Time")}
+                          </span>
+                          <input
+                            type="datetime-local"
+                            value={payoutForm.paidAt}
+                            onChange={(e) =>
+                              setPayoutForm({ ...payoutForm, paidAt: e.target.value })
+                            }
+                            className="reference-input w-full font-mono !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100"
                           />
                         </label>
                       </div>
-                    </div>
 
-                    <label className="block">
-                      <span className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                        {tr("Ghi chú đợt chi trả", "Payout Note")}
-                      </span>
-                      <input
-                        type="text"
-                        value={payoutForm.note}
-                        onChange={(e) => setPayoutForm({ ...payoutForm, note: e.target.value })}
-                        className="reference-input"
-                        placeholder={tr(
-                          "VD: Chuyển khoản bồi thường đợt 1 / đợt quyết toán cuối...",
-                          "e.g. Tranche 1 wire transfer / final settlement..."
-                        )}
-                      />
-                    </label>
+                      <div className="grid gap-3.5 sm:grid-cols-2 items-end">
+                        <label className="block">
+                          <span className="mb-1 block text-xs font-semibold text-zinc-800 dark:text-zinc-300">
+                            {tr(
+                              "Đường dẫn chứng từ UNC (hoặc tải tệp bên cạnh)",
+                              "Payment Proof URL (or upload file)"
+                            )}{" "}
+                            <span className="text-red-600 dark:text-red-400">*</span>
+                          </span>
+                          <input
+                            type="text"
+                            value={payoutForm.proofDocumentUrl}
+                            onChange={(e) =>
+                              setPayoutForm({ ...payoutForm, proofDocumentUrl: e.target.value })
+                            }
+                            className="reference-input w-full font-mono text-xs !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100"
+                            placeholder={tr(
+                              "/uploads/payouts/unc-01.pdf hoặc https://...",
+                              "/uploads/payouts/voucher-01.pdf or https://..."
+                            )}
+                          />
+                        </label>
 
-                    <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-emerald-200/70 dark:border-emerald-800/70">
-                      <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-800 dark:text-slate-200 cursor-pointer">
-                        <input
-                          type="checkbox"
-                          checked={payoutForm.markAsSettled}
-                          onChange={(e) =>
-                            setPayoutForm({ ...payoutForm, markAsSettled: e.target.checked })
-                          }
-                          className="h-4 w-4 rounded border-slate-300 dark:border-slate-600 text-emerald-600"
-                        />
-                        <span>
-                          {tr(
-                            "Đánh dấu đã quyết toán hoàn tất (settled) — bỏ chọn nếu chi nhiều đợt",
-                            "Mark as fully settled (settled) — uncheck for partial tranches"
-                          )}
+                        <div>
+                          <label className="inline-flex items-center gap-1.5 rounded-md border border-emerald-300 dark:border-emerald-700 bg-white dark:bg-[#18181B] hover:bg-emerald-50 dark:hover:bg-emerald-950/50 px-3.5 py-2 text-xs font-bold text-emerald-800 dark:text-emerald-300 transition-colors cursor-pointer whitespace-nowrap">
+                            <Upload size={14} />
+                            <span>
+                              {uploadingProof
+                                ? tr("Đang tải lên chứng từ...", "Uploading proof...")
+                                : payoutForm.uploadedEvidence
+                                ? tr(
+                                    `Đã tải: ${payoutForm.uploadedEvidence.fileName}`,
+                                    `Uploaded: ${payoutForm.uploadedEvidence.fileName}`
+                                  )
+                                : tr("Tải lên ảnh / PDF Ủy nhiệm chi", "Upload Payment Proof (Image / PDF)")}
+                            </span>
+                            <input
+                              type="file"
+                              className="hidden"
+                              disabled={uploadingProof}
+                              onChange={handleUploadPayoutProof}
+                            />
+                          </label>
+                        </div>
+                      </div>
+
+                      <label className="block">
+                        <span className="mb-1 block text-xs font-semibold text-zinc-800 dark:text-zinc-300">
+                          {tr("Ghi chú đợt chi trả", "Payout Note")}
                         </span>
+                        <input
+                          type="text"
+                          value={payoutForm.note}
+                          onChange={(e) => setPayoutForm({ ...payoutForm, note: e.target.value })}
+                          className="reference-input w-full !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100"
+                          placeholder={tr(
+                            "VD: Chuyển khoản bồi thường đợt 1 / đợt quyết toán cuối...",
+                            "e.g. Tranche 1 wire transfer / final settlement..."
+                          )}
+                        />
                       </label>
 
-                      <button
-                        type="submit"
-                        disabled={recordingPayout || uploadingProof}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 px-4 py-2 text-xs font-bold text-white shadow-xs transition cursor-pointer disabled:opacity-50 whitespace-nowrap"
-                      >
-                        <Banknote size={14} />
-                        <span>
-                          {recordingPayout
-                            ? tr("Đang ghi nhận...", "Recording...")
-                            : tr("Ghi nhận chi trả bồi thường", "Record Compensation Payout")}
-                        </span>
-                      </button>
-                    </div>
-                  </form>
-                )}
-              </>
-            ) : null}
+                      <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-emerald-200/80 dark:border-emerald-800/60">
+                        <label className="inline-flex items-center gap-2 text-xs font-semibold text-zinc-800 dark:text-zinc-200 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={payoutForm.markAsSettled}
+                            onChange={(e) =>
+                              setPayoutForm({ ...payoutForm, markAsSettled: e.target.checked })
+                            }
+                            className="h-4 w-4 rounded-sm border-[#D4D7DF] dark:border-zinc-600 text-emerald-600"
+                          />
+                          <span>
+                            {tr(
+                              "Đánh dấu đã quyết toán hoàn tất (settled) — bỏ chọn nếu chi nhiều đợt",
+                              "Mark as fully settled (settled) — uncheck for partial tranches"
+                            )}
+                          </span>
+                        </label>
+
+                        <button
+                          type="submit"
+                          disabled={recordingPayout || uploadingProof}
+                          className="inline-flex items-center gap-1.5 rounded-md bg-emerald-600 hover:bg-emerald-700 px-4 py-2 text-xs font-bold text-white transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                        >
+                          <Banknote size={14} />
+                          <span>
+                            {recordingPayout
+                              ? tr("Đang ghi nhận...", "Recording...")
+                              : tr("Ghi nhận chi trả bồi thường", "Record Compensation Payout")}
+                          </span>
+                        </button>
+                      </div>
+                    </form>
+                  )}
+                </>
+              ) : null}
+            </div>
           </div>
         </div>
       )}

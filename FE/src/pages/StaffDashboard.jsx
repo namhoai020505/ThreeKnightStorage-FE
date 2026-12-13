@@ -666,24 +666,38 @@ export default function StaffDashboard({ initialTab = "checkin" }) {
 
 
   return (
-
-    <div className="relative min-h-screen bg-white dark:bg-zinc-950 dark:text-zinc-100 text-slate-900 font-sans flex flex-col antialiased">
-
+    <div className="relative min-h-screen bg-[#ECEEF2] dark:bg-[#09090B] text-zinc-950 dark:text-zinc-100 font-sans flex flex-col antialiased">
       <PageBackground />
 
-
-
       {/* Shared Portal Header without Customer Links */}
-
       <Header active="ops" hideCustomerNav={true} />
 
-
+      {/* Obsidian Field Operations Bar */}
+      <section className="border-b border-zinc-800 bg-[#18181B] text-zinc-100">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-3 min-w-0">
+            <h1 className="font-display text-lg sm:text-xl font-bold tracking-tight text-white">
+              {t("staff.dashboard_title", tr("Cổng Vận Hành Nhân Viên", "Staff Operations Portal"))}
+            </h1>
+            <span className="inline-flex items-center gap-1.5 rounded-md border border-zinc-700 bg-[#121216] px-2.5 py-1 text-xs font-mono tabular-nums text-zinc-200">
+              <span className="h-2 w-2 rounded-full bg-emerald-500" />
+              <span>{staffFacility?.facilityCode || "HCM-TD"}</span>
+              {staffFacility?.facilityName && (
+                <span className="font-sans text-zinc-400">· {staffFacility.facilityName}</span>
+              )}
+            </span>
+          </div>
+          <div className="flex items-center gap-2 text-xs text-zinc-400 font-mono tabular-nums">
+            <span className="inline-flex items-center gap-1 rounded-md border border-emerald-500/30 bg-emerald-950/50 px-2.5 py-1 font-sans text-[11px] font-bold text-emerald-400">
+              {tr("Trực tuyến", "Online")}
+            </span>
+            <span className="hidden sm:inline">{totalUnits} {tr("ô kho", "units")}</span>
+          </div>
+        </div>
+      </section>
 
       {/* Main Operations Container */}
-
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6 flex-1 w-full">
-
-
 
         {/* 4 Interactive Operational KPI Cards */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
@@ -695,26 +709,26 @@ export default function StaffDashboard({ initialTab = "checkin" }) {
               setActiveTab("checkin");
               window.scrollTo({ top: 0, behavior: "smooth" });
             }}
-            className="group text-left bg-white dark:bg-zinc-900 p-3.5 rounded-xl border border-slate-200 dark:border-zinc-800 shadow-xs hover:border-zinc-900 dark:hover:border-zinc-600 hover:shadow-md transition-all flex items-center justify-between cursor-pointer focus:outline-hidden focus:ring-2 focus:ring-blue-500/30"
+            className="group text-left bg-white dark:bg-[#18181B] p-4 rounded-lg border border-[#D4D7DF] dark:border-zinc-800 hover:border-[#2563EB] dark:hover:border-blue-500 transition-colors flex items-center justify-between cursor-pointer focus:outline-hidden focus:ring-2 focus:ring-[#2563EB]/30"
             title={t("staff.checkin_handover", "Check-in & Bàn giao")}
           >
             <div className="min-w-0 flex-1 pr-2">
               <div className="flex items-center gap-1.5 min-w-0">
-                <p className="text-[11px] font-bold text-slate-500 dark:text-zinc-400 uppercase group-hover:text-zinc-900 dark:group-hover:text-zinc-100 transition-colors truncate">
+                <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase group-hover:text-zinc-950 dark:group-hover:text-zinc-100 transition-colors truncate">
                   {t("staff.checkin_handover", tr("Check-in & Bàn giao", "Check-in & Handover"))}
                 </p>
-                <span className="hidden sm:inline-flex whitespace-nowrap shrink-0 text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 group-hover:bg-zinc-900 dark:group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                <span className="hidden sm:inline-flex whitespace-nowrap shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 group-hover:bg-[#2563EB] group-hover:text-white group-hover:border-[#2563EB] transition-colors">
                   {t("common.scan_qr", tr("Quét QR", "Scan QR"))}
                 </span>
               </div>
-              <div className="flex items-baseline gap-1.5 mt-0.5">
-                <span className="text-2xl font-extrabold text-slate-900 dark:text-zinc-100 transition-colors">
+              <div className="flex items-baseline gap-1.5 mt-1">
+                <span className="font-mono tabular-nums text-2xl font-extrabold text-zinc-950 dark:text-zinc-100 transition-colors">
                   {loadingMetrics ? "..." : String(confirmedReservations).padStart(2, "0")}
                 </span>
-                <span className="text-xs font-semibold text-blue-600 dark:text-blue-400 whitespace-nowrap">{t("status.pending", tr("Chờ nhận", "Pending"))}</span>
+                <span className="text-xs font-semibold text-amber-700 dark:text-amber-400 whitespace-nowrap">{t("status.pending", tr("Chờ nhận", "Pending"))}</span>
               </div>
             </div>
-            <div className="w-9 h-9 shrink-0 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 group-hover:bg-zinc-900 dark:group-hover:bg-blue-600 group-hover:text-white flex items-center justify-center transition-colors">
+            <div className="w-10 h-10 shrink-0 rounded-md bg-[#F4F5F8] dark:bg-[#121216] border border-[#E4E6EC] dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 group-hover:bg-[#2563EB] group-hover:text-white group-hover:border-[#2563EB] flex items-center justify-center transition-colors">
               <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
               </svg>
@@ -728,23 +742,23 @@ export default function StaffDashboard({ initialTab = "checkin" }) {
               setActiveTab("issues");
               window.scrollTo({ top: 0, behavior: "smooth" });
             }}
-            className="group text-left bg-white dark:bg-zinc-900 p-3.5 rounded-xl border border-slate-200 dark:border-zinc-800 shadow-xs hover:border-zinc-900 dark:hover:border-zinc-600 hover:shadow-md transition-all flex items-center justify-between cursor-pointer focus:outline-hidden focus:ring-2 focus:ring-blue-500/30"
+            className="group text-left bg-white dark:bg-[#18181B] p-4 rounded-lg border border-[#D4D7DF] dark:border-zinc-800 hover:border-[#2563EB] dark:hover:border-blue-500 transition-colors flex items-center justify-between cursor-pointer focus:outline-hidden focus:ring-2 focus:ring-[#2563EB]/30"
             title={t("staff.tasks", "Nhiệm vụ trong ca")}
           >
             <div className="min-w-0 flex-1 pr-2">
-              <p className="text-[11px] font-bold text-slate-500 dark:text-zinc-400 uppercase group-hover:text-zinc-900 dark:group-hover:text-zinc-100 transition-colors truncate">
+              <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase group-hover:text-zinc-950 dark:group-hover:text-zinc-100 transition-colors truncate">
                 {t("staff.tasks", tr("Nhiệm vụ trong ca", "Shift Tasks"))}
               </p>
-              <div className="flex items-baseline gap-1 mt-0.5 flex-wrap">
-                <span className="text-2xl font-extrabold text-slate-900 dark:text-zinc-100 transition-colors">
+              <div className="flex items-baseline gap-1 mt-1 flex-wrap">
+                <span className="font-mono tabular-nums text-2xl font-extrabold text-zinc-950 dark:text-zinc-100 transition-colors">
                   {loadingMetrics ? "..." : String(pendingTasks).padStart(2, "0")}
                 </span>
-                <span className="text-xs font-semibold text-slate-500 dark:text-zinc-400 whitespace-nowrap">
-                  {t("staff.todo_tickets", tr("cần làm", "to do"))} / {totalTasks}
+                <span className="font-mono tabular-nums text-xs font-semibold text-zinc-500 dark:text-zinc-400 whitespace-nowrap">
+                  <span className="font-sans">{t("staff.todo_tickets", tr("cần làm", "to do"))}</span> / {totalTasks}
                 </span>
               </div>
             </div>
-            <div className="w-9 h-9 shrink-0 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 group-hover:bg-zinc-900 dark:group-hover:bg-amber-600 group-hover:text-white flex items-center justify-center transition-colors">
+            <div className="w-10 h-10 shrink-0 rounded-md bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-900/60 text-amber-700 dark:text-amber-400 group-hover:bg-[#18181B] dark:group-hover:bg-amber-600 group-hover:text-white flex items-center justify-center transition-colors">
               <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
               </svg>
@@ -758,23 +772,23 @@ export default function StaffDashboard({ initialTab = "checkin" }) {
               setActiveTab("moveout");
               window.scrollTo({ top: 0, behavior: "smooth" });
             }}
-            className="group text-left bg-white dark:bg-zinc-900 p-3.5 rounded-xl border border-slate-200 dark:border-zinc-800 shadow-xs hover:border-zinc-900 dark:hover:border-zinc-600 hover:shadow-md transition-all flex items-center justify-between gap-2 overflow-hidden cursor-pointer focus:outline-hidden focus:ring-2 focus:ring-blue-500/30"
+            className="group text-left bg-white dark:bg-[#18181B] p-4 rounded-lg border border-[#D4D7DF] dark:border-zinc-800 hover:border-[#2563EB] dark:hover:border-blue-500 transition-colors flex items-center justify-between gap-2 overflow-hidden cursor-pointer focus:outline-hidden focus:ring-2 focus:ring-[#2563EB]/30"
             title={t("staff.moveout_tab", tr("Nghiệm thu trả kho", "Move-out Inspection"))}
           >
             <div className="min-w-0 flex-1 overflow-hidden">
-              <p className="text-[11px] font-bold text-slate-500 dark:text-zinc-400 uppercase group-hover:text-zinc-900 dark:group-hover:text-zinc-100 transition-colors truncate">
+              <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase group-hover:text-zinc-950 dark:group-hover:text-zinc-100 transition-colors truncate">
                 {t("staff.moveout_tab", tr("Nghiệm thu trả kho", "Move-out Inspection"))}
               </p>
-              <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 mt-0.5 min-w-0">
-                <span className="text-2xl font-extrabold text-blue-600 dark:text-blue-400 transition-colors shrink-0">
+              <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 mt-1 min-w-0">
+                <span className="font-mono tabular-nums text-2xl font-extrabold text-[#2563EB] dark:text-blue-400 transition-colors shrink-0">
                   {loadingMetrics ? "..." : String(pendingMoveOutsCount).padStart(2, "0")}
                 </span>
-                <span className="text-xs font-semibold text-slate-500 dark:text-zinc-400 truncate max-w-full">
+                <span className="text-xs font-semibold text-zinc-500 dark:text-zinc-400 truncate max-w-full">
                   {t("staff.pending_inspection", tr("chờ kiểm tra", "pending"))}
                 </span>
               </div>
             </div>
-            <div className="w-9 h-9 shrink-0 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 group-hover:bg-zinc-900 dark:group-hover:bg-blue-600 group-hover:text-white flex items-center justify-center transition-colors">
+            <div className="w-10 h-10 shrink-0 rounded-md bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-900/60 text-indigo-700 dark:text-indigo-300 group-hover:bg-[#2563EB] group-hover:text-white group-hover:border-[#2563EB] flex items-center justify-center transition-colors">
               <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
               </svg>
@@ -788,23 +802,23 @@ export default function StaffDashboard({ initialTab = "checkin" }) {
               setActiveTab("units");
               window.scrollTo({ top: 0, behavior: "smooth" });
             }}
-            className="group text-left bg-white dark:bg-zinc-900 p-3.5 rounded-xl border border-slate-200 dark:border-zinc-800 shadow-xs hover:border-zinc-900 dark:hover:border-zinc-600 hover:shadow-md transition-all flex items-center justify-between gap-2 overflow-hidden cursor-pointer focus:outline-hidden focus:ring-2 focus:ring-blue-500/30"
+            className="group text-left bg-white dark:bg-[#18181B] p-4 rounded-lg border border-[#D4D7DF] dark:border-zinc-800 hover:border-[#2563EB] dark:hover:border-blue-500 transition-colors flex items-center justify-between gap-2 overflow-hidden cursor-pointer focus:outline-hidden focus:ring-2 focus:ring-[#2563EB]/30"
             title={t("manager.occupancy_rate", tr("Tỷ lệ lấp đầy", "Occupancy Rate"))}
           >
             <div className="min-w-0 flex-1 overflow-hidden">
-              <p className="text-[11px] font-bold text-slate-500 dark:text-zinc-400 uppercase group-hover:text-zinc-900 dark:group-hover:text-zinc-100 transition-colors truncate">
+              <p className="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 uppercase group-hover:text-zinc-950 dark:group-hover:text-zinc-100 transition-colors truncate">
                 {t("manager.occupancy_rate", tr("Tỷ lệ lấp đầy", "Occupancy Rate"))}
               </p>
-              <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 mt-0.5 min-w-0">
-                <span className="text-2xl font-extrabold text-slate-900 dark:text-zinc-100 transition-colors shrink-0">
+              <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 mt-1 min-w-0">
+                <span className="font-mono tabular-nums text-2xl font-extrabold text-zinc-950 dark:text-zinc-100 transition-colors shrink-0">
                   {loadingMetrics ? "..." : `${occupancyRate}%`}
                 </span>
-                <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 truncate max-w-full">
-                  {vacantUnits} {t("status.available", tr("trống", "vacant"))}
+                <span className="font-mono tabular-nums text-xs font-semibold text-emerald-700 dark:text-emerald-400 truncate max-w-full">
+                  {vacantUnits} <span className="font-sans">{t("status.available", tr("trống", "vacant"))}</span>
                 </span>
               </div>
             </div>
-            <div className="w-9 h-9 shrink-0 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 group-hover:bg-zinc-900 dark:group-hover:bg-emerald-600 group-hover:text-white flex items-center justify-center transition-colors">
+            <div className="w-10 h-10 shrink-0 rounded-md bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-900/60 text-emerald-700 dark:text-emerald-400 group-hover:bg-[#047857] group-hover:text-white group-hover:border-[#047857] flex items-center justify-center transition-colors">
               <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
               </svg>
@@ -814,119 +828,69 @@ export default function StaffDashboard({ initialTab = "checkin" }) {
         </div>
 
         {/* Center Grid: balanced workspace columns */}
-
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
 
-
-
           {/* Left Column: Main Navigation Tabs & Operational Modules */}
-
           <div className="lg:col-span-6 space-y-5">
 
-
-
             {/* Main Tabs Container */}
-
-            <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs space-y-4">
-
-              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-
+            <div className="bg-white dark:bg-[#18181B] p-4 rounded-lg border border-[#D4D7DF] dark:border-zinc-800 space-y-4">
+              <div className="flex flex-wrap items-center gap-1.5 rounded-md bg-[#F4F5F8] dark:bg-[#121216] p-1 border border-[#E4E6EC] dark:border-zinc-800">
                 <button
-
                   type="button"
-
                   onClick={() => setActiveTab("checkin")}
-
-                  className={`px-3.5 py-2 rounded-lg text-xs font-bold transition-all ${
-
+                  className={`h-10 px-3.5 rounded-md text-xs font-bold transition-colors cursor-pointer ${
                     activeTab === "checkin"
-
-                      ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950 shadow-xs"
-                      : "text-slate-600 hover:bg-slate-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
-
+                      ? "bg-[#2563EB] text-white"
+                      : "text-zinc-600 hover:bg-white hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-[#18181B] dark:hover:text-zinc-100"
                   }`}
-
                 >
-
                   {t("staff.checkin_tab", "Check-in")}
-
                 </button>
 
-
-
                 <button
-
                   type="button"
-
                   onClick={() => setActiveTab("moveout")}
-
-                  className={`px-3.5 py-2 rounded-lg text-xs font-bold transition-all ${
-
+                  className={`h-10 px-3.5 rounded-md text-xs font-bold transition-colors cursor-pointer ${
                     activeTab === "moveout"
-
-                      ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950 shadow-xs"
-                      : "text-slate-600 hover:bg-slate-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
-
+                      ? "bg-[#2563EB] text-white"
+                      : "text-zinc-600 hover:bg-white hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-[#18181B] dark:hover:text-zinc-100"
                   }`}
-
                 >
-
                   {t("staff.moveout_tab", "Trả kho")}
-
                 </button>
 
-
-
                 <button
-
                   type="button"
-
                   onClick={() => setActiveTab("units")}
-
-                  className={`px-3.5 py-2 rounded-lg text-xs font-bold transition-all ${
-
+                  className={`h-10 px-3.5 rounded-md text-xs font-bold transition-colors cursor-pointer ${
                     activeTab === "units"
-
-                      ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950 shadow-xs"
-                      : "text-slate-600 hover:bg-slate-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
-
+                      ? "bg-[#2563EB] text-white"
+                      : "text-zinc-600 hover:bg-white hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-[#18181B] dark:hover:text-zinc-100"
                   }`}
-
                 >
-
                   {t("staff.units_tab", "Ô kho")}
-
                 </button>
 
-
-
                 <button
-
                   type="button"
-
                   onClick={() => setActiveTab("issues")}
-
-                  className={`px-3.5 py-2 rounded-lg text-xs font-bold transition-all ${
-
+                  className={`h-10 px-3.5 rounded-md text-xs font-bold transition-colors cursor-pointer ${
                     activeTab === "issues"
-
-                      ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950 shadow-xs"
-                      : "text-slate-600 hover:bg-slate-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
-
+                      ? "bg-[#2563EB] text-white"
+                      : "text-zinc-600 hover:bg-white hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-[#18181B] dark:hover:text-zinc-100"
                   }`}
-
                 >
-
-                  {t("staff.issues_tab", "Sự cố")} ({openIssuesCount})
+                  {t("staff.issues_tab", "Sự cố")} (<span className="font-mono tabular-nums">{openIssuesCount}</span>)
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setActiveTab("access")}
-                  className={`px-3.5 py-2 rounded-lg text-xs font-bold transition-all ${
+                  className={`h-10 px-3.5 rounded-md text-xs font-bold transition-colors cursor-pointer ${
                     activeTab === "access"
-                      ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950 shadow-xs"
-                      : "text-slate-600 hover:bg-slate-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                      ? "bg-[#2563EB] text-white"
+                      : "text-zinc-600 hover:bg-white hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-[#18181B] dark:hover:text-zinc-100"
                   }`}
                 >
                   {t("staff.access_logs_tab", "Nhật ký ra vào")}
@@ -935,10 +899,10 @@ export default function StaffDashboard({ initialTab = "checkin" }) {
                 <button
                   type="button"
                   onClick={() => setActiveTab("shifts")}
-                  className={`px-3.5 py-2 rounded-lg text-xs font-bold transition-all ${
+                  className={`h-10 px-3.5 rounded-md text-xs font-bold transition-colors cursor-pointer ${
                     activeTab === "shifts"
-                      ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950 shadow-xs"
-                      : "text-slate-600 hover:bg-slate-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                      ? "bg-[#2563EB] text-white"
+                      : "text-zinc-600 hover:bg-white hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-[#18181B] dark:hover:text-zinc-100"
                   }`}
                 >
                   {t("staff.shifts_tab", "Ca trực & Đổi ca")}
@@ -947,48 +911,32 @@ export default function StaffDashboard({ initialTab = "checkin" }) {
                 <button
                   type="button"
                   onClick={() => setActiveTab("compensation")}
-                  className={`px-3.5 py-2 rounded-lg text-xs font-bold transition-all ${
+                  className={`h-10 px-3.5 rounded-md text-xs font-bold transition-colors cursor-pointer ${
                     activeTab === "compensation"
-                      ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950 shadow-xs"
-                      : "text-slate-600 hover:bg-slate-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                      ? "bg-[#2563EB] text-white"
+                      : "text-zinc-600 hover:bg-white hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-[#18181B] dark:hover:text-zinc-100"
                   }`}
                 >
                   {t("staff.compensation_tab", "Bồi thường hàng hóa")}
                 </button>
               </div>
 
-
-
               {/* Dynamic Module Based on Active Tab */}
-
-              <div className="pt-2 border-t border-slate-100">
-
+              <div className="pt-2 border-t border-[#E4E6EC] dark:border-zinc-800">
                 {activeTab === "checkin" && (
-
                   <StaffReservationLookup
                     facilityId={selectedFacilityId ? Number(selectedFacilityId) : null}
                     onCheckInComplete={() => selectedFacilityId && loadDashboardData(selectedFacilityId)}
                   />
-
                 )}
-
-
 
                 {activeTab === "moveout" && (
-
                   <StaffMoveOutTab facilityId={selectedFacilityId} />
-
                 )}
-
-
 
                 {activeTab === "units" && (
-
                   <StaffFacilityUnits initialFacilityId={selectedFacilityId} />
-
                 )}
-
-
 
                 {activeTab === "access" && (
                   <StaffAccessEventsPanel facilityId={selectedFacilityId} />
@@ -1002,74 +950,39 @@ export default function StaffDashboard({ initialTab = "checkin" }) {
                   <StaffCompensationClaimsPanel />
                 )}
 
-
-
                 {activeTab === "issues" && (
-
                   <div className="space-y-4">
-
                     <div className="flex flex-wrap items-center gap-3">
-
-                      <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider">
-
+                      <h3 className="font-display text-xs font-bold text-zinc-950 dark:text-zinc-100 uppercase tracking-wider">
                         {t("staff.tasks", "Nhiệm vụ")}
-
                       </h3>
-
-                      <div className="flex flex-wrap items-center gap-1 bg-slate-100 p-0.5 rounded-lg text-[11px] font-bold">
-
+                      <div className="flex flex-wrap items-center gap-1 bg-[#F4F5F8] dark:bg-[#121216] border border-[#E4E6EC] dark:border-zinc-800 p-1 rounded-md text-[11px] font-bold">
                         {taskFilterItems.map((item) => (
-
                           <button
-
                             key={item.id}
-
                             type="button"
-
                             onClick={() => setTaskFilter(item.id)}
-
-                            className={`px-2.5 py-1 rounded transition cursor-pointer ${
-
+                            className={`px-2.5 py-1.5 rounded-md transition-colors cursor-pointer ${
                               taskFilter === item.id
-
-                                ? "bg-white text-slate-900 shadow-xs"
-
-                                : "text-slate-500 hover:text-slate-900"
-
+                                ? "bg-[#18181B] text-white dark:bg-[#2563EB] dark:text-white"
+                                : "text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100"
                             }`}
-
                           >
-
-                            {item.label} ({item.count})
-
+                            {item.label} (<span className="font-mono tabular-nums">{item.count}</span>)
                           </button>
-
                         ))}
-
                       </div>
-
                     </div>
 
-
-
                     {filteredTasks.length === 0 ? (
-
-                      <div className="p-4 text-center text-xs text-slate-400 border border-dashed border-slate-200 rounded-lg">
-
+                      <div className="p-6 text-center text-xs text-zinc-500 dark:text-zinc-400 border border-dashed border-[#D4D7DF] dark:border-zinc-800 bg-[#F4F5F8] dark:bg-[#121216] rounded-lg">
                         {t("common.no_data", "Không có dữ liệu")}
-
                       </div>
-
                     ) : (
-
                       filteredTasks.map((task) => {
-
                         const isDone = task.status === "done" || task.status === "completed";
-
                         const isSevere = task.status === "blocked";
-
                         const isInProgress = task.status === "in_progress";
-
                         const tckMatch = (task.title || "").match(/#(TCK-[A-Z0-9-]+)/i);
                         const linkedTicket = supportTickets.find(
                           (tk) =>
@@ -1078,150 +991,110 @@ export default function StaffDashboard({ initialTab = "checkin" }) {
                               tk.ticketNo &&
                               tk.ticketNo.toUpperCase() === tckMatch[1].toUpperCase())
                         );
-
                         const isUrgent =
                           !isDone &&
                           (linkedTicket?.priority === "urgent" ||
                             String(task.title || "").includes("[URGENT CHECK-IN]"));
 
                         return (
-
                           <div
-
                             key={task.id}
-
-                            className={`p-3.5 rounded-xl border transition-all space-y-2.5 ${
-
+                            className={`p-3.5 rounded-lg border transition-colors space-y-2.5 ${
                               isDone
-
-                                ? "border-emerald-200 bg-emerald-50/25"
-
+                                ? "border-emerald-200 bg-emerald-50/40 dark:border-emerald-900/60 dark:bg-emerald-950/20"
                                 : isUrgent || isSevere
-
-                                ? "border-rose-400 bg-rose-50/30 ring-1 ring-rose-200"
-
-                                : "border-slate-200 bg-slate-50/60"
-
+                                ? "border-rose-300 bg-rose-50/40 dark:border-rose-900/70 dark:bg-rose-950/20"
+                                : "border-[#D4D7DF] bg-[#F4F5F8] dark:border-zinc-800 dark:bg-[#121216]"
                             }`}
-
                           >
-
                             <div className="flex justify-between items-start gap-2">
-
                               <div>
                                 <div className="flex flex-wrap items-center gap-1.5">
                                   {(linkedTicket?.priority === "urgent" || String(task.title || "").includes("[URGENT CHECK-IN]")) && (
-                                    <span className="inline-flex items-center whitespace-nowrap rounded-full bg-rose-600 px-2 py-0.5 text-[10px] font-extrabold text-white">
+                                    <span className="inline-flex items-center whitespace-nowrap rounded-md bg-rose-600 px-2 py-0.5 text-[10px] font-extrabold text-white">
                                       {tr("KHẨN • CHECK-IN", "URGENT • CHECK-IN")}
                                     </span>
                                   )}
-                                  <strong className="text-xs font-bold text-slate-900">
+                                  <strong className="text-xs font-bold text-zinc-950 dark:text-zinc-100">
                                     {task.title || tr(`Nhiệm vụ #${task.id}`, `Task #${task.id}`)}
                                   </strong>
                                 </div>
-
-                                <div className="flex items-center gap-1.5 text-[11px] text-slate-500 mt-0.5">
-
-                                  <span>{task.facilityCode || "HCM-TD"}</span>
-
-                                  <span>•</span>
-
+                                <div className="flex items-center gap-1.5 text-[11px] text-zinc-500 dark:text-zinc-400 mt-1">
+                                  <span className="font-mono tabular-nums">{task.facilityCode || "HCM-TD"}</span>
+                                  <span>·</span>
                                   {isDone ? (
-
-                                    <span className="font-semibold text-emerald-700">{tr("✓ Đã khắc phục xong", "✓ Resolved")}</span>
-
+                                    <span className="inline-flex items-center gap-1 font-semibold text-emerald-700 dark:text-emerald-400">
+                                      <span className="material-symbols-outlined text-[14px]">check_circle</span>
+                                      {tr("Đã khắc phục xong", "Resolved")}
+                                    </span>
                                   ) : isSevere ? (
-
-                                    <span className="font-semibold text-rose-600">{tr("⚠ Hư hỏng nặng - Đổi kho", "⚠ Severe damage - Reassign unit")}</span>
-
+                                    <span className="inline-flex items-center gap-1 font-semibold text-rose-600 dark:text-rose-400">
+                                      <span className="material-symbols-outlined text-[14px]">warning</span>
+                                      {tr("Hư hỏng nặng - Đổi kho", "Severe damage - Reassign unit")}
+                                    </span>
                                   ) : isInProgress ? (
-
-                                    <span className="font-semibold text-blue-700">{tr("Đang kiểm tra / Xử lý", "Inspecting / In progress")}</span>
-
+                                    <span className="font-semibold text-indigo-700 dark:text-indigo-400">{tr("Đang kiểm tra / Xử lý", "Inspecting / In progress")}</span>
                                   ) : (
-
-                                    <span className="font-semibold text-amber-700">{tr("Chưa bắt đầu", "Not started")}</span>
-
+                                    <span className="font-semibold text-amber-700 dark:text-amber-400">{tr("Chưa bắt đầu", "Not started")}</span>
                                   )}
-
                                 </div>
-
                               </div>
-
                               <span
-
-                                className={`text-xs font-bold ${
-
+                                className={`font-mono tabular-nums text-xs font-bold ${
                                   isDone
-
-                                    ? "text-emerald-700"
-
+                                    ? "text-emerald-700 dark:text-emerald-400"
                                     : isSevere
-
-                                    ? "text-rose-600"
-
-                                    : "text-zinc-900 dark:text-zinc-100"
-
+                                    ? "text-rose-600 dark:text-rose-400"
+                                    : "text-zinc-950 dark:text-zinc-100"
                                 }`}
-
                               >
-
                                 {task.progressPercent ?? 0}%
-
                               </span>
-
                             </div>
 
                             <div className="space-y-2">
-
                               <StaffTaskStatus task={task} onUpdated={handleUpdateTask} />
-
                               {linkedTicket && (
                                 <div className="flex justify-end pt-1">
                                   <button
                                     type="button"
                                     onClick={() => setSelectedTicket(linkedTicket)}
-                                    className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-amber-50 border border-amber-300 px-3 py-1.5 text-xs font-bold text-amber-800 hover:bg-amber-100 transition cursor-pointer"
+                                    className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-md bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 px-3 text-xs font-bold text-amber-800 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-950/70 transition-colors cursor-pointer"
                                   >
                                     <span className="material-symbols-outlined text-[15px]">receipt_long</span>
                                     <span>{tr("Xử lý Ticket & Đề xuất phụ phí", "Handle Ticket & Propose Charge")}</span>
                                   </button>
                                 </div>
                               )}
-
                             </div>
-
                           </div>
-
                         );
-
                       })
-
                     )}
 
                     {myAssignedTickets.length > 0 && (
-                      <div className="pt-3 border-t border-slate-200 space-y-2.5">
-                        <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider">
-                          {t("staff.assigned_tickets", "Ticket hỗ trợ & sự cố")} ({myAssignedTickets.length})
+                      <div className="pt-3 border-t border-[#E4E6EC] dark:border-zinc-800 space-y-2.5">
+                        <h4 className="font-display text-xs font-bold text-zinc-950 dark:text-zinc-100 uppercase tracking-wider">
+                          {t("staff.assigned_tickets", "Ticket hỗ trợ & sự cố")} (<span className="font-mono tabular-nums">{myAssignedTickets.length}</span>)
                         </h4>
                         {myAssignedTickets.map((tk) => (
                           <div
                             key={tk.id}
-                            className="p-3 rounded-xl border border-slate-200 bg-white flex flex-wrap items-center justify-between gap-2"
+                            className="p-3 rounded-lg border border-[#D4D7DF] dark:border-zinc-800 bg-white dark:bg-[#121216] flex flex-wrap items-center justify-between gap-2"
                           >
-                            <div className="space-y-0.5">
-                              <div className="text-xs font-bold text-slate-900">
-                                #{tk.ticketNo} • {tk.subject}
+                            <div className="space-y-0.5 min-w-0">
+                              <div className="text-xs font-bold text-zinc-950 dark:text-zinc-100">
+                                <span className="font-mono tabular-nums">#{tk.ticketNo}</span> · {tk.subject}
                               </div>
-                              <div className="text-[11px] text-slate-500">
-                                {tk.unitCode ? `${tr("Ô kho", "Unit")} ${tk.unitCode} • ` : ""}
-                                {tk.customerName || tr("Khách hàng", "Customer")} • {tr("Trạng thái", "Status")}: {translateStatus ? translateStatus(tk.status) : tk.status}
+                              <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                                {tk.unitCode ? <><span className="font-sans">{tr("Ô kho", "Unit")}</span> <span className="font-mono tabular-nums">{tk.unitCode}</span> · </> : ""}
+                                {tk.customerName || tr("Khách hàng", "Customer")} · {tr("Trạng thái", "Status")}: {translateStatus ? translateStatus(tk.status) : tk.status}
                               </div>
                             </div>
                             <button
                               type="button"
                               onClick={() => setSelectedTicket(tk)}
-                              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-amber-50 border border-amber-300 px-3 py-1.5 text-xs font-bold text-amber-800 hover:bg-amber-100 transition cursor-pointer"
+                              className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-md bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 px-3 text-xs font-bold text-amber-800 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-950/70 transition-colors cursor-pointer"
                             >
                               <span className="material-symbols-outlined text-[15px]">receipt_long</span>
                               <span>{tr("Xử lý Ticket & Đề xuất phụ phí", "Handle Ticket & Propose Charge")}</span>
@@ -1230,204 +1103,112 @@ export default function StaffDashboard({ initialTab = "checkin" }) {
                         ))}
                       </div>
                     )}
-
                   </div>
-
                 )}
-
               </div>
-
             </div>
 
-
-
-            </div>
+          </div>
 
           {/* Right Column: Smart Floorplan & Staff Duty Facility Presence */}
-
           <div className="lg:col-span-6 space-y-5 lg:sticky lg:top-6 self-start" style={{ position: "sticky", top: "24px" }}>
 
             {/* Smart Floorplan Card */}
-
-            <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs space-y-3">
-
+            <div className="bg-white dark:bg-[#18181B] p-4 rounded-lg border border-[#D4D7DF] dark:border-zinc-800 space-y-3">
               <div className="flex items-center justify-between">
-
-                <h2 className="text-xs font-bold text-slate-900 uppercase tracking-wider">{t("manager.units", "Quản lý ô kho & Mặt bằng")}</h2>
-
+                <h2 className="font-display text-xs font-bold text-zinc-950 dark:text-zinc-100 uppercase tracking-wider">{t("manager.units", "Quản lý ô kho & Mặt bằng")}</h2>
                 <button
-
                   type="button"
-
                   onClick={() => setActiveTab("units")}
-
-                  className="text-xs font-semibold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-2 py-0.5 rounded transition"
-
+                  className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white bg-[#F4F5F8] dark:bg-[#121216] border border-[#D4D7DF] dark:border-zinc-800 hover:border-zinc-400 px-2.5 py-1 rounded-md transition-colors cursor-pointer"
                 >
-
                   {t("common.view", "Mở rộng")}
-
                 </button>
-
               </div>
 
-
-
-              <div className="relative rounded-lg overflow-hidden border border-slate-100 bg-slate-900">
-
+              <div className="relative rounded-md overflow-hidden border border-[#E4E6EC] dark:border-zinc-800 bg-[#18181B]">
                 <img
-
                   src="https://images.unsplash.com/photo-1590496793929-36417d3117de?auto=format&fit=crop&w=800&q=80"
-
                   alt="Floorplan"
-
                   className="w-full h-36 object-cover"
-
                 />
-
-                <div className="absolute top-2 left-2 bg-slate-900/80 backdrop-blur-xs text-white text-[10px] font-bold px-2 py-0.5 rounded">
-
+                <div className="absolute top-2 left-2 bg-[#18181B]/90 border border-zinc-700 text-white font-mono tabular-nums text-[10px] font-bold px-2 py-0.5 rounded-md">
                   {staffFacility?.facilityCode || "HCM-TD"}
-
                 </div>
-
               </div>
-
-
 
               {/* Status Counters */}
-
               <div className="grid grid-cols-5 gap-1.5 text-center">
-
-                <div className="bg-emerald-50 border border-emerald-100 py-1.5 rounded-lg">
-
-                  <span className="block text-xs font-bold text-slate-900">
-
+                <div className="bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/60 py-2 rounded-md">
+                  <span className="block font-mono tabular-nums text-xs font-bold text-zinc-950 dark:text-zinc-100">
                     {loadingMetrics ? "..." : vacantUnits}
-
                   </span>
-
-                  <span className="block text-[10px] text-emerald-700 font-medium">{t("status.available", "Trống")}</span>
-
+                  <span className="block text-[10px] text-emerald-700 dark:text-emerald-400 font-semibold">{t("status.available", "Trống")}</span>
                 </div>
 
-                <div className="bg-blue-50 border border-blue-100 py-1.5 rounded-lg">
-
-                  <span className="block text-xs font-bold text-slate-900">
-
+                <div className="bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-900/60 py-2 rounded-md">
+                  <span className="block font-mono tabular-nums text-xs font-bold text-zinc-950 dark:text-zinc-100">
                     {loadingMetrics ? "..." : occupiedUnits}
-
                   </span>
-
-                  <span className="block text-[10px] text-blue-700 font-medium">{t("status.occupied", "Đang thuê")}</span>
-
+                  <span className="block text-[10px] text-indigo-700 dark:text-indigo-400 font-semibold">{t("status.occupied", "Đang thuê")}</span>
                 </div>
 
-                <div className="bg-amber-50 border border-amber-100 py-1.5 rounded-lg">
-
-                  <span className="block text-xs font-bold text-slate-900">
-
+                <div className="bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/60 py-2 rounded-md">
+                  <span className="block font-mono tabular-nums text-xs font-bold text-zinc-950 dark:text-zinc-100">
                     {loadingMetrics ? "..." : pendingUnits}
-
                   </span>
-
-                  <span className="block text-[10px] text-amber-700 font-medium">{t("status.reserved", "Giữ chỗ")}</span>
-
+                  <span className="block text-[10px] text-amber-700 dark:text-amber-400 font-semibold">{t("status.reserved", "Giữ chỗ")}</span>
                 </div>
 
-                <div className="bg-purple-50 border border-purple-100 py-1.5 rounded-lg">
-
-                  <span className="block text-xs font-bold text-slate-900">
-
+                <div className="bg-[#F4F5F8] dark:bg-[#121216] border border-[#D4D7DF] dark:border-zinc-800 py-2 rounded-md">
+                  <span className="block font-mono tabular-nums text-xs font-bold text-zinc-950 dark:text-zinc-100">
                     {loadingMetrics ? "..." : cleaningUnits}
-
                   </span>
-
-                  <span className="block text-[10px] text-purple-700 font-medium">{t("status.cleaning", "Vệ sinh")}</span>
-
+                  <span className="block text-[10px] text-zinc-600 dark:text-zinc-400 font-semibold">{t("status.cleaning", "Vệ sinh")}</span>
                 </div>
 
-                <div className="bg-red-50 border border-red-100 py-1.5 rounded-lg">
-
-                  <span className="block text-xs font-bold text-slate-900">
-
+                <div className="bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/60 py-2 rounded-md">
+                  <span className="block font-mono tabular-nums text-xs font-bold text-zinc-950 dark:text-zinc-100">
                     {loadingMetrics ? "..." : maintenanceUnits}
-
                   </span>
-
-                  <span className="block text-[10px] text-red-700 font-medium">{t("status.maintenance", "Bảo trì")}</span>
-
+                  <span className="block text-[10px] text-red-700 dark:text-red-400 font-semibold">{t("status.maintenance", "Bảo trì")}</span>
                 </div>
-
               </div>
-
             </div>
 
-
-
             {/* Staff Assigned Facility Presence Card */}
-
-            <div className="relative rounded-xl overflow-hidden border border-slate-200 shadow-xs h-32 bg-slate-900">
-
+            <div className="relative rounded-lg overflow-hidden border border-[#D4D7DF] dark:border-zinc-800 h-32 bg-[#18181B]">
               <img
-
                 src={
-
                   staffFacility?.imageUrl ||
-
                   staffFacility?.photoUrl ||
-
                   "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=1200&q=80"
-
                 }
-
                 alt={staffFacility?.facilityName || "Facility"}
-
                 className="w-full h-full object-cover opacity-75"
-
               />
-
-              <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent flex items-end justify-between p-3.5">
-
+              <div className="absolute inset-0 bg-gradient-to-t from-[#09090B] via-[#09090B]/45 to-transparent flex items-end justify-between p-3.5">
                 <div>
-
-                  <p className="text-xs font-bold text-white">
-
+                  <p className="font-display text-xs font-bold text-white">
                     {staffFacility?.facilityName || tr("Trung tâm kho", "Facility Hub")}
-
                   </p>
-
-                  <p className="text-[11px] text-slate-300">
-
-                    {staffFacility?.facilityCode || "HCM-TD"} • {totalUnits} {tr("ô kho", "units")}
-
+                  <p className="font-mono tabular-nums text-[11px] text-zinc-300">
+                    {staffFacility?.facilityCode || "HCM-TD"} · {totalUnits} <span className="font-sans">{tr("ô kho", "units")}</span>
                   </p>
-
                 </div>
-
-                <span className="whitespace-nowrap text-[10px] text-emerald-400 font-bold bg-slate-900/80 px-2 py-0.5 rounded border border-emerald-500/30">
-
+                <span className="whitespace-nowrap text-[10px] text-emerald-400 font-bold bg-[#18181B]/90 px-2 py-0.5 rounded-md border border-emerald-500/40">
                   {tr("Trực tuyến", "Online")}
-
                 </span>
-
               </div>
-
             </div>
 
             {activeTab !== "shifts" && <StaffShiftSchedule facilityId={selectedFacilityId} timetable />}
 
           </div>
 
-
-
         </div>
 
-
-
       </main>
-
-
 
       {/* Ticket Detail & Propose Charge Modal */}
       <StaffAssignedTicketModal
@@ -1441,11 +1222,8 @@ export default function StaffDashboard({ initialTab = "checkin" }) {
       />
 
       {/* Shared Portal Footer */}
-
       <Footer />
-
     </div>
-
   );
 
 }

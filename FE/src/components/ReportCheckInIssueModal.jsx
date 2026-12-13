@@ -96,14 +96,14 @@ export default function ReportCheckInIssueModal({ target, isOpen, onClose, onSuc
       aria-labelledby="report-issue-modal-title"
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"
     >
-      <div className="relative w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl border border-slate-100 max-h-[92vh] overflow-y-auto">
-        <div className="flex items-start justify-between border-b border-slate-100 pb-3">
-          <div className="flex items-center gap-2">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-rose-100 text-rose-600">
+      <div className="relative w-full max-w-lg rounded-lg bg-white dark:bg-[#18181B] p-6 shadow-2xl border border-[#D4D7DF] dark:border-zinc-800 max-h-[92vh] overflow-y-auto text-zinc-950 dark:text-zinc-100">
+        <div className="flex items-start justify-between border-b border-[#E4E6EC] dark:border-zinc-800 pb-3">
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-9 w-9 items-center justify-center rounded-md border border-rose-200 dark:border-rose-900 bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400">
               <span className="material-symbols-outlined text-[20px]">report_problem</span>
             </span>
             <div>
-              <h2 id="report-issue-modal-title" className="text-base font-bold text-slate-900">
+              <h2 id="report-issue-modal-title" className="font-display text-base font-bold text-zinc-950 dark:text-zinc-100">
                 {t("checkin.title", "Report Check-in Issue")}
               </h2>
             </div>
@@ -112,33 +112,33 @@ export default function ReportCheckInIssueModal({ target, isOpen, onClose, onSuc
             type="button"
             disabled={submitting}
             onClick={onClose}
-            className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition cursor-pointer"
+            className="flex h-8 w-8 items-center justify-center rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-[#121216] text-zinc-500 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-zinc-800 hover:text-zinc-950 dark:hover:text-white transition-colors cursor-pointer"
           >
-            <span className="material-symbols-outlined text-[20px]">close</span>
+            <span className="material-symbols-outlined text-[18px]">close</span>
           </button>
         </div>
 
-        <div className="mt-3.5 rounded-xl border border-amber-200 bg-amber-50/60 p-3 text-xs space-y-1">
+        <div className="mt-3.5 rounded-md border border-amber-200 dark:border-amber-900/70 bg-amber-50/60 dark:bg-amber-950/30 p-3 text-xs space-y-1">
           <div className="flex items-center justify-between">
-            <span className="text-amber-900 font-semibold">
-              {t("common.unit", "Unit")}: <strong className="text-slate-900 text-sm">{target.unitCode || "—"}</strong>
+            <span className="text-amber-900 dark:text-amber-300 font-semibold">
+              {t("common.unit", "Unit")}: <strong className="font-mono tabular-nums text-zinc-950 dark:text-zinc-100 text-sm">{target.unitCode || "—"}</strong>
             </span>
-            <span className="inline-flex items-center gap-1 rounded-full bg-rose-100 px-2 py-0.5 font-bold text-rose-700 text-[10px] uppercase">
+            <span className="inline-flex items-center gap-1 rounded-md border border-rose-200 dark:border-rose-900 bg-rose-50 dark:bg-rose-950/60 px-2 py-0.5 font-bold text-rose-700 dark:text-rose-300 text-[10px] uppercase">
               {t("status.urgent", "Urgent")}
             </span>
           </div>
         </div>
 
         {successMsg && (
-          <div className="mt-3 rounded-xl border border-emerald-300 bg-emerald-50 p-3 text-xs text-emerald-900 font-bold flex items-center gap-2">
-            <span className="material-symbols-outlined text-emerald-600 text-[20px]">check_circle</span>
+          <div className="mt-3 rounded-md border border-emerald-300 dark:border-emerald-900 bg-emerald-50 dark:bg-emerald-950/35 p-3 text-xs text-emerald-900 dark:text-emerald-200 font-bold flex items-center gap-2">
+            <span className="material-symbols-outlined text-emerald-600 dark:text-emerald-400 text-[20px]">check_circle</span>
             <span>{successMsg}</span>
           </div>
         )}
 
         {error && (
-          <div className="mt-3 rounded-xl border border-rose-300 bg-rose-50 p-3 text-xs text-rose-900 font-bold flex items-center gap-2">
-            <span className="material-symbols-outlined text-rose-600 text-[20px]">error</span>
+          <div className="mt-3 rounded-md border border-rose-300 dark:border-rose-900 bg-rose-50 dark:bg-rose-950/35 p-3 text-xs text-rose-900 dark:text-rose-200 font-bold flex items-center gap-2">
+            <span className="material-symbols-outlined text-rose-600 dark:text-rose-400 text-[20px]">error</span>
             <span>{error}</span>
           </div>
         )}
@@ -151,10 +151,10 @@ export default function ReportCheckInIssueModal({ target, isOpen, onClose, onSuc
                   key={preset}
                   type="button"
                   onClick={() => handleSelectPreset(preset)}
-                  className={`rounded-lg border px-2.5 py-1 text-[11px] font-medium transition cursor-pointer ${
+                  className={`h-8 rounded-md border px-2.5 text-[11px] font-semibold transition-colors cursor-pointer ${
                     selectedPreset === preset
-                      ? "border-rose-400 bg-rose-50 text-rose-700 font-bold"
-                      : "border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100"
+                      ? "border-rose-500 bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 font-bold"
+                      : "border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-[#121216] text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200/60 dark:hover:bg-zinc-800"
                   }`}
                 >
                   + {preset}
@@ -164,7 +164,7 @@ export default function ReportCheckInIssueModal({ target, isOpen, onClose, onSuc
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-800 uppercase tracking-wide mb-1">
+            <label className="block font-display text-xs font-bold text-zinc-900 dark:text-zinc-100 uppercase tracking-wide mb-1">
               {t("common.details", "Details")} *
             </label>
             <textarea
@@ -177,16 +177,16 @@ export default function ReportCheckInIssueModal({ target, isOpen, onClose, onSuc
                 setError("");
               }}
               placeholder={t("checkin.defect_desc", "Describe issue...")}
-              className="w-full rounded-xl border border-slate-200 bg-slate-50/50 p-3 text-xs text-slate-900 outline-none focus:border-rose-500 focus:bg-white"
+              className="w-full rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-[#121216] p-3 text-xs text-zinc-950 dark:text-zinc-100 outline-none focus:border-rose-500 focus:bg-white dark:focus:bg-[#18181B]"
             />
           </div>
 
-          <div className="flex items-center justify-end gap-2 border-t border-slate-100 pt-3">
+          <div className="flex items-center justify-end gap-2 border-t border-[#E4E6EC] dark:border-zinc-800 pt-3">
             <button
               type="button"
               disabled={submitting}
               onClick={onClose}
-              className="rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition"
+              className="h-10 rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#121216] px-4 text-xs font-semibold text-zinc-700 dark:text-zinc-300 hover:bg-[#F4F5F8] dark:hover:bg-zinc-800 transition-colors cursor-pointer"
             >
               {t("common.cancel", "Cancel")}
             </button>
@@ -194,7 +194,7 @@ export default function ReportCheckInIssueModal({ target, isOpen, onClose, onSuc
               id="btn-submit-report-issue"
               type="submit"
               disabled={submitting}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 px-4 py-2 text-xs font-bold text-white shadow-xs transition disabled:opacity-50 cursor-pointer"
+              className="inline-flex h-10 items-center gap-1.5 bastion-chamfer-sm bg-rose-600 hover:bg-rose-700 px-4 text-xs font-bold text-white transition-colors disabled:opacity-50 cursor-pointer"
             >
               <span className="material-symbols-outlined text-[16px]">send</span>
               <span>{submitting ? t("common.loading", "Sending...") : t("common.submit", "Submit")}</span>

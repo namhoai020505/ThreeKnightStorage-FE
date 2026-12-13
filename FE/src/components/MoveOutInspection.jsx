@@ -92,20 +92,20 @@ export default function MoveOutInspection({ moveOut, onCompleted }) {
     const extraPenaltyAmt = Number(result.extraPenalty || 0);
 
     return (
-      <div role="status" className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 text-xs text-emerald-950 space-y-2 shadow-2xs">
-        <div className="flex items-center gap-1.5 font-bold text-emerald-800 text-xs">
-          <span className="material-symbols-outlined text-emerald-600 text-[18px]">check_circle</span>
+      <div role="status" className="mt-3 rounded-md border border-emerald-200 dark:border-emerald-900 bg-emerald-50/70 dark:bg-emerald-950/30 p-3 text-xs text-emerald-950 dark:text-emerald-200 space-y-2">
+        <div className="flex items-center gap-1.5 font-bold text-emerald-800 dark:text-emerald-300 text-xs">
+          <span className="material-symbols-outlined text-emerald-600 dark:text-emerald-400 text-[18px]">check_circle</span>
           <span>{t("staff_inspections.completed_notice", "Đã hoàn tất nghiệm thu trả kho")}</span>
         </div>
         {result.totalDamageCharges > 0 && (
-          <p className="text-slate-600 text-[11px]">
+          <p className="text-zinc-600 dark:text-zinc-400 text-[11px]">
             {tr("Khấu trừ hư hại:", "Damage deduction:")}{" "}
-            <strong className="text-slate-800">{formatCurrency(Number(result.totalDamageCharges || 0))}</strong>
+            <strong className="font-mono tabular-nums text-zinc-900 dark:text-zinc-100">{formatCurrency(Number(result.totalDamageCharges || 0))}</strong>
           </p>
         )}
         {extraPenaltyAmt > 0 ? (
-          <div className="inline-flex items-center gap-1.5 rounded-lg bg-amber-50 border border-amber-300 px-2.5 py-1.5 text-[11px] font-semibold text-amber-800">
-            <span className="material-symbols-outlined text-[15px] text-amber-600">receipt_long</span>
+          <div className="inline-flex items-center gap-1.5 rounded-md bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-800 px-2.5 py-1.5 text-[11px] font-semibold text-amber-800 dark:text-amber-300">
+            <span className="material-symbols-outlined text-[15px] text-amber-600 dark:text-amber-400">receipt_long</span>
             <span>
               {tr(
                 `Đã xuất hóa đơn phạt bổ sung (${formatCurrency(extraPenaltyAmt)}) — Chờ khách hàng thanh toán`,
@@ -116,8 +116,8 @@ export default function MoveOutInspection({ moveOut, onCompleted }) {
         ) : refundAmt > 0 ? (
           isCash ? (
             cashPaid ? (
-              <span className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-100 border border-emerald-300 px-3 py-1.5 text-xs font-semibold text-emerald-800">
-                <span className="material-symbols-outlined text-[16px] text-emerald-600">payments</span>
+              <span className="inline-flex items-center gap-1.5 rounded-md bg-emerald-100 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-800 px-3 py-1.5 text-xs font-semibold text-emerald-800 dark:text-emerald-300">
+                <span className="material-symbols-outlined text-[16px] text-emerald-600 dark:text-emerald-400">payments</span>
                 <span>{tr("Đã chi trả tiền mặt tại quầy", "Cash paid at counter")}</span>
               </span>
             ) : (
@@ -125,15 +125,15 @@ export default function MoveOutInspection({ moveOut, onCompleted }) {
                 type="button"
                 disabled={cashPaying}
                 onClick={handleConfirmCash}
-                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-emerald-700 cursor-pointer disabled:opacity-50"
+                className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap bastion-chamfer-sm bg-[#047857] hover:bg-[#065f46] px-4 text-xs font-bold text-white transition-colors cursor-pointer disabled:opacity-50"
               >
                 <span className="material-symbols-outlined text-[16px]">payments</span>
                 <span>{cashPaying ? tr("Đang xử lý...", "Processing...") : tr("Xác nhận trả tiền mặt tại quầy", "Confirm counter cash payout")}</span>
               </button>
             )
           ) : (
-            <div className="inline-flex items-center gap-1.5 rounded-lg bg-blue-50 border border-blue-200 px-2.5 py-1 text-[11px] font-semibold text-blue-700">
-              <span className="material-symbols-outlined text-[14px] text-blue-600">schedule</span>
+            <div className="inline-flex items-center gap-1.5 rounded-md bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-900 px-2.5 py-1 text-[11px] font-semibold text-indigo-700 dark:text-indigo-300">
+              <span className="material-symbols-outlined text-[14px] text-indigo-600 dark:text-indigo-400">schedule</span>
               <span>
                 {tr(
                   `Đang chờ Quản lý chuyển khoản hoàn cọc${refundAmt ? ` (${formatCurrency(refundAmt)})` : ""}`,
@@ -143,7 +143,7 @@ export default function MoveOutInspection({ moveOut, onCompleted }) {
             </div>
           )
         ) : (
-          <span className="text-[11px] text-slate-500 font-medium">{tr("Đã tất toán (Không hoàn cọc)", "Settled (No deposit refund)")}</span>
+          <span className="text-[11px] text-zinc-500 dark:text-zinc-400 font-medium">{tr("Đã tất toán (Không hoàn cọc)", "Settled (No deposit refund)")}</span>
         )}
       </div>
     );
@@ -154,11 +154,11 @@ export default function MoveOutInspection({ moveOut, onCompleted }) {
     const penaltyAmt = Number(moveOut.extraPenaltyAmount || 0);
     return (
       <div className="mt-3">
-        <div className="inline-flex items-center gap-1.5 rounded-lg bg-amber-50 border border-amber-300 px-3 py-1.5 text-xs font-semibold text-amber-800">
-          <span className="material-symbols-outlined text-[16px] text-amber-600">receipt_long</span>
+        <div className="inline-flex items-center gap-1.5 rounded-md bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 px-3 py-1.5 text-xs font-semibold text-amber-800 dark:text-amber-300">
+          <span className="material-symbols-outlined text-[16px] text-amber-600 dark:text-amber-400">receipt_long</span>
           <span>
             {tr("Đã nghiệm thu — Chờ khách hàng thanh toán hóa đơn phạt", "Inspected — Awaiting customer penalty payment")}
-            {penaltyAmt > 0 ? ` (${formatCurrency(penaltyAmt)})` : ""}
+            {penaltyAmt > 0 ? <> (<span className="font-mono tabular-nums">{formatCurrency(penaltyAmt)}</span>)</> : ""}
           </span>
         </div>
       </div>
@@ -174,8 +174,8 @@ export default function MoveOutInspection({ moveOut, onCompleted }) {
     if (refundAmt <= 0) {
       return (
         <div className="mt-3">
-          <span className="inline-flex items-center gap-1.5 rounded-lg bg-slate-50 border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600">
-            <span className="material-symbols-outlined text-[16px] text-slate-400">task_alt</span>
+          <span className="inline-flex items-center gap-1.5 rounded-md bg-[#F4F5F8] dark:bg-[#18181B] border border-[#D4D7DF] dark:border-zinc-800 px-3 py-1.5 text-xs font-medium text-zinc-600 dark:text-zinc-400">
+            <span className="material-symbols-outlined text-[16px] text-zinc-400">task_alt</span>
             <span>{tr("Đã hoàn tất nghiệm thu (Không hoàn cọc)", "Inspection completed (No refund)")}</span>
           </span>
         </div>
@@ -186,8 +186,8 @@ export default function MoveOutInspection({ moveOut, onCompleted }) {
       <div className="mt-3">
         {isCash ? (
           isAlreadyPaid ? (
-            <span className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-50 border border-emerald-200 px-3 py-1.5 text-xs font-semibold text-emerald-800">
-              <span className="material-symbols-outlined text-[16px] text-emerald-600">payments</span>
+            <span className="inline-flex items-center gap-1.5 rounded-md bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-900 px-3 py-1.5 text-xs font-semibold text-emerald-800 dark:text-emerald-300">
+              <span className="material-symbols-outlined text-[16px] text-emerald-600 dark:text-emerald-400">payments</span>
               <span>{tr("Đã chi trả tiền mặt tại quầy", "Cash paid at counter")}</span>
             </span>
           ) : (
@@ -195,15 +195,15 @@ export default function MoveOutInspection({ moveOut, onCompleted }) {
               type="button"
               disabled={cashPaying}
               onClick={handleConfirmCash}
-              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-emerald-700 cursor-pointer disabled:opacity-50"
+              className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap bastion-chamfer-sm bg-[#047857] hover:bg-[#065f46] px-4 text-xs font-bold text-white transition-colors cursor-pointer disabled:opacity-50"
             >
               <span className="material-symbols-outlined text-[16px]">payments</span>
               <span>{cashPaying ? tr("Đang xử lý...", "Processing...") : tr("Xác nhận trả tiền mặt tại quầy", "Confirm counter cash payout")}</span>
             </button>
           )
         ) : (
-          <span className="inline-flex items-center gap-1.5 rounded-lg bg-blue-50 border border-blue-200 px-3 py-1.5 text-xs font-semibold text-blue-800">
-            <span className="material-symbols-outlined text-[16px] text-blue-600">schedule</span>
+          <span className="inline-flex items-center gap-1.5 rounded-md bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-900 px-3 py-1.5 text-xs font-semibold text-indigo-800 dark:text-indigo-300">
+            <span className="material-symbols-outlined text-[16px] text-indigo-600 dark:text-indigo-400">schedule</span>
             <span>
               {tr(
                 `Đang chờ Quản lý chuyển khoản hoàn cọc${refundAmt > 0 ? ` (${formatCurrency(refundAmt)})` : ""}`,
@@ -213,7 +213,7 @@ export default function MoveOutInspection({ moveOut, onCompleted }) {
           </span>
         )}
         {cashError && (
-          <p role="alert" className="mt-2 rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs text-red-700">
+          <p role="alert" className="mt-2 rounded-md border border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-950/40 px-3 py-1.5 text-xs text-red-700 dark:text-red-300">
             {cashError}
           </p>
         )}
@@ -226,12 +226,12 @@ export default function MoveOutInspection({ moveOut, onCompleted }) {
   return (
     <div className="mt-3 space-y-2">
       {isLockedByOther ? (
-        <div className="rounded-lg border border-amber-200 bg-amber-50 p-2.5 text-xs text-amber-900">
+        <div className="rounded-md border border-amber-200 dark:border-amber-900 bg-amber-50 dark:bg-amber-950/35 p-2.5 text-xs text-amber-900 dark:text-amber-200">
           <div className="flex items-center gap-1.5 font-bold mb-0.5">
-            <span className="material-symbols-outlined text-[15px] text-amber-700">lock</span>
+            <span className="material-symbols-outlined text-[15px] text-amber-700 dark:text-amber-400">lock</span>
             <span>{tr("Đang kiểm tra bởi:", "Being inspected by:")} {lockInfo.userName}</span>
           </div>
-          <p className="text-[11px] text-amber-800">
+          <p className="text-[11px] text-amber-800 dark:text-amber-300/90">
             {t("staff.already_claimed", tr("Đơn này đã được nhân viên khác nhận xử lý.", "This request has already been claimed by another staff member."))}
           </p>
         </div>
@@ -239,7 +239,7 @@ export default function MoveOutInspection({ moveOut, onCompleted }) {
         <button
           type="button"
           onClick={handleOpenModal}
-          className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-zinc-900 px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-zinc-800 cursor-pointer"
+          className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap bastion-chamfer-sm bg-[#18181B] hover:bg-[#2563EB] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] px-4 text-xs font-bold text-white transition-colors cursor-pointer"
         >
           <span className="material-symbols-outlined text-[16px]">fact_check</span>
           <span>{lockInfo ? tr("Tiếp tục kiểm tra trả kho", "Continue move-out inspection") : tr("Kiểm tra & Nghiệm thu kho", "Inspect & Complete Move-out")}</span>

@@ -77,8 +77,8 @@ export default function StaffAssignUnit({ reservationId, facilityId, unitTypeId,
   return (
     <form onSubmit={submit} className="mt-2 text-xs">
       <div className="flex flex-wrap items-end gap-2">
-        <label className="font-semibold text-slate-700 flex-1 min-w-[200px]">
-          <span className="block mb-1 text-[11px] text-amber-900 font-bold">
+        <label className="font-semibold text-zinc-700 dark:text-zinc-300 flex-1 min-w-[200px]">
+          <span className="block mb-1 text-[11px] text-amber-900 dark:text-amber-300 font-bold">
             {currentUnitCode
               ? tr(`Chọn ô kho thay thế cho kho hiện tại (${currentUnitCode}):`, `Select a replacement unit for current unit (${currentUnitCode}):`)
               : tr("Chọn ô kho khả dụng để gán cho đơn đặt:", "Select an available unit to assign:")}
@@ -88,7 +88,7 @@ export default function StaffAssignUnit({ reservationId, facilityId, unitTypeId,
             disabled={unitsLoading || !facilityId}
             value={storageUnitId}
             onChange={(event) => setStorageUnitId(event.target.value)}
-            className="mt-0.5 block w-full rounded-lg border border-[#dfe7f5] bg-white px-3 py-1.5 text-[#0b1c30] outline-none focus:border-zinc-900"
+            className="mt-0.5 h-10 block w-full rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#121216] px-3 text-zinc-950 dark:text-zinc-100 outline-none focus:border-[#2563EB]"
           >
             <option value="">
               {unitsLoading ? tr("Đang tải danh sách kho...", "Loading available units...") : tr("-- Chọn ô kho tương đương khả dụng --", "-- Select an equivalent available unit --")}
@@ -107,18 +107,18 @@ export default function StaffAssignUnit({ reservationId, facilityId, unitTypeId,
           onChange={(e) => setReason(e.target.value)}
           placeholder={tr("Lý do đổi kho (tuỳ chọn)", "Reason for reassignment (optional)")}
           maxLength={255}
-          className="rounded-lg border border-[#dfe7f5] bg-white px-3 py-1.5 text-xs text-[#0b1c30] outline-none focus:border-zinc-900"
+          className="h-10 rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#121216] px-3 text-xs text-zinc-950 dark:text-zinc-100 outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20"
         />
 
         <button
           type="submit"
           disabled={loading || !facilityId}
-          className="whitespace-nowrap rounded-lg bg-amber-600 px-3.5 py-1.5 font-bold text-white shadow-xs transition hover:bg-amber-700 disabled:opacity-50"
+          className="h-10 whitespace-nowrap bastion-chamfer-sm bg-amber-600 px-4 font-bold text-white transition-colors hover:bg-amber-700 disabled:opacity-50 cursor-pointer"
         >
           {loading ? t("common.loading", tr("Đang xử lý...", "Processing...")) : tr("Xác nhận đổi kho", "Confirm Reassign")}
         </button>
       </div>
-      {error && <p className="mt-1.5 text-[11px] font-medium text-red-600">{error}</p>}
+      {error && <p className="mt-1.5 text-[11px] font-semibold text-red-600 dark:text-red-400">{error}</p>}
     </form>
   );
 }

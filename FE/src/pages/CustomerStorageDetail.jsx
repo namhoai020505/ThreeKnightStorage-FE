@@ -1,6 +1,17 @@
 import DatePicker from "@/components/ui/date-picker";
 import { useMemo, useState } from "react";
 import { useNavigate, useLocation, Link } from "react-router-dom";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Clock,
+  DoorOpen,
+  Footprints,
+  Loader2,
+  Map as MapIcon,
+  MapPin,
+  Warehouse,
+} from "lucide-react";
 import { useStorageDetail } from "../hooks/useStorageDetail";
 import { useAuth } from "../hooks/useAuth";
 import { useLanguage } from "../context/LanguageContext";
@@ -72,12 +83,12 @@ export default function CustomerStorageDetail() {
 
   if (unitLoading) {
     return (
-      <div className="relative flex min-h-screen flex-col text-[#0b1c30]">
+      <div className="relative flex min-h-screen flex-col text-zinc-950 dark:text-zinc-100">
         <PageBackground />
         <Header active="rent" />
         <main className="mx-auto flex w-full max-w-6xl flex-1 items-center justify-center p-12">
-          <div className="flex items-center gap-2.5 text-xs font-bold text-slate-500">
-            <span className="material-symbols-outlined animate-spin text-[20px] text-zinc-900">progress_activity</span>
+          <div className="flex items-center gap-2.5 text-xs font-semibold text-zinc-600 dark:text-zinc-400">
+            <Loader2 className="h-5 w-5 animate-spin text-[#2563EB] dark:text-[#3B82F6]" aria-hidden="true" />
             <span>{label("Đang tải thông tin ô kho...", "Loading storage unit...")}</span>
           </div>
         </main>
@@ -88,18 +99,23 @@ export default function CustomerStorageDetail() {
 
   if (!unit) {
     return (
-      <div className="relative flex min-h-screen flex-col text-[#0b1c30]">
+      <div className="relative flex min-h-screen flex-col text-zinc-950 dark:text-zinc-100">
         <PageBackground />
         <Header active="rent" />
         <main className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center p-8 text-center">
-          <span className="material-symbols-outlined text-[40px] text-slate-400">warehouse</span>
-          <h1 className="mt-3 text-lg font-bold text-slate-900 dark:text-zinc-100">
+          <div className="flex h-12 w-12 items-center justify-center bastion-chamfer-sm bg-[#18181B] text-[#F4F4F5] dark:bg-[#27272A] dark:text-[#3B82F6]">
+            <Warehouse className="h-5 w-5" aria-hidden="true" />
+          </div>
+          <h1 className="mt-4 font-display text-lg font-extrabold text-zinc-950 dark:text-zinc-100">
             {label("Không tìm thấy ô kho đã chọn", "No storage unit selected")}
           </h1>
-          <p className="mt-1.5 text-xs text-slate-500">
+          <p className="mt-1.5 text-xs text-zinc-600 dark:text-zinc-400">
             {unitError || label("Vui lòng chọn một ô kho khả dụng từ danh sách.", "Please pick an available storage unit from the catalog.")}
           </p>
-          <Link to="/units" className="mt-5 rounded-xl bg-zinc-900 px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-zinc-800 transition">
+          <Link
+            to="/units"
+            className="mt-5 inline-flex h-10 items-center bastion-chamfer-sm bg-[#18181B] px-5 text-xs font-semibold text-white transition-colors hover:bg-[#2563EB] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6]"
+          >
             {label("Xem danh sách kho trống", "Browse Available Units")}
           </Link>
         </main>
@@ -127,169 +143,182 @@ export default function CustomerStorageDetail() {
   ];
 
   return (
-    <div className="relative flex min-h-screen flex-col text-[#0b1c30]">
+    <div className="relative flex min-h-screen flex-col text-zinc-950 dark:text-zinc-100">
       <PageBackground />
       <Header active="rent" />
 
-      {/* Facility & Hold Timer Topbar */}
-      <div className="border-b border-slate-200 bg-white/80 backdrop-blur-sm dark:border-zinc-800 dark:bg-zinc-900/80">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-2.5 sm:px-6">
-          <div className="flex items-center gap-2 text-xs font-bold text-slate-800 dark:text-zinc-200">
-            <span className="material-symbols-outlined text-[16px] text-blue-600">location_on</span>
-            <span>{unit.facilityName}</span>
+      {/* Obsidian Facility Context & Hold Timer Strip */}
+      <div className="border-b border-zinc-800 bg-[#18181B] text-zinc-100">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-2.5 sm:px-6">
+          <div className="flex items-center gap-3 text-xs">
+            <Link
+              to="/units"
+              className="inline-flex items-center gap-1.5 font-semibold text-zinc-300 transition-colors hover:text-white"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{label("Danh sách kho", "All Units")}</span>
+            </Link>
+            <span className="text-zinc-700" aria-hidden="true">/</span>
+            <span className="inline-flex items-center gap-1.5 font-semibold text-white">
+              <MapPin className="h-3.5 w-3.5 text-[#3B82F6]" aria-hidden="true" />
+              <span>{unit.facilityName}</span>
+            </span>
           </div>
-          <div className="flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-0.5 text-xs font-bold text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-300">
-            <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-amber-500" />
+
+          <div className="inline-flex items-center gap-1.5 rounded-sm border border-amber-500/40 bg-amber-950/60 px-2.5 py-1 font-mono text-[11px] font-bold text-amber-300 tabular-nums">
+            <Clock className="h-3.5 w-3.5 text-amber-400" aria-hidden="true" />
             <span>{label("Thời gian giữ chỗ:", "Hold Time:")} {holdCountdownStr}</span>
           </div>
         </div>
       </div>
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 space-y-6">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8 space-y-6">
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
           {/* Main Unit Details (lg:col-span-7) */}
           <div className="lg:col-span-7 space-y-6">
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4 dark:border-zinc-800">
+            <div className="overflow-hidden rounded-lg border border-[#D4D7DF] bg-white dark:border-zinc-800 dark:bg-[#121216]">
+              {/* Unit Header */}
+              <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#D4D7DF] p-5 sm:p-6 dark:border-zinc-800">
                 <div>
-                  <div className="flex items-center gap-2">
-                    <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-zinc-100">
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <h1 className="font-display text-2xl sm:text-3xl font-black tracking-tight text-zinc-950 dark:text-white tabular-nums">
                       {label("Ô kho", "Unit")} {unit.unitCode}
                     </h1>
-                    <span className="rounded-full border border-blue-200 bg-blue-50 px-2.5 py-0.5 text-xs font-bold text-blue-700 dark:border-blue-900 dark:bg-blue-950/60 dark:text-blue-300">
+                    <span className="rounded-sm border border-[#BFDBFE] bg-[#EFF6FF] px-2.5 py-0.5 text-xs font-bold text-[#1D4ED8] dark:border-[#3B82F6]/35 dark:bg-[#2563EB]/15 dark:text-[#93C5FD]">
                       {categoryName}
                     </span>
                   </div>
-                  <p className="mt-1 text-xs text-slate-500 dark:text-zinc-400">
+                  <p className="mt-1.5 text-xs font-medium text-zinc-600 dark:text-zinc-400">
                     {label("Tầng", "Floor")} {floorName} • {label("Khu", "Zone")} {zoneName} • {unit.facilityName}
                   </p>
                 </div>
-                <div className="text-right">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">
+
+                <div className="text-left sm:text-right">
+                  <span className="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400 block">
                     {label("Đơn giá thuê", "Rental Rate")}
                   </span>
-                  <span className="text-lg font-black text-blue-600 dark:text-blue-400">
+                  <span className="font-mono text-xl font-bold text-[#2563EB] dark:text-[#60A5FA] tabular-nums">
                     {formatCurrency(unit.rentPrice)}
-                    <span className="text-xs font-semibold text-slate-500">/{label("tháng", "mo")}</span>
+                    <span className="font-sans text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                      /{label("tháng", "mo")}
+                    </span>
                   </span>
                 </div>
               </div>
 
-              {/* 4 Clean Specs Cards (No Hardcoded Small Dry Goods) */}
-              <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-                <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-3 dark:border-zinc-800 dark:bg-zinc-800/40">
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
-                    {label("Diện tích & Kích thước", "Area & Dimensions")}
+              {/* 4-Column Hairline Architectural Spec Grid */}
+              <div className="grid grid-cols-2 divide-x divide-y divide-[#D4D7DF] border-b border-[#D4D7DF] bg-[#F4F5F8] sm:grid-cols-4 sm:divide-y-0 dark:divide-zinc-800 dark:border-zinc-800 dark:bg-[#18181B]">
+                <div className="p-3.5">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                    {label("Diện tích", "Area")}
                   </div>
-                  <div className="mt-1 text-xs font-bold text-slate-900 dark:text-zinc-100">
+                  <div className="mt-1 font-mono text-sm font-bold text-zinc-950 dark:text-zinc-100 tabular-nums">
                     {areaValue} m²
                   </div>
-                  <div className="mt-0.5 text-[11px] text-slate-500 dark:text-zinc-400 font-mono">
+                  <div className="mt-0.5 font-mono text-[11px] text-zinc-600 dark:text-zinc-400 tabular-nums">
                     {dimensionStr}
                   </div>
                 </div>
 
-                <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-3 dark:border-zinc-800 dark:bg-zinc-800/40">
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
-                    {label("Loại kho lưu trữ", "Storage Category")}
+                <div className="p-3.5">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                    {label("Loại kho", "Category")}
                   </div>
-                  <div className="mt-1 text-xs font-bold text-slate-900 dark:text-zinc-100 truncate" title={categoryName}>
+                  <div className="mt-1 text-xs font-bold text-zinc-950 dark:text-zinc-100 truncate" title={categoryName}>
                     {categoryName}
                   </div>
-                  <div className="mt-0.5 text-[11px] text-slate-500 dark:text-zinc-400">
-                    {unit.height ? `${label("Chiều cao:", "Height:")} ${unit.height}` : label("Tiêu chuẩn", "Standard")}
+                  <div className="mt-0.5 text-[11px] text-zinc-600 dark:text-zinc-400">
+                    {unit.height ? `${label("Cao:", "Height:")} ${unit.height}` : label("Tiêu chuẩn", "Standard")}
                   </div>
                 </div>
 
-                <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-3 dark:border-zinc-800 dark:bg-zinc-800/40">
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
-                    {label("An ninh & Giám sát", "Security & CCTV")}
+                <div className="p-3.5">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                    {label("An ninh", "Security")}
                   </div>
-                  <div className="mt-1 text-xs font-bold text-slate-900 dark:text-zinc-100">
+                  <div className="mt-1 text-xs font-bold text-zinc-950 dark:text-zinc-100">
                     {label("Khóa số & PIN", "Smart PIN Lock")}
                   </div>
-                  <div className="mt-0.5 text-[11px] text-slate-500 dark:text-zinc-400">
+                  <div className="mt-0.5 text-[11px] text-zinc-600 dark:text-zinc-400">
                     CCTV 24/7
                   </div>
                 </div>
 
-                <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-3 dark:border-zinc-800 dark:bg-zinc-800/40">
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
-                    {label("Quyền ra vào", "Access Hours")}
+                <div className="p-3.5">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                    {label("Ra vào", "Access")}
                   </div>
-                  <div className="mt-1 text-xs font-bold text-slate-900 dark:text-zinc-100">
+                  <div className="mt-1 font-mono text-sm font-bold text-zinc-950 dark:text-zinc-100">
                     24/7
                   </div>
-                  <div className="mt-0.5 text-[11px] text-slate-500 dark:text-zinc-400">
+                  <div className="mt-0.5 text-[11px] text-zinc-600 dark:text-zinc-400">
                     {label("Mã PIN cá nhân", "Keyless PIN")}
                   </div>
                 </div>
               </div>
 
-              {/* Photos & Upgraded Floor Plan Grid */}
-              <div className="mt-5 border-t border-slate-100 pt-4 dark:border-zinc-800">
-                <div className="text-xs font-bold text-slate-900 dark:text-zinc-100 mb-3">
+              {/* Photos & Architectural Floor Plan Grid */}
+              <div className="p-5 sm:p-6">
+                <h2 className="font-display text-sm font-bold text-zinc-950 dark:text-zinc-100 mb-3.5">
                   {label("Hình ảnh thực tế & Sơ đồ vị trí ô kho", "Photos & Floor Route to Unit")}
-                </div>
+                </h2>
 
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   {/* Photo 1: Unit Real Photo */}
-                  <div className="relative overflow-hidden rounded-xl border border-slate-200 bg-slate-100 dark:border-zinc-800">
+                  <div className="relative overflow-hidden rounded-md border border-[#D4D7DF] bg-zinc-900 dark:border-zinc-800">
                     <img
                       src={unit.image || "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=800&q=80"}
                       alt={`Unit ${unit.unitCode}`}
-                      className="h-48 w-full object-cover transition duration-300 hover:scale-105"
+                      className="h-52 w-full object-cover transition duration-300 hover:scale-[1.03]"
                     />
-                    <div className="absolute bottom-2 left-2 rounded bg-black/60 px-2 py-0.5 text-[10px] font-bold text-white backdrop-blur-xs">
+                    <div className="absolute bottom-2.5 left-2.5 rounded-xs bg-[#09090B]/85 px-2 py-1 font-mono text-[10px] font-bold text-white tabular-nums">
                       {unit.unitCode} ({dimensionStr})
                     </div>
                   </div>
 
-                  {/* Photo 2: Mini Floor Plan & Path Navigation */}
-                  <div className="relative flex flex-col justify-between rounded-xl border border-blue-200 bg-gradient-to-br from-blue-50/80 via-white to-slate-50 p-3 shadow-xs dark:border-blue-900/60 dark:from-zinc-900 dark:to-zinc-950 h-48">
+                  {/* Photo 2: Architectural Blueprint Mini Floor Plan */}
+                  <div className="bastion-blueprint relative flex h-52 flex-col justify-between rounded-md border border-[#D4D7DF] p-3.5 dark:border-zinc-800">
                     {/* Header */}
-                    <div className="flex items-center justify-between text-[11px] font-bold text-slate-800 dark:text-zinc-200 border-b border-blue-100 pb-1.5 dark:border-zinc-800">
-                      <span className="flex items-center gap-1">
-                        <span className="material-symbols-outlined text-[15px] text-blue-600">map</span>
-                        <span>{label(`Sơ đồ đi vào ô kho ${unit.unitCode}`, `Floor Plan & Route to Unit ${unit.unitCode}`)}</span>
+                    <div className="flex items-center justify-between border-b border-[#D4D7DF] pb-2 text-[11px] font-bold text-zinc-900 dark:border-zinc-800 dark:text-zinc-100">
+                      <span className="flex items-center gap-1.5 truncate">
+                        <MapIcon className="h-3.5 w-3.5 shrink-0 text-[#2563EB] dark:text-[#60A5FA]" aria-hidden="true" />
+                        <span className="truncate">{label(`Vị trí ô ${unit.unitCode}`, `Route to ${unit.unitCode}`)}</span>
                       </span>
-                      <span className="rounded bg-blue-100 px-1.5 py-0.5 text-[10px] font-bold text-blue-800 dark:bg-blue-950 dark:text-blue-300">
-                        {label(`Tầng ${floorName}`, `Floor ${floorName}`)} • {label(`Khu ${zoneName}`, `Zone ${zoneName}`)}
+                      <span className="shrink-0 rounded-xs border border-[#BFDBFE] bg-[#EFF6FF] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#1D4ED8] dark:border-[#3B82F6]/35 dark:bg-[#2563EB]/20 dark:text-[#93C5FD]">
+                        {label(`T${floorName}`, `F${floorName}`)} · {label(`Khu ${zoneName}`, `Zone ${zoneName}`)}
                       </span>
                     </div>
 
                     {/* Architectural Mini Grid */}
-                    <div className="my-1.5 flex items-center justify-between gap-2">
+                    <div className="my-2 flex items-center justify-between gap-2">
                       {/* Entrance Marker */}
-                      <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-emerald-400 bg-emerald-50 px-2 py-1.5 text-center dark:bg-emerald-950/40">
-                        <span className="text-[13px]">🚪</span>
-                        <span className="text-[9px] font-bold text-emerald-800 dark:text-emerald-300">
-                          {label("Lối vào", "Entrance")}
+                      <div className="flex flex-col items-center justify-center rounded-sm border border-dashed border-emerald-500/70 bg-emerald-50/90 px-2 py-2 text-center dark:border-emerald-500/50 dark:bg-emerald-950/60">
+                        <DoorOpen className="h-4 w-4 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
+                        <span className="mt-1 text-[9px] font-bold text-emerald-800 dark:text-emerald-300">
+                          {label("Lối vào", "Entry")}
                         </span>
                       </div>
 
                       {/* Direction arrow */}
-                      <div className="flex items-center text-blue-500">
-                        <span className="material-symbols-outlined text-[16px] animate-pulse">east</span>
-                      </div>
+                      <ArrowRight className="h-4 w-4 shrink-0 text-[#2563EB] dark:text-[#60A5FA]" aria-hidden="true" />
 
                       {/* Grid Slots */}
-                      <div className="grid grid-cols-3 gap-1.5 flex-1">
+                      <div className="grid flex-1 grid-cols-3 gap-1.5">
                         {nearbyUnits.map((u, i) => (
                           <div
                             key={i}
-                            className={`rounded-lg p-1.5 flex flex-col items-center justify-center text-center transition-all ${
+                            className={`flex flex-col items-center justify-center rounded-xs p-1.5 text-center transition-colors ${
                               u.isTarget
-                                ? "bg-blue-600 text-white font-extrabold shadow-sm ring-2 ring-blue-400 animate-pulse"
-                                : "border border-slate-200 bg-white/90 text-slate-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
+                                ? "border border-[#1D4ED8] bg-[#2563EB] font-bold text-white dark:border-[#60A5FA]"
+                                : "border border-[#D4D7DF] bg-white text-zinc-600 dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-300"
                             }`}
                           >
-                            <span className="font-mono text-[10px] leading-tight">
+                            <span className="font-mono text-[10px] leading-tight tabular-nums">
                               {u.isTarget ? unit.unitCode : u.code}
                             </span>
                             {u.isTarget && (
-                              <span className="text-[8px] uppercase tracking-tighter opacity-90">
-                                {label("Vị trí bạn chọn", "Selected")}
+                              <span className="mt-0.5 text-[8px] font-semibold uppercase tracking-wider opacity-95">
+                                {label("Đã chọn", "Target")}
                               </span>
                             )}
                           </div>
@@ -298,8 +327,8 @@ export default function CustomerStorageDetail() {
                     </div>
 
                     {/* Route Step Path */}
-                    <div className="flex items-center gap-1.5 rounded-lg bg-white/80 px-2 py-1 text-[10px] text-slate-600 dark:bg-zinc-800/80 dark:text-zinc-300 border border-slate-100 dark:border-zinc-800">
-                      <span className="material-symbols-outlined text-[13px] text-blue-600">directions_walk</span>
+                    <div className="flex items-center gap-1.5 rounded-xs border border-[#D4D7DF] bg-white px-2.5 py-1.5 text-[10px] font-medium text-zinc-700 dark:border-zinc-800 dark:bg-[#18181B] dark:text-zinc-300">
+                      <Footprints className="h-3.5 w-3.5 shrink-0 text-[#2563EB] dark:text-[#60A5FA]" aria-hidden="true" />
                       <span className="truncate">
                         {label(
                           `Cổng chính → Tầng ${floorName} → Dãy ${zoneName} → ${unit.unitCode}`,
@@ -312,11 +341,11 @@ export default function CustomerStorageDetail() {
               </div>
             </div>
 
-            {/* Move-in Date Picker */}
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
-              <div className="text-sm font-bold text-slate-900 dark:text-zinc-100 mb-3">
+            {/* Move-in Date Picker Panel */}
+            <div className="rounded-lg border border-[#D4D7DF] bg-white p-5 sm:p-6 dark:border-zinc-800 dark:bg-[#121216]">
+              <h2 className="font-display text-sm font-bold text-zinc-950 dark:text-zinc-100 mb-3.5">
                 {label("Chọn ngày bắt đầu thuê", "Select Move-in Date")}
-              </div>
+              </h2>
 
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {moveInOptions.map((opt) => (
@@ -324,10 +353,10 @@ export default function CustomerStorageDetail() {
                     key={opt.id}
                     type="button"
                     onClick={() => setMoveInOption(opt.id)}
-                    className={`rounded-xl border px-3 py-2.5 text-xs font-semibold transition cursor-pointer ${
+                    className={`rounded-md border px-3 py-2.5 text-xs font-semibold transition-colors cursor-pointer ${
                       moveInOption === opt.id
-                        ? "border-zinc-900 bg-zinc-900 text-white shadow-xs dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900"
-                        : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                        ? "border-[#18181B] bg-[#18181B] text-white dark:border-[#3B82F6] dark:bg-[#2563EB] dark:text-white"
+                        : "border-[#D4D7DF] bg-[#F4F5F8] text-zinc-700 hover:border-zinc-400 hover:bg-white dark:border-zinc-800 dark:bg-[#18181B] dark:text-zinc-200 dark:hover:border-zinc-700"
                     }`}
                   >
                     {opt.label}
@@ -335,19 +364,19 @@ export default function CustomerStorageDetail() {
                 ))}
               </div>
 
-              <div className="mt-3.5 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-slate-50 p-3 dark:bg-zinc-800/50 border border-slate-100 dark:border-zinc-800">
-                <div className="flex items-center gap-2.5 text-xs">
-                  <div className="flex h-9 w-9 flex-col items-center justify-center rounded-lg bg-zinc-900 text-white font-mono">
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-md border border-[#D4D7DF] bg-[#F4F5F8] p-3.5 dark:border-zinc-800 dark:bg-[#18181B]">
+                <div className="flex items-center gap-3 text-xs">
+                  <div className="flex h-10 w-10 flex-col items-center justify-center rounded-sm bg-[#18181B] text-white font-mono dark:bg-[#2563EB]">
                     <span className="text-[9px] uppercase leading-none opacity-80">{label("TH", "M")}</span>
-                    <span className="text-[12px] font-bold leading-none mt-0.5">
+                    <span className="text-xs font-bold leading-none mt-0.5 tabular-nums">
                       {String(resolvedStartDate.getMonth() + 1).padStart(2, "0")}
                     </span>
                   </div>
                   <div>
-                    <span className="font-bold text-slate-900 dark:text-zinc-100 block">
+                    <span className="font-bold text-zinc-950 dark:text-zinc-100 block">
                       {label("Ngày kích hoạt hợp đồng:", "Contract Start Date:")}
                     </span>
-                    <span className="text-slate-500 dark:text-zinc-400">{resolvedStartDateLabel}</span>
+                    <span className="text-zinc-600 dark:text-zinc-400">{resolvedStartDateLabel}</span>
                   </div>
                 </div>
 
@@ -358,7 +387,7 @@ export default function CustomerStorageDetail() {
                 )}
               </div>
 
-              <div className="mt-3">
+              <div className="mt-3.5">
                 <ShiftCoverageNotice
                   mode="quote"
                   coverage={pricing?.startDateShiftCoverage || null}
@@ -373,176 +402,179 @@ export default function CustomerStorageDetail() {
             </div>
           </div>
 
-          {/* Right Sidebar: Order Summary & Term Options (lg:col-span-5) */}
-          <aside className="lg:col-span-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900 lg:sticky lg:top-4 space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3 dark:border-zinc-800">
-              <h2 className="text-sm font-bold text-slate-900 dark:text-zinc-100">
+          {/* Right Sidebar: Architectural Order Ledger (lg:col-span-5) */}
+          <aside className="overflow-hidden rounded-lg border border-[#D4D7DF] bg-white dark:border-zinc-800 dark:bg-[#121216] lg:col-span-5 lg:sticky lg:top-20">
+            {/* Obsidian Ledger Header */}
+            <div className="flex items-center justify-between border-b border-zinc-800 bg-[#18181B] px-5 py-3.5 text-white">
+              <h2 className="font-display text-sm font-bold tracking-tight">
                 {label("Tóm tắt đặt thuê", "Order Summary")}
               </h2>
-              <span className="text-xs font-semibold text-slate-500">
+              <span className="rounded-xs border border-zinc-700 bg-[#09090B] px-2 py-0.5 font-mono text-xs font-bold text-[#60A5FA] tabular-nums">
                 {unit.unitCode}
               </span>
             </div>
 
-            {/* Duration Selector (12 buttons) */}
-            <div>
-              <label className="mb-2 block text-xs font-bold text-slate-700 dark:text-zinc-300">
-                {label("Thời gian thuê (Tháng)", "Rental Duration (Months)")}
-              </label>
-              <div className="grid grid-cols-4 gap-1.5">
-                {DURATION_OPTIONS.map((opt) => (
-                  <button
-                    key={opt.months}
-                    type="button"
-                    onClick={() => setDurationMonths(opt.months)}
-                    className={`rounded-lg border px-2 py-1.5 text-[11px] font-bold transition cursor-pointer ${
-                      durationMonths === opt.months
-                        ? "border-zinc-900 bg-zinc-900 text-white shadow-xs dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900"
-                        : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
-                    }`}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Pricing Error Banner */}
-            {pricingError && (
-              <div className="rounded-xl border border-red-200 bg-red-50 p-2.5 text-xs text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300">
-                {pricingError}
-              </div>
-            )}
-
-            {/* Pricing Breakdown */}
-            {pricingLoading ? (
-              <div className="py-4 text-center text-xs text-slate-400 animate-pulse">
-                {label("Đang tính cước phí...", "Calculating pricing...")}
-              </div>
-            ) : pricing && (
-              <div className="space-y-2 text-xs border-t border-slate-100 pt-3 dark:border-zinc-800">
-                <div className="flex items-center justify-between text-slate-600 dark:text-zinc-300">
-                  <span>{label("Đơn giá thuê / tháng:", "Monthly Rate:")}</span>
-                  <span className="font-semibold text-slate-900 dark:text-zinc-100">{formatCurrency(pricing.baseMonthlyRate)}</span>
-                </div>
-
-                {durationMonths > 1 && (
-                  <div className="flex items-center justify-between text-slate-500 dark:text-zinc-400">
-                    <span>{label(`Tổng tiền thuê (${durationMonths} tháng):`, `Full Term (${durationMonths} mo):`)}</span>
-                    <span>{formatCurrency(pricing.rentSubtotal)}</span>
-                  </div>
-                )}
-
-                {pricing.discountAmount > 0 && (
-                  <div className="flex items-center justify-between text-emerald-600 dark:text-emerald-400 font-semibold">
-                    <span>{label(`Ưu đãi (${pricing.appliedPromotionCode}):`, `Discount (${pricing.appliedPromotionCode}):`)}</span>
-                    <span>-{formatCurrency(pricing.discountAmount)}</span>
-                  </div>
-                )}
-
-                <div className="flex items-center justify-between text-slate-600 dark:text-zinc-300">
-                  <span>{label("Tiền cọc giữ kho (hoàn lại):", "Security Deposit (Refundable):")}</span>
-                  <span className="font-semibold text-slate-900 dark:text-zinc-100">{formatCurrency(pricing.depositAmount)}</span>
-                </div>
-
-                {pricing.bookingFee > 0 && (
-                  <div className="flex items-center justify-between text-slate-600 dark:text-zinc-300">
-                    <span>{label("Phí giữ chỗ:", "Booking Fee:")}</span>
-                    <span className="font-semibold text-slate-900 dark:text-zinc-100">{formatCurrency(pricing.bookingFee)}</span>
-                  </div>
-                )}
-
-                {pricing.taxAmount > 0 && (
-                  <div className="flex items-center justify-between text-slate-500 dark:text-zinc-400">
-                    <span>{label(`Thuế VAT (${pricing.vatRatePercent}%):`, `VAT (${pricing.vatRatePercent}%):`)}</span>
-                    <span>{formatCurrency(pricing.taxAmount)}</span>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* Total Due Today */}
-            <div className="flex items-center justify-between border-t border-slate-200 pt-3 dark:border-zinc-800">
+            <div className="p-5 space-y-4">
+              {/* Duration Selector (12 buttons) */}
               <div>
-                <div className="text-xs font-bold text-slate-900 dark:text-zinc-100">
-                  {label("Tổng thanh toán hôm nay", "Total Due Today")}
+                <label className="mb-2 block text-xs font-bold text-zinc-800 dark:text-zinc-200">
+                  {label("Thời gian thuê (Tháng)", "Rental Duration (Months)")}
+                </label>
+                <div className="grid grid-cols-4 gap-1.5">
+                  {DURATION_OPTIONS.map((opt) => (
+                    <button
+                      key={opt.months}
+                      type="button"
+                      onClick={() => setDurationMonths(opt.months)}
+                      className={`rounded-md border px-2 py-1.5 text-[11px] font-bold tabular-nums transition-colors cursor-pointer ${
+                        durationMonths === opt.months
+                          ? "border-[#18181B] bg-[#18181B] text-white dark:border-[#3B82F6] dark:bg-[#2563EB] dark:text-white"
+                          : "border-[#D4D7DF] bg-[#F4F5F8] text-zinc-700 hover:border-zinc-400 hover:bg-white dark:border-zinc-800 dark:bg-[#18181B] dark:text-zinc-300 dark:hover:border-zinc-700"
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
                 </div>
-                {pricing?.totalContractAmount != null && durationMonths > 1 && (
-                  <div className="text-[11px] text-slate-500 dark:text-zinc-400">
-                    {label("Tổng hợp đồng:", "Contract total:")} {formatCurrency(pricing.totalContractAmount)}
+              </div>
+
+              {/* Pricing Error Banner */}
+              {pricingError && (
+                <div className="rounded-md border border-red-200 bg-red-50 p-3 text-xs text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300">
+                  {pricingError}
+                </div>
+              )}
+
+              {/* Pricing Breakdown */}
+              {pricingLoading ? (
+                <div className="py-4 text-center text-xs text-zinc-500 animate-pulse">
+                  {label("Đang tính cước phí...", "Calculating pricing...")}
+                </div>
+              ) : pricing && (
+                <div className="space-y-2.5 border-t border-[#E4E6EC] pt-3.5 text-xs tabular-nums dark:border-zinc-800">
+                  <div className="flex items-center justify-between text-zinc-600 dark:text-zinc-300">
+                    <span>{label("Đơn giá thuê / tháng:", "Monthly Rate:")}</span>
+                    <span className="font-mono font-semibold text-zinc-950 dark:text-zinc-100">{formatCurrency(pricing.baseMonthlyRate)}</span>
                   </div>
-                )}
-              </div>
-              <span className="text-xl font-black text-blue-600 dark:text-blue-400">
-                {formatCurrency(firstPaymentDueToday)}
-              </span>
-            </div>
 
-            {/* Agreement Checkboxes */}
-            <div className="space-y-2 border-t border-slate-100 pt-3 text-xs text-slate-600 dark:border-zinc-800 dark:text-zinc-400">
-              <label className="flex items-start gap-2 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={agreeTerms}
-                  onChange={() => setAgreeTerms((v) => !v)}
-                  className="mt-0.5 h-3.5 w-3.5 rounded border-slate-300 text-blue-600"
-                />
-                <span>
-                  {label("Tôi đồng ý với các ", "I agree to the ")}
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                      setPolicyModalDoc(LEGAL_DOC_IDS.RENTAL_TERMS);
-                    }}
-                    className="font-semibold text-blue-600 underline underline-offset-2 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded-xs dark:text-blue-400 dark:hover:text-blue-300 cursor-pointer"
-                  >
-                    {label("điều khoản thuê kho", "rental terms")}
-                  </button>
+                  {durationMonths > 1 && (
+                    <div className="flex items-center justify-between text-zinc-600 dark:text-zinc-400">
+                      <span>{label(`Tổng tiền thuê (${durationMonths} tháng):`, `Full Term (${durationMonths} mo):`)}</span>
+                      <span className="font-mono">{formatCurrency(pricing.rentSubtotal)}</span>
+                    </div>
+                  )}
+
+                  {pricing.discountAmount > 0 && (
+                    <div className="flex items-center justify-between font-semibold text-emerald-700 dark:text-emerald-400">
+                      <span>{label(`Ưu đãi (${pricing.appliedPromotionCode}):`, `Discount (${pricing.appliedPromotionCode}):`)}</span>
+                      <span className="font-mono">-{formatCurrency(pricing.discountAmount)}</span>
+                    </div>
+                  )}
+
+                  <div className="flex items-center justify-between text-zinc-600 dark:text-zinc-300">
+                    <span>{label("Tiền cọc giữ kho (hoàn lại):", "Security Deposit (Refundable):")}</span>
+                    <span className="font-mono font-semibold text-zinc-950 dark:text-zinc-100">{formatCurrency(pricing.depositAmount)}</span>
+                  </div>
+
+                  {pricing.bookingFee > 0 && (
+                    <div className="flex items-center justify-between text-zinc-600 dark:text-zinc-300">
+                      <span>{label("Phí giữ chỗ:", "Booking Fee:")}</span>
+                      <span className="font-mono font-semibold text-zinc-950 dark:text-zinc-100">{formatCurrency(pricing.bookingFee)}</span>
+                    </div>
+                  )}
+
+                  {pricing.taxAmount > 0 && (
+                    <div className="flex items-center justify-between text-zinc-600 dark:text-zinc-400">
+                      <span>{label(`Thuế VAT (${pricing.vatRatePercent}%):`, `VAT (${pricing.vatRatePercent}%):`)}</span>
+                      <span className="font-mono">{formatCurrency(pricing.taxAmount)}</span>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Total Due Today */}
+              <div className="flex items-center justify-between rounded-md border border-[#D4D7DF] bg-[#F4F5F8] px-4 py-3.5 dark:border-zinc-800 dark:bg-[#18181B]">
+                <div>
+                  <div className="text-xs font-bold text-zinc-950 dark:text-zinc-100">
+                    {label("Tổng thanh toán hôm nay", "Total Due Today")}
+                  </div>
+                  {pricing?.totalContractAmount != null && durationMonths > 1 && (
+                    <div className="mt-0.5 font-mono text-[11px] text-zinc-600 dark:text-zinc-400 tabular-nums">
+                      {label("Tổng hợp đồng:", "Contract total:")} {formatCurrency(pricing.totalContractAmount)}
+                    </div>
+                  )}
+                </div>
+                <span className="font-mono text-xl font-bold text-[#2563EB] dark:text-[#60A5FA] tabular-nums">
+                  {formatCurrency(firstPaymentDueToday)}
                 </span>
-              </label>
-
-              <label className="flex items-start gap-2 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={agreeLock}
-                  onChange={() => setAgreeLock((v) => !v)}
-                  className="mt-0.5 h-3.5 w-3.5 rounded border-slate-300 text-blue-600"
-                />
-                <span>
-                  {label("Tôi xác nhận đã hiểu ", "I confirm I understand the ")}
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                      setPolicyModalDoc(LEGAL_DOC_IDS.PIN_GUIDE);
-                    }}
-                    className="font-semibold text-blue-600 underline underline-offset-2 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded-xs dark:text-blue-400 dark:hover:text-blue-300 cursor-pointer"
-                  >
-                    {label("hướng dẫn nhận kho & mở khóa bằng mã PIN", "check-in & keyless PIN opening instructions")}
-                  </button>
-                </span>
-              </label>
-            </div>
-
-            {bookingError && (
-              <div className="rounded-xl border border-red-200 bg-red-50 p-2.5 text-xs text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300">
-                {bookingError}
               </div>
-            )}
 
-            <button
-              type="button"
-              disabled={!canSubmit}
-              onClick={handleConfirmClick}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-zinc-900 py-3 text-xs font-bold text-white shadow-xs hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-50 transition cursor-pointer dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
-            >
-              {bookingLoading
-                ? label("Đang xử lý đặt kho...", "Processing...")
-                : label("Xác nhận thuê kho ngay", "Rent This Unit Now")}
-            </button>
+              {/* Agreement Checkboxes */}
+              <div className="space-y-2.5 border-t border-[#E4E6EC] pt-3.5 text-xs text-zinc-600 dark:border-zinc-800 dark:text-zinc-400">
+                <label className="flex items-start gap-2.5 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={agreeTerms}
+                    onChange={() => setAgreeTerms((v) => !v)}
+                    className="mt-0.5 h-4 w-4 rounded-xs border-[#B9BECB] accent-[#2563EB]"
+                  />
+                  <span>
+                    {label("Tôi đồng ý với các ", "I agree to the ")}
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        setPolicyModalDoc(LEGAL_DOC_IDS.RENTAL_TERMS);
+                      }}
+                      className="font-semibold text-[#2563EB] underline hover:text-[#1D4ED8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] rounded-xs dark:text-[#60A5FA] dark:hover:text-[#93C5FD] cursor-pointer"
+                    >
+                      {label("điều khoản thuê kho", "rental terms")}
+                    </button>
+                  </span>
+                </label>
+
+                <label className="flex items-start gap-2.5 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={agreeLock}
+                    onChange={() => setAgreeLock((v) => !v)}
+                    className="mt-0.5 h-4 w-4 rounded-xs border-[#B9BECB] accent-[#2563EB]"
+                  />
+                  <span>
+                    {label("Tôi xác nhận đã hiểu ", "I confirm I understand the ")}
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        setPolicyModalDoc(LEGAL_DOC_IDS.PIN_GUIDE);
+                      }}
+                      className="font-semibold text-[#2563EB] underline hover:text-[#1D4ED8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] rounded-xs dark:text-[#60A5FA] dark:hover:text-[#93C5FD] cursor-pointer"
+                    >
+                      {label("hướng dẫn nhận kho & mở khóa bằng mã PIN", "check-in & keyless PIN opening instructions")}
+                    </button>
+                  </span>
+                </label>
+              </div>
+
+              {bookingError && (
+                <div className="rounded-md border border-red-200 bg-red-50 p-3 text-xs text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300">
+                  {bookingError}
+                </div>
+              )}
+
+              <button
+                type="button"
+                disabled={!canSubmit}
+                onClick={handleConfirmClick}
+                className="flex h-11 w-full items-center justify-center gap-2 bastion-chamfer-sm bg-[#18181B] text-xs font-bold text-white transition-colors hover:bg-[#2563EB] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer dark:bg-[#2563EB] dark:text-white dark:hover:bg-[#3B82F6]"
+              >
+                {bookingLoading
+                  ? label("Đang xử lý đặt kho...", "Processing...")
+                  : label("Xác nhận thuê kho ngay", "Rent This Unit Now")}
+              </button>
+            </div>
           </aside>
         </div>
       </main>

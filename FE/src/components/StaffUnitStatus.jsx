@@ -128,14 +128,14 @@ export default function StaffUnitStatus({ unit, onUpdated }) {
     <div className="text-xs space-y-3">
       {/* Cảnh báo khi kho đang có khách thuê / giữ chỗ */}
       {isOccupiedOrReserved && (
-        <div className="rounded-xl border border-amber-300 bg-amber-50/90 p-3.5 text-xs text-amber-950 space-y-1.5 shadow-2xs">
-          <div className="flex items-center gap-1.5 font-bold text-amber-900">
-            <span className="material-symbols-outlined text-[18px] text-amber-700">lock</span>
+        <div className="rounded-md border border-amber-300 dark:border-amber-900 bg-amber-50 dark:bg-amber-950/30 p-3.5 text-xs text-amber-950 dark:text-amber-200 space-y-1.5">
+          <div className="flex items-center gap-1.5 font-bold text-amber-900 dark:text-amber-300">
+            <span className="material-symbols-outlined text-[18px] text-amber-700 dark:text-amber-400">lock</span>
             <span>
               {tr("Kho đang được thuê/giữ chỗ", "Unit is currently occupied/reserved")} ({currentStatus === "occupied" ? tr("Đang thuê", "Occupied") : tr("Đã giữ chỗ", "Reserved")})
             </span>
           </div>
-          <p className="text-amber-800 leading-relaxed">
+          <p className="text-amber-800 dark:text-amber-200/90 leading-relaxed">
             {tr("Kho đang được thuê/giữ chỗ. Vui lòng xử lý qua luồng", "This unit is currently rented or reserved. Please handle via the")}{" "}
             <strong>{tr("Check-in", "Check-in")}</strong> {tr("hoặc", "or")} <strong>{tr("Trả kho", "Move-out")}</strong>.
           </p>
@@ -144,37 +144,40 @@ export default function StaffUnitStatus({ unit, onUpdated }) {
 
       {/* Hiển thị Task Ownership Lock khi kho đang Cleaning hoặc Maintenance */}
       {(isCleaning || isMaintenance) && (
-        <div className={`rounded-xl border p-3.5 text-xs shadow-2xs space-y-1.5 ${
-          isCleaning ? "border-amber-300 bg-amber-50/70" : "border-rose-300 bg-rose-50/70"
+        <div className={`rounded-md border p-3.5 text-xs space-y-1.5 ${
+          isCleaning ? "border-amber-300 dark:border-amber-900 bg-amber-50/70 dark:bg-amber-950/30" : "border-rose-300 dark:border-rose-900 bg-rose-50/70 dark:bg-rose-950/30"
         }`}>
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1.5 font-bold">
-              <span className={`material-symbols-outlined text-[17px] ${isCleaning ? "text-amber-700" : "text-rose-700"}`}>
+              <span className={`material-symbols-outlined text-[17px] ${isCleaning ? "text-amber-700 dark:text-amber-400" : "text-rose-700 dark:text-rose-400"}`}>
                 lock
               </span>
-              <span className={isCleaning ? "text-amber-950" : "text-rose-950"}>
-                🔒 {tr("Đang xử lý bởi:", "Being handled by:")} <strong>{lockOwnerName || tr("Nhân viên vận hành", "Operations Staff")}</strong>
+              <span className={isCleaning ? "text-amber-950 dark:text-amber-200" : "text-rose-950 dark:text-rose-200"}>
+                {tr("Đang xử lý bởi:", "Being handled by:")} <strong>{lockOwnerName || tr("Nhân viên vận hành", "Operations Staff")}</strong>
               </span>
             </div>
-            <span className={`whitespace-nowrap rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase ${
-              isCleaning ? "bg-amber-200 text-amber-900" : "bg-rose-200 text-rose-900"
+            <span className={`whitespace-nowrap rounded-md px-2 py-0.5 text-[10px] font-extrabold uppercase border ${
+              isCleaning ? "bg-amber-100 dark:bg-amber-950/70 text-amber-900 dark:text-amber-300 border-amber-300 dark:border-amber-800" : "bg-rose-100 dark:bg-rose-950/70 text-rose-900 dark:text-rose-300 border-rose-300 dark:border-rose-800"
             }`}>
               {isCleaning ? tr("Vệ sinh", "Cleaning") : tr("Bảo trì", "Maintenance")}
             </span>
           </div>
 
-          <div className="text-slate-700 text-[11px] pt-1 border-t border-slate-200/60">
-            <span className="font-semibold text-slate-800">{tr("Lý do:", "Reason:")}</span>{" "}
+          <div className="text-zinc-700 dark:text-zinc-300 text-[11px] pt-1.5 border-t border-[#E4E6EC] dark:border-zinc-800">
+            <span className="font-semibold text-zinc-900 dark:text-zinc-100">{tr("Lý do:", "Reason:")}</span>{" "}
             <span>{lockReason || tr("Đang bảo trì/vệ sinh theo phân công", "Scheduled maintenance/cleaning")}</span>
           </div>
 
           {/* Nếu người đang đăng nhập KHÔNG PHẢI là người giữ khóa */}
           {!isOwner && (
-            <div className="mt-2 rounded-lg bg-rose-100/80 p-2 text-[11px] font-semibold text-rose-900 border border-rose-200">
-              {tr(
-                `⛔ Bạn không phải là người đang phụ trách kho này (và không phải Quản lý). Chỉ người đang giữ khóa (${lockOwnerName}) hoặc Quản lý cơ sở mới có quyền cập nhật trạng thái.`,
-                `⛔ You are not the assigned handler (nor a Manager). Only the current lock holder (${lockOwnerName}) or Facility Manager can update this status.`
-              )}
+            <div className="mt-2 flex items-start gap-1.5 rounded-md bg-rose-100/80 dark:bg-rose-950/60 p-2 text-[11px] font-semibold text-rose-900 dark:text-rose-200 border border-rose-200 dark:border-rose-900">
+              <span className="material-symbols-outlined text-[15px] text-rose-700 dark:text-rose-400 shrink-0 mt-0.5">block</span>
+              <span>
+                {tr(
+                  `Bạn không phải là người đang phụ trách kho này (và không phải Quản lý). Chỉ người đang giữ khóa (${lockOwnerName}) hoặc Quản lý cơ sở mới có quyền cập nhật trạng thái.`,
+                  `You are not the assigned handler (nor a Manager). Only the current lock holder (${lockOwnerName}) or Facility Manager can update this status.`
+                )}
+              </span>
             </div>
           )}
         </div>
@@ -186,7 +189,7 @@ export default function StaffUnitStatus({ unit, onUpdated }) {
           {/* TRƯỜNG HỢP 1: Kho đang Available -> Có thể chọn Cleaning hoặc Maintenance (bắt buộc nhập lý do) */}
           {isAvailable && (
             <div className="space-y-2">
-              <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <span className="block text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                 {tr("Thao tác chuyển trạng thái (Cần nhập lý do)", "Status transition actions (Reason required)")}
               </span>
               <div className="flex flex-wrap gap-2.5">
@@ -194,20 +197,20 @@ export default function StaffUnitStatus({ unit, onUpdated }) {
                   type="button"
                   disabled={loadingAction != null}
                   onClick={() => handleInitiateTransition("cleaning")}
-                  className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 px-3.5 py-2 text-xs font-bold transition shadow-2xs cursor-pointer disabled:opacity-50"
+                  className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-md border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 dark:hover:bg-amber-950/70 text-amber-900 dark:text-amber-300 px-3.5 text-xs font-bold transition-colors cursor-pointer disabled:opacity-50"
                 >
-                  <span className="material-symbols-outlined text-[16px] text-amber-700">cleaning_services</span>
-                  <span>{tr("🧹 Dọn dẹp ngắn hạn", "🧹 Short-term Cleaning")}</span>
+                  <span className="material-symbols-outlined text-[16px] text-amber-700 dark:text-amber-400">cleaning_services</span>
+                  <span>{tr("Dọn dẹp ngắn hạn", "Short-term Cleaning")}</span>
                 </button>
 
                 <button
                   type="button"
                   disabled={loadingAction != null}
                   onClick={() => handleInitiateTransition("maintenance")}
-                  className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-rose-300 bg-rose-50 hover:bg-rose-100 text-rose-900 px-3.5 py-2 text-xs font-bold transition shadow-2xs cursor-pointer disabled:opacity-50"
+                  className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-md border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-950/70 text-rose-900 dark:text-rose-300 px-3.5 text-xs font-bold transition-colors cursor-pointer disabled:opacity-50"
                 >
-                  <span className="material-symbols-outlined text-[16px] text-rose-700">build</span>
-                  <span>{tr("🔧 Sửa chữa / Bảo trì", "🔧 Repair / Maintenance")}</span>
+                  <span className="material-symbols-outlined text-[16px] text-rose-700 dark:text-rose-400">build</span>
+                  <span>{tr("Sửa chữa / Bảo trì", "Repair / Maintenance")}</span>
                 </button>
               </div>
             </div>
@@ -216,7 +219,7 @@ export default function StaffUnitStatus({ unit, onUpdated }) {
           {/* TRƯỜNG HỢP 2: Kho đang Cleaning -> Người giữ khóa có thể: Hoàn tất dọn dẹp (Về Available) HOẶC Phát hiện hư hỏng (Chuyển sang Maintenance) */}
           {isCleaning && isOwner && (
             <div className="space-y-2">
-              <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <span className="block text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                 {tr("Bước tiếp theo của người phụ trách:", "Next action for assigned handler:")}
               </span>
               <div className="flex flex-wrap gap-2.5">
@@ -224,20 +227,20 @@ export default function StaffUnitStatus({ unit, onUpdated }) {
                   type="button"
                   disabled={loadingAction != null}
                   onClick={() => handleInitiateTransition("available")}
-                  className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 text-xs font-bold transition shadow-2xs cursor-pointer disabled:opacity-50"
+                  className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap bastion-chamfer-sm bg-[#047857] hover:bg-[#065f46] text-white px-3.5 text-xs font-bold transition-colors cursor-pointer disabled:opacity-50"
                 >
                   <span className="material-symbols-outlined text-[16px]">check_circle</span>
-                  <span>{tr("✅ Hoàn tất dọn dẹp (Sẵn sàng)", "✅ Complete Cleaning (Set Available)")}</span>
+                  <span>{tr("Hoàn tất dọn dẹp (Sẵn sàng)", "Complete Cleaning (Set Available)")}</span>
                 </button>
 
                 <button
                   type="button"
                   disabled={loadingAction != null}
                   onClick={() => handleInitiateTransition("maintenance")}
-                  className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-rose-300 bg-rose-50 hover:bg-rose-100 text-rose-900 px-3.5 py-2 text-xs font-bold transition shadow-2xs cursor-pointer disabled:opacity-50"
+                  className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-md border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-950/70 text-rose-900 dark:text-rose-300 px-3.5 text-xs font-bold transition-colors cursor-pointer disabled:opacity-50"
                 >
-                  <span className="material-symbols-outlined text-[16px] text-rose-700">build</span>
-                  <span>{tr("🔧 Phát hiện hư hỏng (Chuyển Bảo trì)", "🔧 Damage Found (Move to Maintenance)")}</span>
+                  <span className="material-symbols-outlined text-[16px] text-rose-700 dark:text-rose-400">build</span>
+                  <span>{tr("Phát hiện hư hỏng (Chuyển Bảo trì)", "Damage Found (Move to Maintenance)")}</span>
                 </button>
               </div>
             </div>
@@ -246,7 +249,7 @@ export default function StaffUnitStatus({ unit, onUpdated }) {
           {/* TRƯỜNG HỢP 3: Kho đang Maintenance -> Người giữ khóa có thể: Hoàn tất bảo trì (Về Available) HOẶC Chuyển sang Dọn dẹp (Cleaning) */}
           {isMaintenance && isOwner && (
             <div className="space-y-2">
-              <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <span className="block text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                 {tr("Bước tiếp theo của người phụ trách:", "Next action for assigned handler:")}
               </span>
               <div className="flex flex-wrap gap-2.5">
@@ -254,20 +257,20 @@ export default function StaffUnitStatus({ unit, onUpdated }) {
                   type="button"
                   disabled={loadingAction != null}
                   onClick={() => handleInitiateTransition("available")}
-                  className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 text-xs font-bold transition shadow-2xs cursor-pointer disabled:opacity-50"
+                  className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap bastion-chamfer-sm bg-[#047857] hover:bg-[#065f46] text-white px-3.5 text-xs font-bold transition-colors cursor-pointer disabled:opacity-50"
                 >
                   <span className="material-symbols-outlined text-[16px]">check_circle</span>
-                  <span>{tr("✅ Hoàn tất bảo trì (Sẵn sàng)", "✅ Complete Maintenance (Set Available)")}</span>
+                  <span>{tr("Hoàn tất bảo trì (Sẵn sàng)", "Complete Maintenance (Set Available)")}</span>
                 </button>
 
                 <button
                   type="button"
                   disabled={loadingAction != null}
                   onClick={() => handleInitiateTransition("cleaning")}
-                  className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 px-3.5 py-2 text-xs font-bold transition shadow-2xs cursor-pointer disabled:opacity-50"
+                  className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-md border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 dark:hover:bg-amber-950/70 text-amber-900 dark:text-amber-300 px-3.5 text-xs font-bold transition-colors cursor-pointer disabled:opacity-50"
                 >
-                  <span className="material-symbols-outlined text-[16px] text-amber-700">cleaning_services</span>
-                  <span>{tr("🧹 Chuyển sang Dọn dẹp", "🧹 Move to Cleaning")}</span>
+                  <span className="material-symbols-outlined text-[16px] text-amber-700 dark:text-amber-400">cleaning_services</span>
+                  <span>{tr("Chuyển sang Dọn dẹp", "Move to Cleaning")}</span>
                 </button>
               </div>
             </div>
@@ -277,10 +280,10 @@ export default function StaffUnitStatus({ unit, onUpdated }) {
 
       {/* Form nhập lý do / ghi chú bắt buộc trước khi chuyển trạng thái */}
       {promptTargetStatus && (
-        <form onSubmit={handleConfirmPrompt} className="mt-3 rounded-xl border border-blue-200 bg-blue-50/50 p-3.5 space-y-2.5 shadow-2xs">
-          <div className="flex items-center justify-between">
-            <span className="font-bold text-blue-950 text-xs flex items-center gap-1.5">
-              <span className="material-symbols-outlined text-[16px] text-blue-600">edit_note</span>
+        <form onSubmit={handleConfirmPrompt} className="mt-3 rounded-md border border-indigo-200 dark:border-indigo-900 bg-indigo-50/40 dark:bg-indigo-950/25 p-3.5 space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-bold text-indigo-950 dark:text-indigo-200 text-xs flex items-center gap-1.5">
+              <span className="material-symbols-outlined text-[16px] text-[#2563EB] dark:text-blue-400">edit_note</span>
               <span>
                 {tr(
                   `Nhập lý do chuyển sang ${translateStatus ? translateStatus(promptTargetStatus) : promptTargetStatus.toUpperCase()} (Bắt buộc):`,
@@ -291,9 +294,10 @@ export default function StaffUnitStatus({ unit, onUpdated }) {
             <button
               type="button"
               onClick={() => setPromptTargetStatus(null)}
-              className="text-slate-400 hover:text-slate-600 text-xs cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1 text-zinc-500 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100 text-xs cursor-pointer whitespace-nowrap"
             >
-              ✕ {t("common.cancel", tr("Hủy", "Cancel"))}
+              <span className="material-symbols-outlined text-[14px]">close</span>
+              <span>{t("common.cancel", tr("Hủy", "Cancel"))}</span>
             </button>
           </div>
 
@@ -307,21 +311,21 @@ export default function StaffUnitStatus({ unit, onUpdated }) {
                 ? tr("VD: Sàn nhà bị bụi bẩn, có rác thải cần quét dọn...", "e.g., Dusty floor, leftover packaging debris to sweep...")
                 : tr("VD: Cửa cuốn bị kẹt, đèn chiếu sáng bị cháy cần thay...", "e.g., Roller door jammed, light bulb burned out...")
             }
-            className="w-full rounded-lg border border-slate-300 bg-white p-2 text-xs text-slate-800 outline-none focus:border-blue-500 shadow-2xs"
+            className="w-full rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#121216] p-2.5 text-xs text-zinc-950 dark:text-zinc-100 outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20"
           />
 
           <div className="flex justify-end gap-2">
             <button
               type="button"
               onClick={() => setPromptTargetStatus(null)}
-              className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer whitespace-nowrap"
+              className="h-9 rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#121216] px-3 text-xs font-semibold text-zinc-700 dark:text-zinc-300 hover:bg-[#F4F5F8] dark:hover:bg-zinc-800 cursor-pointer whitespace-nowrap"
             >
               {tr("Hủy bỏ", "Cancel")}
             </button>
             <button
               type="submit"
               disabled={loadingAction != null || !reasonInput.trim()}
-              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-zinc-900 text-white hover:bg-zinc-800 px-4 py-1.5 text-xs font-bold text-white shadow-2xs transition cursor-pointer disabled:opacity-50"
+              className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap bastion-chamfer-sm bg-[#18181B] text-white hover:bg-[#2563EB] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] px-4 text-xs font-bold transition-colors cursor-pointer disabled:opacity-50"
             >
               <span>{loadingAction ? tr("Đang lưu...", "Saving...") : tr("Xác nhận & Giữ khóa", "Confirm & Lock Task")}</span>
             </button>
@@ -330,12 +334,12 @@ export default function StaffUnitStatus({ unit, onUpdated }) {
       )}
 
       {error && (
-        <p role="alert" className="rounded-lg bg-rose-50 p-2.5 text-[11px] font-semibold text-rose-800 border border-rose-200">
+        <p role="alert" className="rounded-md bg-rose-50 dark:bg-rose-950/40 p-2.5 text-[11px] font-semibold text-rose-800 dark:text-rose-200 border border-rose-200 dark:border-rose-900">
           {error}
         </p>
       )}
       {notice && (
-        <p role="status" className="rounded-lg bg-emerald-50 p-2.5 text-[11px] font-semibold text-emerald-800 border border-emerald-200">
+        <p role="status" className="rounded-md bg-emerald-50 dark:bg-emerald-950/40 p-2.5 text-[11px] font-semibold text-emerald-800 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-900">
           {notice}
         </p>
       )}

@@ -41,14 +41,14 @@ export default function SupportDropdown({
         aria-expanded={open}
         aria-controls={listId}
         onClick={() => setOpen((current) => !current)}
-        className="group relative flex w-full flex-col items-start rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white/80 dark:bg-zinc-900/80 p-3 text-left transition hover:border-zinc-400 dark:hover:border-zinc-600 hover:bg-white dark:hover:bg-zinc-900 hover:shadow-xs focus:border-zinc-900 dark:focus:border-zinc-100 focus:outline-none focus:ring-2 focus:ring-zinc-900/10 dark:focus:ring-zinc-100/10 disabled:cursor-not-allowed disabled:opacity-50"
+        className="group relative flex w-full flex-col items-start rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] p-3 text-left transition hover:border-[#18181B] dark:hover:border-zinc-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
       >
         <span className="pointer-events-none mb-1 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-          <span className="material-symbols-outlined text-[16px] text-zinc-700 dark:text-zinc-300">{icon}</span>
+          <span className="material-symbols-outlined text-[15px] text-zinc-600 dark:text-zinc-400">{icon}</span>
           {label}
         </span>
         <span className="flex w-full items-center justify-between gap-2">
-          <span className="truncate text-xs font-bold text-zinc-900 dark:text-zinc-100">
+          <span className="truncate text-xs font-bold text-zinc-950 dark:text-zinc-100">
             {selected?.label || defaultPlaceholder}
           </span>
           <span className={`material-symbols-outlined text-[18px] text-zinc-400 dark:text-zinc-500 transition-transform duration-200 ${open ? "rotate-180" : ""}`}>
@@ -62,7 +62,7 @@ export default function SupportDropdown({
           id={listId}
           role="listbox"
           aria-label={label}
-          className="absolute z-30 mt-1.5 max-h-56 w-full overflow-y-auto rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-1.5 shadow-xl backdrop-blur-md"
+          className="absolute z-30 mt-1.5 max-h-56 w-full overflow-y-auto rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#121216] p-1 shadow-xl"
         >
           {options.map((option) => {
             const active = String(option.value) === String(value);
@@ -76,14 +76,14 @@ export default function SupportDropdown({
                   onChange(option.value);
                   setOpen(false);
                 }}
-                className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-semibold transition ${
+                className={`flex w-full items-center justify-between rounded-sm px-3 py-2 text-left text-xs font-semibold transition cursor-pointer ${
                   active
-                    ? "bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 font-bold"
-                    : "text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800/60 hover:text-zinc-900 dark:hover:text-zinc-100"
+                    ? "bg-[#18181B] text-white dark:bg-[#2563EB] font-bold"
+                    : "text-zinc-700 dark:text-zinc-300 hover:bg-[#F4F5F8] dark:hover:bg-[#18181B] hover:text-zinc-950 dark:hover:text-zinc-100"
                 }`}
               >
                 <span>{option.label}</span>
-                {active && <span className="material-symbols-outlined text-[16px] text-zinc-900 dark:text-zinc-100">check</span>}
+                {active && <span className="material-symbols-outlined text-[16px]">check</span>}
               </button>
             );
           })}

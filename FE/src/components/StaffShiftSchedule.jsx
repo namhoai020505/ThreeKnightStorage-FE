@@ -18,32 +18,32 @@ const SWAP_STATUS_META = {
   pending_peer: {
     labelVi: "Chờ đồng nghiệp",
     labelEn: "Pending Peer",
-    cls: "bg-amber-50 text-amber-800 border-amber-200",
+    cls: "bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-900",
   },
   peer_accepted: {
     labelVi: "Chờ Manager duyệt",
     labelEn: "Pending Manager",
-    cls: "bg-blue-50 text-blue-800 border-blue-200",
+    cls: "bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-900",
   },
   peer_rejected: {
     labelVi: "Đồng nghiệp từ chối",
     labelEn: "Peer Rejected",
-    cls: "bg-slate-100 text-slate-600 border-slate-200",
+    cls: "bg-[#F4F5F8] dark:bg-[#121216] text-zinc-600 dark:text-zinc-400 border-[#D4D7DF] dark:border-zinc-700",
   },
   manager_approved: {
     labelVi: "Đã đổi ca",
     labelEn: "Approved & Swapped",
-    cls: "bg-emerald-50 text-emerald-800 border-emerald-200",
+    cls: "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-900",
   },
   manager_rejected: {
     labelVi: "Manager từ chối",
     labelEn: "Manager Rejected",
-    cls: "bg-rose-50 text-rose-800 border-rose-200",
+    cls: "bg-rose-50 dark:bg-rose-950/50 text-rose-800 dark:text-rose-300 border-rose-200 dark:border-rose-900",
   },
   cancelled: {
     labelVi: "Đã hủy",
     labelEn: "Cancelled",
-    cls: "bg-slate-100 text-slate-500 border-slate-200",
+    cls: "bg-[#F4F5F8] dark:bg-[#121216] text-zinc-500 dark:text-zinc-400 border-[#D4D7DF] dark:border-zinc-700",
   },
 };
 
@@ -283,26 +283,26 @@ export default function StaffShiftSchedule({ facilityId, timetable = false }) {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs space-y-4">
+      <div className="rounded-lg border border-[#D4D7DF] dark:border-zinc-800 bg-white dark:bg-[#18181B] p-4 sm:p-5 space-y-4">
         {/* Header */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E4E6EC] dark:border-zinc-800 pb-3">
           <div className="flex items-center gap-2">
-            <span className="material-symbols-outlined text-[20px] text-zinc-900">
+            <span className="material-symbols-outlined text-[20px] text-zinc-950 dark:text-zinc-100">
               calendar_clock
             </span>
-            <h2 className="text-sm font-bold uppercase tracking-wider text-slate-900">
+            <h2 className="font-display text-sm font-bold uppercase tracking-wider text-zinc-950 dark:text-zinc-100">
               {t("staff_shifts.title", "Lịch trực ca làm việc")}
             </h2>
             {currentUserId > 0 && !timetable && (
-              <span className="whitespace-nowrap rounded-full bg-blue-50 px-2 py-0.5 font-mono text-[10px] font-bold text-blue-700 border border-blue-100">
+              <span className="whitespace-nowrap rounded-md bg-indigo-50 dark:bg-indigo-950/50 px-2 py-0.5 font-mono tabular-nums text-[10px] font-bold text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-900">
                 {isVi ? "Mã NV" : "My ID"}: #{currentUserId}
               </span>
             )}
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600">
-              {shifts.length} {isVi ? "ca trực" : "shifts"}
+            <span className="rounded-md bg-[#F4F5F8] dark:bg-[#121216] border border-[#E4E6EC] dark:border-zinc-800 px-2.5 py-1 text-[11px] font-semibold text-zinc-600 dark:text-zinc-400">
+              <span className="font-mono tabular-nums font-bold text-zinc-950 dark:text-zinc-100">{shifts.length}</span> {isVi ? "ca trực" : "shifts"}
             </span>
             <button
               type="button"
@@ -311,7 +311,7 @@ export default function StaffShiftSchedule({ facilityId, timetable = false }) {
                 if (!timetable) loadSwaps();
               }}
               disabled={loading}
-              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-50 active:scale-95 transition disabled:opacity-50 cursor-pointer"
+              className="inline-flex h-9 items-center gap-1 rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-[#121216] px-2.5 text-xs font-semibold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200/60 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50 cursor-pointer"
             >
               <span className={`material-symbols-outlined text-[15px] ${loading ? "animate-spin" : ""}`}>
                 refresh
@@ -322,8 +322,8 @@ export default function StaffShiftSchedule({ facilityId, timetable = false }) {
         </div>
 
         {error && (
-          <div className="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50/80 px-3 py-2 text-xs font-medium text-rose-800">
-            <span className="material-symbols-outlined text-[16px] text-rose-600">error</span>
+          <div className="flex items-center gap-2 rounded-md border border-rose-200 dark:border-rose-900 bg-rose-50 dark:bg-rose-950/30 px-3 py-2 text-xs font-medium text-rose-800 dark:text-rose-200">
+            <span className="material-symbols-outlined text-[16px] text-rose-600 dark:text-rose-400">error</span>
             <span>{error}</span>
           </div>
         )}
@@ -382,12 +382,12 @@ export default function StaffShiftSchedule({ facilityId, timetable = false }) {
           return (
             <div className="space-y-3">
               <div className="flex items-center justify-between px-1">
-                <span className="text-xs font-bold text-slate-900">{monthLabel}</span>
+                <span className="font-display text-xs font-bold text-zinc-950 dark:text-zinc-100">{monthLabel}</span>
                 <div className="flex items-center gap-1">
                   <button
                     type="button"
                     onClick={() => setViewDate(new Date(year, month - 1, 1))}
-                    className="flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 cursor-pointer"
+                    className="flex h-8 w-8 items-center justify-center rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-[#121216] text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200/60 dark:hover:bg-zinc-800 cursor-pointer"
                     title={isVi ? "Tháng trước" : "Previous month"}
                   >
                     <span className="material-symbols-outlined text-[16px]">keyboard_arrow_up</span>
@@ -395,7 +395,7 @@ export default function StaffShiftSchedule({ facilityId, timetable = false }) {
                   <button
                     type="button"
                     onClick={() => setViewDate(new Date(year, month + 1, 1))}
-                    className="flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 cursor-pointer"
+                    className="flex h-8 w-8 items-center justify-center rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-[#121216] text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200/60 dark:hover:bg-zinc-800 cursor-pointer"
                     title={isVi ? "Tháng sau" : "Next month"}
                   >
                     <span className="material-symbols-outlined text-[16px]">keyboard_arrow_down</span>
@@ -403,7 +403,7 @@ export default function StaffShiftSchedule({ facilityId, timetable = false }) {
                 </div>
               </div>
 
-              <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-slate-500">
+              <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-zinc-500 dark:text-zinc-400">
                 {dayHeaders.map((h) => (
                   <div key={h} className="py-1">{h}</div>
                 ))}
@@ -419,21 +419,21 @@ export default function StaffShiftSchedule({ facilityId, timetable = false }) {
                       key={c.key}
                       type="button"
                       onClick={() => setSelectedDayKey(c.key)}
-                      className={`relative flex h-9 flex-col items-center justify-center rounded-full transition cursor-pointer ${
+                      className={`relative flex h-9 flex-col items-center justify-center rounded-md font-mono tabular-nums transition-colors cursor-pointer ${
                         isTodayCell
-                          ? "bg-zinc-900 dark:bg-zinc-100 font-bold text-white dark:text-zinc-950 shadow-xs"
+                          ? "bg-[#18181B] dark:bg-[#2563EB] font-bold text-white"
                           : isSelected
-                          ? "bg-blue-100 dark:bg-blue-950/70 font-bold text-blue-900 dark:text-blue-200 ring-1 ring-blue-400 dark:ring-blue-500"
+                          ? "bg-indigo-50 dark:bg-indigo-950/70 font-bold text-indigo-900 dark:text-indigo-200 border border-[#2563EB]"
                           : c.inMonth
-                          ? "text-slate-800 dark:text-zinc-200 hover:bg-slate-100 dark:hover:bg-zinc-800"
-                          : "text-slate-300 dark:text-zinc-600 hover:bg-slate-50 dark:hover:bg-zinc-800/50"
+                          ? "text-zinc-800 dark:text-zinc-200 hover:bg-[#F4F5F8] dark:hover:bg-zinc-800"
+                          : "text-zinc-300 dark:text-zinc-600 hover:bg-[#F4F5F8]/60 dark:hover:bg-zinc-800/50"
                       }`}
                     >
                       <span>{c.day}</span>
                       {hasShift && (
                         <span
                           className={`mt-0.5 h-1.5 w-1.5 rounded-full ${
-                            isTodayCell ? "bg-emerald-400" : "bg-blue-600"
+                            isTodayCell ? "bg-emerald-400" : "bg-[#2563EB]"
                           }`}
                         />
                       )}
@@ -442,21 +442,21 @@ export default function StaffShiftSchedule({ facilityId, timetable = false }) {
                 })}
               </div>
 
-              <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3 text-xs">
-                <div className="font-bold text-slate-700 mb-1.5">
+              <div className="rounded-md border border-[#E4E6EC] dark:border-zinc-800 bg-[#F4F5F8] dark:bg-[#121216] p-3 text-xs">
+                <div className="font-display font-bold text-zinc-800 dark:text-zinc-200 mb-1.5">
                   {isVi ? `Ca trực ngày ${selectedDayKey.split("-").reverse().join("/")}` : `Shifts on ${selectedDayKey}`}
                 </div>
                 {selectedShifts.length === 0 ? (
-                  <p className="text-[11px] text-slate-400">{isVi ? "Không có ca trực trong ngày này." : "No shifts scheduled."}</p>
+                  <p className="text-[11px] text-zinc-500 dark:text-zinc-400">{isVi ? "Không có ca trực trong ngày này." : "No shifts scheduled."}</p>
                 ) : (
                   <div className="space-y-1.5">
                     {selectedShifts.map((s) => (
-                      <div key={`${s.shiftId}-${s.startsAt}`} className="flex items-center justify-between rounded-lg bg-white px-2.5 py-1.5 border border-slate-200/70">
-                        <span className="font-semibold text-slate-900">
+                      <div key={`${s.shiftId}-${s.startsAt}`} className="flex items-center justify-between rounded-md bg-white dark:bg-[#18181B] px-2.5 py-1.5 border border-[#D4D7DF] dark:border-zinc-800">
+                        <span className="font-semibold text-zinc-950 dark:text-zinc-100">
                           {formatShiftName(s.shiftName, isVi)}{" "}
-                          <span className="font-mono text-[10px] text-slate-400">#{s.shiftId}</span>
+                          <span className="font-mono tabular-nums text-[10px] text-zinc-400">#{s.shiftId}</span>
                         </span>
-                        <span className="font-mono text-[11px] text-slate-600">{formatTime(s.startsAt)} - {formatTime(s.endsAt)}</span>
+                        <span className="font-mono tabular-nums text-[11px] text-zinc-600 dark:text-zinc-400">{formatTime(s.startsAt)} - {formatTime(s.endsAt)}</span>
                       </div>
                     ))}
                   </div>
@@ -503,36 +503,36 @@ export default function StaffShiftSchedule({ facilityId, timetable = false }) {
               return (
                 <div
                   key={`${shift.shiftId}-${shift.startsAt}`}
-                  className={`relative overflow-hidden rounded-xl border p-4 transition-all duration-200 ${
+                  className={`relative overflow-hidden rounded-lg border p-4 transition-colors ${
                     isCurrent
-                      ? "border-blue-500 bg-gradient-to-r from-blue-50/80 to-indigo-50/40 dark:from-blue-950/60 dark:to-indigo-950/40 shadow-sm ring-2 ring-blue-500/20"
+                      ? "border-[#2563EB] bg-indigo-50/50 dark:bg-indigo-950/30"
                       : today
-                      ? "border-blue-200/90 dark:border-blue-800 bg-blue-50/20 dark:bg-blue-950/30"
-                      : "border-slate-200/70 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:border-slate-300 dark:hover:border-zinc-700 hover:shadow-xs"
+                      ? "border-indigo-200 dark:border-indigo-800 bg-indigo-50/20 dark:bg-indigo-950/20"
+                      : "border-[#D4D7DF] dark:border-zinc-800 bg-white dark:bg-[#121216] hover:border-zinc-400 dark:hover:border-zinc-700"
                   }`}
                 >
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     {/* Left: Date & Info */}
                     <div className="flex items-start gap-3">
                       <div
-                        className={`min-w-[68px] rounded-xl px-2 py-2 text-center shrink-0 border ${
+                        className={`min-w-[68px] rounded-md px-2 py-2 text-center shrink-0 border ${
                           isCurrent
-                            ? "border-blue-500 bg-blue-600 text-white shadow-xs font-bold"
+                            ? "border-[#2563EB] bg-[#2563EB] text-white font-bold"
                             : today
-                            ? "border-blue-300 bg-blue-50 text-blue-900 font-bold"
-                            : "border-slate-200 bg-slate-50 text-slate-700"
+                            ? "border-indigo-300 dark:border-indigo-800 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-900 dark:text-indigo-200 font-bold"
+                            : "border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-[#18181B] text-zinc-700 dark:text-zinc-300"
                         }`}
                       >
                         <span
                           className={`block text-[10px] uppercase tracking-wider font-extrabold ${
-                            isCurrent ? "text-blue-100" : today ? "text-blue-700" : "text-slate-500"
+                            isCurrent ? "text-blue-100" : today ? "text-indigo-700 dark:text-indigo-300" : "text-zinc-500 dark:text-zinc-400"
                           }`}
                         >
                           {today ? (isVi ? "HÔM NAY" : "TODAY") : dateInfo.weekday}
                         </span>
                         <span
-                          className={`block text-sm font-black leading-tight mt-0.5 ${
-                            isCurrent ? "text-white" : today ? "text-blue-950" : "text-slate-800"
+                          className={`block font-mono tabular-nums text-sm font-black leading-tight mt-0.5 ${
+                            isCurrent ? "text-white" : today ? "text-indigo-950 dark:text-indigo-100" : "text-zinc-950 dark:text-zinc-100"
                           }`}
                         >
                           {dateInfo.dayMonth}
@@ -541,48 +541,48 @@ export default function StaffShiftSchedule({ facilityId, timetable = false }) {
 
                       <div>
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-sm font-bold text-slate-900">
+                          <span className="font-display text-sm font-bold text-zinc-950 dark:text-zinc-100">
                             {formatShiftName(shift.shiftName, isVi)}
                           </span>
-                          <span className="font-mono text-[10px] rounded bg-slate-100 px-1.5 py-0.5 text-slate-500 whitespace-nowrap">
+                          <span className="font-mono tabular-nums text-[10px] rounded-md border border-[#E4E6EC] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-[#18181B] px-1.5 py-0.5 text-zinc-600 dark:text-zinc-400 whitespace-nowrap">
                             {isVi ? "Ca" : "Shift"} #{shift.shiftId}
                           </span>
 
                           {isCurrent ? (
-                            <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-500 bg-blue-100/90 px-2.5 py-0.5 text-[10px] font-bold text-blue-800 animate-pulse">
-                              <span className="h-2 w-2 rounded-full bg-blue-600" />
+                            <span className="inline-flex items-center gap-1.5 rounded-md border border-[#2563EB] bg-indigo-50 dark:bg-indigo-950/60 px-2 py-0.5 text-[10px] font-bold text-[#2563EB] dark:text-blue-300">
+                              <span className="h-1.5 w-1.5 rounded-full bg-[#2563EB]" />
                               {t("staff_shifts.current_shift", "Ca hiện tại")}
                             </span>
                           ) : isPast ? (
-                            <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-500">
+                            <span className="inline-flex items-center gap-1 rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-[#18181B] px-2 py-0.5 text-[10px] font-medium text-zinc-500 dark:text-zinc-400">
                               {t("staff_shifts.past_shift", "Đã qua")}
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10px] font-semibold text-slate-600">
+                            <span className="inline-flex items-center gap-1 rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-[#18181B] px-2 py-0.5 text-[10px] font-semibold text-zinc-700 dark:text-zinc-300">
                               {t("staff_shifts.upcoming_shift", "Sắp tới")}
                             </span>
                           )}
                         </div>
 
-                        <div className="mt-1 flex flex-wrap items-center gap-2 sm:gap-3 text-xs text-slate-500">
+                        <div className="mt-1 flex flex-wrap items-center gap-2 sm:gap-3 text-xs text-zinc-500 dark:text-zinc-400">
                           <span className="inline-flex items-center gap-1">
-                            <span className="material-symbols-outlined text-[14px] text-slate-400">
+                            <span className="material-symbols-outlined text-[14px] text-zinc-400">
                               schedule
                             </span>
-                            <strong className="text-slate-700">
+                            <strong className="font-mono tabular-nums text-zinc-800 dark:text-zinc-200">
                               {formatTime(shift.startsAt)} – {formatTime(shift.endsAt)}
                             </strong>
                           </span>
-                          <span>•</span>
-                          <span className="inline-flex items-center gap-1 text-slate-600">
-                            <span className="material-symbols-outlined text-[14px] text-slate-400">
+                          <span>·</span>
+                          <span className="inline-flex items-center gap-1 text-zinc-600 dark:text-zinc-400">
+                            <span className="material-symbols-outlined text-[14px] text-zinc-400">
                               storefront
                             </span>
                             {shift.facilityName || (isVi ? "Cơ sở trực" : "Facility")}
                           </span>
-                          <span>•</span>
-                          <span className="inline-flex items-center gap-1 text-slate-500">
-                            <span className="material-symbols-outlined text-[14px] text-slate-400">
+                          <span>·</span>
+                          <span className="inline-flex items-center gap-1 text-zinc-500 dark:text-zinc-400">
+                            <span className="material-symbols-outlined text-[14px] text-zinc-400">
                               badge
                             </span>
                             {shift.dutyRole || (isVi ? "Nhân viên vận hành" : "Operations Staff")}
@@ -599,10 +599,10 @@ export default function StaffShiftSchedule({ facilityId, timetable = false }) {
                           disabled={!canRequestSwap}
                           title={swapTooltip}
                           onClick={() => openSwapModal(shift)}
-                          className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-bold transition ${
+                          className={`inline-flex h-9 items-center gap-1.5 rounded-md border px-3 text-xs font-bold transition-colors ${
                             canRequestSwap
-                              ? "border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100 cursor-pointer"
-                              : "border-slate-200 bg-slate-50 text-slate-400 cursor-not-allowed"
+                              ? "border-indigo-300 dark:border-indigo-800 bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-950 cursor-pointer"
+                              : "border-[#E4E6EC] dark:border-zinc-800 bg-[#F4F5F8] dark:bg-[#18181B] text-zinc-400 dark:text-zinc-600 cursor-not-allowed"
                           }`}
                         >
                           <ArrowLeftRight size={13} />
@@ -620,28 +620,28 @@ export default function StaffShiftSchedule({ facilityId, timetable = false }) {
 
       {/* Group 5: Shift Swaps Panel (Received / Sent) — only in full schedule mode */}
       {!timetable && (
-        <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+        <section className="rounded-lg border border-[#D4D7DF] dark:border-zinc-800 bg-white dark:bg-[#18181B] p-4 sm:p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E4E6EC] dark:border-zinc-800 pb-3">
             <div className="flex items-center gap-2">
-              <ArrowLeftRight size={18} className="text-blue-600" />
-              <h3 className="text-sm font-bold uppercase tracking-wider text-slate-900">
+              <ArrowLeftRight size={18} className="text-[#2563EB] dark:text-blue-400" />
+              <h3 className="font-display text-sm font-bold uppercase tracking-wider text-zinc-950 dark:text-zinc-100">
                 {isVi ? "Yêu cầu đổi ca ngang 1-1" : "1-1 Shift Swap Requests"}
               </h3>
             </div>
 
-            <div className="inline-flex rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-100/70 dark:bg-zinc-800/90 p-0.5">
+            <div className="inline-flex rounded-md border border-[#E4E6EC] dark:border-zinc-800 bg-[#F4F5F8] dark:bg-[#121216] p-1">
               <button
                 type="button"
                 onClick={() => setSwapTab("received")}
-                className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-xs font-bold transition cursor-pointer ${
+                className={`inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-xs font-bold transition-colors cursor-pointer ${
                   swapTab === "received"
-                    ? "bg-white dark:bg-zinc-900 text-blue-700 dark:text-blue-400 shadow-2xs"
-                    : "text-slate-600 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white"
+                    ? "bg-[#2563EB] text-white"
+                    : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white"
                 }`}
               >
                 <span>{isVi ? "Nhận được" : "Received"}</span>
                 {pendingReceivedCount > 0 && (
-                  <span className="rounded-full bg-rose-500 px-1.5 py-0.2 text-[10px] font-extrabold text-white">
+                  <span className="rounded-md bg-rose-600 px-1.5 py-0.5 font-mono tabular-nums text-[10px] font-extrabold text-white">
                     {pendingReceivedCount}
                   </span>
                 )}
@@ -649,14 +649,14 @@ export default function StaffShiftSchedule({ facilityId, timetable = false }) {
               <button
                 type="button"
                 onClick={() => setSwapTab("sent")}
-                className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-xs font-bold transition cursor-pointer ${
+                className={`inline-flex h-8 items-center gap-1.5 rounded-md px-3 text-xs font-bold transition-colors cursor-pointer ${
                   swapTab === "sent"
-                    ? "bg-white dark:bg-zinc-900 text-blue-700 dark:text-blue-400 shadow-2xs"
-                    : "text-slate-600 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white"
+                    ? "bg-[#2563EB] text-white"
+                    : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white"
                 }`}
               >
                 <span>{isVi ? "Đã gửi đi" : "Sent"}</span>
-                <span className="rounded-full bg-slate-200 dark:bg-zinc-700 px-1.5 py-0.2 text-[10px] font-bold text-slate-700 dark:text-zinc-200">
+                <span className={`rounded-md px-1.5 py-0.5 font-mono tabular-nums text-[10px] font-bold ${swapTab === "sent" ? "bg-white/20 text-white" : "bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300"}`}>
                   {sentSwaps.length}
                 </span>
               </button>
@@ -664,24 +664,24 @@ export default function StaffShiftSchedule({ facilityId, timetable = false }) {
           </div>
 
           {swapNotice && (
-            <div role="status" className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-800">
-              <CheckCircle2 size={15} className="text-emerald-600 shrink-0" />
+            <div role="status" className="flex items-center gap-2 rounded-md border border-emerald-200 dark:border-emerald-900 bg-emerald-50 dark:bg-emerald-950/30 px-3 py-2 text-xs font-semibold text-emerald-800 dark:text-emerald-200">
+              <CheckCircle2 size={15} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
               <span>{swapNotice}</span>
             </div>
           )}
           {swapError && (
-            <div role="alert" className="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-800">
-              <AlertTriangle size={15} className="text-rose-600 shrink-0" />
+            <div role="alert" className="flex items-center gap-2 rounded-md border border-rose-200 dark:border-rose-900 bg-rose-50 dark:bg-rose-950/30 px-3 py-2 text-xs font-semibold text-rose-800 dark:text-rose-200">
+              <AlertTriangle size={15} className="text-rose-600 dark:text-rose-400 shrink-0" />
               <span>{swapError}</span>
             </div>
           )}
 
           {swapsLoading ? (
-            <p className="py-6 text-center text-xs text-slate-400">
+            <p className="py-6 text-center text-xs text-zinc-500 dark:text-zinc-400">
               {isVi ? "Đang tải yêu cầu đổi ca..." : "Loading shift swap requests..."}
             </p>
           ) : visibleSwaps.length === 0 ? (
-            <p className="py-6 text-center text-xs text-slate-400">
+            <p className="py-6 text-center text-xs text-zinc-500 dark:text-zinc-400">
               {swapTab === "received"
                 ? isVi
                   ? "Chưa có lời mời đổi ca nào gửi đến bạn."
@@ -697,7 +697,7 @@ export default function StaffShiftSchedule({ facilityId, timetable = false }) {
                 const meta = SWAP_STATUS_META[stKey] || {
                   labelVi: sw.status,
                   labelEn: sw.status,
-                  cls: "bg-slate-100 text-slate-700 border-slate-200",
+                  cls: "bg-[#F4F5F8] dark:bg-[#121216] text-zinc-700 dark:text-zinc-300 border-[#D4D7DF] dark:border-zinc-700",
                 };
                 const canPeerRespond = swapTab === "received" && stKey === "pending_peer";
                 const canRequesterCancel =
@@ -706,64 +706,64 @@ export default function StaffShiftSchedule({ facilityId, timetable = false }) {
                 return (
                   <div
                     key={sw.id}
-                    className="rounded-xl border border-slate-200 bg-slate-50/40 p-3.5 space-y-2.5 text-xs"
+                    className="rounded-lg border border-[#D4D7DF] dark:border-zinc-800 bg-[#F4F5F8] dark:bg-[#121216] p-3.5 space-y-2.5 text-xs"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-mono text-[11px] font-bold text-slate-500">
-                        {isVi ? "Đổi ca" : "Swap"} #{sw.id} • {sw.facilityName || (isVi ? `Cơ sở #${sw.facilityId}` : `Facility #${sw.facilityId}`)}
+                      <span className="font-mono tabular-nums text-[11px] font-bold text-zinc-600 dark:text-zinc-400">
+                        {isVi ? "Đổi ca" : "Swap"} #{sw.id} · {sw.facilityName || (isVi ? `Cơ sở #${sw.facilityId}` : `Facility #${sw.facilityId}`)}
                       </span>
-                      <span className={`whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[10px] font-bold ${meta.cls}`}>
+                      <span className={`whitespace-nowrap rounded-md border px-2 py-0.5 text-[10px] font-bold ${meta.cls}`}>
                         {isVi ? meta.labelVi : meta.labelEn}
                       </span>
                     </div>
 
                     <div className="grid gap-2 sm:grid-cols-[1fr_auto_1fr] items-center">
-                      <div className="rounded-lg bg-white border border-slate-200 p-2.5">
-                        <div className="text-[10px] font-bold uppercase text-slate-400">
-                          {sw.requesterEmployeeName} ({sw.requesterEmployeeCode || `#${sw.requesterEmployeeId}`})
+                      <div className="rounded-md bg-white dark:bg-[#18181B] border border-[#D4D7DF] dark:border-zinc-800 p-2.5">
+                        <div className="text-[10px] font-bold uppercase text-zinc-500 dark:text-zinc-400">
+                          {sw.requesterEmployeeName} (<span className="font-mono tabular-nums">{sw.requesterEmployeeCode || `#${sw.requesterEmployeeId}`}</span>)
                         </div>
-                        <div className="font-bold text-blue-800 mt-0.5">
+                        <div className="font-bold text-indigo-700 dark:text-indigo-300 mt-0.5">
                           {sw.requesterShiftName || `${isVi ? "Ca" : "Shift"} #${sw.requesterShiftId}`}
                         </div>
-                        <div className="text-[11px] text-slate-500">
+                        <div className="font-mono tabular-nums text-[11px] text-zinc-500 dark:text-zinc-400">
                           {formatDateTimeLocal(sw.requesterShiftStartsAt, isVi)}
                         </div>
                       </div>
 
-                      <ArrowLeftRight size={15} className="mx-auto text-blue-600" />
+                      <ArrowLeftRight size={15} className="mx-auto text-[#2563EB] dark:text-blue-400" />
 
-                      <div className="rounded-lg bg-white border border-slate-200 p-2.5">
-                        <div className="text-[10px] font-bold uppercase text-slate-400">
-                          {sw.targetEmployeeName} ({sw.targetEmployeeCode || `#${sw.targetEmployeeId}`})
+                      <div className="rounded-md bg-white dark:bg-[#18181B] border border-[#D4D7DF] dark:border-zinc-800 p-2.5">
+                        <div className="text-[10px] font-bold uppercase text-zinc-500 dark:text-zinc-400">
+                          {sw.targetEmployeeName} (<span className="font-mono tabular-nums">{sw.targetEmployeeCode || `#${sw.targetEmployeeId}`}</span>)
                         </div>
-                        <div className="font-bold text-emerald-800 mt-0.5">
+                        <div className="font-bold text-emerald-700 dark:text-emerald-300 mt-0.5">
                           {sw.targetShiftName || `${isVi ? "Ca" : "Shift"} #${sw.targetShiftId}`}
                         </div>
-                        <div className="text-[11px] text-slate-500">
+                        <div className="font-mono tabular-nums text-[11px] text-zinc-500 dark:text-zinc-400">
                           {formatDateTimeLocal(sw.targetShiftStartsAt, isVi)}
                         </div>
                       </div>
                     </div>
 
-                    <div className="text-slate-600">
-                      <strong className="text-slate-800">{isVi ? "Lý do:" : "Reason:"}</strong> {sw.reason || "—"}
+                    <div className="text-zinc-600 dark:text-zinc-400">
+                      <strong className="text-zinc-900 dark:text-zinc-200">{isVi ? "Lý do:" : "Reason:"}</strong> {sw.reason || "—"}
                     </div>
 
                     {sw.peerResponseNote && (
-                      <div className="text-slate-600">
-                        <strong className="text-slate-800">{isVi ? "Ghi chú đồng nghiệp:" : "Peer note:"}</strong>{" "}
+                      <div className="text-zinc-600 dark:text-zinc-400">
+                        <strong className="text-zinc-900 dark:text-zinc-200">{isVi ? "Ghi chú đồng nghiệp:" : "Peer note:"}</strong>{" "}
                         {sw.peerResponseNote}
                       </div>
                     )}
                     {sw.managerDecisionNote && (
-                      <div className="text-slate-600">
-                        <strong className="text-slate-800">{isVi ? "Ghi chú Manager:" : "Manager note:"}</strong>{" "}
+                      <div className="text-zinc-600 dark:text-zinc-400">
+                        <strong className="text-zinc-900 dark:text-zinc-200">{isVi ? "Ghi chú Manager:" : "Manager note:"}</strong>{" "}
                         {sw.managerDecisionNote}
                       </div>
                     )}
 
                     {canPeerRespond && (
-                      <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-200/70">
+                      <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#E4E6EC] dark:border-zinc-800">
                         <input
                           type="text"
                           value={peerNotes[sw.id] || ""}
@@ -771,13 +771,13 @@ export default function StaffShiftSchedule({ facilityId, timetable = false }) {
                             setPeerNotes((prev) => ({ ...prev, [sw.id]: e.target.value }))
                           }
                           placeholder={isVi ? "Ghi chú phản hồi (tùy chọn)..." : "Response note (optional)..."}
-                          className="flex-1 min-w-[180px] rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs"
+                          className="h-9 flex-1 min-w-[180px] rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] px-2.5 text-xs text-zinc-950 dark:text-zinc-100 outline-none focus:border-[#2563EB]"
                         />
                         <button
                           type="button"
                           disabled={actingSwapId === sw.id}
                           onClick={() => handleRespondSwap(sw.id, true)}
-                          className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 px-3 py-1.5 text-xs font-bold text-white transition cursor-pointer disabled:opacity-50"
+                          className="inline-flex h-9 items-center gap-1 bastion-chamfer-sm bg-[#047857] hover:bg-[#065f46] px-3 text-xs font-bold text-white transition-colors cursor-pointer disabled:opacity-50"
                         >
                           <CheckCircle2 size={13} />
                           <span>{isVi ? "Chấp thuận" : "Accept"}</span>
@@ -786,7 +786,7 @@ export default function StaffShiftSchedule({ facilityId, timetable = false }) {
                           type="button"
                           disabled={actingSwapId === sw.id}
                           onClick={() => handleRespondSwap(sw.id, false)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 px-3 py-1.5 text-xs font-bold text-rose-700 transition cursor-pointer disabled:opacity-50"
+                          className="inline-flex h-9 items-center gap-1 rounded-md border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-950/70 px-3 text-xs font-bold text-rose-700 dark:text-rose-300 transition-colors cursor-pointer disabled:opacity-50"
                         >
                           <XCircle size={13} />
                           <span>{isVi ? "Từ chối" : "Decline"}</span>
@@ -795,12 +795,12 @@ export default function StaffShiftSchedule({ facilityId, timetable = false }) {
                     )}
 
                     {canRequesterCancel && (
-                      <div className="flex justify-end pt-2 border-t border-slate-200/70">
+                      <div className="flex justify-end pt-2 border-t border-[#E4E6EC] dark:border-zinc-800">
                         <button
                           type="button"
                           disabled={actingSwapId === sw.id}
                           onClick={() => handleCancelSwap(sw.id)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 transition cursor-pointer disabled:opacity-50"
+                          className="inline-flex h-9 items-center gap-1 rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] hover:bg-[#F4F5F8] dark:hover:bg-zinc-800 px-3 text-xs font-semibold text-zinc-700 dark:text-zinc-300 transition-colors cursor-pointer disabled:opacity-50"
                         >
                           <X size={13} />
                           <span>{isVi ? "Hủy yêu cầu" : "Cancel Request"}</span>
@@ -817,14 +817,14 @@ export default function StaffShiftSchedule({ facilityId, timetable = false }) {
 
       {/* Modal: Create 1-1 Shift Swap Request */}
       {swapModalShift && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 backdrop-blur-xs p-4">
-          <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl border border-slate-200">
-            <div className="flex items-start justify-between border-b border-slate-100 pb-3 mb-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 backdrop-blur-xs p-4">
+          <div className="w-full max-w-lg rounded-lg bg-white dark:bg-[#18181B] p-6 shadow-2xl border border-[#D4D7DF] dark:border-zinc-800 text-zinc-950 dark:text-zinc-100">
+            <div className="flex items-start justify-between border-b border-[#E4E6EC] dark:border-zinc-800 pb-3 mb-4">
               <div>
-                <h3 className="text-base font-bold text-slate-900">
+                <h3 className="font-display text-base font-bold text-zinc-950 dark:text-zinc-100">
                   {isVi ? "Gửi yêu cầu đổi ca ngang 1-1" : "Request 1-1 Shift Swap"}
                 </h3>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
                   {isVi
                     ? "Bắt buộc đổi ngang giữa ca của bạn và 1 ca scheduled của đồng nghiệp cùng cơ sở."
                     : "1-1 swap between your scheduled shift and a colleague's scheduled shift in the same facility."}
@@ -833,30 +833,30 @@ export default function StaffShiftSchedule({ facilityId, timetable = false }) {
               <button
                 type="button"
                 onClick={() => setSwapModalShift(null)}
-                className="p-1 text-slate-400 hover:text-slate-700 cursor-pointer"
+                className="flex h-8 w-8 items-center justify-center rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-[#121216] text-zinc-500 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white cursor-pointer"
               >
-                <X size={18} />
+                <X size={16} />
               </button>
             </div>
 
             {/* My Selected Shift */}
-            <div className="mb-4 rounded-xl border border-blue-200 bg-blue-50/50 p-3 text-xs">
-              <div className="text-[10px] font-bold uppercase text-blue-700">
+            <div className="mb-4 rounded-md border border-indigo-200 dark:border-indigo-900 bg-indigo-50/50 dark:bg-indigo-950/30 p-3 text-xs">
+              <div className="text-[10px] font-bold uppercase text-indigo-700 dark:text-indigo-300">
                 {isVi ? "Ca trực của bạn muốn đổi" : "Your Shift"}
               </div>
-              <div className="mt-0.5 font-bold text-slate-900">
+              <div className="mt-0.5 font-bold text-zinc-950 dark:text-zinc-100">
                 {formatShiftName(swapModalShift.shiftName, isVi)}{" "}
-                <span className="font-mono text-[11px] text-blue-700">(#{swapModalShift.shiftId})</span>
+                <span className="font-mono tabular-nums text-[11px] text-indigo-700 dark:text-indigo-300">(#{swapModalShift.shiftId})</span>
               </div>
-              <div className="text-slate-600 mt-0.5">
+              <div className="font-mono tabular-nums text-zinc-600 dark:text-zinc-400 mt-0.5">
                 {formatDateTimeLocal(swapModalShift.startsAt, isVi)} ({formatTime(swapModalShift.startsAt)} –{" "}
                 {formatTime(swapModalShift.endsAt)})
               </div>
             </div>
 
             {modalError && (
-              <div role="alert" className="mb-4 flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2.5 text-xs font-semibold text-rose-800">
-                <AlertTriangle size={15} className="text-rose-600 shrink-0" />
+              <div role="alert" className="mb-4 flex items-center gap-2 rounded-md border border-rose-200 dark:border-rose-900 bg-rose-50 dark:bg-rose-950/30 px-3 py-2.5 text-xs font-semibold text-rose-800 dark:text-rose-200">
+                <AlertTriangle size={15} className="text-rose-600 dark:text-rose-400 shrink-0" />
                 <span>{modalError}</span>
               </div>
             )}
@@ -864,7 +864,7 @@ export default function StaffShiftSchedule({ facilityId, timetable = false }) {
             <form onSubmit={handleCreateSwap} className="space-y-3.5">
               <div className="grid gap-3 sm:grid-cols-2">
                 <label className="block">
-                  <span className="mb-1 block text-xs font-semibold text-slate-700">
+                  <span className="mb-1 block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
                     {isVi ? "ID đồng nghiệp cùng cơ sở *" : "Colleague Employee ID *"}
                   </span>
                   <input
@@ -873,13 +873,13 @@ export default function StaffShiftSchedule({ facilityId, timetable = false }) {
                     required
                     value={targetEmployeeId}
                     onChange={(e) => setTargetEmployeeId(e.target.value)}
-                    className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs text-slate-900 focus:border-blue-500 focus:outline-none"
+                    className="h-10 w-full rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#121216] px-3 font-mono tabular-nums text-xs text-zinc-950 dark:text-zinc-100 focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 focus:outline-none"
                     placeholder={isVi ? "VD: 21" : "e.g., 21"}
                   />
                 </label>
 
                 <label className="block">
-                  <span className="mb-1 block text-xs font-semibold text-slate-700">
+                  <span className="mb-1 block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
                     {isVi ? "ID ca scheduled của đồng nghiệp *" : "Colleague Shift ID *"}
                   </span>
                   <input
@@ -888,14 +888,14 @@ export default function StaffShiftSchedule({ facilityId, timetable = false }) {
                     required
                     value={targetShiftId}
                     onChange={(e) => setTargetShiftId(e.target.value)}
-                    className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs text-slate-900 focus:border-blue-500 focus:outline-none"
+                    className="h-10 w-full rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#121216] px-3 font-mono tabular-nums text-xs text-zinc-950 dark:text-zinc-100 focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 focus:outline-none"
                     placeholder={isVi ? "VD: 101" : "e.g., 101"}
                   />
                 </label>
               </div>
 
               <label className="block">
-                <span className="mb-1 block text-xs font-semibold text-slate-700">
+                <span className="mb-1 block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
                   {isVi ? "Lý do đổi ca *" : "Reason *"}
                 </span>
                 <textarea
@@ -903,23 +903,23 @@ export default function StaffShiftSchedule({ facilityId, timetable = false }) {
                   required
                   value={swapReason}
                   onChange={(e) => setSwapReason(e.target.value)}
-                  className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs text-slate-900 focus:border-blue-500 focus:outline-none"
+                  className="w-full rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#121216] px-3 py-2 text-xs text-zinc-950 dark:text-zinc-100 focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 focus:outline-none"
                   placeholder={isVi ? "VD: Có việc gia đình buổi sáng, đã trao đổi với đồng nghiệp..." : "Reason for swapping shifts..."}
                 />
               </label>
 
-              <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
+              <div className="flex justify-end gap-2 pt-3 border-t border-[#E4E6EC] dark:border-zinc-800">
                 <button
                   type="button"
                   onClick={() => setSwapModalShift(null)}
-                  className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                  className="h-10 rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#121216] px-4 text-xs font-semibold text-zinc-700 dark:text-zinc-300 hover:bg-[#F4F5F8] dark:hover:bg-zinc-800 cursor-pointer"
                 >
                   {isVi ? "Hủy" : "Cancel"}
                 </button>
                 <button
                   type="submit"
                   disabled={creatingSwap}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 px-4 py-2 text-xs font-bold text-white shadow-xs transition cursor-pointer disabled:opacity-50"
+                  className="inline-flex h-10 items-center gap-1.5 bastion-chamfer-sm bg-[#18181B] hover:bg-[#2563EB] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] px-4 text-xs font-bold text-white transition-colors cursor-pointer disabled:opacity-50"
                 >
                   <ArrowLeftRight size={14} />
                   <span>{creatingSwap ? (isVi ? "Đang gửi..." : "Submitting...") : isVi ? "Gửi yêu cầu đổi ca" : "Send Swap Request"}</span>

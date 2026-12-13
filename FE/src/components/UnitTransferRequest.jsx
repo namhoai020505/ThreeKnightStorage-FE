@@ -524,19 +524,19 @@ export default function UnitTransferRequest({ agreementId, unitId, facilityId, c
   const confirmCancelModal = confirmCancelOpen &&
     createPortal(
       <div
-        className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs transition-opacity duration-150"
+        className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs transition-opacity duration-150"
         onClick={(e) => e.target === e.currentTarget && !cancelling && setConfirmCancelOpen(false)}
       >
-        <div className="w-full max-w-sm rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5 shadow-2xl space-y-4">
+        <div className="w-full max-w-sm rounded-lg border border-[#D4D7DF] dark:border-zinc-800 bg-white dark:bg-[#121216] p-5 shadow-2xl space-y-4">
           <div className="flex items-start gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-red-200 bg-red-50 dark:border-red-800 dark:bg-red-950/60 text-red-600 dark:text-red-400">
               <span className="material-symbols-outlined text-[22px]">warning</span>
             </div>
             <div>
-              <h3 className="text-sm font-bold text-slate-900 dark:text-zinc-100">
+              <h3 className="font-display text-sm font-extrabold text-zinc-950 dark:text-white">
                 {t("transfer.confirm_cancel_title", tr("Xác nhận hủy chuyển kho", "Confirm Cancel Transfer"))}
               </h3>
-              <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-zinc-400">
+              <p className="mt-1 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
                 {t("transfer.confirm_cancel", tr("Bạn có chắc chắn muốn hủy yêu cầu chuyển kho này không?", "Are you sure you want to cancel this transfer request?"))}
               </p>
             </div>
@@ -546,7 +546,7 @@ export default function UnitTransferRequest({ agreementId, unitId, facilityId, c
               type="button"
               disabled={cancelling}
               onClick={() => setConfirmCancelOpen(false)}
-              className="rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-3.5 py-1.5 text-xs font-semibold text-slate-700 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-zinc-700 cursor-pointer disabled:opacity-50"
+              className="min-h-[36px] rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] px-3.5 py-1.5 text-xs font-semibold text-zinc-700 dark:text-zinc-300 hover:bg-[#F4F5F8] dark:hover:bg-zinc-800 cursor-pointer disabled:opacity-50"
             >
               {t("common.back", "Quay lại")}
             </button>
@@ -554,7 +554,7 @@ export default function UnitTransferRequest({ agreementId, unitId, facilityId, c
               type="button"
               disabled={cancelling}
               onClick={executeCancelTransfer}
-              className="rounded-lg bg-rose-600 hover:bg-rose-700 text-white px-3.5 py-1.5 text-xs font-bold disabled:opacity-50 cursor-pointer shadow-xs flex items-center gap-1.5"
+              className="min-h-[36px] rounded-md bg-red-600 hover:bg-red-700 text-white px-3.5 py-1.5 text-xs font-bold disabled:opacity-50 cursor-pointer flex items-center gap-1.5"
             >
               {cancelling ? (
                 <>
@@ -585,92 +585,92 @@ export default function UnitTransferRequest({ agreementId, unitId, facilityId, c
     return (
       <>
         {confirmCancelModal}
-        <div role="status" className="rounded-xl border border-blue-200 bg-gradient-to-br from-blue-50/70 to-white dark:from-zinc-900 dark:to-zinc-950 dark:border-blue-900/40 p-4 text-xs space-y-3 shadow-2xs">
+        <div role="status" className="rounded-lg border border-[#BFDBFE] bg-white dark:bg-[#121216] dark:border-[#3B82F6]/35 p-4 text-xs space-y-3">
         {paymentNotice && createPortal(
-          <div role="alert" className="fixed bottom-5 right-4 z-[110] flex max-w-[calc(100vw-2rem)] items-start gap-3 rounded-2xl border border-emerald-200 bg-white p-4 text-emerald-950 shadow-xl sm:right-6">
-            <span aria-hidden="true" className="material-symbols-outlined text-2xl text-emerald-600">check_circle</span>
-            <div><p className="text-sm font-bold">{t("transfer.payment_success", "Thanh toán chuyển kho thành công")}</p><p className="mt-1 text-xs">{Number(result.paidAmount ?? result.totalPaidAmount).toLocaleString("vi-VN")} VND · #{result.id}</p></div>
-            <button type="button" aria-label={t("common.close", "Đóng thông báo")} onClick={() => setPaymentNotice(false)} className="rounded-lg p-1 hover:bg-emerald-50"><span aria-hidden="true" className="material-symbols-outlined text-lg">close</span></button>
+          <div role="alert" className="fixed bottom-5 right-4 z-[110] flex max-w-[calc(100vw-2rem)] items-start gap-3 rounded-lg border border-emerald-200 bg-white dark:border-emerald-800 dark:bg-[#121216] p-4 text-emerald-950 dark:text-emerald-100 shadow-2xl sm:right-6">
+            <span aria-hidden="true" className="material-symbols-outlined text-2xl text-emerald-600 dark:text-emerald-400">check_circle</span>
+            <div><p className="font-display text-sm font-extrabold">{t("transfer.payment_success", "Thanh toán chuyển kho thành công")}</p><p className="mt-1 font-mono text-xs tabular-nums">{Number(result.paidAmount ?? result.totalPaidAmount).toLocaleString("vi-VN")} VND · #{result.id}</p></div>
+            <button type="button" aria-label={t("common.close", "Đóng thông báo")} onClick={() => setPaymentNotice(false)} className="rounded-md p-1 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 cursor-pointer"><span aria-hidden="true" className="material-symbols-outlined text-lg">close</span></button>
           </div>, document.body
         )}
-        <div className="flex items-center justify-between border-b border-blue-100 dark:border-zinc-800 pb-2.5">
-          <div className="flex items-center gap-2 font-bold text-slate-900 dark:text-zinc-100 text-sm">
-            <span className="material-symbols-outlined text-emerald-600 text-[20px]">check_circle</span>
+        <div className="flex items-center justify-between border-b border-[#E4E6EC] dark:border-zinc-800 pb-2.5">
+          <div className="flex items-center gap-2 font-display font-extrabold text-zinc-950 dark:text-white text-sm">
+            <span className="material-symbols-outlined text-emerald-600 dark:text-emerald-400 text-[20px]">check_circle</span>
             <span>{paid && Number(result.totalPaidAmount) > 0 ? t("transfer.payment_success", "Thanh toán chuyển kho thành công") : t("transfer.request_sent", "Yêu cầu chuyển kho đã được tạo")}</span>
           </div>
-          <span className="font-mono font-bold text-xs bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300 px-2 py-0.5 rounded-md">
+          <span className="font-mono font-bold text-xs border border-[#BFDBFE] bg-[#EFF6FF] text-[#1D4ED8] dark:border-[#3B82F6]/40 dark:bg-[#2563EB]/15 dark:text-[#93C5FD] px-2 py-0.5 rounded-sm tabular-nums">
             #{result.id}
           </span>
         </div>
 
-        <div className="grid grid-cols-2 gap-2 text-slate-600 dark:text-zinc-400">
+        <div className="grid grid-cols-2 gap-2 text-zinc-600 dark:text-zinc-400">
           <div>
-            <span className="block text-[11px] text-slate-500">{t("common.status", "Trạng thái")}:</span>
-            <span className="font-bold text-slate-800 dark:text-zinc-200">
+            <span className="block text-[11px] text-zinc-500 dark:text-zinc-400">{t("common.status", "Trạng thái")}:</span>
+            <span className="font-bold text-zinc-950 dark:text-zinc-100">
               {translateStatus(result.status || "pending")}
             </span>
           </div>
           {targetFacilityObj && (
             <div>
-              <span className="block text-[11px] text-slate-500">{t("common.facility", "Cơ sở mới")}:</span>
-              <span className="font-semibold text-slate-800 dark:text-zinc-200">{targetFacilityObj.name}</span>
+              <span className="block text-[11px] text-zinc-500 dark:text-zinc-400">{t("common.facility", "Cơ sở mới")}:</span>
+              <span className="font-semibold text-zinc-950 dark:text-zinc-100">{targetFacilityObj.name}</span>
             </div>
           )}
         </div>
 
         {paid && Number(result.totalPaidAmount) > 0 ? (
-          <div role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-900">
-            <p className="text-sm font-bold">{t("transfer.payment_received", "Đã nhận thanh toán")} {Number(result.paidAmount ?? result.totalPaidAmount).toLocaleString("vi-VN")} VND</p>
+          <div role="status" className="rounded-md border border-emerald-200 bg-emerald-50 p-4 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/35 dark:text-emerald-100">
+            <p className="font-mono text-sm font-bold tabular-nums">{t("transfer.payment_received", "Đã nhận thanh toán")} {Number(result.paidAmount ?? result.totalPaidAmount).toLocaleString("vi-VN")} VND</p>
             <p className="mt-2 leading-relaxed">{t("transfer.payment_next_step", "Thanh toán đã được xác nhận. Vui lòng liên hệ nhân viên cơ sở để kiểm tra và bàn giao kho theo lịch chuyển.")}</p>
           </div>
         ) : closed ? (
-          <div role="alert" className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-amber-900">
+          <div role="alert" className="rounded-md border border-amber-200 bg-amber-50 p-4 text-amber-900 dark:border-amber-800 dark:bg-amber-950/35 dark:text-amber-100">
             <p>{t("transfer.payment_closed", "Yêu cầu chuyển kho đã hủy hoặc kết thúc thời hạn thanh toán. Nếu bạn đã chuyển tiền, vui lòng kiểm tra Hóa đơn & Thanh toán hoặc liên hệ hỗ trợ; không chuyển lại tiền.")}</p>
             <div className="mt-3 flex justify-end">
               <button
                 type="button"
                 onClick={() => setResult(null)}
-                className="rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-xs font-semibold text-amber-900 hover:bg-amber-100 transition-colors"
+                className="rounded-md border border-amber-300 bg-white px-3 py-1.5 text-xs font-semibold text-amber-900 hover:bg-amber-100 dark:border-amber-700 dark:bg-[#18181B] dark:text-amber-200 transition-colors cursor-pointer"
               >
                 {t("common.close", "Đóng")}
               </button>
             </div>
           </div>
         ) : requiresPayment ? (
-          <div className="rounded-xl border border-amber-200 bg-amber-50/80 dark:bg-amber-950/30 dark:border-amber-900/60 p-3.5 space-y-3">
+          <div className="rounded-md border border-amber-200 bg-amber-50 dark:bg-amber-950/30 dark:border-amber-800 p-3.5 space-y-3">
             <div className="flex items-center gap-1.5 font-bold text-amber-900 dark:text-amber-200 text-xs">
-              <span className="material-symbols-outlined text-[18px] text-amber-600">payments</span>
+              <span className="material-symbols-outlined text-[18px] text-amber-600 dark:text-amber-400">payments</span>
               <span>{t("transfer.pay_now_qr", "Quét mã VietQR thanh toán phí chuyển kho")}</span>
             </div>
 
-            <p className="text-[11px] text-amber-800/90 dark:text-amber-300">
+            <p className="text-[11px] text-amber-800 dark:text-amber-300">
               {t("transfer.pay_instructions", "Quý khách vui lòng quét mã VietQR hoặc chuyển khoản đúng nội dung để hệ thống tự động xác nhận chuyển kho.")}
             </p>
 
-            <div className="flex flex-col md:flex-row items-center gap-4 bg-white dark:bg-zinc-900 p-3 rounded-xl border border-amber-200/80 dark:border-zinc-800 shadow-xs">
-              <div className="flex flex-col items-center justify-center p-2 rounded-lg bg-slate-50 border border-slate-200">
+            <div className="flex flex-col md:flex-row items-center gap-4 bg-white dark:bg-[#121216] p-3 rounded-md border border-amber-200 dark:border-zinc-800">
+              <div className="flex flex-col items-center justify-center p-2 rounded-md bg-white border border-[#D4D7DF] dark:border-zinc-700">
                 {qrUrl ? <img
                   src={qrUrl}
                   alt="VietQR Transfer Payment"
-                  className="h-52 w-52 object-contain rounded"
+                  className="h-52 w-52 object-contain"
                   onError={(e) => {
                     e.currentTarget.style.display = "none";
                   }}
                 /> : <p className="max-w-52 text-center text-xs text-amber-800">{t("transfer.qr_unavailable", "Mã QR chưa khả dụng. Vui lòng kiểm tra lại trạng thái thanh toán.")}</p>}
-                <span className="text-[10px] font-semibold text-slate-500 mt-1 flex items-center gap-1">
+                <span className="font-mono text-[10px] font-semibold text-zinc-500 mt-1 flex items-center gap-1">
                   <span className="material-symbols-outlined text-[12px]">qr_code</span> VietQR
                 </span>
               </div>
 
               <div className="flex-1 space-y-2 text-xs w-full">
-                <div className="space-y-1 border-b border-slate-100 pb-2 dark:border-zinc-800">
-                  <p><span className="text-slate-500">{t("common.bank_name", "Ngân hàng")}: </span><strong>{result.paymentBankCode || (qrUrl ? new URL(qrUrl).searchParams.get("bank") : "—")}</strong></p>
-                  <p><span className="text-slate-500">{t("common.account_number", "Số tài khoản")}: </span><strong className="break-all font-mono">{result.paymentAccountNo || (qrUrl ? new URL(qrUrl).searchParams.get("acc") : "—")}</strong></p>
-                  <p><span className="text-slate-500">{t("common.account_holder", "Chủ tài khoản")}: </span><strong>{result.paymentAccountName || (qrUrl ? new URL(qrUrl).searchParams.get("holder") : "—")}</strong></p>
+                <div className="space-y-1 border-b border-[#E4E6EC] pb-2 dark:border-zinc-800">
+                  <p><span className="text-zinc-500 dark:text-zinc-400">{t("common.bank_name", "Ngân hàng")}: </span><strong className="text-zinc-950 dark:text-zinc-100">{result.paymentBankCode || (qrUrl ? new URL(qrUrl).searchParams.get("bank") : "—")}</strong></p>
+                  <p><span className="text-zinc-500 dark:text-zinc-400">{t("common.account_number", "Số tài khoản")}: </span><strong className="break-all font-mono text-zinc-950 tabular-nums dark:text-zinc-100">{result.paymentAccountNo || (qrUrl ? new URL(qrUrl).searchParams.get("acc") : "—")}</strong></p>
+                  <p><span className="text-zinc-500 dark:text-zinc-400">{t("common.account_holder", "Chủ tài khoản")}: </span><strong className="text-zinc-950 dark:text-zinc-100">{result.paymentAccountName || (qrUrl ? new URL(qrUrl).searchParams.get("holder") : "—")}</strong></p>
                 </div>
-                  <div className="flex items-center justify-between border-b border-slate-100 dark:border-zinc-800 pb-1.5">
-                  <span className="text-slate-500">{t("billing.amount", "Số tiền")}:</span>
-                  <span className="font-extrabold text-base text-amber-600 dark:text-amber-400">
+                <div className="flex items-center justify-between border-b border-[#E4E6EC] dark:border-zinc-800 pb-1.5">
+                  <span className="text-zinc-500 dark:text-zinc-400">{t("billing.amount", "Số tiền")}:</span>
+                  <span className="font-mono font-extrabold text-base text-amber-700 tabular-nums dark:text-amber-400">
                     {Number(result.amountDue ?? result.totalPaidAmount).toLocaleString("vi-VN")} VND
                   </span>
                 </div>
@@ -684,7 +684,7 @@ export default function UnitTransferRequest({ agreementId, unitId, facilityId, c
                         state: { invoiceId: result.invoiceId, transferRequestId: result.id },
                       });
                     }}
-                    className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-zinc-900 px-3 py-2 text-xs font-bold text-white hover:bg-[#154ec1] transition cursor-pointer"
+                    className="w-full min-h-[40px] inline-flex items-center justify-center gap-1.5 bastion-chamfer-sm bg-[#18181B] px-3 py-2 text-xs font-bold text-white hover:bg-[#2563EB] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] transition cursor-pointer"
                   >
                     <span className="material-symbols-outlined text-[16px]">qr_code_2</span>
                     {t("transfer.pay_via_payos", "Thanh toán qua PayOS")}
@@ -692,14 +692,14 @@ export default function UnitTransferRequest({ agreementId, unitId, facilityId, c
                 )}
 
                 {result.paymentContent && (
-                  <div className="flex items-center justify-between border-b border-slate-100 dark:border-zinc-800 pb-1.5">
-                    <span className="text-slate-500">{t("billing.memo", "Nội dung CK")}:</span>
+                  <div className="flex items-center justify-between border-b border-[#E4E6EC] dark:border-zinc-800 pb-1.5">
+                    <span className="text-zinc-500 dark:text-zinc-400">{t("billing.memo", "Nội dung CK")}:</span>
                     <div className="flex items-center gap-1">
-                      <span className="font-mono font-bold text-slate-800 dark:text-zinc-200">{result.paymentContent}</span>
+                      <span className="font-mono font-bold text-zinc-950 tabular-nums dark:text-zinc-100">{result.paymentContent}</span>
                       <button
                         type="button"
                         onClick={() => copyToClipboard(result.paymentContent, "memo")}
-                        className="p-1 rounded hover:bg-slate-100 dark:hover:bg-zinc-800 text-slate-500 cursor-pointer"
+                        className="p-1 rounded-sm hover:bg-[#F4F5F8] dark:hover:bg-[#18181B] text-zinc-500 cursor-pointer"
                         title={tr("Sao chép nội dung chuyển khoản", "Copy memo")}
                       >
                         <span className="material-symbols-outlined text-[14px]">
@@ -710,11 +710,11 @@ export default function UnitTransferRequest({ agreementId, unitId, facilityId, c
                   </div>
                 )}
 
-                <div className="space-y-1 text-[11px] text-slate-500">
+                <div className="space-y-1 text-[11px] text-zinc-500 dark:text-zinc-400">
               {resultFeeLines.map((line, idx) => (
                 <div key={`${line.code || "fee"}-${idx}`} className="flex justify-between gap-2">
                   <span>{line.label || line.code}:</span>
-                  <span className="font-medium text-slate-700 dark:text-zinc-300">
+                  <span className="font-mono font-medium text-zinc-800 tabular-nums dark:text-zinc-200">
                     {Number(line.amount) > 0 ? `+${formatCurrency(Number(line.amount))}` : formatCurrency(0)}
                   </span>
                 </div>
@@ -722,19 +722,19 @@ export default function UnitTransferRequest({ agreementId, unitId, facilityId, c
               {result.holdUntil && (
                 <div className="flex justify-between gap-2 pt-1 text-amber-700 dark:text-amber-300 font-semibold">
                   <span>{t("transfer.hold_until", tr("Giữ chỗ đến:", "Held until:"))}</span>
-                  <span>{new Date(result.holdUntil).toLocaleString(isVi ? "vi-VN" : "en-US")}</span>
+                  <span className="font-mono tabular-nums">{new Date(result.holdUntil).toLocaleString(isVi ? "vi-VN" : "en-US")}</span>
                 </div>
               )}
                 </div>
               </div>
             </div>
-            <p className="text-[11px] leading-relaxed text-amber-900">{t("transfer.qr_prefilled", "Dùng ứng dụng ngân hàng quét QR để điền sẵn tài khoản, số tiền và nội dung chuyển khoản. Giữ nguyên nội dung để hệ thống nhận diện giao dịch.")}</p>
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-amber-200 pt-3">
+            <p className="text-[11px] leading-relaxed text-amber-900 dark:text-amber-200">{t("transfer.qr_prefilled", "Dùng ứng dụng ngân hàng quét QR để điền sẵn tài khoản, số tiền và nội dung chuyển khoản. Giữ nguyên nội dung để hệ thống nhận diện giao dịch.")}</p>
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-amber-200 dark:border-amber-800 pt-3">
               <button
                 type="button"
                 disabled={cancelling}
                 onClick={handleCancelTransfer}
-                className="rounded-lg border border-rose-300 bg-white px-3.5 py-2 text-xs font-bold text-rose-600 hover:bg-rose-50 hover:border-rose-400 disabled:opacity-50 transition-colors flex items-center gap-1.5 shadow-2xs"
+                className="min-h-[36px] rounded-md border border-red-200 bg-white px-3.5 py-2 text-xs font-bold text-red-600 hover:bg-red-50 disabled:opacity-50 dark:border-red-900/60 dark:bg-[#121216] dark:text-red-400 transition-colors flex items-center gap-1.5 cursor-pointer"
               >
                 <span className="material-symbols-outlined text-[15px]">close</span>
                 {cancelling ? t("common.processing", "Đang hủy…") : t("common.cancel", "Hủy")}
@@ -743,41 +743,41 @@ export default function UnitTransferRequest({ agreementId, unitId, facilityId, c
                 type="button"
                 disabled={checkingPayment}
                 onClick={() => setPaymentRefresh((value) => value + 1)}
-                className="rounded-lg border border-amber-300 bg-white px-3.5 py-2 text-xs font-bold text-amber-900 hover:bg-amber-50 disabled:opacity-50 transition-colors shadow-2xs"
+                className="min-h-[36px] rounded-md border border-amber-300 bg-white px-3.5 py-2 text-xs font-bold text-amber-900 hover:bg-amber-50 disabled:opacity-50 dark:border-amber-700 dark:bg-[#121216] dark:text-amber-200 transition-colors cursor-pointer"
               >
                 {checkingPayment ? t("common.loading", "Đang kiểm tra…") : t("transfer.check_payment", "Tôi đã thanh toán · Kiểm tra lại")}
               </button>
             </div>
-            {paymentCheckError && <p role="alert" className="text-xs text-red-700">{paymentCheckError}</p>}
+            {paymentCheckError && <p role="alert" className="text-xs text-red-700 dark:text-red-400">{paymentCheckError}</p>}
           </div>
         ) : needsFeeAcceptance ? (
-          <div className="rounded-xl border border-amber-300 bg-amber-50/90 dark:bg-amber-950/30 dark:border-amber-800 p-3.5 text-amber-950 dark:text-amber-100 text-xs space-y-2.5">
+          <div className="rounded-md border border-amber-300 bg-amber-50 dark:bg-amber-950/30 dark:border-amber-800 p-3.5 text-amber-950 dark:text-amber-100 text-xs space-y-2.5">
             <div className="flex items-center gap-1.5 font-bold">
-              <span className="material-symbols-outlined text-[18px] text-amber-600">receipt_long</span>
+              <span className="material-symbols-outlined text-[18px] text-amber-600 dark:text-amber-400">receipt_long</span>
               <span>{t("transfer.needs_fee_acceptance", "Cần khách hàng chấp thuận mức phí chuyển kho")}</span>
             </div>
-            <p className="text-[11px] leading-relaxed text-amber-900/90 dark:text-amber-200">
+            <p className="text-[11px] leading-relaxed text-amber-900 dark:text-amber-200">
               {t("transfer.needs_fee_acceptance_desc", "Vui lòng xác nhận đồng ý báo giá các khoản phí bên dưới để Quản lý cơ sở nguồn xem xét phê duyệt và giữ ô kho mới.")}
             </p>
-            <div className="rounded-lg bg-white/80 dark:bg-zinc-900/80 border border-amber-200/80 dark:border-zinc-800 p-2.5 space-y-1 text-[11px]">
+            <div className="rounded-md bg-white dark:bg-[#121216] border border-amber-200 dark:border-zinc-800 p-2.5 space-y-1 text-[11px]">
               {resultFeeLines.map((line, idx) => (
-                <div key={`${line.code || "fee"}-${idx}`} className="flex justify-between gap-2 text-slate-700 dark:text-zinc-300">
+                <div key={`${line.code || "fee"}-${idx}`} className="flex justify-between gap-2 text-zinc-700 dark:text-zinc-300">
                   <span>{line.label || line.code}</span>
-                  <span className="font-semibold">{Number(line.amount).toLocaleString()} đ</span>
+                  <span className="font-mono font-semibold tabular-nums">{Number(line.amount).toLocaleString()} đ</span>
                 </div>
               ))}
-              <div className="flex justify-between pt-1.5 border-t border-amber-200 dark:border-zinc-700 font-bold text-slate-900 dark:text-zinc-100">
+              <div className="flex justify-between pt-1.5 border-t border-amber-200 dark:border-zinc-700 font-bold text-zinc-950 dark:text-zinc-100">
                 <span>{t("transfer.total_payment", "Tổng thanh toán bổ sung:")}</span>
-                <span className="text-amber-700 dark:text-amber-400">{totalAmount.toLocaleString("vi-VN")} đ</span>
+                <span className="font-mono text-amber-700 tabular-nums dark:text-amber-400">{totalAmount.toLocaleString("vi-VN")} đ</span>
               </div>
             </div>
-            {acceptFeesError && <p role="alert" className="text-xs text-red-700 font-medium">{acceptFeesError}</p>}
+            {acceptFeesError && <p role="alert" className="text-xs text-red-700 dark:text-red-400 font-medium">{acceptFeesError}</p>}
             <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
               <button
                 type="button"
                 disabled={cancelling}
                 onClick={handleCancelTransfer}
-                className="rounded-lg border border-rose-300 bg-white px-3 py-1.5 text-xs font-bold text-rose-600 hover:bg-rose-50 disabled:opacity-50 transition-colors flex items-center gap-1 cursor-pointer"
+                className="min-h-[36px] rounded-md border border-red-200 bg-white px-3 py-1.5 text-xs font-bold text-red-600 hover:bg-red-50 disabled:opacity-50 dark:border-red-900/60 dark:bg-[#121216] dark:text-red-400 transition-colors flex items-center gap-1 cursor-pointer"
               >
                 <span className="material-symbols-outlined text-[14px]">close</span>
                 {cancelling ? t("common.processing", "Đang hủy…") : t("common.cancel", "Hủy")}
@@ -786,7 +786,7 @@ export default function UnitTransferRequest({ agreementId, unitId, facilityId, c
                 type="button"
                 disabled={acceptingFees}
                 onClick={handleAcceptTransferFees}
-                className="rounded-lg bg-amber-600 hover:bg-amber-700 text-white px-3.5 py-1.5 text-xs font-bold disabled:opacity-50 transition-colors flex items-center gap-1.5 cursor-pointer"
+                className="min-h-[36px] rounded-md bg-amber-600 hover:bg-amber-700 text-white px-3.5 py-1.5 text-xs font-bold disabled:opacity-50 transition-colors flex items-center gap-1.5 cursor-pointer"
               >
                 <span className="material-symbols-outlined text-[15px]">check_circle</span>
                 {acceptingFees ? t("common.processing", "Đang xác nhận…") : t("transfer.accept_fees_btn", "Chấp thuận báo giá")}
@@ -794,26 +794,26 @@ export default function UnitTransferRequest({ agreementId, unitId, facilityId, c
             </div>
           </div>
         ) : waitingManagerApproval ? (
-          <div className="rounded-xl border border-blue-200 bg-blue-50/70 dark:bg-blue-950/25 dark:border-blue-900/50 p-3.5 text-blue-950 dark:text-blue-100 text-xs space-y-2.5">
+          <div className="rounded-md border border-[#BFDBFE] bg-[#EFF6FF] dark:bg-[#2563EB]/10 dark:border-[#3B82F6]/35 p-3.5 text-zinc-950 dark:text-zinc-100 text-xs space-y-2.5">
             <div className="flex items-center gap-1.5 font-bold">
-              <span className="material-symbols-outlined text-[18px] text-blue-600">hourglass_top</span>
+              <span className="material-symbols-outlined text-[18px] text-[#2563EB] dark:text-[#60A5FA]">hourglass_top</span>
               <span>
                 {totalAmount <= 0
                   ? t("transfer.fee_notice", "Yêu cầu chuyển kho miễn phí đã được tiếp nhận — Đang chờ Quản lý cơ sở nguồn phê duyệt.")
                   : t("transfer.waiting_source_manager", "Đã đồng ý mức phí — Đang chờ Quản lý cơ sở nguồn phê duyệt & gán ô kho mới.")}
               </span>
             </div>
-            <div className="rounded-lg bg-white/80 dark:bg-zinc-900/80 border border-blue-200/70 dark:border-zinc-800 p-2.5 space-y-1 text-[11px]">
+            <div className="rounded-md bg-white dark:bg-[#121216] border border-[#D4D7DF] dark:border-zinc-800 p-2.5 space-y-1 text-[11px]">
               {resultFeeLines.map((line, idx) => (
-                <div key={`${line.code || "fee"}-${idx}`} className="flex justify-between gap-2 text-slate-700 dark:text-zinc-300">
+                <div key={`${line.code || "fee"}-${idx}`} className="flex justify-between gap-2 text-zinc-700 dark:text-zinc-300">
                   <span>{line.label || line.code}</span>
-                  <span className="font-semibold">{Number(line.amount).toLocaleString()} đ</span>
+                  <span className="font-mono font-semibold tabular-nums">{Number(line.amount).toLocaleString()} đ</span>
                 </div>
               ))}
               {totalAmount > 0 && (
-                <div className="flex justify-between pt-1 border-t border-blue-100 dark:border-zinc-700 font-bold text-slate-900 dark:text-zinc-100">
+                <div className="flex justify-between pt-1 border-t border-[#E4E6EC] dark:border-zinc-700 font-bold text-zinc-950 dark:text-zinc-100">
                   <span>{t("transfer.total_payment", "Tổng thanh toán bổ sung:")}</span>
-                  <span>{totalAmount.toLocaleString("vi-VN")} đ</span>
+                  <span className="font-mono tabular-nums">{totalAmount.toLocaleString("vi-VN")} đ</span>
                 </div>
               )}
             </div>
@@ -822,7 +822,7 @@ export default function UnitTransferRequest({ agreementId, unitId, facilityId, c
                 type="button"
                 disabled={cancelling}
                 onClick={handleCancelTransfer}
-                className="rounded-lg border border-rose-300 bg-white px-3 py-1.5 text-xs font-bold text-rose-600 hover:bg-rose-50 disabled:opacity-50 transition-colors flex items-center gap-1 cursor-pointer"
+                className="min-h-[36px] rounded-md border border-red-200 bg-white px-3 py-1.5 text-xs font-bold text-red-600 hover:bg-red-50 disabled:opacity-50 dark:border-red-900/60 dark:bg-[#121216] dark:text-red-400 transition-colors flex items-center gap-1 cursor-pointer"
               >
                 <span className="material-symbols-outlined text-[14px]">close</span>
                 {cancelling ? t("common.processing", "Đang hủy…") : t("common.cancel", "Hủy")}
@@ -830,7 +830,7 @@ export default function UnitTransferRequest({ agreementId, unitId, facilityId, c
             </div>
           </div>
         ) : (
-          <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-emerald-800 text-xs">
+          <div className="rounded-md border border-emerald-200 bg-emerald-50 p-3 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/35 dark:text-emerald-200 text-xs">
             <p>
               {totalAmount <= 0
                 ? t("transfer.fee_notice", "Yêu cầu chuyển kho miễn phí đã được tiếp nhận và nhân viên sẽ xử lý.")
@@ -849,31 +849,31 @@ return (
   <>
     {confirmCancelModal}
     <details open={open} onToggle={(event) => setOpen(event.currentTarget.open)} className="text-xs group">
-      <summary className="cursor-pointer font-semibold text-zinc-900 dark:text-zinc-100 hover:text-blue-600 dark:hover:text-blue-400 flex items-center justify-between transition-colors select-none py-0.5">
+      <summary className="cursor-pointer font-semibold text-zinc-950 dark:text-zinc-100 hover:text-[#2563EB] dark:hover:text-[#60A5FA] flex items-center justify-between transition-colors select-none py-0.5">
         <span className="flex items-center gap-2">
-          <span className="material-symbols-outlined text-[18px] text-blue-600">swap_horiz</span>
-          <span className="font-bold text-slate-800 dark:text-zinc-200">{t("transfer.title", "Yêu cầu chuyển kho")}</span>
+          <span className="material-symbols-outlined text-[18px] text-[#2563EB] dark:text-[#3B82F6]">swap_horiz</span>
+          <span className="font-display font-extrabold text-zinc-950 dark:text-zinc-100">{t("transfer.title", "Yêu cầu chuyển kho")}</span>
         </span>
         <div className="flex items-center gap-2">
           {preview && (
-            <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+            <span className={`px-2 py-0.5 rounded-sm font-mono text-[10px] font-bold border tabular-nums ${
               preview.transferCount >= preview.maxTransfers
-                ? "bg-red-50 text-red-700 border-red-200 dark:bg-red-950/40 dark:border-red-900"
-                : "bg-slate-100 text-slate-700 border-slate-300 dark:bg-zinc-800 dark:text-zinc-300 dark:border-zinc-700"
+                ? "bg-red-50 text-red-700 border-red-200 dark:bg-red-950/50 dark:text-red-300 dark:border-red-900"
+                : "bg-white text-zinc-700 border-[#D4D7DF] dark:bg-[#121216] dark:text-zinc-300 dark:border-zinc-700"
             }`}>
               {t("transfer.transfers_count", "Lượt chuyển:")} {preview.transferCount} / {preview.maxTransfers}
             </span>
           )}
-          <span className="material-symbols-outlined text-[18px] text-slate-400 group-open:rotate-180 transition-transform">expand_more</span>
+          <span className="material-symbols-outlined text-[18px] text-zinc-400 group-open:rotate-180 transition-transform">expand_more</span>
         </div>
       </summary>
 
-      <div className="pt-3 border-t border-slate-100 dark:border-zinc-800 mt-2.5">
-        <form onSubmit={submit} className="space-y-2.5">
+      <div className="pt-3 border-t border-[#E4E6EC] dark:border-zinc-800 mt-2.5">
+        <form onSubmit={submit} className="space-y-3">
         {/* Limit Warning if max reached */}
         {preview && !preview.canTransfer && (
-          <div role="alert" className="rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/60 p-2.5 text-xs text-amber-800 dark:text-amber-300 flex items-start gap-2">
-            <span className="material-symbols-outlined text-[18px] text-amber-600 shrink-0 mt-0.5">warning</span>
+          <div role="alert" className="rounded-md bg-amber-50 dark:bg-amber-950/35 border border-amber-200 dark:border-amber-800 p-2.5 text-xs text-amber-800 dark:text-amber-300 flex items-start gap-2">
+            <span className="material-symbols-outlined text-[18px] text-amber-600 dark:text-amber-400 shrink-0 mt-0.5">warning</span>
             <span>{preview.disabledReason || t("transfer.max_transfers_reached", "Hợp đồng đã đạt giới hạn tối đa 2 lần chuyển kho.")}</span>
           </div>
         )}
@@ -886,10 +886,10 @@ return (
                 setTransferMode("same_facility");
                 setSelectedFacilityId(String(facilityId));
               }}
-              className={`flex items-center justify-center gap-1.5 rounded-xl border p-2 text-xs font-bold transition cursor-pointer ${
+              className={`min-h-[38px] flex items-center justify-center gap-1.5 rounded-md border p-2 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] cursor-pointer ${
                 transferMode === "same_facility"
-                  ? "border-zinc-900 dark:border-zinc-100 bg-zinc-900 text-white shadow-xs"
-                  : "border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 hover:border-slate-300 hover:bg-slate-50"
+                  ? "border-[#18181B] bg-[#18181B] text-white dark:border-[#3B82F6] dark:bg-[#2563EB]"
+                  : "border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#121216] text-zinc-700 dark:text-zinc-300 hover:border-[#18181B] dark:hover:border-zinc-500"
               }`}
             >
               <span className="material-symbols-outlined text-[16px]">domain</span>
@@ -904,10 +904,10 @@ return (
                   setSelectedFacilityId(String(otherFacilities[0].id));
                 }
               }}
-              className={`flex items-center justify-center gap-1.5 rounded-xl border p-2 text-xs font-bold transition cursor-pointer ${
+              className={`min-h-[38px] flex items-center justify-center gap-1.5 rounded-md border p-2 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] cursor-pointer ${
                 transferMode === "cross_facility"
-                  ? "border-zinc-900 dark:border-zinc-100 bg-zinc-900 text-white shadow-xs"
-                  : "border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 hover:border-slate-300 hover:bg-slate-50"
+                  ? "border-[#18181B] bg-[#18181B] text-white dark:border-[#3B82F6] dark:bg-[#2563EB]"
+                  : "border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#121216] text-zinc-700 dark:text-zinc-300 hover:border-[#18181B] dark:hover:border-zinc-500"
               }`}
             >
               <span className="material-symbols-outlined text-[16px]">swap_horiz</span>
@@ -932,12 +932,12 @@ return (
             />
           </div>
         ) : (
-          <div className="rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/80 dark:bg-zinc-800/50 p-2.5 flex items-center justify-between text-xs text-slate-600 dark:text-zinc-300">
+          <div className="rounded-md border border-[#D4D7DF] dark:border-zinc-800 bg-white dark:bg-[#121216] p-2.5 flex items-center justify-between text-xs text-zinc-600 dark:text-zinc-400">
             <span className="flex items-center gap-1.5 font-medium">
-              <span className="material-symbols-outlined text-[16px] text-slate-400">store</span>
+              <span className="material-symbols-outlined text-[16px] text-zinc-400">store</span>
               {t("common.facility", "Facility")}:
             </span>
-            <span className="font-bold text-slate-800 dark:text-zinc-100">
+            <span className="font-bold text-zinc-950 dark:text-zinc-100">
               {currentFacilityName || facilities.find((f) => String(f.id) === String(facilityId))?.name || t("common.facility", "Current")}
             </span>
           </div>
@@ -974,26 +974,26 @@ return (
           </div>
 
           {selectedUnitType && (
-            <div className="flex items-center justify-between rounded-xl bg-blue-50/70 dark:bg-zinc-800/60 border border-blue-200 dark:border-zinc-700 p-2.5 text-xs">
+            <div className="flex items-center justify-between rounded-md bg-white dark:bg-[#121216] border border-[#BFDBFE] dark:border-[#3B82F6]/35 p-2.5 text-xs">
               <div className="flex items-center gap-2">
-                <span className="material-symbols-outlined text-blue-600 text-[18px]">verified</span>
+                <span className="material-symbols-outlined text-[#2563EB] dark:text-[#60A5FA] text-[18px]">verified</span>
                 <div>
-                  <p className="font-bold text-slate-900 dark:text-zinc-100">{selectedUnitType.name}</p>
-                  <p className="text-[11px] text-slate-500 dark:text-zinc-400">
+                  <p className="font-bold text-zinc-950 dark:text-zinc-100">{selectedUnitType.name}</p>
+                  <p className="font-mono text-[11px] text-zinc-500 tabular-nums dark:text-zinc-400">
                     {selectedUnitType.lengthM}m × {selectedUnitType.widthM}m × {selectedUnitType.heightM}m 
                     {selectedUnitType.areaM2 ? ` • ${selectedUnitType.areaM2} m²` : ""}
                     {selectedUnitType.volumeM3 ? ` • ${selectedUnitType.volumeM3} m³` : ""}
                   </p>
                 </div>
               </div>
-              <span className="font-mono text-[11px] font-bold bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300 px-2 py-0.5 rounded">
+              <span className="font-mono text-[11px] font-bold border border-[#BFDBFE] bg-[#EFF6FF] text-[#1D4ED8] dark:border-[#3B82F6]/40 dark:bg-[#2563EB]/15 dark:text-[#93C5FD] px-2 py-0.5 rounded-sm tabular-nums">
                 {selectedUnitType.code}
               </span>
             </div>
           )}
         </div>
 
-        <label className="block font-semibold text-slate-600 dark:text-zinc-400">
+        <label className="block font-semibold text-zinc-700 dark:text-zinc-300">
           {t("transfer.effective_date", "Target Date")}
           <DatePicker
             required
@@ -1006,28 +1006,28 @@ return (
 
         {/* Live Price Breakdown Box */}
         {preview && requestedUnitTypeId && preview.targetMonthlyRate != null && (
-          <div className="rounded-xl border border-blue-200/80 bg-blue-50/60 dark:bg-blue-950/20 dark:border-blue-900/50 p-3 space-y-2 text-xs">
-            <div className="flex items-center justify-between font-bold text-blue-950 dark:text-blue-100">
+          <div className="rounded-md border border-[#BFDBFE] bg-[#EFF6FF]/60 dark:bg-[#2563EB]/10 dark:border-[#3B82F6]/35 p-3 space-y-2 text-xs">
+            <div className="flex items-center justify-between font-bold text-zinc-950 dark:text-zinc-100">
               <span className="flex items-center gap-1.5">
-                <span className="material-symbols-outlined text-[16px] text-blue-600">receipt_long</span>
+                <span className="material-symbols-outlined text-[16px] text-[#2563EB] dark:text-[#60A5FA]">receipt_long</span>
                 {t("transfer.price_breakdown", "Chi tiết chi phí chuyển kho")}
               </span>
-              <span className={`px-2 py-0.5 rounded-md text-[10px] font-semibold ${
+              <span className={`px-2 py-0.5 rounded-sm border text-[10px] font-bold ${
                 preview.totalRequiredPayment > 0
-                  ? "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300"
-                  : "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
+                  ? "border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300"
+                  : "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
               }`}>
                 {preview.totalRequiredPayment > 0 ? t("transfer.payment_pending", "Cần thanh toán thêm") : t("transfer.free_transfer", "Miễn phí")}
               </span>
             </div>
 
             {preview.availableUnitsCount != null && (
-              <div className="flex items-center justify-between py-1.5 px-2.5 rounded-lg bg-white/70 dark:bg-zinc-900/50 border border-blue-100 dark:border-blue-900/30 text-[11px]">
-                <span className="text-slate-600 dark:text-zinc-400 flex items-center gap-1">
-                  <span className="material-symbols-outlined text-[15px] text-blue-600">warehouse</span>
+              <div className="flex items-center justify-between py-1.5 px-2.5 rounded-md bg-white dark:bg-[#121216] border border-[#D4D7DF] dark:border-zinc-800 text-[11px]">
+                <span className="text-zinc-600 dark:text-zinc-400 flex items-center gap-1">
+                  <span className="material-symbols-outlined text-[15px] text-[#2563EB] dark:text-[#60A5FA]">warehouse</span>
                   {t("transfer.units_in_stock", "Kho trống khả dụng tại cơ sở:")}
                 </span>
-                <span className={`font-bold ${preview.availableUnitsCount > 0 ? "text-emerald-600 dark:text-emerald-400" : "text-amber-600 dark:text-amber-400"}`}>
+                <span className={`font-mono font-bold tabular-nums ${preview.availableUnitsCount > 0 ? "text-emerald-700 dark:text-emerald-400" : "text-amber-700 dark:text-amber-400"}`}>
                   {preview.availableUnitsCount > 0
                     ? `${preview.availableUnitsCount} ${t("transfer.units_available", "kho sẵn sàng")}`
                     : t("transfer.waiting_availability", "Đang chờ sắp xếp")}
@@ -1035,54 +1035,53 @@ return (
               </div>
             )}
 
-
-            <div className="grid grid-cols-2 gap-2 pt-1 border-t border-blue-100 dark:border-blue-900/40 text-slate-600 dark:text-zinc-400">
+            <div className="grid grid-cols-2 gap-2 pt-1.5 border-t border-[#BFDBFE]/80 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400">
               <div>
-                <span className="block text-[10px] text-slate-500">{t("transfer.current_rate", tr("Giá thuê hiện tại:", "Current monthly rate:"))}</span>
-                <span className="font-semibold text-slate-800 dark:text-zinc-200">{formatCurrency(Number(preview.currentMonthlyRate || 0))}/{tr("tháng", "mo")}</span>
+                <span className="block text-[10px] text-zinc-500 dark:text-zinc-400">{t("transfer.current_rate", tr("Giá thuê hiện tại:", "Current monthly rate:"))}</span>
+                <span className="font-mono font-semibold text-zinc-900 tabular-nums dark:text-zinc-200">{formatCurrency(Number(preview.currentMonthlyRate || 0))}/{tr("tháng", "mo")}</span>
               </div>
               <div>
-                <span className="block text-[10px] text-slate-500">{t("transfer.target_rate", tr("Giá thuê kho mới:", "New unit monthly rate:"))}</span>
-                <span className="font-bold text-blue-600 dark:text-blue-400">{formatCurrency(Number(preview.targetMonthlyRate || 0))}/{tr("tháng", "mo")}</span>
+                <span className="block text-[10px] text-zinc-500 dark:text-zinc-400">{t("transfer.target_rate", tr("Giá thuê kho mới:", "New unit monthly rate:"))}</span>
+                <span className="font-mono font-bold text-[#2563EB] tabular-nums dark:text-[#60A5FA]">{formatCurrency(Number(preview.targetMonthlyRate || 0))}/{tr("tháng", "mo")}</span>
               </div>
             </div>
 
-            <div className="space-y-1.5 pt-1.5 border-t border-blue-100 dark:border-blue-900/40">
+            <div className="space-y-1.5 pt-1.5 border-t border-[#BFDBFE]/80 dark:border-zinc-800">
               {preview.cleaningFeePolicyStatus === "included_in_contract" && (
-                <div className="inline-flex items-center gap-1 rounded-full bg-emerald-100 dark:bg-emerald-950/60 px-2.5 py-0.5 text-[10px] font-bold text-emerald-800 dark:text-emerald-300">
+                <div className="inline-flex items-center gap-1 rounded-sm border border-emerald-200 bg-emerald-50 dark:border-emerald-800 dark:bg-emerald-950/60 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
                   <span className="material-symbols-outlined text-[13px]">verified</span>
                   {t("transfer.cleaning_included", tr("Đã bao gồm vệ sinh cơ bản trong hợp đồng (0 đ)", "Basic cleaning included in contract (0 VND)"))}
                 </div>
               )}
               {getDisplayFeeLines(preview).map((line, idx) => (
-                <div key={`${line.code || "preview-fee"}-${idx}`} className="flex justify-between gap-2 text-slate-600 dark:text-zinc-400">
+                <div key={`${line.code || "preview-fee"}-${idx}`} className="flex justify-between gap-2 text-zinc-600 dark:text-zinc-400">
                   <span>{line.label || line.code}:</span>
-                  <span className="font-semibold text-slate-800 dark:text-zinc-200">
+                  <span className="font-mono font-semibold text-zinc-900 tabular-nums dark:text-zinc-200">
                     {Number(line.amount) > 0 ? `+${formatCurrency(Number(line.amount))}` : formatCurrency(0)}
                   </span>
                 </div>
               ))}
-              <p className="text-[10px] text-slate-500 dark:text-zinc-400">
+              <p className="text-[10px] text-zinc-500 dark:text-zinc-400">
                 {t("transfer.self_transport_note", tr("Phí vận chuyển: 0 đ (Khách hàng tự vận chuyển đồ đạc).", "Transport fee: 0 VND (Customer self-transport)."))}
               </p>
-              <div className="flex justify-between font-bold text-sm text-slate-900 dark:text-zinc-100 pt-1.5 border-t border-blue-200 dark:border-blue-900">
+              <div className="flex justify-between font-bold text-sm text-zinc-950 dark:text-zinc-100 pt-1.5 border-t border-[#BFDBFE] dark:border-zinc-800">
                 <span>{t("transfer.total_payment", tr("Tổng thanh toán bổ sung:", "Total additional payment:"))}</span>
-                <span className={preview.totalRequiredPayment > 0 ? "text-amber-600 dark:text-amber-400 font-extrabold" : "text-emerald-600 dark:text-emerald-400"}>
+                <span className={`font-mono tabular-nums ${preview.totalRequiredPayment > 0 ? "text-amber-700 dark:text-amber-400 font-extrabold" : "text-emerald-700 dark:text-emerald-400"}`}>
                   {preview.totalRequiredPayment > 0 ? formatCurrency(Number(preview.totalRequiredPayment)) : t("transfer.free_transfer", tr("0 đ (Miễn phí)", "0 VND (Free)"))}
                 </span>
               </div>
             </div>
 
             {preview.isDowngrade && (
-              <div className="rounded-lg bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 p-2 text-emerald-800 dark:text-emerald-300 text-[11px] flex items-start gap-1.5">
-                <span className="material-symbols-outlined text-[16px] text-emerald-600 mt-0.5">redeem</span>
+              <div className="rounded-md bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 p-2 text-emerald-800 dark:text-emerald-300 text-[11px] flex items-start gap-1.5">
+                <span className="material-symbols-outlined text-[16px] text-emerald-600 dark:text-emerald-400 mt-0.5">redeem</span>
                 <span>{t("transfer.downgrade_notice", tr("Kho mới có giá tiết kiệm hơn! Quý khách sẽ nhận được voucher ưu đãi giảm 10% cho kỳ thanh toán tiếp theo.", "Lower monthly rate! You will receive a 10% discount voucher for your next billing period."))}</span>
               </div>
             )}
           </div>
         )}
 
-        <label className="block font-semibold text-slate-600 dark:text-zinc-400">
+        <label className="block font-semibold text-zinc-700 dark:text-zinc-300">
           {t("common.reason", "Reason")}
           <textarea
             required
@@ -1090,18 +1089,18 @@ return (
             value={reason}
             onChange={(event) => setReason(event.target.value)}
             disabled={preview && !preview.canTransfer}
-            className="mt-1 block w-full rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-2 text-xs text-[#0b1c30] dark:text-zinc-100 focus:border-blue-500 focus:outline-none"
+            className="mt-1 block w-full rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#121216] p-2 text-xs text-zinc-950 dark:text-zinc-100 focus-visible:ring-2 focus-visible:ring-[#2563EB] focus:outline-none"
             placeholder={t("common.notes", "Notes...")}
           />
         </label>
 
-        <label className="flex items-start gap-2 rounded-lg border border-slate-200 dark:border-zinc-700 bg-slate-50/80 dark:bg-zinc-900/60 p-2.5 text-[11px] text-slate-700 dark:text-zinc-300 cursor-pointer">
+        <label className="flex items-start gap-2 rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#121216] p-2.5 text-[11px] text-zinc-700 dark:text-zinc-300 cursor-pointer">
           <input
             type="checkbox"
             checked={acceptFeeQuote}
             onChange={(event) => setAcceptFeeQuote(event.target.checked)}
             disabled={preview && !preview.canTransfer}
-            className="mt-0.5 h-3.5 w-3.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+            className="mt-0.5 h-3.5 w-3.5 rounded border-[#D4D7DF] accent-[#2563EB]"
           />
           <span>
             {t(
@@ -1114,12 +1113,12 @@ return (
           </span>
         </label>
 
-        {error && <p role="alert" className="rounded-lg bg-red-50 dark:bg-red-950/40 p-2 text-xs font-medium text-red-700 dark:text-red-400 border border-red-200 dark:border-red-900/50">{error}</p>}
+        {error && <p role="alert" className="rounded-md bg-red-50 dark:bg-red-950/40 p-2.5 text-xs font-medium text-red-700 dark:text-red-400 border border-red-200 dark:border-red-900/50">{error}</p>}
 
         <button
           type="submit"
           disabled={loading || typesLoading || facilitiesLoading || previewLoading || !preview?.canTransfer || !requestedUnitTypeId || !requestedEffectiveDate || !reason.trim()}
-          className="rounded-lg bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white text-white px-3.5 py-2 font-bold transition disabled:opacity-50 cursor-pointer shadow-xs w-full flex items-center justify-center gap-1.5"
+          className="min-h-[40px] bastion-chamfer-sm bg-[#18181B] hover:bg-[#2563EB] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] text-white px-3.5 py-2.5 font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] disabled:opacity-50 cursor-pointer w-full flex items-center justify-center gap-1.5"
         >
           {loading || typesLoading || facilitiesLoading || previewLoading ? (
             t("common.loading", "Loading...")

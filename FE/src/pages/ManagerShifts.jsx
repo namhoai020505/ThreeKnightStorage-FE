@@ -368,12 +368,12 @@ function ShiftCard({ shift, onDelete, isVi = true, selectable = false, selected 
   return (
     <div
       onClick={handleCardClick}
-      className={`group relative rounded-lg border border-[#dfe7f5] bg-white py-1 px-2 text-xs text-[#0b1c30] hover:shadow-xs transition ${selectionRingClass}`}
+      className={`group relative rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] py-1 px-2 text-xs text-zinc-950 dark:text-zinc-100 transition ${selectionRingClass}`}
     >
       <DeleteButton />
       <SelectionIndicator />
       <div className="font-bold text-[11px]">{displayName}</div>
-      <div className="text-[9px] text-[#8996a9]">{shift.time}</div>
+      <div className="font-mono tabular-nums text-[9px] text-zinc-500 dark:text-zinc-400">{shift.time}</div>
     </div>
   );
 }
@@ -1758,21 +1758,21 @@ function ManagerShifts() {
       {/* Top Header Bar: Title, Week Selector, Search */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-[22px] font-black tracking-tight text-[#0b1c30]">
+          <h1 className="font-display text-xl font-bold tracking-tight text-zinc-950 dark:text-zinc-100">
             {t("manager.staff_roster", "Bảng phân ca nhân viên")}
           </h1>
-          <p className="mt-0.5 text-xs text-[#58657a]">
+          <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
             
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
           {/* Week Navigation Pills */}
-          <div className="inline-flex items-center rounded-xl border border-[#dfe7f5] bg-white p-1 shadow-2xs">
+          <div className="inline-flex items-center rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] p-0.5">
             <button
               type="button"
               onClick={handlePrevWeek}
-              className="flex h-8 w-8 items-center justify-center rounded-lg text-[#58657a] hover:bg-[#f8faff] hover:text-[#0b1c30] transition"
+              className="flex h-8 w-8 items-center justify-center rounded-sm text-zinc-600 dark:text-zinc-400 hover:bg-[#F4F5F8] dark:hover:bg-zinc-800 hover:text-zinc-950 dark:hover:text-white transition cursor-pointer"
               title={tr("Tuần trước", "Previous week")}
             >
               <span className="text-base font-bold">‹</span>
@@ -1781,7 +1781,7 @@ function ManagerShifts() {
             <button
               type="button"
               onClick={handleCurrentWeek}
-              className="whitespace-nowrap px-3 text-xs font-bold text-[#0b1c30] hover:text-zinc-900 dark:text-zinc-100 transition"
+              className="whitespace-nowrap px-3 font-mono tabular-nums text-xs font-bold text-zinc-950 dark:text-zinc-100 hover:text-[#2563EB] dark:hover:text-[#3B82F6] transition cursor-pointer"
               title={tr("Về tuần hiện tại", "Jump to current week")}
             >
               {weekLabel}
@@ -1790,7 +1790,7 @@ function ManagerShifts() {
             <button
               type="button"
               onClick={handleNextWeek}
-              className="flex h-8 w-8 items-center justify-center rounded-lg text-[#58657a] hover:bg-[#f8faff] hover:text-[#0b1c30] transition"
+              className="flex h-8 w-8 items-center justify-center rounded-sm text-zinc-600 dark:text-zinc-400 hover:bg-[#F4F5F8] dark:hover:bg-zinc-800 hover:text-zinc-950 dark:hover:text-white transition cursor-pointer"
               title={tr("Tuần sau", "Next week")}
             >
               <span className="text-base font-bold">›</span>
@@ -1804,7 +1804,7 @@ function ManagerShifts() {
               placeholder={tr("Tìm tên, mã nhân viên...", "Search staff name, code...")}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="h-9 w-44 rounded-xl border border-[#dfe7f5] dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 text-xs font-medium text-[#0b1c30] dark:text-zinc-100 outline-none transition focus:w-56 focus:border-blue-600 dark:focus:border-blue-500"
+              className="h-9 w-44 rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] px-3 text-xs font-medium text-zinc-900 dark:text-zinc-100 outline-none transition focus:w-56 focus:border-[#2563EB] dark:focus:border-[#3B82F6]"
             />
           </div>
 
@@ -1814,7 +1814,7 @@ function ManagerShifts() {
               type="button"
               disabled={isAutoFilling}
               onClick={handleCopyPreviousWeek}
-              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-indigo-200 bg-indigo-50/80 px-3 py-2 text-xs font-bold text-indigo-700 shadow-2xs hover:bg-indigo-100 transition disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] px-3 py-2 text-xs font-bold text-zinc-800 dark:text-zinc-200 hover:bg-[#F4F5F8] dark:hover:bg-zinc-800 transition disabled:opacity-50 cursor-pointer"
               title={t("shifts.copy_previous", tr("Sao chép tuần trước", "Copy Previous Week"))}
             >
               <span>{t("shifts.copy_previous", tr("Sao chép tuần trước", "Copy Previous Week"))}</span>
@@ -1823,7 +1823,7 @@ function ManagerShifts() {
               type="button"
               disabled={isAutoFilling}
               onClick={handleAutoFillWeek}
-              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-blue-600 bg-blue-600 px-3.5 py-2 text-xs font-bold text-white shadow-2xs hover:bg-blue-700 transition disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md bg-[#18181B] hover:bg-[#2563EB] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] px-3.5 py-2 text-xs font-bold text-white transition disabled:opacity-50 cursor-pointer"
               title={t("shifts.autofill", tr("Tự động xếp ca", "Auto-fill Shifts"))}
             >
               <span>{isAutoFilling ? t("shifts.filling", tr("Đang xếp ca...", "Scheduling...")) : t("shifts.autofill", tr("Tự động xếp ca", "Auto-fill Shifts"))}</span>
@@ -1834,14 +1834,14 @@ function ManagerShifts() {
 
       {/* View Switcher Tabs (Facility Manager gets Roster + 1-1 Shift Swaps Approval) */}
       {isFacilityManager && (
-        <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 pb-2">
+        <div className="flex flex-wrap items-center gap-2 border-b border-[#D4D7DF] dark:border-zinc-800 pb-2">
           <button
             type="button"
             onClick={() => setActiveView("roster")}
-            className={`whitespace-nowrap rounded-xl px-4 py-2 text-xs font-bold transition cursor-pointer ${
+            className={`whitespace-nowrap rounded-md border px-4 py-2 text-xs font-bold transition cursor-pointer ${
               activeView === "roster"
-                ? "bg-slate-900 text-white shadow-xs"
-                : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50"
+                ? "border-[#18181B] bg-[#18181B] text-white dark:border-[#3B82F6] dark:bg-[#2563EB]"
+                : "bg-white dark:bg-[#121216] text-zinc-600 dark:text-zinc-300 border-[#D4D7DF] dark:border-zinc-700 hover:bg-[#F4F5F8] dark:hover:bg-zinc-800"
             }`}
           >
             {tr("Lịch phân ca tuần", "Weekly Shift Roster")}
@@ -1849,19 +1849,19 @@ function ManagerShifts() {
           <button
             type="button"
             onClick={() => setActiveView("swaps")}
-            className={`inline-flex items-center gap-2 whitespace-nowrap rounded-xl px-4 py-2 text-xs font-bold transition cursor-pointer ${
+            className={`inline-flex items-center gap-2 whitespace-nowrap rounded-md border px-4 py-2 text-xs font-bold transition cursor-pointer ${
               activeView === "swaps"
-                ? "bg-blue-600 text-white shadow-xs"
-                : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50"
+                ? "border-[#18181B] bg-[#18181B] text-white dark:border-[#3B82F6] dark:bg-[#2563EB]"
+                : "bg-white dark:bg-[#121216] text-zinc-600 dark:text-zinc-300 border-[#D4D7DF] dark:border-zinc-700 hover:bg-[#F4F5F8] dark:hover:bg-zinc-800"
             }`}
           >
             <span>{tr("Duyệt đổi ca 1-1", "1-1 Shift Swaps")}</span>
             {pendingSwapsCount > 0 && (
               <span
-                className={`rounded-full px-1.5 py-0.5 text-[10px] font-extrabold ${
+                className={`rounded-sm font-mono tabular-nums px-1.5 py-0.5 text-[10px] font-extrabold ${
                   activeView === "swaps"
-                    ? "bg-white text-blue-700"
-                    : "bg-rose-500 text-white"
+                    ? "bg-white text-[#18181B]"
+                    : "bg-rose-600 text-white"
                 }`}
               >
                 {pendingSwapsCount}
@@ -1893,7 +1893,7 @@ function ManagerShifts() {
       ) : (
         <>
           {/* DRAGGABLE SHIFT PRESETS TOOLBAR (Clean strip: NO pan_tool icon, NO title header) */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-[#dfe7f5] bg-white p-2.5 shadow-2xs">
+      <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-lg border border-[#D4D7DF] dark:border-zinc-800 bg-white dark:bg-[#121216] p-2.5">
         <div className="flex flex-wrap items-center gap-2">
           {SHIFT_PRESETS.map((preset) => {
             const isSelectedBrush = selectedBrush?.type === preset.type;
@@ -1905,21 +1905,21 @@ function ManagerShifts() {
                 onDragEnd={handleDragEnd}
                 onClick={() => handlePresetClick(preset)}
                 title={tr("Kéo thả vào ô ngày hoặc bấm để chọn cọ phân ca", "Drag and drop onto a date cell or click to select brush")}
-                className={`group relative flex cursor-grab items-center gap-1.5 rounded-xl border px-3 py-1.5 transition select-none active:cursor-grabbing hover:shadow-md hover:-translate-y-0.5 ${
+                className={`group relative flex cursor-grab items-center gap-1.5 rounded-md border px-3 py-1.5 transition select-none active:cursor-grabbing ${
                   preset.containerClass
                 } ${
-                  isSelectedBrush ? "ring-2 ring-offset-1 ring-zinc-900/20 dark:ring-zinc-100/20 scale-[1.03]" : ""
+                  isSelectedBrush ? "ring-2 ring-[#2563EB]" : ""
                 }`}
               >
                 <span className="text-xs font-black whitespace-nowrap">{getPresetDisplayName(preset, isVi)}</span>
-                <span className={`rounded px-1.5 py-0.5 text-[9px] font-black uppercase ${preset.codeClass}`}>
+                <span className={`rounded-sm px-1.5 py-0.5 font-mono text-[9px] font-black uppercase ${preset.codeClass}`}>
                   {preset.code}
                 </span>
-                <span className="font-mono text-[11px] font-extrabold opacity-90">
+                <span className="font-mono tabular-nums text-[11px] font-extrabold opacity-90">
                   {preset.time}
                 </span>
                 {preset.hours > 0 && (
-                  <span className="rounded-full bg-white/80 dark:bg-zinc-900/80 px-1.5 py-0.2 text-[9px] font-black shadow-2xs">
+                  <span className="rounded-sm bg-white/80 dark:bg-zinc-900/80 px-1.5 py-0.2 font-mono tabular-nums text-[9px] font-black">
                     {preset.hours}h
                   </span>
                 )}
@@ -1933,10 +1933,10 @@ function ManagerShifts() {
             type="button"
             disabled={isAutoFilling || isBulkDeleting || allWeekShiftEntries.length === 0}
             onClick={toggleSelectMode}
-            className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border px-3 py-1.5 text-[11px] font-bold transition shadow-2xs disabled:opacity-40 cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border px-2.5 py-1.5 text-[11px] font-bold transition disabled:opacity-40 cursor-pointer ${
               isSelectMode
-                ? "border-blue-600 bg-blue-600 text-white hover:bg-blue-700"
-                : "border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+                ? "border-[#2563EB] bg-[#2563EB] text-white hover:bg-[#1D4ED8]"
+                : "border-[#D4D7DF] bg-[#F4F5F8] text-zinc-800 hover:bg-zinc-200/70 dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-200 dark:hover:bg-zinc-800"
             }`}
           >
             <span className="material-symbols-outlined text-[15px]">checklist</span>
@@ -2012,31 +2012,31 @@ function ManagerShifts() {
       )}
 
       {notice && (
-        <div role="status" className="flex items-center gap-2 rounded-xl bg-[#ecfdf3] dark:bg-emerald-950/60 px-4 py-2.5 text-xs font-bold text-[#027a48] dark:text-emerald-300 border border-[#a6f4c5] dark:border-emerald-800">
+        <div role="status" className="flex items-center gap-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 px-4 py-2.5 text-xs font-bold text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
           <span>{notice}</span>
         </div>
       )}
 
       {error && (
-        <div role="alert" className="flex items-center gap-2 rounded-xl bg-[#fff1f3] dark:bg-rose-950/60 px-4 py-2.5 text-xs font-bold text-[#b42318] dark:text-rose-300 border border-[#fecdca] dark:border-rose-800">
+        <div role="alert" className="flex items-center gap-2 rounded-lg bg-rose-50 dark:bg-rose-950/50 px-4 py-2.5 text-xs font-bold text-rose-800 dark:text-rose-300 border border-rose-200 dark:border-rose-800">
           <span>{error}</span>
         </div>
       )}
 
       {/* Main Roster Matrix Table */}
-      <div className="overflow-hidden rounded-2xl border border-[#eaecf0] bg-white shadow-sm">
+      <div className="overflow-hidden rounded-lg border border-[#D4D7DF] dark:border-zinc-800 bg-white dark:bg-[#121216]">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[1100px] border-collapse text-left">
             {/* Table Header */}
             <thead>
-              <tr className="border-b border-[#eaecf0] bg-white text-xs font-bold">
+              <tr className="border-b border-[#E4E6EC] dark:border-zinc-800 bg-[#F4F5F8] dark:bg-[#18181B] text-xs font-bold">
                 {/* Staff Column Header */}
-                <th className="w-[280px] min-w-[280px] p-3.5 align-middle border-r border-[#eaecf0] bg-white">
+                <th className="w-[280px] min-w-[280px] p-3.5 align-middle border-r border-[#E4E6EC] dark:border-zinc-800 bg-[#F4F5F8] dark:bg-[#18181B]">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-black uppercase tracking-wider text-[#0b1c30]">
+                    <span className="font-display text-[11px] font-bold uppercase tracking-wider text-zinc-900 dark:text-zinc-100">
                       {tr("NHÂN VIÊN TRỰC", "ON-DUTY STAFF")} ({filteredStaff.length})
                     </span>
-                    <span className="whitespace-nowrap rounded-full bg-[#f2f4f7] px-2 py-0.5 text-[10px] font-bold text-[#475467]">
+                    <span className="whitespace-nowrap rounded-sm border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#121216] px-2 py-0.5 font-mono tabular-nums text-[10px] font-bold text-zinc-600 dark:text-zinc-300">
                       {tr("Định mức:", "Standard:")} {BUSINESS_CONFIG.WORKLOAD.STANDARD_SHIFT_HOURS_PER_WEEK}h
                     </span>
                   </div>
@@ -2046,19 +2046,19 @@ function ManagerShifts() {
                 {weekDays.map((day) => (
                   <th
                     key={day.key}
-                    className={`min-w-[175px] p-3 text-center align-middle border-r border-[#eaecf0] dark:border-zinc-800 transition ${
-                      day.isToday ? "bg-[#f8faff] dark:bg-blue-950/30 border-t-4 border-t-[#1d5fe5] dark:border-t-blue-500" : "bg-white dark:bg-zinc-900"
+                    className={`min-w-[175px] p-3 text-center align-middle border-r border-[#E4E6EC] dark:border-zinc-800 transition ${
+                      day.isToday ? "bg-indigo-50/50 dark:bg-blue-950/30 border-t-2 border-t-[#2563EB] dark:border-t-[#3B82F6]" : "bg-[#F4F5F8] dark:bg-[#18181B]"
                     }`}
                   >
                     {day.isToday && (
-                      <div className="inline-block rounded-full bg-zinc-900 dark:bg-blue-600 text-white px-2.5 py-0.5 text-[9px] font-black uppercase tracking-wider mb-1 shadow-2xs">
+                      <div className="inline-block rounded-sm bg-[#18181B] dark:bg-[#2563EB] text-white px-2 py-0.5 text-[9px] font-black uppercase tracking-wider mb-1">
                         {t("common.today", "Hôm nay")}
                       </div>
                     )}
-                    <div className={`text-[12px] font-medium ${day.isToday ? "text-zinc-900 dark:text-zinc-100 font-extrabold" : "text-[#475467]"}`}>
+                    <div className={`text-[11px] uppercase tracking-wider font-semibold ${day.isToday ? "text-[#2563EB] dark:text-[#3B82F6] font-bold" : "text-zinc-500 dark:text-zinc-400"}`}>
                       {day.dayName}
                     </div>
-                    <div className={`mt-0.5 text-base font-black ${day.isToday ? "text-zinc-900 dark:text-zinc-100" : "text-[#0b1c30]"}`}>
+                    <div className={`mt-0.5 font-mono tabular-nums text-base font-black ${day.isToday ? "text-zinc-950 dark:text-zinc-100" : "text-zinc-900 dark:text-zinc-100"}`}>
                       {day.dateFormatted}
                     </div>
                   </th>
@@ -2067,59 +2067,59 @@ function ManagerShifts() {
             </thead>
 
             {/* Table Body: Staff Rows */}
-            <tbody className="divide-y divide-[#eaecf0]">
+            <tbody className="divide-y divide-[#E4E6EC] dark:divide-zinc-800">
               {loading ? (
                 <tr>
-                  <td colSpan={weekDays.length + 1} className="py-12 text-center text-xs font-bold text-[#8996a9]">
-                    <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-zinc-900 dark:border-zinc-100 border-t-transparent mb-2" />
+                  <td colSpan={weekDays.length + 1} className="py-12 text-center text-xs font-bold text-zinc-500 dark:text-zinc-400">
+                    <div className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-[#2563EB] dark:border-[#3B82F6] border-t-transparent mb-2" />
                     <div>{t("common.loading", "Đang tải dữ liệu...")}</div>
                   </td>
                 </tr>
               ) : filteredStaff.length === 0 ? (
                 <tr>
-                  <td colSpan={weekDays.length + 1} className="py-10 text-center text-xs font-semibold text-[#8996a9]">
+                  <td colSpan={weekDays.length + 1} className="py-10 text-center text-xs font-semibold text-zinc-500 dark:text-zinc-400">
                     {t("manager.no_staff_shifts", "Chưa có nhân viên nào tại cơ sở này.")}
                   </td>
                 </tr>
               ) : (
                 filteredStaff.map((staff) => (
-                  <tr key={staff.id} className="hover:bg-[#fcfdfd] transition">
+                  <tr key={staff.id} className="hover:bg-[#F4F5F8]/50 dark:hover:bg-zinc-900/50 transition">
                     {/* Left Column: Staff Card */}
-                    <td className="w-[280px] min-w-[280px] p-3.5 align-top border-r border-[#eaecf0] bg-white">
+                    <td className="w-[280px] min-w-[280px] p-3.5 align-top border-r border-[#E4E6EC] dark:border-zinc-800 bg-white dark:bg-[#121216]">
                       <div className="flex items-start gap-3">
                         <div className="relative shrink-0">
                           <img
                             src={staff.avatar}
                             alt={staff.name}
-                            className="h-10 w-10 rounded-full object-cover border border-[#eaecf0]"
+                            className="h-10 w-10 rounded-full object-cover border border-[#D4D7DF] dark:border-zinc-700"
                           />
-                          <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-white bg-[#12b76a]" />
+                          <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-white dark:border-[#121216] bg-emerald-500" />
                         </div>
 
                         <div className="min-w-0 flex-1">
-                          <div className="truncate text-[13px] font-extrabold text-[#0b1c30]">
+                          <div className="truncate text-[13px] font-bold text-zinc-950 dark:text-zinc-100">
                             {staff.name}
                           </div>
-                          <div className="truncate text-[11px] font-medium text-[#475467]">
+                          <div className="truncate text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
                             {staff.dutyRoleKey === "shift_lead"
                               ? tr("Trưởng ca", "Shift Lead")
                               : staff.dutyRoleKey === "duty"
                               ? tr("Nhân viên trực", "Duty Staff")
-                              : tr("Nhân viên vận hành", "Operations Staff")} • {staff.code}
+                              : tr("Nhân viên vận hành", "Operations Staff")} • <span className="font-mono">{staff.code}</span>
                           </div>
 
                           {/* Hours status badge */}
                           <div className="mt-1.5">
                             {staff.hoursStatus === "overtime" ? (
-                              <span className="inline-block rounded-md border border-[#fedf89] dark:border-amber-800 bg-[#fef0c7] dark:bg-amber-950/60 px-2 py-0.5 text-[10px] font-black text-[#b54708] dark:text-amber-300">
+                              <span className="inline-block rounded-sm border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/60 px-2 py-0.5 font-mono tabular-nums text-[10px] font-bold text-amber-800 dark:text-amber-300">
                                 {staff.hoursLabel}
                               </span>
                             ) : staff.hoursStatus === "under" ? (
-                              <span className="inline-block rounded-md border border-[#a6f4c5] dark:border-emerald-800 bg-[#ecfdf3] dark:bg-emerald-950/60 px-2 py-0.5 text-[10px] font-black text-[#027a48] dark:text-emerald-300">
+                              <span className="inline-block rounded-sm border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 font-mono tabular-nums text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
                                 {staff.hoursLabel}
                               </span>
                             ) : (
-                              <span className="inline-block rounded-md border border-[#a6f4c5] dark:border-emerald-800 bg-[#d1fadf] dark:bg-emerald-950/60 px-2 py-0.5 text-[10px] font-black text-[#027a48] dark:text-emerald-300">
+                              <span className="inline-block rounded-sm border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 font-mono tabular-nums text-[10px] font-bold text-emerald-800 dark:text-emerald-300">
                                 {staff.hoursLabel}
                               </span>
                             )}
@@ -2148,16 +2148,16 @@ function ManagerShifts() {
                           onDragOver={(e) => handleDragOver(e, staff.id, day.key)}
                           onDragLeave={handleDragLeave}
                           onDrop={(e) => handleDrop(e, staff, day.key)}
-                          className={`group relative min-w-[170px] max-w-[190px] p-2 align-top border-r border-[#eaecf0] dark:border-zinc-800 transition-colors ${
-                            day.isToday ? "bg-[#f8faff]/50 dark:bg-blue-950/20" : ""
-                          } ${isDropTarget ? "bg-[#eef4ff]/70 dark:bg-blue-950/45" : ""}`}
+                          className={`group relative min-w-[170px] max-w-[190px] p-2 align-top border-r border-[#E4E6EC] dark:border-zinc-800 transition-colors ${
+                            day.isToday ? "bg-indigo-50/30 dark:bg-blue-950/15" : ""
+                          } ${isDropTarget ? "bg-blue-50/70 dark:bg-blue-950/45" : ""}`}
                         >
                           {/* Quick Add '+' Button for Cell with >= 1 shift (Hover only) */}
                           {dayShifts.length > 0 && (
                             <button
                               type="button"
                               onClick={(e) => handlePlusClick(e, staff, day.key)}
-                              className="absolute top-1.5 right-1.5 z-10 flex h-5 w-5 items-center justify-center rounded-md bg-white border border-slate-200 text-slate-500 hover:bg-blue-600 hover:text-white hover:border-blue-600 shadow-2xs opacity-0 group-hover:opacity-100 transition-all cursor-pointer"
+                              className="absolute top-1.5 right-1.5 z-10 flex h-5 w-5 items-center justify-center rounded-sm bg-white dark:bg-[#18181B] border border-[#D4D7DF] dark:border-zinc-700 text-zinc-500 dark:text-zinc-300 hover:bg-[#18181B] dark:hover:bg-[#2563EB] hover:text-white hover:border-[#18181B] opacity-0 group-hover:opacity-100 transition-all cursor-pointer"
                               title={tr("Thêm ca trực khác cho ngày này", "Add another shift for this day")}
                             >
                               <span className="text-xs font-bold leading-none">+</span>
@@ -2170,10 +2170,10 @@ function ManagerShifts() {
                               /* Empty Cell: Clean subtle drop target, '+' appears on hover */
                               <div
                                 onClick={(e) => handlePlusClick(e, staff, day.key)}
-                                className={`group/btn flex flex-1 min-h-[88px] w-full flex-col items-center justify-center rounded-xl border border-dashed transition-all cursor-pointer ${
+                                className={`group/btn flex flex-1 min-h-[88px] w-full flex-col items-center justify-center rounded-md border border-dashed transition-all cursor-pointer ${
                                   isDropTarget
-                                    ? "border-2 border-blue-600 bg-blue-50/80 shadow-inner scale-[1.01]"
-                                    : "border-slate-200/80 bg-slate-50/30 hover:border-blue-400 hover:bg-blue-50/30"
+                                    ? "border-2 border-[#2563EB] bg-blue-50/80 dark:bg-blue-950/40"
+                                    : "border-[#D4D7DF] dark:border-zinc-800 bg-[#F4F5F8]/40 dark:bg-zinc-900/30 hover:border-[#2563EB] hover:bg-blue-50/30 dark:hover:bg-blue-950/25"
                                 }`}
                                 title={
                                   selectedBrush
@@ -2187,7 +2187,7 @@ function ManagerShifts() {
                                       )
                                 }
                               >
-                                <span className="text-base font-bold text-slate-300 group-hover/btn:text-blue-600 group-hover/btn:scale-110 transition-all opacity-0 group-hover/btn:opacity-100 group-hover:opacity-100">
+                                <span className="text-base font-bold text-zinc-400 group-hover/btn:text-[#2563EB] dark:group-hover/btn:text-[#3B82F6] transition-all opacity-0 group-hover/btn:opacity-100 group-hover:opacity-100">
                                   +
                                 </span>
                               </div>
@@ -2212,51 +2212,51 @@ function ManagerShifts() {
                             <div
                               ref={popoverRef}
                               onClick={(e) => e.stopPropagation()}
-                              className="absolute top-2 right-2 z-50 w-52 rounded-xl border border-blue-100 bg-white p-2.5 shadow-2xl space-y-1.5 animate-in fade-in zoom-in-95 duration-150"
+                              className="absolute top-2 right-2 z-50 w-52 overflow-hidden rounded-lg border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#121216] shadow-2xl animate-in fade-in zoom-in-95 duration-150"
                             >
-                              <div className="flex items-center justify-between border-b border-slate-100 pb-1.5">
-                                <span className="text-[11px] font-bold text-slate-800">{t("manager.quick_assign_shift", tr("Gán ca nhanh", "Quick Assign Shift"))}</span>
+                              <div className="flex items-center justify-between border-b border-zinc-800 bg-[#18181B] px-3 py-2 text-white">
+                                <span className="font-display text-[11px] font-bold">{t("manager.quick_assign_shift", tr("Gán ca nhanh", "Quick Assign Shift"))}</span>
                                 <button
                                   type="button"
                                   onClick={() => setActiveCellPopover(null)}
-                                  className="h-5 w-5 flex items-center justify-center rounded-md text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition"
+                                  className="h-5 w-5 flex items-center justify-center rounded-sm text-zinc-400 hover:text-white hover:bg-zinc-800 transition cursor-pointer"
                                   title={tr("Đóng", "Close")}
                                 >
                                   ✕
                                 </button>
                               </div>
-                              <div className="grid grid-cols-1 gap-1">
+                              <div className="p-2 grid grid-cols-1 gap-1.5">
                                 <button
                                   type="button"
                                   onClick={() => handleQuickAssignFromPopover(staff, day.key, "morning")}
-                                  className="flex items-center justify-between rounded-lg border border-emerald-200 bg-emerald-50/80 px-2.5 py-1.5 text-left text-[11px] font-bold text-emerald-800 hover:bg-emerald-100 transition shadow-2xs cursor-pointer"
+                                  className="flex items-center justify-between rounded-md border border-emerald-200 dark:border-emerald-800 bg-emerald-50/80 dark:bg-emerald-950/50 px-2.5 py-1.5 text-left text-[11px] font-bold text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-950/80 transition cursor-pointer"
                                 >
-                                  <span>🌅 {tr("Ca sáng", "Morning")}</span>
-                                  <span className="font-mono text-[9px] font-semibold text-emerald-600">06:00 - 14:00</span>
+                                  <span className="inline-flex items-center gap-1.5"><i className="h-2 w-2 rounded-full bg-emerald-500" />{tr("Ca sáng", "Morning")}</span>
+                                  <span className="font-mono tabular-nums text-[9px] font-semibold text-emerald-700 dark:text-emerald-400">06:00 - 14:00</span>
                                 </button>
                                 <button
                                   type="button"
                                   onClick={() => handleQuickAssignFromPopover(staff, day.key, "afternoon")}
-                                  className="flex items-center justify-between rounded-lg border border-amber-200 bg-amber-50/80 px-2.5 py-1.5 text-left text-[11px] font-bold text-amber-800 hover:bg-amber-100 transition shadow-2xs cursor-pointer"
+                                  className="flex items-center justify-between rounded-md border border-amber-200 dark:border-amber-800 bg-amber-50/80 dark:bg-amber-950/50 px-2.5 py-1.5 text-left text-[11px] font-bold text-amber-800 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-950/80 transition cursor-pointer"
                                 >
-                                  <span>☀️ {tr("Ca chiều", "Afternoon")}</span>
-                                  <span className="font-mono text-[9px] font-semibold text-amber-600">14:00 - 22:00</span>
+                                  <span className="inline-flex items-center gap-1.5"><i className="h-2 w-2 rounded-full bg-amber-500" />{tr("Ca chiều", "Afternoon")}</span>
+                                  <span className="font-mono tabular-nums text-[9px] font-semibold text-amber-700 dark:text-amber-400">14:00 - 22:00</span>
                                 </button>
                                 <button
                                   type="button"
                                   onClick={() => handleQuickAssignFromPopover(staff, day.key, "night")}
-                                  className="flex items-center justify-between rounded-lg border border-indigo-200 bg-indigo-50/80 px-2.5 py-1.5 text-left text-[11px] font-bold text-indigo-800 hover:bg-indigo-100 transition shadow-2xs cursor-pointer"
+                                  className="flex items-center justify-between rounded-md border border-indigo-200 dark:border-indigo-800 bg-indigo-50/80 dark:bg-indigo-950/50 px-2.5 py-1.5 text-left text-[11px] font-bold text-indigo-800 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-950/80 transition cursor-pointer"
                                 >
-                                  <span>🌙 {tr("Ca đêm", "Night")}</span>
-                                  <span className="font-mono text-[9px] font-semibold text-indigo-600">22:00 - 06:00</span>
+                                  <span className="inline-flex items-center gap-1.5"><i className="h-2 w-2 rounded-full bg-indigo-500" />{tr("Ca đêm", "Night")}</span>
+                                  <span className="font-mono tabular-nums text-[9px] font-semibold text-indigo-700 dark:text-indigo-400">22:00 - 06:00</span>
                                 </button>
                                 <button
                                   type="button"
                                   onClick={() => handleQuickAssignFromPopover(staff, day.key, "duty24h")}
-                                  className="flex items-center justify-between rounded-lg border border-teal-200 bg-teal-50/80 px-2.5 py-1.5 text-left text-[11px] font-bold text-teal-800 hover:bg-teal-100 transition shadow-2xs cursor-pointer"
+                                  className="flex items-center justify-between rounded-md border border-teal-200 dark:border-teal-800 bg-teal-50/80 dark:bg-teal-950/50 px-2.5 py-1.5 text-left text-[11px] font-bold text-teal-800 dark:text-teal-300 hover:bg-teal-100 dark:hover:bg-teal-950/80 transition cursor-pointer"
                                 >
-                                  <span>🛡️ {tr("Ca 24h", "24h Shift")}</span>
-                                  <span className="font-mono text-[9px] font-semibold text-teal-600">08:00 - 08:00</span>
+                                  <span className="inline-flex items-center gap-1.5"><i className="h-2 w-2 rounded-full bg-teal-500" />{tr("Ca 24h", "24h Shift")}</span>
+                                  <span className="font-mono tabular-nums text-[9px] font-semibold text-teal-700 dark:text-teal-400">08:00 - 08:00</span>
                                 </button>
                               </div>
                             </div>
@@ -2271,12 +2271,12 @@ function ManagerShifts() {
 
             {/* Bottom Summary Row: {t("manager.shift_roster_summary", "Tóm tắt ca trực")} */}
             <tfoot>
-              <tr className="border-t-2 border-[#eaecf0] dark:border-zinc-800 bg-[#f8f9fc] dark:bg-zinc-900 text-xs">
-                <td className="w-[280px] min-w-[280px] p-3.5 align-middle border-r border-[#eaecf0] dark:border-zinc-800">
-                  <div className="font-black uppercase tracking-wider text-[#0b1c30] dark:text-zinc-100">
+              <tr className="border-t-2 border-[#E4E6EC] dark:border-zinc-800 bg-[#F4F5F8] dark:bg-[#18181B] text-xs">
+                <td className="w-[280px] min-w-[280px] p-3.5 align-middle border-r border-[#E4E6EC] dark:border-zinc-800">
+                  <div className="font-display text-[11px] font-bold uppercase tracking-wider text-zinc-950 dark:text-zinc-100">
                     {t("manager.shift_roster_summary", "Tóm tắt ca trực")}
                   </div>
-                  <div className="mt-0.5 text-[10px] font-medium text-[#475467] dark:text-zinc-400">
+                  <div className="mt-0.5 text-[10px] font-medium text-zinc-500 dark:text-zinc-400">
                     {t("manager.shift_coverage", "Phân bổ nhân sự & khối lượng việc")}
                   </div>
                 </td>
@@ -2293,22 +2293,22 @@ function ManagerShifts() {
                   return (
                     <td
                       key={day.key}
-                      className={`min-w-[175px] p-2.5 align-middle border-r border-[#eaecf0] dark:border-zinc-800 text-center ${
-                        day.isToday ? "bg-[#f0f4ff]/50 dark:bg-blue-950/25" : ""
+                      className={`min-w-[175px] p-2.5 align-middle border-r border-[#E4E6EC] dark:border-zinc-800 text-center ${
+                        day.isToday ? "bg-indigo-50/40 dark:bg-blue-950/25" : ""
                       }`}
                     >
-                      <div className="flex flex-col items-center gap-1">
-                        <div className="text-[11px] font-bold text-[#027a48] dark:text-emerald-300">
+                      <div className="flex flex-col items-center gap-1 font-mono tabular-nums">
+                        <div className="text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
                           {tr("Sáng:", "Morning:")} {summary.morning}
                         </div>
-                        <div className="text-[11px] font-bold text-[#b54708] dark:text-amber-300">
+                        <div className="text-[11px] font-bold text-amber-700 dark:text-amber-300">
                           {tr("Chiều:", "Afternoon:")} {summary.afternoon}
                         </div>
                         <div
                           className={`text-[11px] font-black ${
                             summary.isShortage
-                              ? "text-[#d92d20] dark:text-rose-400"
-                              : "text-[#3538cd] dark:text-indigo-300"
+                              ? "text-rose-600 dark:text-rose-400"
+                              : "text-indigo-700 dark:text-indigo-300"
                           }`}
                         >
                           {tr("Đêm:", "Night:")} {summary.night}
@@ -2331,19 +2331,19 @@ function ManagerShifts() {
             className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
             onClick={(e) => e.target === e.currentTarget && !isBulkDeleting && setConfirmBulkDelete(null)}
           >
-            <div className="w-full max-w-md rounded-2xl border border-[#E4E4E7] bg-white p-6 text-[#0B1C30] shadow-2xl dark:border-zinc-800 dark:bg-[#18181B] dark:text-[#F4F4F5] space-y-4">
+            <div className="w-full max-w-md rounded-lg border border-[#D4D7DF] bg-white p-6 text-zinc-950 shadow-2xl dark:border-zinc-800 dark:bg-[#121216] dark:text-zinc-100 space-y-4">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-2.5">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-rose-100 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-md bg-rose-100 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400">
                     <span className="material-symbols-outlined text-[20px]">delete_forever</span>
                   </span>
                   <div>
-                    <h3 className="text-base font-extrabold text-slate-900 dark:text-zinc-100">
+                    <h3 className="font-display text-base font-extrabold tracking-tight text-zinc-950 dark:text-zinc-100">
                       {confirmBulkDelete.mode === "all"
                         ? tr("Xác nhận xóa tất cả ca trong tuần", "Confirm Delete All Weekly Shifts")
                         : tr("Xác nhận xóa các ca đã chọn", "Confirm Delete Selected Shifts")}
                     </h3>
-                    <p className="text-xs text-slate-500 dark:text-zinc-400">{weekLabel}</p>
+                    <p className="font-mono text-xs text-zinc-500 tabular-nums dark:text-zinc-400">{weekLabel}</p>
                   </div>
                 </div>
                 <button

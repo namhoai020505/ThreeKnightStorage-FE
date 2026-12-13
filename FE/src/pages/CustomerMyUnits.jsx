@@ -192,22 +192,25 @@ export default function CustomerMyUnits() {
 
   const unitSlides = useMemo(() => {
     return filteredUnits.map((u, idx) => {
-      let statusBg = "bg-emerald-600/90 border-emerald-400/40 text-white";
-      let statusDot = "bg-emerald-300";
-      if (u.status === "renew") {
+      let statusBg = "bg-indigo-600/90 border-indigo-400/40 text-white";
+      let statusDot = "bg-indigo-200";
+      if (u.status === "overdue") {
+        statusBg = "bg-red-600/90 border-red-400/40 text-white";
+        statusDot = "bg-red-200 animate-pulse";
+      } else if (u.status === "renew") {
         statusBg = "bg-amber-600/90 border-amber-400/40 text-white";
-        statusDot = "bg-amber-300 animate-pulse";
+        statusDot = "bg-amber-200 animate-pulse";
       } else if (u.status === "move_out") {
-        statusBg = "bg-blue-600/90 border-blue-400/40 text-white";
-        statusDot = "bg-blue-300";
+        statusBg = "bg-amber-600/90 border-amber-400/40 text-white";
+        statusDot = "bg-amber-200";
       } else if (u.status === "terminated") {
-        statusBg = "bg-slate-700/90 border-slate-500/40 text-white";
-        statusDot = "bg-slate-400";
+        statusBg = "bg-zinc-800/90 border-zinc-600/50 text-zinc-100";
+        statusDot = "bg-zinc-400";
       }
 
       const statusBadge = (
-        <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold shadow-sm backdrop-blur-md border ${statusBg}`}>
-          <span className={`h-2 w-2 rounded-full ${statusDot}`} />
+        <span className={`inline-flex items-center gap-1.5 rounded-sm px-2 py-0.5 text-[11px] font-bold backdrop-blur-md border ${statusBg}`}>
+          <span className={`h-1.5 w-1.5 rounded-full ${statusDot}`} />
           {u.statusLabel}
         </span>
       );
@@ -240,47 +243,56 @@ export default function CustomerMyUnits() {
   const facilityTitle = facilityNameState || activeRentals[0]?.facilityName || BRAND_NAME;
 
   return (
-    <div className="relative flex min-h-screen flex-col text-[#0b1c30]">
+    <div className="relative flex min-h-screen flex-col text-zinc-950 transition-colors dark:text-zinc-100">
       <PageBackground />
       <Header active="my-units" />
 
-      <main className="mx-auto w-full max-w-[1280px] flex-1 px-4 py-6 lg:px-6">
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#0b1c30] px-6 py-5 text-white shadow-sm">
+      {/* Full-Width Obsidian Portal Header Band */}
+      <section className="border-b border-zinc-800 bg-[#18181B] text-zinc-100">
+        <div className="mx-auto flex max-w-[1280px] flex-wrap items-end justify-between gap-4 px-4 py-6 lg:px-6">
           <div>
-            <div className="flex items-center gap-2 text-xs font-semibold text-[#8f9cbd]">
-              <span className="material-symbols-outlined text-[15px] text-zinc-900 dark:text-zinc-100">warehouse</span>
-              {facilityTitle}
+            <div className="flex flex-wrap items-center gap-3">
+              <h1 className="font-display text-2xl font-black tracking-tight text-white sm:text-3xl">
+                {t("my_units.title", "My Units")}
+              </h1>
+              <span className="inline-flex items-center gap-1.5 rounded-sm border border-zinc-700 bg-[#09090B] px-2.5 py-1 text-xs font-semibold text-zinc-200">
+                <span className="material-symbols-outlined text-[14px] text-[#3B82F6]" aria-hidden="true">warehouse</span>
+                {facilityTitle}
+              </span>
             </div>
-            <h1 className="mt-1 text-2xl font-black tracking-tight">{t("my_units.title", "My Units")}</h1>
-            <p className="mt-0.5 text-xs text-[#b8c6e0]">{t("my_units.subtitle", "Manage active rental contracts and unit access")}</p>
+            <p className="mt-1.5 text-xs sm:text-sm text-zinc-300">
+              {t("my_units.subtitle", "Manage active rental contracts and unit access")}
+            </p>
           </div>
 
           <button
             type="button"
             onClick={() => navigate("/units")}
-            className="inline-flex items-center gap-2 rounded-xl bg-zinc-900 text-white px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#154ec1]"
+            className="inline-flex min-h-[40px] items-center gap-2 bastion-chamfer-sm bg-[#2563EB] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#3B82F6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6] focus-visible:ring-offset-2 focus-visible:ring-offset-[#18181B] cursor-pointer"
           >
             <span className="material-symbols-outlined text-[16px]">add_circle</span>
             {t("my_units.rent_btn", "Rent Unit")}
           </button>
         </div>
+      </section>
 
+      <main className="mx-auto w-full max-w-[1280px] flex-1 px-4 py-6 lg:px-6">
         {user && (
-          <div className="mt-4">
+          <div className="mb-4">
             <PendingRefundBankInfo />
           </div>
         )}
 
         {!user && (
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-blue-200 bg-blue-50 p-4 text-xs font-semibold text-blue-900">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#BFDBFE] bg-[#EFF6FF] p-4 text-xs font-semibold text-[#1D4ED8] dark:border-[#3B82F6]/35 dark:bg-[#2563EB]/15 dark:text-[#93C5FD]">
             <div className="flex items-center gap-2">
-              <span className="material-symbols-outlined text-[18px] text-zinc-900 dark:text-zinc-100">info</span>
+              <span className="material-symbols-outlined text-[18px]">info</span>
               <span>{t("auth.sign_in", "Sign In")}</span>
             </div>
             <button
               type="button"
               onClick={() => navigate("/login", { state: { from: { pathname: "/my-units" } } })}
-              className="rounded-lg bg-zinc-900 text-white px-3.5 py-1.5 font-bold text-white shadow-xs hover:bg-zinc-800 transition"
+              className="min-h-[40px] bastion-chamfer-sm bg-[#18181B] px-4 py-1.5 font-bold text-white hover:bg-[#2563EB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] transition cursor-pointer"
             >
               {t("auth.sign_in", "Sign In")}
             </button>
@@ -288,28 +300,30 @@ export default function CustomerMyUnits() {
         )}
 
         {errorMessage && (
-          <div className="mt-4 flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700">
+          <div className="mb-4 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 p-3.5 text-xs font-medium text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300">
             <span className="material-symbols-outlined text-[18px]">error</span>
             {errorMessage}
           </div>
         )}
 
-        <section className="mt-6">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e2e8f0] pb-3">
+        <section>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#D4D7DF] pb-3.5 dark:border-zinc-800">
             <div className="flex items-center gap-2">
-              <span className="material-symbols-outlined text-[20px] text-zinc-900 dark:text-zinc-100">inventory_2</span>
-              <h2 className="text-base font-bold text-[#0b1c30]">{t("my_units.active_contracts", "Active Rentals")}</h2>
+              <span className="material-symbols-outlined text-[20px] text-[#2563EB] dark:text-[#3B82F6]">inventory_2</span>
+              <h2 className="font-display text-base font-extrabold tracking-tight text-zinc-950 dark:text-zinc-100">
+                {t("my_units.active_contracts", "Active Rentals")}
+              </h2>
             </div>
 
-            <div className="inline-flex rounded-xl bg-[#f0f4fc] p-1 border border-[#e2eaf8]">
+            <div className="inline-flex flex-wrap gap-1 rounded-md border border-[#D4D7DF] bg-[#F4F5F8] p-1 dark:border-zinc-800 dark:bg-[#18181B]">
               {tabs.map((tab) => (
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                  className={`rounded-md border px-3 py-1.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] cursor-pointer ${
                     activeTab === tab.id
-                      ? "bg-[#0b1c30] text-white shadow-sm"
-                      : "text-[#58657a] hover:text-[#0b1c30]"
+                      ? "border-[#18181B] bg-[#18181B] text-white dark:border-[#3B82F6] dark:bg-[#2563EB]"
+                      : "border-transparent text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100"
                   }`}
                 >
                   {tab.label}
@@ -333,7 +347,7 @@ export default function CustomerMyUnits() {
             />
           ) : (
             <div className="mt-6 space-y-6">
-              <div className="overflow-hidden rounded-[24px] border border-[#dfe7f5] bg-white px-2 py-6 shadow-[0_12px_36px_rgba(15,23,42,0.04)] sm:px-6">
+              <div className="overflow-hidden rounded-lg border border-[#D4D7DF] bg-white px-2 py-6 dark:border-zinc-800 dark:bg-[#121216] sm:px-6">
                 <div className="mx-auto max-w-5xl">
                   <CoverflowCarousel
                     slides={unitSlides}
@@ -352,38 +366,38 @@ export default function CustomerMyUnits() {
               </div>
 
               {activeGalleryUnit && (
-                <div className="rounded-2xl border border-[#dbe6f7] bg-white p-5 shadow-sm">
-                  <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#f0f4fc] pb-4">
+                <div className="rounded-lg border border-[#D4D7DF] bg-white p-5 dark:border-zinc-800 dark:bg-[#121216]">
+                  <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#E4E6EC] pb-4 dark:border-zinc-800">
                     <div className="flex items-center gap-3">
-                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-zinc-900 text-white text-white shadow-sm">
-                        <span className="material-symbols-outlined text-[24px]">warehouse</span>
+                      <div className="flex h-12 w-12 shrink-0 items-center justify-center bastion-chamfer-sm bg-[#18181B] text-white dark:bg-[#18181B] dark:text-[#3B82F6] dark:border dark:border-zinc-700">
+                        <span className="material-symbols-outlined text-[22px]">warehouse</span>
                       </div>
                       <div>
-                        <div className="flex items-center gap-2.5">
-                          <h3 className="text-lg font-black text-[#0b1c30]">
-                            {t("common.unit", "Unit")} {activeGalleryUnit.unitCode}
+                        <div className="flex flex-wrap items-center gap-2.5">
+                          <h3 className="font-display text-lg font-extrabold tracking-tight text-zinc-950 tabular-nums dark:text-white">
+                            {t("common.unit", "Unit")} <span className="font-mono">{activeGalleryUnit.unitCode}</span>
                           </h3>
                           <span
-                            className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                            className={`rounded-sm border px-2 py-0.5 text-[11px] font-bold ${
                               activeGalleryUnit.status === "overdue"
-                                ? "bg-rose-50 text-rose-700 border border-rose-200"
+                                ? "bg-red-50 text-red-700 border-red-200 dark:bg-red-950/60 dark:text-red-300 dark:border-red-800"
                                 : activeGalleryUnit.status === "renew"
-                                ? "bg-amber-50 text-amber-700 border border-amber-200"
+                                ? "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800"
                                 : activeGalleryUnit.status === "terminated"
-                                ? "bg-slate-100 text-slate-700 border border-slate-300"
+                                ? "bg-zinc-100 text-zinc-700 border-zinc-300 dark:bg-zinc-800 dark:text-zinc-300 dark:border-zinc-700"
                                 : activeGalleryUnit.status === "move_out"
-                                ? "bg-blue-50 text-blue-700 border border-blue-200"
-                                : "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                                ? "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800"
+                                : "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-800"
                             }`}
                           >
                             {activeGalleryUnit.statusLabel}
                           </span>
                         </div>
-                        <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-[#58657a]">
+                        <div className="mt-1 flex flex-wrap items-center gap-2.5 text-xs text-zinc-600 dark:text-zinc-400">
                           <span>{activeGalleryUnit.facilityName}</span>
-                          <span>•</span>
-                          <span className="font-semibold text-zinc-900 dark:text-zinc-100">{activeGalleryUnit.contractDate}</span>
-                          <span>•</span>
+                          <span className="text-zinc-300 dark:text-zinc-700">•</span>
+                          <span className="font-mono font-semibold text-zinc-900 tabular-nums dark:text-zinc-100">{activeGalleryUnit.contractDate}</span>
+                          <span className="text-zinc-300 dark:text-zinc-700">•</span>
                           <span>{activeGalleryUnit.contractLeft}</span>
                         </div>
                       </div>
@@ -393,7 +407,7 @@ export default function CustomerMyUnits() {
                       <button
                         type="button"
                         onClick={() => navigate(`/storage-pass?agreementId=${activeGalleryUnit.agreementId}`)}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-[#0b1c30] px-3.5 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#1a2f4d]"
+                        className="inline-flex min-h-[40px] items-center gap-1.5 bastion-chamfer-sm bg-[#18181B] px-3.5 py-2 text-xs font-bold text-white transition hover:bg-[#2563EB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] cursor-pointer"
                       >
                         <span className="material-symbols-outlined text-[16px]">qr_code_2</span>
                         {t("my_units.storage_pass", "Storage Pass")}
@@ -406,7 +420,7 @@ export default function CustomerMyUnits() {
                         <button
                           type="button"
                           onClick={() => setRenewalUnit(activeGalleryUnit)}
-                          className="inline-flex items-center gap-1.5 rounded-xl border border-[#dfe7f5] bg-white px-3.5 py-2 text-xs font-bold text-zinc-900 dark:text-zinc-100 shadow-xs transition hover:bg-[#f0f5ff] hover:border-[#b9ccf0]"
+                          className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md border border-[#D4D7DF] bg-white px-3.5 py-2 text-xs font-bold text-zinc-900 transition hover:border-[#18181B] hover:bg-[#F4F5F8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-100 dark:hover:border-zinc-500 cursor-pointer"
                         >
                           <span className="material-symbols-outlined text-[16px]">autorenew</span>
                           {t("my_units.renew", "Renew")}
@@ -419,7 +433,7 @@ export default function CustomerMyUnits() {
                         <button
                           type="button"
                           onClick={() => navigate("/billing")}
-                          className="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-3.5 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-rose-700"
+                          className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md bg-red-600 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] cursor-pointer"
                         >
                           <span className="material-symbols-outlined text-[16px]">receipt_long</span>
                           {t("billing.pay_monthly_invoice", "Thanh toán hóa đơn tháng")}
@@ -429,7 +443,7 @@ export default function CustomerMyUnits() {
                       <button
                         type="button"
                         onClick={() => handleOpenHandover(activeGalleryUnit)}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-xs font-bold text-indigo-700 shadow-xs transition hover:bg-indigo-100 cursor-pointer"
+                        className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-xs font-bold text-indigo-700 transition hover:bg-indigo-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-indigo-800 dark:bg-indigo-950/50 dark:text-indigo-300 dark:hover:bg-indigo-950 cursor-pointer"
                         title={t("customer.view_handover", "Biên bản bàn giao")}
                         data-testid="btn-view-handover"
                       >
@@ -440,7 +454,7 @@ export default function CustomerMyUnits() {
                       <button
                         type="button"
                         onClick={() => navigate("/support", { state: { agreementId: activeGalleryUnit.agreementId, unitCode: activeGalleryUnit.unitCode } })}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-bold text-rose-700 shadow-xs transition hover:bg-rose-100 cursor-pointer"
+                        className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md border border-red-200 bg-red-50 px-3.5 py-2 text-xs font-bold text-red-700 transition hover:bg-red-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300 dark:hover:bg-red-950/70 cursor-pointer"
                         title={t("my_units.report_issue", "Report Issue")}
                       >
                         <span className="material-symbols-outlined text-[16px]">report_problem</span>
@@ -452,51 +466,51 @@ export default function CustomerMyUnits() {
                   <UnitInformation rental={activeGalleryUnit.rawRental} className="mt-4" />
 
                   {activeGalleryUnit.penaltyAmount > 0 ? (
-                    <div className="mt-4 rounded-2xl border-2 border-rose-300 bg-rose-50/70 dark:bg-rose-950/30 p-5 text-xs text-rose-950 dark:text-rose-100 shadow-sm space-y-3.5">
-                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rose-200/80 pb-3">
-                        <div className="flex items-center gap-2">
-                          <span className="material-symbols-outlined text-[24px] text-rose-600">error</span>
+                    <div className="mt-4 rounded-lg border border-red-300 bg-red-50 dark:border-red-800 dark:bg-red-950/35 p-5 text-xs text-red-950 dark:text-red-100 space-y-3.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-red-200 dark:border-red-900/60 pb-3">
+                        <div className="flex items-center gap-2.5">
+                          <span className="material-symbols-outlined text-[22px] text-red-600 dark:text-red-400">error</span>
                           <div>
-                            <h4 className="text-sm font-black text-rose-900 dark:text-rose-200">
+                            <h4 className="font-display text-sm font-extrabold tracking-tight text-red-900 dark:text-red-200">
                               {t("my_units.damage_penalty_title", "Cần thanh toán phí bù đắp thiệt hại sau nghiệm thu trả kho")}
                             </h4>
-                            <p className="text-[11px] text-rose-700 dark:text-rose-300">
+                            <p className="text-[11px] text-red-700 dark:text-red-300">
                               {t("my_units.damage_penalty_subtitle", "Chi phí hư hại vượt quá tiền cọc. Đã khấu trừ 100% tiền cọc.")}
                             </p>
                           </div>
                         </div>
                         {activeGalleryUnit.penaltyInvoiceNo && (
-                          <span className="rounded-md bg-rose-200/80 dark:bg-rose-900/60 px-2.5 py-1 font-mono text-[11px] font-bold text-rose-900 dark:text-rose-200">
+                          <span className="rounded-sm border border-red-300 bg-white dark:border-red-800 dark:bg-[#18181B] px-2.5 py-1 font-mono text-[11px] font-bold text-red-800 tabular-nums dark:text-red-200">
                             #{activeGalleryUnit.penaltyInvoiceNo}
                           </span>
                         )}
                       </div>
 
-                      <div className="rounded-xl bg-white dark:bg-zinc-900 p-4 border border-rose-200/70 dark:border-rose-900/40 space-y-2">
+                      <div className="rounded-md bg-white dark:bg-[#121216] p-4 border border-red-200 dark:border-red-900/50 space-y-2">
                         {activeGalleryUnit.latestInspectionSummary && (
-                          <div className="text-xs text-slate-700 dark:text-zinc-300">
-                            <span className="font-bold text-slate-900 dark:text-zinc-100">{t("my_units.inspection_note", "Ghi chú nghiệm thu:")} </span>
+                          <div className="text-xs text-zinc-700 dark:text-zinc-300">
+                            <span className="font-bold text-zinc-950 dark:text-zinc-100">{t("my_units.inspection_note", "Ghi chú nghiệm thu:")} </span>
                             {activeGalleryUnit.latestInspectionSummary}
                           </div>
                         )}
                         <div className="flex flex-wrap items-center justify-between pt-1 text-xs">
-                          <span className="font-semibold text-slate-600 dark:text-zinc-400">
+                          <span className="font-semibold text-zinc-600 dark:text-zinc-400">
                             {t("my_units.deficit_amount", "Số tiền bồi thường cần thanh toán:")}
                           </span>
-                          <span className="text-lg font-black text-rose-600 dark:text-rose-400">
+                          <span className="font-mono text-lg font-black text-red-600 tabular-nums dark:text-red-400">
                             {formatCurrency ? formatCurrency(activeGalleryUnit.penaltyAmount) : `${activeGalleryUnit.penaltyAmount.toLocaleString("vi-VN")} VND`}
                           </span>
                         </div>
                       </div>
 
                       <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                        <p className="text-[11px] text-rose-800 dark:text-rose-300 max-w-lg">
+                        <p className="text-[11px] text-red-800 dark:text-red-300 max-w-lg">
                           {t("my_units.penalty_settle_notice", "Vui lòng quét mã VietQR để thanh toán hóa đơn phạt này. Hợp đồng sẽ tự động chuyển sang trạng thái Hoàn tất thanh lý ngay khi nhận được thanh toán.")}
                         </p>
                         <button
                           type="button"
                           onClick={() => navigate("/checkout", { state: { invoiceId: activeGalleryUnit.penaltyInvoiceId } })}
-                          className="inline-flex items-center gap-2 rounded-xl bg-rose-600 px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-rose-700 transition cursor-pointer"
+                          className="inline-flex min-h-[40px] items-center gap-2 rounded-md bg-red-600 px-4 py-2 text-xs font-bold text-white hover:bg-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] transition cursor-pointer"
                         >
                           <span className="material-symbols-outlined text-[16px]">qr_code_2</span>
                           {t("my_units.pay_penalty_vietqr", "Thanh toán ngay bằng VietQR")}
@@ -504,22 +518,22 @@ export default function CustomerMyUnits() {
                       </div>
                     </div>
                   ) : activeGalleryUnit.rawStatus === "checkout_pending" ? (
-                    <div className="mt-4 flex items-center gap-3 rounded-2xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-900/60 p-4 text-xs text-amber-900 dark:text-amber-200 shadow-2xs">
-                      <span className="material-symbols-outlined text-[24px] text-amber-600">hourglass_top</span>
+                    <div className="mt-4 flex items-center gap-3 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/60 p-4 text-xs text-amber-900 dark:text-amber-200">
+                      <span className="material-symbols-outlined text-[22px] text-amber-600 dark:text-amber-400">hourglass_top</span>
                       <div className="flex-1">
-                        <div className="font-bold text-sm text-amber-950 dark:text-amber-100">
+                        <div className="font-display font-extrabold text-sm text-amber-950 dark:text-amber-100">
                           {t("my_units.checkout_pending_title", "Đang xử lý thủ tục hoàn trả kho & đối soát cọc")}
                         </div>
-                        <div className="text-[11px] text-amber-800/90 dark:text-amber-300 mt-1">
+                        <div className="text-[11px] text-amber-800 dark:text-amber-300 mt-1">
                           {t("my_units.checkout_pending_desc", "Nhân viên cơ sở đã hoàn tất biên bản nghiệm thu trả kho. Lệnh hoàn cọc đang được xử lý chuyển khoản hoặc nhận tiền mặt tại quầy lễ tân theo thông tin quý khách đã đăng ký.")}
                         </div>
                       </div>
                     </div>
                   ) : activeGalleryUnit.status === "terminated" || activeGalleryUnit.rawStatus === "completed" ? (
-                    <div className="mt-4 flex items-center gap-3 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-900/60 p-4 text-xs text-emerald-900 dark:text-emerald-200 shadow-2xs">
-                      <span className="material-symbols-outlined text-[24px] text-emerald-600">verified</span>
+                    <div className="mt-4 flex items-center gap-3 rounded-lg bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/60 p-4 text-xs text-emerald-900 dark:text-emerald-200">
+                      <span className="material-symbols-outlined text-[22px] text-emerald-600 dark:text-emerald-400">verified</span>
                       <div>
-                        <div className="font-bold text-sm text-emerald-950 dark:text-emerald-100">
+                        <div className="font-display font-extrabold text-sm text-emerald-950 dark:text-emerald-100">
                           {t("my_units.completed_title", "Hợp đồng đã hoàn tất thủ tục bàn giao & thanh lý")}
                         </div>
                         <div className="text-[11px] text-emerald-700 dark:text-emerald-300 mt-0.5">
@@ -528,15 +542,15 @@ export default function CustomerMyUnits() {
                       </div>
                     </div>
                   ) : (
-                    <div className="mt-4">
-                      <div className="text-[11px] font-bold uppercase tracking-wider text-[#8996a9] mb-2.5">
+                    <div className="mt-5">
+                      <h4 className="font-display text-xs font-extrabold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-3">
                         {t("common.actions", "Thao tác")}
-                      </div>
+                      </h4>
                       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
-                        <div className="rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200/90 dark:border-zinc-800 p-4 shadow-2xs">
+                        <div className="rounded-lg bg-[#F4F5F8] dark:bg-[#18181B] border border-[#D4D7DF] dark:border-zinc-800 p-4">
                           <MoveOutRequest agreementId={activeGalleryUnit.agreementId || activeGalleryUnit.id} />
                         </div>
-                        <div className="rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200/90 dark:border-zinc-800 p-4 shadow-2xs">
+                        <div className="rounded-lg bg-[#F4F5F8] dark:bg-[#18181B] border border-[#D4D7DF] dark:border-zinc-800 p-4">
                           <UnitTransferRequest
                             key={activeGalleryUnit.agreementId}
                             agreementId={activeGalleryUnit.agreementId || activeGalleryUnit.id}

@@ -2,14 +2,24 @@ import { useRef, useEffect, useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
+  AlertCircle,
+  AlertTriangle,
   ArrowRight,
   BadgeCheck,
+  CheckCircle2,
   Eye,
   EyeOff,
+  KeyRound,
   Lock,
+  LogIn,
   Mail,
+  MailCheck,
   Phone,
+  QrCode,
+  ShieldCheck,
   User,
+  UserPlus,
+  X,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useLogin } from "../hooks/useLogin";
@@ -47,7 +57,7 @@ const slideVariants = {
 };
 
 const INPUT_CLASS =
-  "auth-input h-11 w-full rounded-xl border border-zinc-300/90 dark:border-zinc-700/90 bg-zinc-50/85 dark:bg-zinc-950/80 pl-10 pr-4 text-[14px] text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 outline-none transition hover:border-zinc-400 dark:hover:border-zinc-600 focus:border-blue-600 dark:focus:border-blue-500 focus:bg-white dark:focus:bg-zinc-950";
+  "auth-input h-11 w-full rounded-lg border border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-[#18181B] pl-10 pr-4 text-[13.5px] text-zinc-950 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 outline-none transition-colors hover:border-[#B9BECB] dark:hover:border-zinc-600 focus:border-[#2563EB] dark:focus:border-[#3B82F6] focus:bg-white dark:focus:bg-[#121216]";
 
 const INPUT_INVALID_CLASS =
   "!border-red-500 dark:!border-red-500 focus:!border-red-500 dark:focus:!border-red-500";
@@ -55,7 +65,7 @@ const INPUT_INVALID_CLASS =
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const LABEL_CLASS =
-  "mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-zinc-600 dark:text-zinc-300";
+  "mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-300";
 
 const DEFAULT_GOOGLE_CLIENT_ID =
   "128500365753-o0ab9gi875j9n4iiabpe8187hhop51gl.apps.googleusercontent.com";
@@ -141,7 +151,7 @@ function GoogleSignInButton({
 
   if (loading) {
     return (
-      <div className="flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-zinc-300/90 dark:border-zinc-700 bg-white dark:bg-zinc-950/60 text-[13px] font-semibold text-zinc-700 dark:text-zinc-200 opacity-75">
+      <div className="flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] text-[13px] font-semibold text-zinc-700 dark:text-zinc-200 opacity-75">
         <Spinner />
         <span>{loadingLabel}</span>
       </div>
@@ -150,7 +160,7 @@ function GoogleSignInButton({
 
   if (gsiLoadFailed) {
     return (
-      <div className="rounded-xl border border-amber-300/80 dark:border-amber-800/70 bg-amber-50/80 dark:bg-amber-950/30 px-3 py-2.5 text-center text-[12px] text-amber-800 dark:text-amber-200">
+      <div className="rounded-lg border border-amber-300/80 dark:border-amber-800/70 bg-amber-50/80 dark:bg-amber-950/30 px-3 py-2.5 text-center text-[12px] text-amber-800 dark:text-amber-200">
         {isVi
           ? "Không thể tải nút Google Sign-In. Vui lòng tắt trình chặn script cho accounts.google.com hoặc đăng nhập bằng Email/Mật khẩu."
           : "Could not load Google Sign-In. Please disable script blockers for accounts.google.com or sign in with Email/Password."}
@@ -162,14 +172,14 @@ function GoogleSignInButton({
     <div
       ref={containerRef}
       className={cn(
-        "group relative h-11 w-full overflow-hidden rounded-xl",
+        "group relative h-11 w-full overflow-hidden rounded-lg",
         disabled && "pointer-events-none opacity-60"
       )}
     >
       {/* Visual Three Knight styled button underneath */}
       <div
         aria-hidden="true"
-        className="flex h-full w-full items-center justify-center gap-2.5 rounded-xl border border-zinc-300/90 dark:border-zinc-700 bg-white dark:bg-zinc-950/60 text-[13px] font-semibold text-zinc-800 dark:text-zinc-100 shadow-xs transition group-hover:border-zinc-400 dark:group-hover:border-zinc-600 group-hover:bg-zinc-50 dark:group-hover:bg-zinc-800"
+        className="flex h-full w-full items-center justify-center gap-2.5 rounded-lg border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] text-[13px] font-semibold text-zinc-800 dark:text-zinc-100 transition-colors group-hover:border-[#B9BECB] dark:group-hover:border-zinc-600 group-hover:bg-[#F4F5F8] dark:group-hover:bg-zinc-800"
       >
         <GoogleIcon />
         <span>{fallbackLabel}</span>
@@ -405,173 +415,270 @@ export default function AuthScene() {
     forgotEmailTouched && forgotEmail.trim().length > 0 && !EMAIL_REGEX.test(forgotEmail.trim());
 
   return (
-    <div className="vault-architectural-grid relative flex min-h-screen flex-col overflow-x-hidden text-zinc-900 dark:text-zinc-100 transition-colors duration-200">
-      {/* Subtle Command Cobalt Hero Wash */}
-      <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="absolute inset-0 vault-hero-spotlight" />
-        <div className="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[#FAFAFA] via-[#FAFAFA]/70 to-transparent dark:from-[#09090B] dark:via-[#09090B]/70" />
-      </div>
+    <div className="relative flex min-h-screen w-full overflow-x-hidden bg-[#ECEEF2] text-zinc-950 transition-colors duration-200 dark:bg-[#09090B] dark:text-zinc-100">
+      <div className="grid min-h-screen w-full grid-cols-1 lg:grid-cols-12">
+        {/* LEFT MONOLITH PANEL (5 cols on lg+): Full-Height Obsidian Architectural Showcase */}
+        <aside className="relative hidden flex-col justify-between overflow-hidden border-r border-zinc-800 bg-[#18181B] p-10 text-zinc-100 lg:col-span-5 lg:flex xl:p-12">
+          {/* Subtle Architectural 3-Pillar Top Accent echoing BrandLogo */}
+          <div className="relative z-10">
+            <div className="mb-8 grid grid-cols-12 gap-1.5" aria-hidden="true">
+              <div className="col-span-4 h-1 bg-zinc-700" />
+              <div className="col-span-4 h-1 bg-[#3B82F6]" />
+              <div className="col-span-4 h-1 bg-zinc-700" />
+            </div>
 
-      {/* Minimal Architectural Header */}
-      <header className="auth-topbar relative z-10 flex-shrink-0 border-b backdrop-blur-md select-none">
-        <div className="mx-auto flex h-[64px] max-w-[1140px] items-center justify-between px-4 sm:px-6">
-          <Link
-            to="/"
-            className="group flex items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-zinc-950"
-          >
-            <BrandLogo
-              size="md"
-              subtitle={isVi ? "Kho tự quản thông minh" : "Smart Self-Storage"}
-              markClassName="transition-transform duration-200 group-hover:scale-[1.03]"
-            />
-          </Link>
+            <Link
+              to="/"
+              className="group inline-flex items-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6] focus-visible:ring-offset-2 focus-visible:ring-offset-[#18181B]"
+            >
+              <BrandLogo
+                size="lg"
+                theme="dark"
+                subtitle={isVi ? "Kho tự quản thông minh" : "Smart Self-Storage"}
+                markClassName="transition-transform duration-200 group-hover:scale-[1.03]"
+              />
+            </Link>
 
-          <div className="flex items-center gap-2">
-            <ThemeSwitcher />
-            <LanguageSwitcher />
+            <h2 className="mt-12 font-display text-3xl font-black tracking-[-0.03em] leading-[1.1] text-white xl:text-4xl">
+              {isVi
+                ? "Quản trị ô kho, mã PIN 24/7 và thanh toán VietQR trên một nền tảng."
+                : "Manage your storage unit, 24/7 PIN access, and VietQR billing in one portal."}
+            </h2>
+
+            <p className="mt-4 max-w-md text-sm leading-relaxed text-zinc-400">
+              {isVi
+                ? "Đăng nhập hoặc khởi tạo tài khoản để đặt kho trực tuyến, xuất trình QR Gate Pass khi nhận kho và theo dõi hợp đồng theo thời gian thực."
+                : "Sign in or create an account to reserve units online, present your QR Gate Pass at check-in, and monitor rental agreements in real time."}
+            </p>
           </div>
-        </div>
-      </header>
 
-      {/* Centered Single Auth Card */}
-      <main className="auth-main relative z-10 mx-auto flex min-h-[calc(100vh-80px)] w-full flex-1 items-start justify-center px-4 py-8 sm:px-6">
-        <div className="mx-auto w-full max-w-[460px]">
-          <motion.section
-            layout
-            transition={{
-              layout: { duration: 0.28, ease: [0.22, 1, 0.36, 1] },
-            }}
-            className="auth-console relative rounded-2xl border backdrop-blur-xl"
-          >
-            <div className="auth-console-content p-5 sm:p-7">
-                {/* Segmented Tab Switcher */}
-                <div className="auth-tabs mb-5 flex rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-100/90 dark:bg-zinc-950 p-1">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsForgotPassword(false);
-                      navigate("/login");
-                    }}
-                    className={cn(
-                      "relative flex h-full flex-1 items-center justify-center rounded-lg text-[13px] font-semibold transition-colors cursor-pointer",
-                      !isRegister
-                        ? "text-zinc-950 dark:text-white"
-                        : "text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200"
-                    )}
-                  >
-                    {!isRegister && (
-                      <motion.div
-                        layoutId="auth-tab-pill"
-                        className="absolute inset-0 rounded-lg bg-white dark:bg-zinc-800 shadow-xs ring-1 ring-zinc-200/80 dark:ring-zinc-700"
-                        transition={{ type: "spring", stiffness: 450, damping: 35 }}
-                      />
-                    )}
-                    <span className="relative z-10 flex items-center justify-center gap-1.5">
-                      <span className="material-symbols-outlined text-[16px]">login</span>
-                      {t("auth.sign_in", "Sign In")}
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsForgotPassword(false);
-                      setResetSuccessBanner("");
-                      navigate("/register");
-                    }}
-                    className={cn(
-                      "relative flex h-full flex-1 items-center justify-center rounded-lg text-[13px] font-semibold transition-colors cursor-pointer",
-                      isRegister
-                        ? "text-zinc-950 dark:text-white"
-                        : "text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200"
-                    )}
-                  >
-                    {isRegister && (
-                      <motion.div
-                        layoutId="auth-tab-pill"
-                        className="absolute inset-0 rounded-lg bg-white dark:bg-zinc-800 shadow-xs ring-1 ring-zinc-200/80 dark:ring-zinc-700"
-                        transition={{ type: "spring", stiffness: 450, damping: 35 }}
-                      />
-                    )}
-                    <span className="relative z-10 flex items-center justify-center gap-1.5">
-                      <span className="material-symbols-outlined text-[16px]">person_add</span>
-                      {t("auth.sign_up", "Sign Up")}
-                    </span>
-                  </button>
+          {/* 3-Pillar Operational Architecture Summary */}
+          <div className="relative z-10 mt-10 space-y-3 border-t border-zinc-800 pt-7">
+            <div className="flex items-start gap-3">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-zinc-800 bg-[#09090B] text-[#3B82F6]">
+                <QrCode className="h-4 w-4" aria-hidden="true" />
+              </div>
+              <div>
+                <div className="text-xs font-bold text-white">
+                  {isVi ? "Đặt kho & Thanh toán VietQR tức thì" : "Instant Online Booking & VietQR"}
                 </div>
+                <p className="mt-0.5 text-xs text-zinc-400">
+                  {isVi
+                    ? "Xác nhận chỗ trực tuyến 100%, không cần làm thủ tục tại quầy."
+                    : "100% digital reservation with automated payment confirmation."}
+                </p>
+              </div>
+            </div>
 
-                {/* Google error banner */}
-                {googleError && (
-                  <div
-                    role="alert"
-                    className="mb-4 flex items-center justify-between gap-2 rounded-xl border border-red-300 dark:border-red-500/30 bg-red-50 dark:bg-red-950/50 p-3 text-[13px] text-red-800 dark:text-red-200"
-                  >
-                    <div className="flex items-center gap-2">
-                      <span className="material-symbols-outlined text-[18px] text-red-600 dark:text-red-400">error</span>
-                      <span>{googleError}</span>
-                    </div>
+            <div className="flex items-start gap-3">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-zinc-800 bg-[#09090B] text-emerald-400">
+                <KeyRound className="h-4 w-4" aria-hidden="true" />
+              </div>
+              <div>
+                <div className="text-xs font-bold text-white">
+                  {isVi ? "Mã PIN 6 số riêng tư & Ủy quyền thành viên" : "Private 6-Digit PIN & Shared Members"}
+                </div>
+                <p className="mt-0.5 text-xs text-zinc-400">
+                  {isVi
+                    ? "Chủ động đổi mã khóa và cấp quyền ra vào cho người thân, nhân viên."
+                    : "Rotate your keypad code and manage authorized members anytime."}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-3">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-zinc-800 bg-[#09090B] text-zinc-300">
+                <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+              </div>
+              <div>
+                <div className="text-xs font-bold text-white">
+                  {isVi ? "Biên bản bàn giao & Kiểm định minh bạch" : "Verified Handover & Inspection Records"}
+                </div>
+                <p className="mt-0.5 text-xs text-zinc-400">
+                  {isVi
+                    ? "Lưu trữ đầy đủ ảnh nghiệm thu nhận kho, trả kho và đối soát tiền cọc."
+                    : "Every check-in, move-out report, and deposit settlement stays documented."}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="relative z-10 mt-8 flex items-center justify-between border-t border-zinc-800 pt-5 text-xs text-zinc-500">
+            <span>© {new Date().getFullYear()} Three Knight</span>
+            <Link to="/units" className="font-semibold text-zinc-300 transition-colors hover:text-white">
+              {isVi ? "Xem danh sách ô kho →" : "Browse units →"}
+            </Link>
+          </div>
+        </aside>
+
+        {/* RIGHT AUTH WORKSPACE (7 cols on lg+) */}
+        <div className="flex min-h-screen flex-col lg:col-span-7">
+          {/* Compact Top Controls Bar */}
+          <header className="relative z-10 flex h-16 flex-shrink-0 items-center justify-between border-b border-[#D4D7DF] bg-white px-4 sm:px-8 dark:border-zinc-800 dark:bg-[#09090B]">
+            <div className="flex items-center gap-3">
+              <Link
+                to="/"
+                className="group inline-flex items-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] lg:hidden"
+              >
+                <BrandLogo
+                  size="sm"
+                  subtitle={isVi ? "Kho tự quản thông minh" : "Smart Self-Storage"}
+                  markClassName="transition-transform duration-200 group-hover:scale-[1.03]"
+                />
+              </Link>
+              <Link
+                to="/"
+                className="hidden text-xs font-semibold text-zinc-600 transition-colors hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white lg:inline-flex"
+              >
+                {isVi ? "← Quay về trang giới thiệu" : "← Back to Home"}
+              </Link>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <ThemeSwitcher />
+              <LanguageSwitcher />
+            </div>
+          </header>
+
+          {/* Centered Auth Console */}
+          <main className="auth-main relative z-10 mx-auto flex w-full flex-1 items-center justify-center px-4 py-8 sm:px-6">
+            <div className="mx-auto w-full max-w-[460px]">
+              <motion.section
+                layout
+                transition={{
+                  layout: { duration: 0.24, ease: [0.22, 1, 0.36, 1] },
+                }}
+                className="auth-console relative overflow-hidden rounded-lg border"
+              >
+                <div className="p-5 sm:p-7">
+                  {/* Segmented Tab Switcher */}
+                  <div className="mb-5 flex h-11 rounded-md border border-[#D4D7DF] bg-[#F4F5F8] p-1 dark:border-zinc-800 dark:bg-[#09090B]">
                     <button
                       type="button"
-                      onClick={() => setGoogleError("")}
-                      className="rounded p-0.5 text-red-500 hover:bg-red-100 dark:hover:bg-red-900/50 transition cursor-pointer"
-                      aria-label={t("common.close", "Đóng")}
+                      onClick={() => {
+                        setIsForgotPassword(false);
+                        navigate("/login");
+                      }}
+                      className={cn(
+                        "relative flex h-full flex-1 items-center justify-center rounded-sm text-[13px] font-semibold transition-colors cursor-pointer",
+                        !isRegister
+                          ? "text-white"
+                          : "text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-200"
+                      )}
                     >
-                      <span className="material-symbols-outlined text-[16px]">close</span>
+                      {!isRegister && (
+                        <motion.div
+                          layoutId="auth-tab-pill"
+                          className="absolute inset-0 rounded-sm bg-[#18181B] dark:bg-[#2563EB]"
+                          transition={{ type: "spring", stiffness: 450, damping: 35 }}
+                        />
+                      )}
+                      <span className="relative z-10 flex items-center justify-center gap-1.5">
+                        <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
+                        {t("auth.sign_in", "Sign In")}
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsForgotPassword(false);
+                        setResetSuccessBanner("");
+                        navigate("/register");
+                      }}
+                      className={cn(
+                        "relative flex h-full flex-1 items-center justify-center rounded-sm text-[13px] font-semibold transition-colors cursor-pointer",
+                        isRegister
+                          ? "text-white"
+                          : "text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-200"
+                      )}
+                    >
+                      {isRegister && (
+                        <motion.div
+                          layoutId="auth-tab-pill"
+                          className="absolute inset-0 rounded-sm bg-[#18181B] dark:bg-[#2563EB]"
+                          transition={{ type: "spring", stiffness: 450, damping: 35 }}
+                        />
+                      )}
+                      <span className="relative z-10 flex items-center justify-center gap-1.5">
+                        <UserPlus className="h-3.5 w-3.5" aria-hidden="true" />
+                        {t("auth.sign_up", "Sign Up")}
+                      </span>
                     </button>
                   </div>
-                )}
 
-                <AnimatePresence mode="wait" custom={direction} initial={false}>
-                  {!isRegister && isForgotPassword ? (
-                    /* ================= FORGOT / RESET PASSWORD VIEW ================= */
-                    <motion.div
-                      key={`forgot-scene-${forgotStep}`}
-                      custom={direction}
-                      variants={slideVariants}
-                      initial="enter"
-                      animate="center"
-                      exit="exit"
-                      className="space-y-4"
+                  {/* Google error banner */}
+                  {googleError && (
+                    <div
+                      role="alert"
+                      className="mb-4 flex items-center justify-between gap-2 rounded-md border border-red-300 dark:border-red-500/30 bg-red-50 dark:bg-red-950/50 p-3 text-[13px] text-red-800 dark:text-red-200"
                     >
-                      <div>
-                        <h1 className="text-[22px] font-bold tracking-tight text-zinc-900 dark:text-white">
-                          {forgotStep === "email"
-                            ? t("auth.forgot_title", "Quên mật khẩu")
-                            : t("auth.reset_title", "Đặt lại mật khẩu")}
-                        </h1>
-                        <p className="mt-0.5 text-[13px] text-zinc-500 dark:text-zinc-400">
-                          {forgotStep === "email"
-                            ? t(
-                                "auth.forgot_subtitle",
-                                "Nhập email tài khoản của bạn để nhận mã OTP đặt lại mật khẩu."
-                              )
-                            : t(
-                                "auth.reset_subtitle",
-                                "Nhập mã OTP 6 chữ số đã gửi tới email và mật khẩu mới của bạn."
-                              )}
-                        </p>
+                      <div className="flex items-center gap-2">
+                        <AlertCircle className="h-4 w-4 shrink-0 text-red-600 dark:text-red-400" aria-hidden="true" />
+                        <span>{googleError}</span>
                       </div>
+                      <button
+                        type="button"
+                        onClick={() => setGoogleError("")}
+                        className="rounded-xs p-0.5 text-red-500 hover:bg-red-100 dark:hover:bg-red-900/50 transition cursor-pointer"
+                        aria-label={t("common.close", "Đóng")}
+                      >
+                        <X className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                    </div>
+                  )}
 
-                      {forgotError && (
-                        <div
-                          role="alert"
-                          className="flex items-center gap-2 rounded-xl border border-red-300 dark:border-red-500/30 bg-red-50 dark:bg-red-950/40 p-3 text-[13px] text-red-800 dark:text-red-200"
-                        >
-                          <span className="material-symbols-outlined text-[18px] text-red-600 dark:text-red-400">error</span>
-                          <span>{forgotError}</span>
+                  <AnimatePresence mode="wait" custom={direction} initial={false}>
+                    {!isRegister && isForgotPassword ? (
+                      /* ================= FORGOT / RESET PASSWORD VIEW ================= */
+                      <motion.div
+                        key={`forgot-scene-${forgotStep}`}
+                        custom={direction}
+                        variants={slideVariants}
+                        initial="enter"
+                        animate="center"
+                        exit="exit"
+                        className="space-y-4"
+                      >
+                        <div>
+                          <h1 className="font-display text-2xl font-extrabold tracking-tight text-zinc-950 dark:text-white">
+                            {forgotStep === "email"
+                              ? t("auth.forgot_title", "Quên mật khẩu")
+                              : t("auth.reset_title", "Đặt lại mật khẩu")}
+                          </h1>
+                          <p className="mt-1 text-[13px] text-zinc-600 dark:text-zinc-400">
+                            {forgotStep === "email"
+                              ? t(
+                                  "auth.forgot_subtitle",
+                                  "Nhập email tài khoản của bạn để nhận mã OTP đặt lại mật khẩu."
+                                )
+                              : t(
+                                  "auth.reset_subtitle",
+                                  "Nhập mã OTP 6 chữ số đã gửi tới email và mật khẩu mới của bạn."
+                                )}
+                          </p>
                         </div>
-                      )}
 
-                      {forgotSuccess && (
-                        <div
-                          role="status"
-                          aria-live="polite"
-                          className="flex items-center gap-2 rounded-xl border border-emerald-300 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-950/40 p-3 text-[13px] text-emerald-800 dark:text-emerald-200"
-                        >
-                          <span className="material-symbols-outlined text-[18px] text-emerald-600 dark:text-emerald-400">check_circle</span>
-                          <span>{forgotSuccess}</span>
-                        </div>
-                      )}
+                        {forgotError && (
+                          <div
+                            role="alert"
+                            className="flex items-center gap-2 rounded-md border border-red-300 dark:border-red-500/30 bg-red-50 dark:bg-red-950/40 p-3 text-[13px] text-red-800 dark:text-red-200"
+                          >
+                            <AlertCircle className="h-4 w-4 shrink-0 text-red-600 dark:text-red-400" aria-hidden="true" />
+                            <span>{forgotError}</span>
+                          </div>
+                        )}
+
+                        {forgotSuccess && (
+                          <div
+                            role="status"
+                            aria-live="polite"
+                            className="flex items-center gap-2 rounded-md border border-emerald-300 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-950/40 p-3 text-[13px] text-emerald-800 dark:text-emerald-200"
+                          >
+                            <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+                            <span>{forgotSuccess}</span>
+                          </div>
+                        )}
 
                       {forgotStep === "email" ? (
                         <form
@@ -616,7 +723,7 @@ export default function AuthScene() {
                           <button
                             type="submit"
                             disabled={forgotRequestLoading}
-                            className="mt-1 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-zinc-900 text-[14px] font-bold text-white shadow-sm transition hover:bg-blue-600 dark:bg-blue-600 dark:hover:bg-blue-500 disabled:opacity-70 cursor-pointer"
+                            className="mt-1 flex h-11 w-full items-center justify-center gap-2 bastion-chamfer-sm bg-[#18181B] text-[13.5px] font-bold text-white transition-colors hover:bg-[#2563EB] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] disabled:opacity-70 cursor-pointer"
                           >
                             {forgotRequestLoading ? (
                               <span className="flex items-center justify-center gap-2">
@@ -758,7 +865,7 @@ export default function AuthScene() {
                           <button
                             type="submit"
                             disabled={forgotResetLoading || forgotOtpCode.length !== 6}
-                            className="mt-1 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-zinc-900 text-[14px] font-bold text-white shadow-sm transition hover:bg-blue-600 dark:bg-blue-600 dark:hover:bg-blue-500 disabled:opacity-70 cursor-pointer"
+                            className="mt-1 flex h-11 w-full items-center justify-center gap-2 bastion-chamfer-sm bg-[#18181B] text-[13.5px] font-bold text-white transition-colors hover:bg-[#2563EB] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] disabled:opacity-70 cursor-pointer"
                           >
                             {forgotResetLoading ? (
                               <span className="flex items-center justify-center gap-2">
@@ -810,10 +917,10 @@ export default function AuthScene() {
                       className="space-y-4"
                     >
                       <div>
-                        <h1 className="text-[22px] font-bold tracking-tight text-zinc-900 dark:text-white">
+                        <h1 className="font-display text-2xl font-extrabold tracking-tight text-zinc-950 dark:text-white">
                           {t("auth.sign_in", "Sign In")}
                         </h1>
-                        <p className="mt-0.5 text-[13px] text-zinc-500 dark:text-zinc-400">
+                        <p className="mt-1 text-[13px] text-zinc-600 dark:text-zinc-400">
                           {t(
                             "auth.welcome_back",
                             isVi
@@ -826,9 +933,9 @@ export default function AuthScene() {
                       {sessionExpired && (
                         <div
                           role="alert"
-                          className="flex items-center gap-2 rounded-xl border border-amber-300 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-950/40 p-3 text-[13px] text-amber-900 dark:text-amber-200"
+                          className="flex items-center gap-2 rounded-md border border-amber-300 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-950/40 p-3 text-[13px] text-amber-900 dark:text-amber-200"
                         >
-                          <span className="material-symbols-outlined text-[18px] text-amber-600 dark:text-amber-400">warning</span>
+                          <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
                           <span>{t("auth.session_expired", "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.")}</span>
                         </div>
                       )}
@@ -836,10 +943,10 @@ export default function AuthScene() {
                       {loginError && (
                         <div
                           role="alert"
-                          className="rounded-xl border border-[#FECACA] dark:border-rose-500/30 bg-[#FEF2F2] dark:bg-rose-950/40 p-3 text-[13px] text-[#991B1B] dark:text-rose-200"
+                          className="rounded-md border border-[#FECACA] dark:border-rose-500/30 bg-[#FEF2F2] dark:bg-rose-950/40 p-3 text-[13px] text-[#991B1B] dark:text-rose-200"
                         >
                           <div className="flex items-center gap-2">
-                            <span className="material-symbols-outlined text-[18px] text-[#DC2626] dark:text-rose-400">error</span>
+                            <AlertCircle className="h-4 w-4 shrink-0 text-[#DC2626] dark:text-rose-400" aria-hidden="true" />
                             <span>{loginError}</span>
                           </div>
                           {unverifiedEmail && (
@@ -864,9 +971,9 @@ export default function AuthScene() {
                         <div
                           role="status"
                           aria-live="polite"
-                          className="flex items-center gap-2 rounded-xl border border-[#A7F3D0] dark:border-emerald-500/30 bg-[#ECFDF5] dark:bg-emerald-950/40 p-3 text-[13px] text-[#065F46] dark:text-emerald-200"
+                          className="flex items-center gap-2 rounded-md border border-[#A7F3D0] dark:border-emerald-500/30 bg-[#ECFDF5] dark:bg-emerald-950/40 p-3 text-[13px] text-[#065F46] dark:text-emerald-200"
                         >
-                          <span className="material-symbols-outlined text-[18px] text-[#059669] dark:text-emerald-400">check_circle</span>
+                          <CheckCircle2 className="h-4 w-4 shrink-0 text-[#059669] dark:text-emerald-400" aria-hidden="true" />
                           <span>{loginSuccess || resetSuccessBanner}</span>
                         </div>
                       )}
@@ -980,7 +1087,7 @@ export default function AuthScene() {
                         <button
                           type="submit"
                           disabled={loginLoading || googleLoading}
-                          className="mt-1 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-zinc-900 text-[14px] font-bold text-white shadow-sm transition hover:bg-blue-600 dark:bg-blue-600 dark:hover:bg-blue-500 disabled:opacity-70 cursor-pointer"
+                          className="mt-1 flex h-11 w-full items-center justify-center gap-2 bastion-chamfer-sm bg-[#18181B] text-[13.5px] font-bold text-white transition-colors hover:bg-[#2563EB] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] disabled:opacity-70 cursor-pointer"
                         >
                           {loginLoading ? (
                             <span className="flex items-center justify-center gap-2">
@@ -1035,13 +1142,13 @@ export default function AuthScene() {
                       className="space-y-4"
                     >
                       <div>
-                        <h1 className="text-[22px] font-bold tracking-tight text-zinc-900 dark:text-white">
+                        <h1 className="font-display text-2xl font-extrabold tracking-tight text-zinc-950 dark:text-white">
                           {isOtpStep
                             ? t("auth.verify_account_title", "Xác thực tài khoản")
                             : t("auth.sign_up", "Đăng ký tài khoản")}
                         </h1>
                         {isOtpStep && (
-                          <p className="mt-1 text-[13px] text-zinc-500 dark:text-zinc-400">
+                          <p className="mt-1 text-[13px] text-zinc-600 dark:text-zinc-400">
                             {t("auth.verify_account_subtitle", "Nhập mã gồm 6 chữ số đã được gửi đến email của bạn")}
                           </p>
                         )}
@@ -1050,9 +1157,9 @@ export default function AuthScene() {
                       {registerError && (
                         <div
                           role="alert"
-                          className="flex items-center gap-2 rounded-xl border border-red-300 dark:border-red-500/30 bg-red-50 dark:bg-red-950/40 p-3 text-[13px] text-red-800 dark:text-red-200"
+                          className="flex items-center gap-2 rounded-md border border-red-300 dark:border-red-500/30 bg-red-50 dark:bg-red-950/40 p-3 text-[13px] text-red-800 dark:text-red-200"
                         >
-                          <span className="material-symbols-outlined text-[18px] text-red-600 dark:text-red-400">error</span>
+                          <AlertCircle className="h-4 w-4 shrink-0 text-red-600 dark:text-red-400" aria-hidden="true" />
                           <span>{registerError}</span>
                         </div>
                       )}
@@ -1061,9 +1168,9 @@ export default function AuthScene() {
                         <div
                           role="status"
                           aria-live="polite"
-                          className="flex items-center gap-2 rounded-xl border border-emerald-300 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-950/40 p-3 text-[13px] text-emerald-800 dark:text-emerald-200"
+                          className="flex items-center gap-2 rounded-md border border-emerald-300 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-950/40 p-3 text-[13px] text-emerald-800 dark:text-emerald-200"
                         >
-                          <span className="material-symbols-outlined text-[18px] text-emerald-600 dark:text-emerald-400">check_circle</span>
+                          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
                           <span>{registerSuccess}</span>
                         </div>
                       )}
@@ -1077,13 +1184,13 @@ export default function AuthScene() {
                           }}
                           className="space-y-4 text-center"
                         >
-                          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-blue-500/12 text-blue-600 dark:text-blue-400">
-                            <span className="material-symbols-outlined text-[28px]">mark_email_read</span>
+                          <div className="mx-auto flex h-12 w-12 items-center justify-center bastion-chamfer-sm bg-[#18181B] text-[#3B82F6] dark:bg-[#2563EB]/20 dark:text-[#60A5FA]">
+                            <MailCheck className="h-5 w-5" aria-hidden="true" />
                           </div>
 
                           <div className="text-[13px] text-zinc-600 dark:text-zinc-300">
                             {t("auth.sent_code_to", "Chúng tôi đã gửi mã xác thực gồm 6 chữ số tới")}{" "}
-                            <strong className="text-zinc-900 dark:text-white">{registerEmail}</strong>.
+                            <strong className="text-zinc-950 dark:text-white">{registerEmail}</strong>.
                           </div>
 
                           <div>
@@ -1095,7 +1202,7 @@ export default function AuthScene() {
                               maxLength={6}
                               value={otpCode}
                               onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ""))}
-                              className="auth-input h-12 w-52 rounded-xl border-2 border-blue-600 dark:border-blue-400 bg-white dark:bg-zinc-950 text-center font-mono text-[24px] font-bold tracking-[0.3em] text-zinc-900 dark:text-white outline-none shadow-xs focus:ring-4 focus:ring-blue-500/20"
+                              className="auth-input h-12 w-52 rounded-lg border-2 border-[#2563EB] dark:border-[#3B82F6] bg-white dark:bg-[#18181B] text-center font-mono text-[24px] font-bold tracking-[0.3em] text-zinc-950 dark:text-white outline-none focus:ring-4 focus:ring-[#2563EB]/20"
                             />
                             <div className="mt-1.5 text-[11px] text-zinc-500 dark:text-zinc-400">
                               {t("auth.code_valid_time", "Mã có hiệu lực trong 10 phút")}
@@ -1106,7 +1213,7 @@ export default function AuthScene() {
                             <button
                               type="submit"
                               disabled={otpLoading || otpCode.length !== 6}
-                              className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-zinc-900 text-[14px] font-bold text-white shadow-xs transition hover:bg-blue-600 dark:bg-blue-600 dark:hover:bg-blue-500 disabled:opacity-60 cursor-pointer"
+                              className="flex h-11 w-full items-center justify-center gap-2 bastion-chamfer-sm bg-[#18181B] text-[13.5px] font-bold text-white transition-colors hover:bg-[#2563EB] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] disabled:opacity-60 cursor-pointer"
                             >
                               {otpLoading ? (
                                 <span className="flex items-center justify-center gap-2">
@@ -1115,7 +1222,7 @@ export default function AuthScene() {
                                 </span>
                               ) : (
                                 <>
-                                  <span className="material-symbols-outlined text-[18px]">verified</span>
+                                  <ShieldCheck className="h-4 w-4" aria-hidden="true" />
                                   {t("auth.verify_and_activate", "Xác thực & Kích hoạt")}
                                 </>
                               )}
@@ -1381,7 +1488,7 @@ export default function AuthScene() {
                           <button
                             type="submit"
                             disabled={registerLoading || googleLoading}
-                            className="mt-1 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-zinc-900 text-[14px] font-bold text-white shadow-sm transition hover:bg-blue-600 dark:bg-blue-600 dark:hover:bg-blue-500 disabled:opacity-70 cursor-pointer"
+                            className="mt-1 flex h-11 w-full items-center justify-center gap-2 bastion-chamfer-sm bg-[#18181B] text-[13.5px] font-bold text-white transition-colors hover:bg-[#2563EB] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] disabled:opacity-70 cursor-pointer"
                           >
                             {registerLoading ? (
                               <span className="flex items-center justify-center gap-2">
@@ -1394,9 +1501,9 @@ export default function AuthScene() {
                           </button>
 
                           <div className="my-3 flex items-center justify-center gap-3 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-zinc-400 dark:text-zinc-500">
-                            <span className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800" />
+                            <span className="h-px flex-1 bg-[#D4D7DF] dark:bg-zinc-800" />
                             {t("auth.or_continue_with", "hoặc tiếp tục với")}
-                            <span className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800" />
+                            <span className="h-px flex-1 bg-[#D4D7DF] dark:bg-zinc-800" />
                           </div>
 
                           <GoogleSignInButton
@@ -1424,44 +1531,38 @@ export default function AuthScene() {
                     </motion.div>
                   )}
                 </AnimatePresence>
-              </div>
-            </motion.section>
-        </div>
-      </main>
+                </div>
+              </motion.section>
+            </div>
+          </main>
 
-      {/* Footer */}
-      <footer className="auth-footer relative z-10 flex-shrink-0 border-t px-4 py-3.5 text-[12px] text-zinc-600 dark:text-zinc-400 backdrop-blur-md select-none">
-        <div className="mx-auto flex max-w-[1140px] flex-col items-center justify-between gap-2.5 sm:flex-row">
-          <div className="flex items-center gap-2">
-            <BrandLogo size="sm" />
-            <span className="text-zinc-300 dark:text-zinc-700" aria-hidden="true">·</span>
-            <span>
-              © {new Date().getFullYear()} Three Knight. {t("auth.all_rights_reserved", "Bảo lưu mọi quyền.")}
-            </span>
-          </div>
-          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[12px] text-zinc-600 dark:text-zinc-400">
-            <Link to="/" className="transition hover:text-zinc-950 dark:hover:text-white hover:underline whitespace-nowrap">
-              {isVi ? "Giới thiệu" : "About"}
-            </Link>
-            <span aria-hidden="true">•</span>
-            <Link to="/units" className="transition hover:text-zinc-950 dark:hover:text-white hover:underline whitespace-nowrap">
-              {isVi ? "Thuê ô kho" : "Rent a Unit"}
-            </Link>
-            <span aria-hidden="true">•</span>
-            <Link to="/support" className="transition hover:text-zinc-950 dark:hover:text-white hover:underline whitespace-nowrap">
-              {t("auth.help_center", tr("Trung tâm trợ giúp", "Help Center"))}
-            </Link>
-            <span aria-hidden="true">•</span>
-            <Link to="/support?topic=terms" className="transition hover:text-zinc-950 dark:hover:text-white hover:underline whitespace-nowrap">
-              {t("auth.terms_service", tr("Điều khoản dịch vụ", "Terms of Service"))}
-            </Link>
-            <span aria-hidden="true">•</span>
-            <Link to="/support?topic=privacy" className="transition hover:text-zinc-950 dark:hover:text-white hover:underline whitespace-nowrap">
-              {t("auth.privacy_policy", tr("Chính sách bảo mật", "Privacy Policy"))}
-            </Link>
-          </div>
+          {/* Compact Legal Footer */}
+          <footer className="relative z-10 flex-shrink-0 border-t border-[#D4D7DF] bg-white px-4 py-3.5 text-[12px] text-zinc-600 dark:border-zinc-800 dark:bg-[#09090B] dark:text-zinc-400 select-none">
+            <div className="mx-auto flex max-w-[680px] flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[12px]">
+              <Link to="/" className="transition hover:text-zinc-950 dark:hover:text-white hover:underline whitespace-nowrap">
+                {isVi ? "Giới thiệu" : "About"}
+              </Link>
+              <span aria-hidden="true">•</span>
+              <Link to="/units" className="transition hover:text-zinc-950 dark:hover:text-white hover:underline whitespace-nowrap">
+                {isVi ? "Thuê ô kho" : "Rent a Unit"}
+              </Link>
+              <span aria-hidden="true">•</span>
+              <Link to="/support" className="transition hover:text-zinc-950 dark:hover:text-white hover:underline whitespace-nowrap">
+                {t("auth.help_center", tr("Trung tâm trợ giúp", "Help Center"))}
+              </Link>
+              <span aria-hidden="true">•</span>
+              <Link to="/support?topic=terms" className="transition hover:text-zinc-950 dark:hover:text-white hover:underline whitespace-nowrap">
+                {t("auth.terms_service", tr("Điều khoản dịch vụ", "Terms of Service"))}
+              </Link>
+              <span aria-hidden="true">•</span>
+              <Link to="/support?topic=privacy" className="transition hover:text-zinc-950 dark:hover:text-white hover:underline whitespace-nowrap">
+                {t("auth.privacy_policy", tr("Chính sách bảo mật", "Privacy Policy"))}
+              </Link>
+            </div>
+          </footer>
         </div>
-      </footer>
+      </div>
+
       <LegalPolicyModal
         open={Boolean(legalModalDoc)}
         activeDocId={legalModalDoc}

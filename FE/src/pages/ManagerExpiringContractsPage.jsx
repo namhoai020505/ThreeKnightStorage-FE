@@ -89,14 +89,14 @@ export default function ManagerExpiringContractsPage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="material-symbols-outlined text-[28px] text-zinc-900 dark:text-zinc-100">
+            <span className="material-symbols-outlined text-[26px] text-zinc-900 dark:text-zinc-100">
               assignment_returned
             </span>
-            <h1 className="text-xl font-extrabold text-slate-900">
+            <h1 className="font-display text-xl font-bold text-zinc-950 dark:text-zinc-100">
               {t("nav.expiring_moveout", "Hết hạn & Trả kho")}
             </h1>
           </div>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
             
           </p>
         </div>
@@ -105,9 +105,9 @@ export default function ManagerExpiringContractsPage() {
           type="button"
           onClick={loadData}
           disabled={loading}
-          className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer shadow-xs disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] px-3.5 py-2 text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:bg-[#F4F5F8] dark:hover:bg-zinc-800 transition cursor-pointer disabled:opacity-50"
         >
-          <RefreshCw size={14} className={loading ? "animate-spin text-blue-600" : ""} />
+          <RefreshCw size={14} className={loading ? "animate-spin text-[#2563EB] dark:text-[#3B82F6]" : ""} />
           <span>{t("common.refresh", tr("Làm mới", "Refresh"))}</span>
         </button>
       </div>
@@ -116,156 +116,123 @@ export default function ManagerExpiringContractsPage() {
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         <div
           onClick={() => setStatusFilter("all")}
-          className={`cursor-pointer rounded-2xl border p-4 transition ${
+          className={`cursor-pointer rounded-lg border p-4 transition ${
             statusFilter === "all"
-              ? "border-zinc-900 dark:border-zinc-100 bg-blue-50/50 shadow-xs"
-              : "border-slate-200 bg-white hover:border-slate-300"
+              ? "border-zinc-800 bg-[#18181B] text-white"
+              : "border-[#D4D7DF] dark:border-zinc-800 bg-white dark:bg-[#121216] hover:border-zinc-400 dark:hover:border-zinc-700"
           }`}
         >
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">{t("common.all", "Tất cả")}</span>
-            <span className="material-symbols-outlined text-[18px] text-slate-400">inventory_2</span>
+            <span className={`text-[11px] font-bold uppercase tracking-wider ${statusFilter === "all" ? "text-zinc-400" : "text-zinc-500 dark:text-zinc-400"}`}>{t("common.all", "Tất cả")}</span>
+            <span className={`material-symbols-outlined text-[18px] ${statusFilter === "all" ? "text-[#3B82F6]" : "text-zinc-400"}`}>inventory_2</span>
           </div>
-          <div className="mt-2 text-2xl font-black text-slate-900">{counts.all}</div>
+          <div className={`mt-2 font-display font-mono tabular-nums text-2xl font-black ${statusFilter === "all" ? "text-white" : "text-zinc-950 dark:text-zinc-100"}`}>{counts.all}</div>
         </div>
 
         <div
           onClick={() => setStatusFilter("waiting_bank_info")}
-          className={`cursor-pointer rounded-2xl border p-4 transition ${
+          className={`cursor-pointer rounded-lg border p-4 transition ${
             statusFilter === "waiting_bank_info"
-              ? "border-amber-400 bg-amber-50/50 shadow-xs"
-              : "border-slate-200 bg-white hover:border-slate-300"
+              ? "border-amber-500 bg-amber-50 dark:bg-amber-950/40"
+              : "border-[#D4D7DF] dark:border-zinc-800 bg-white dark:bg-[#121216] hover:border-amber-400 dark:hover:border-amber-700"
           }`}
         >
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-amber-700">{t("moveout.waiting_bank", "Chờ khách nhập STK")}</span>
+            <span className="text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">{t("moveout.waiting_bank", "Chờ khách nhập STK")}</span>
             <Clock size={16} className="text-amber-500" />
           </div>
-          <div className="mt-2 text-2xl font-black text-amber-900">{counts.waiting_bank_info}</div>
+          <div className="mt-2 font-display font-mono tabular-nums text-2xl font-black text-amber-900 dark:text-amber-300">{counts.waiting_bank_info}</div>
         </div>
 
         <div
           onClick={() => setStatusFilter("waiting_manager_payout")}
-          className={`cursor-pointer rounded-2xl border p-4 transition ${
+          className={`cursor-pointer rounded-lg border p-4 transition ${
             statusFilter === "waiting_manager_payout"
-              ? "border-purple-400 bg-purple-50/50 shadow-xs"
-              : "border-slate-200 bg-white hover:border-slate-300"
+              ? "border-indigo-500 bg-indigo-50 dark:bg-indigo-950/40"
+              : "border-[#D4D7DF] dark:border-zinc-800 bg-white dark:bg-[#121216] hover:border-indigo-400 dark:hover:border-indigo-700"
           }`}
         >
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-purple-700">{t("moveout.waiting_payout", "Chờ chuyển khoản")}</span>
-            <CreditCard size={16} className="text-purple-500" />
+            <span className="text-[11px] font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-400">{t("moveout.waiting_payout", "Chờ chuyển khoản")}</span>
+            <CreditCard size={16} className="text-indigo-500" />
           </div>
-          <div className="mt-2 text-2xl font-black text-purple-900">{counts.waiting_manager_payout}</div>
+          <div className="mt-2 font-display font-mono tabular-nums text-2xl font-black text-indigo-900 dark:text-indigo-300">{counts.waiting_manager_payout}</div>
         </div>
 
         <div
           onClick={() => setStatusFilter("waiting_penalty_payment")}
-          className={`cursor-pointer rounded-2xl border p-4 transition ${
+          className={`cursor-pointer rounded-lg border p-4 transition ${
             statusFilter === "waiting_penalty_payment"
-              ? "border-rose-400 bg-rose-50/50 shadow-xs"
-              : "border-slate-200 bg-white hover:border-slate-300"
+              ? "border-rose-500 bg-rose-50 dark:bg-rose-950/40"
+              : "border-[#D4D7DF] dark:border-zinc-800 bg-white dark:bg-[#121216] hover:border-rose-400 dark:hover:border-rose-700"
           }`}
         >
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-rose-700">{t("moveout.waiting_penalty", "Chờ đóng phạt")}</span>
+            <span className="text-[11px] font-bold uppercase tracking-wider text-rose-700 dark:text-rose-400">{t("moveout.waiting_penalty", "Chờ đóng phạt")}</span>
             <ShieldAlert size={16} className="text-rose-500" />
           </div>
-          <div className="mt-2 text-2xl font-black text-rose-900">{counts.waiting_penalty_payment}</div>
+          <div className="mt-2 font-display font-mono tabular-nums text-2xl font-black text-rose-900 dark:text-rose-300">{counts.waiting_penalty_payment}</div>
         </div>
 
         <div
           onClick={() => setStatusFilter("refunded")}
-          className={`cursor-pointer rounded-2xl border p-4 transition ${
+          className={`cursor-pointer rounded-lg border p-4 transition ${
             statusFilter === "refunded"
-              ? "border-emerald-400 bg-emerald-50/50 shadow-xs"
-              : "border-slate-200 bg-white hover:border-slate-300"
+              ? "border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40"
+              : "border-[#D4D7DF] dark:border-zinc-800 bg-white dark:bg-[#121216] hover:border-emerald-400 dark:hover:border-emerald-700"
           }`}
         >
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-700">{t("moveout.refunded", "Đã hoàn cọc")}</span>
+            <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">{t("moveout.refunded", "Đã hoàn cọc")}</span>
             <CheckCircle2 size={16} className="text-emerald-500" />
           </div>
-          <div className="mt-2 text-2xl font-black text-emerald-900">{counts.refunded}</div>
+          <div className="mt-2 font-display font-mono tabular-nums text-2xl font-black text-emerald-900 dark:text-emerald-300">{counts.refunded}</div>
         </div>
       </div>
 
       {error && (
-        <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-xs font-semibold text-rose-700">
+        <div role="alert" className="rounded-lg border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 p-4 text-xs font-semibold text-rose-700 dark:text-rose-300">
           {error}
         </div>
       )}
 
       {/* Main Table Card */}
-      <div className="rounded-2xl border border-slate-200 bg-white shadow-xs overflow-hidden">
+      <div className="rounded-lg border border-[#D4D7DF] dark:border-zinc-800 bg-white dark:bg-[#121216] overflow-hidden">
         {/* Search & Tabs */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E4E6EC] dark:border-zinc-800 bg-[#F4F5F8] dark:bg-[#18181B] p-4">
           <div className="relative w-full max-w-sm">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" size={16} />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={tr("Tìm theo mã hợp đồng, khách hàng, số điện thoại, kho...", "Search by agreement, customer, phone, unit...")}
-              className="w-full rounded-xl border border-slate-200 bg-slate-50/60 pl-9 pr-3 py-2 text-xs text-slate-900 outline-none focus:border-blue-600 dark:focus:border-blue-500 focus:bg-white transition"
+              className="w-full rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#121216] pl-9 pr-3 py-2 text-xs text-zinc-900 dark:text-zinc-100 outline-none focus:border-[#2563EB] dark:focus:border-[#3B82F6] transition"
             />
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5 text-xs">
-            <button
-              type="button"
-              onClick={() => setStatusFilter("all")}
-              className={`whitespace-nowrap rounded-lg px-3 py-1.5 font-semibold transition cursor-pointer ${
-                statusFilter === "all" ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-              }`}
-            >
-              {tr("Tất cả", "All")} ({counts.all})
-            </button>
-            <button
-              type="button"
-              onClick={() => setStatusFilter("unassigned")}
-              className={`whitespace-nowrap rounded-lg px-3 py-1.5 font-semibold transition cursor-pointer ${
-                statusFilter === "unassigned" ? "bg-blue-600 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-              }`}
-            >
-              {tr("Chờ phân công", "Unassigned")} ({counts.unassigned})
-            </button>
-            <button
-              type="button"
-              onClick={() => setStatusFilter("waiting_bank_info")}
-              className={`whitespace-nowrap rounded-lg px-3 py-1.5 font-semibold transition cursor-pointer ${
-                statusFilter === "waiting_bank_info" ? "bg-amber-600 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-              }`}
-            >
-              {t("moveout.waiting_bank", tr("Chờ khách nhập STK", "Awaiting Bank Info"))} ({counts.waiting_bank_info})
-            </button>
-            <button
-              type="button"
-              onClick={() => setStatusFilter("waiting_manager_payout")}
-              className={`whitespace-nowrap rounded-lg px-3 py-1.5 font-semibold transition cursor-pointer ${
-                statusFilter === "waiting_manager_payout" ? "bg-purple-600 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-              }`}
-            >
-              {t("moveout.waiting_payout", tr("Chờ chuyển khoản", "Awaiting Payout"))} ({counts.waiting_manager_payout})
-            </button>
-            <button
-              type="button"
-              onClick={() => setStatusFilter("waiting_penalty_payment")}
-              className={`whitespace-nowrap rounded-lg px-3 py-1.5 font-semibold transition cursor-pointer ${
-                statusFilter === "waiting_penalty_payment" ? "bg-rose-600 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-              }`}
-            >
-              {t("moveout.waiting_penalty", tr("Chờ đóng phạt", "Awaiting Penalty"))} ({counts.waiting_penalty_payment})
-            </button>
-            <button
-              type="button"
-              onClick={() => setStatusFilter("refunded")}
-              className={`whitespace-nowrap rounded-lg px-3 py-1.5 font-semibold transition cursor-pointer ${
-                statusFilter === "refunded" ? "bg-emerald-600 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-              }`}
-            >
-              {t("moveout.refunded", tr("Đã hoàn cọc", "Deposit Refunded"))} ({counts.refunded})
-            </button>
+            {[
+              ["all", `${tr("Tất cả", "All")} (${counts.all})`],
+              ["unassigned", `${tr("Chờ phân công", "Unassigned")} (${counts.unassigned})`],
+              ["waiting_bank_info", `${t("moveout.waiting_bank", tr("Chờ khách nhập STK", "Awaiting Bank Info"))} (${counts.waiting_bank_info})`],
+              ["waiting_manager_payout", `${t("moveout.waiting_payout", tr("Chờ chuyển khoản", "Awaiting Payout"))} (${counts.waiting_manager_payout})`],
+              ["waiting_penalty_payment", `${t("moveout.waiting_penalty", tr("Chờ đóng phạt", "Awaiting Penalty"))} (${counts.waiting_penalty_payment})`],
+              ["refunded", `${t("moveout.refunded", tr("Đã hoàn cọc", "Deposit Refunded"))} (${counts.refunded})`],
+            ].map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setStatusFilter(key)}
+                className={`whitespace-nowrap rounded-md border px-3 py-1.5 font-semibold transition cursor-pointer ${
+                  statusFilter === key
+                    ? "border-[#18181B] bg-[#18181B] text-white dark:border-[#3B82F6] dark:bg-[#2563EB]"
+                    : "border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#121216] text-zinc-600 dark:text-zinc-300 hover:bg-[#ECEEF2] dark:hover:bg-zinc-800"
+                }`}
+              >
+                {label}
+              </button>
+            ))}
           </div>
         </div>
 
@@ -273,7 +240,7 @@ export default function ManagerExpiringContractsPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-50/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              <tr className="border-b border-[#E4E6EC] dark:border-zinc-800 bg-[#F4F5F8] dark:bg-[#18181B] text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                 <th className="px-4 py-3.5">{t("manager.contract_and_customer", tr("Hợp đồng & Khách hàng", "Contract & Customer"))}</th>
                 <th className="px-4 py-3.5">{t("manager.storage_unit", tr("Ô kho", "Storage Unit"))}</th>
                 <th className="px-4 py-3.5">{t("manager.expire_or_moveout_date", tr("Hạn / Yêu cầu trả", "Expiry / Move-out"))}</th>
@@ -283,11 +250,11 @@ export default function ManagerExpiringContractsPage() {
                 <th className="px-4 py-3.5 text-right">{t("manager.actions", tr("Thao tác", "Actions"))}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 text-slate-700">
+            <tbody className="divide-y divide-[#E4E6EC] dark:divide-zinc-800 text-zinc-700 dark:text-zinc-300">
               {loading ? (
                 <tr>
-                  <td colSpan={7} className="px-4 py-12 text-center text-xs text-slate-400">
-                    <span className="material-symbols-outlined animate-spin text-[28px] text-zinc-900 dark:text-zinc-100 block mb-2">
+                  <td colSpan={7} className="px-4 py-12 text-center text-xs text-zinc-400 dark:text-zinc-500">
+                    <span className="material-symbols-outlined animate-spin text-[28px] text-[#2563EB] dark:text-[#3B82F6] block mb-2">
                       progress_activity
                     </span>
                     {t("manager.expiring_loading", "Đang tải danh sách hợp đồng hết hạn...")}
@@ -295,8 +262,8 @@ export default function ManagerExpiringContractsPage() {
                 </tr>
               ) : filteredItems.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-4 py-12 text-center text-xs text-slate-400">
-                    <span className="material-symbols-outlined text-[36px] text-slate-300 block mb-1">
+                  <td colSpan={7} className="px-4 py-12 text-center text-xs text-zinc-400 dark:text-zinc-500">
+                    <span className="material-symbols-outlined text-[36px] text-zinc-300 dark:text-zinc-700 block mb-1">
                       inbox
                     </span>
                     {t("manager.expiring_empty", "Không tìm thấy hợp đồng nào phù hợp.")}
@@ -304,53 +271,53 @@ export default function ManagerExpiringContractsPage() {
                 </tr>
               ) : (
                 filteredItems.map((item) => (
-                  <tr key={item.id} className="transition hover:bg-slate-50/70">
+                  <tr key={item.id} className="transition hover:bg-[#F4F5F8]/70 dark:hover:bg-zinc-900/60">
                     {/* Hợp đồng & Khách hàng */}
                     <td className="px-4 py-3">
-                      <div className="font-bold text-slate-900">{item.agreementNo}</div>
-                      <div className="font-semibold text-slate-700 mt-0.5">{item.customerName}</div>
-                      <div className="text-[11px] text-slate-400">{item.customerPhone || "—"}</div>
+                      <div className="font-mono tabular-nums font-bold text-zinc-950 dark:text-zinc-100">{item.agreementNo}</div>
+                      <div className="font-semibold text-zinc-700 dark:text-zinc-300 mt-0.5">{item.customerName}</div>
+                      <div className="font-mono tabular-nums text-[11px] text-zinc-500 dark:text-zinc-400">{item.customerPhone || "—"}</div>
                     </td>
 
                     {/* Ô kho */}
                     <td className="px-4 py-3">
-                      <span className="inline-block whitespace-nowrap font-mono font-bold text-zinc-900 dark:text-zinc-100 bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
+                      <span className="inline-block whitespace-nowrap font-mono tabular-nums font-bold text-zinc-950 dark:text-zinc-100 bg-[#F4F5F8] dark:bg-[#18181B] px-2 py-0.5 rounded-sm border border-[#D4D7DF] dark:border-zinc-700">
                         {tr("Kho", "Unit")} {item.unitCode}
                       </span>
-                      <div className="text-[11px] text-slate-500 mt-1">{item.unitTypeName || tr("Tiêu chuẩn", "Standard")}</div>
+                      <div className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-1">{item.unitTypeName || tr("Tiêu chuẩn", "Standard")}</div>
                     </td>
 
                     {/* Hạn hợp đồng / Ngày trả */}
                     <td className="px-4 py-3">
-                      <div className="font-medium text-slate-800 whitespace-nowrap">
+                      <div className="font-mono tabular-nums font-medium text-zinc-900 dark:text-zinc-100 whitespace-nowrap">
                         {tr("Hạn:", "Ends:")} {formatDate(item.endDate, isVi)}
                       </div>
                       {item.isMoveOutRequested ? (
-                        <span className="inline-flex items-center gap-1 whitespace-nowrap text-[10px] font-bold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200 mt-1">
+                        <span className="inline-flex items-center gap-1 whitespace-nowrap font-mono tabular-nums text-[10px] font-bold text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/50 px-1.5 py-0.5 rounded-sm border border-amber-200 dark:border-amber-800 mt-1">
                           <span className="material-symbols-outlined text-[12px]">schedule</span>
                           {tr("Khách xin trả:", "Move-out requested:")} {formatDate(item.requestedMoveOutDate, isVi)}
                         </span>
                       ) : (
-                        <span className="text-[10px] text-slate-400 block mt-0.5">{tr("Đến kỳ hết hạn", "Scheduled expiry")}</span>
+                        <span className="text-[10px] text-zinc-500 dark:text-zinc-400 block mt-0.5">{tr("Đến kỳ hết hạn", "Scheduled expiry")}</span>
                       )}
                     </td>
 
                     {/* Tiền cọc */}
                     <td className="px-4 py-3 text-right whitespace-nowrap">
-                      <span className="font-bold text-slate-900">{formatVnd(item.depositAmount || 0)}</span>
+                      <span className="font-mono tabular-nums font-bold text-zinc-950 dark:text-zinc-100">{formatVnd(item.depositAmount || 0)}</span>
                     </td>
 
                     {/* Nhân viên nghiệm thu */}
                     <td className="px-4 py-3">
                       {item.assignedStaffName ? (
                         <div className="flex items-center gap-1.5">
-                          <span className="material-symbols-outlined text-[16px] text-emerald-600">
+                          <span className="material-symbols-outlined text-[16px] text-emerald-600 dark:text-emerald-400">
                             assignment_ind
                           </span>
-                          <span className="font-medium text-slate-800">{item.assignedStaffName}</span>
+                          <span className="font-medium text-zinc-900 dark:text-zinc-100">{item.assignedStaffName}</span>
                         </div>
                       ) : (
-                        <span className="inline-flex items-center gap-1 whitespace-nowrap text-[11px] font-semibold text-rose-600 bg-rose-50 px-2 py-0.5 rounded border border-rose-200">
+                        <span className="inline-flex items-center gap-1 whitespace-nowrap text-[11px] font-semibold text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/50 px-2 py-0.5 rounded-sm border border-rose-200 dark:border-rose-800">
                           <span className="material-symbols-outlined text-[12px]">person_off</span>
                           {tr("Chưa phân công", "Unassigned")}
                         </span>
@@ -361,55 +328,55 @@ export default function ManagerExpiringContractsPage() {
                     <td className="px-4 py-3 text-center">
                       {item.postInspectionStatus === "refunded" ? (
                         <div className="inline-flex flex-col items-center">
-                          <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700 border border-emerald-300">
-                            <span className="material-symbols-outlined text-[16px] text-emerald-600">task_alt</span>
+                          <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-sm bg-emerald-50 dark:bg-emerald-950/50 px-2.5 py-0.5 text-xs font-bold text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                            <span className="material-symbols-outlined text-[15px] text-emerald-600 dark:text-emerald-400">task_alt</span>
                             {t("moveout.refunded", tr("Đã hoàn cọc", "Deposit Refunded"))}
                           </span>
                           {item.refundAmount > 0 && (
-                            <span className="text-[11px] font-bold text-emerald-800 mt-0.5">
+                            <span className="font-mono tabular-nums text-[11px] font-bold text-emerald-800 dark:text-emerald-300 mt-0.5">
                               {formatVnd(item.refundAmount)}
                             </span>
                           )}
                         </div>
                       ) : item.postInspectionStatus === "waiting_manager_payout" ? (
                         <div className="inline-flex flex-col items-center">
-                          <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-purple-50 px-3 py-1 text-xs font-bold text-purple-800 border border-purple-300">
-                            <span className="material-symbols-outlined text-[16px] text-purple-600">payments</span>
+                          <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-sm bg-indigo-50 dark:bg-indigo-950/50 px-2.5 py-0.5 text-xs font-bold text-indigo-800 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
+                            <span className="material-symbols-outlined text-[15px] text-indigo-600 dark:text-indigo-400">payments</span>
                             {tr("Chờ quản lý chuyển khoản", "Awaiting Manager Payout")}
                           </span>
-                          <span className="text-[10px] text-purple-700 mt-0.5 whitespace-nowrap">
+                          <span className="font-mono tabular-nums text-[10px] text-indigo-700 dark:text-indigo-300 mt-0.5 whitespace-nowrap">
                             {tr("Cần hoàn cọc:", "Refund due:")} {formatVnd(item.refundAmount || item.depositAmount)}
                           </span>
                         </div>
                       ) : item.postInspectionStatus === "waiting_bank_info" ? (
                         <div className="inline-flex flex-col items-center">
-                          <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-800 border border-amber-300">
-                            <span className="material-symbols-outlined text-[16px] text-amber-600">account_balance</span>
+                          <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-sm bg-amber-50 dark:bg-amber-950/50 px-2.5 py-0.5 text-xs font-bold text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+                            <span className="material-symbols-outlined text-[15px] text-amber-600 dark:text-amber-400">account_balance</span>
                             {tr("Đang chờ khách nhập STK", "Awaiting Customer Bank Info")}
                           </span>
-                          <span className="text-[10px] text-amber-700 mt-0.5 whitespace-nowrap">
+                          <span className="font-mono tabular-nums text-[10px] text-amber-700 dark:text-amber-400 mt-0.5 whitespace-nowrap">
                             {tr("Cần hoàn cọc:", "Refund due:")} {formatVnd(item.refundAmount || item.depositAmount)}
                           </span>
                         </div>
                       ) : item.postInspectionStatus === "waiting_penalty_payment" ? (
                         <div className="inline-flex flex-col items-center">
-                          <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-rose-50 px-3 py-1 text-xs font-bold text-rose-700 border border-rose-300">
-                            <span className="material-symbols-outlined text-[16px] text-rose-600">gavel</span>
+                          <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-sm bg-rose-50 dark:bg-rose-950/50 px-2.5 py-0.5 text-xs font-bold text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800">
+                            <span className="material-symbols-outlined text-[15px] text-rose-600 dark:text-rose-400">gavel</span>
                             {tr("Đang chờ khách đóng phạt", "Awaiting Penalty Payment")}
                           </span>
                           {item.penaltyAmount > 0 && (
-                            <span className="text-[11px] font-bold text-rose-800 mt-0.5 whitespace-nowrap">
+                            <span className="font-mono tabular-nums text-[11px] font-bold text-rose-800 dark:text-rose-300 mt-0.5 whitespace-nowrap">
                               {tr("Thu thêm:", "Additional due:")} {formatVnd(item.penaltyAmount)}
                             </span>
                           )}
                         </div>
                       ) : item.postInspectionStatus === "inspecting" ? (
-                        <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700 border border-blue-200">
+                        <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-sm bg-indigo-50 dark:bg-indigo-950/50 px-2.5 py-0.5 text-xs font-semibold text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
                           <span className="material-symbols-outlined text-[14px]">pending_actions</span>
                           {tr("Đang kiểm tra kho", "Inspecting Unit")}
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">
+                        <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-sm border border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-zinc-800 px-2.5 py-0.5 text-xs font-medium text-zinc-600 dark:text-zinc-300">
                           <span className="material-symbols-outlined text-[14px]">hourglass_empty</span>
                           {tr("Chờ nghiệm thu", "Pending Inspection")}
                         </span>
@@ -420,14 +387,14 @@ export default function ManagerExpiringContractsPage() {
                     <td className="px-4 py-3 text-right">
                       <div className="flex items-center justify-end gap-2">
                         {item.postInspectionStatus === "refunded" || item.status === "completed" ? (
-                          <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-lg bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700 border border-emerald-200">
+                          <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-sm bg-emerald-50 dark:bg-emerald-950/50 px-3 py-1.5 text-xs font-bold text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
                             <span className="material-symbols-outlined text-[15px]">check_circle</span>
                             <span>{tr("Đã hoàn tất", "Completed")}</span>
                           </span>
                         ) : item.postInspectionStatus === "waiting_manager_payout" ? (
                           <Link
                             to="/manager-refunds"
-                            className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-purple-600 hover:bg-purple-700 text-white px-3 py-1.5 text-xs font-bold shadow-xs transition cursor-pointer"
+                            className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md bg-[#18181B] hover:bg-[#2563EB] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] text-white px-3 py-1.5 text-xs font-bold transition cursor-pointer"
                           >
                             <span className="material-symbols-outlined text-[15px]">send_money</span>
                             <span>{tr("Duyệt chuyển tiền", "Process Payout")}</span>
@@ -436,7 +403,7 @@ export default function ManagerExpiringContractsPage() {
                           <button
                             type="button"
                             disabled
-                            className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-slate-100 text-slate-500 px-3 py-1.5 text-xs font-bold border border-slate-200 cursor-not-allowed"
+                            className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md bg-[#F4F5F8] dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 px-3 py-1.5 text-xs font-bold border border-[#D4D7DF] dark:border-zinc-700 cursor-not-allowed"
                           >
                             <span className="material-symbols-outlined text-[15px]">verified</span>
                             <span>{tr("Đã nghiệm thu", "Inspected")}</span>
@@ -445,7 +412,7 @@ export default function ManagerExpiringContractsPage() {
                           <button
                             type="button"
                             onClick={() => setSelectedAgreement(item)}
-                            className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-zinc-900 text-white hover:bg-blue-700 px-3 py-1.5 text-xs font-bold shadow-xs transition cursor-pointer"
+                            className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md bg-[#18181B] text-white hover:bg-[#2563EB] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] px-3 py-1.5 text-xs font-bold transition cursor-pointer"
                           >
                             <span className="material-symbols-outlined text-[15px]">fact_check</span>
                             <span>{item.assignedStaffId ? tr("Phân công lại", "Reassign Staff") : tr("Phân công kiểm tra kho", "Assign Inspection")}</span>

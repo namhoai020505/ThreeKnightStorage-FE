@@ -53,8 +53,8 @@ export default function MediaUpload({
       <label
         className={
           dropzone
-            ? "flex w-full cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-zinc-300 dark:border-zinc-700 bg-zinc-50/80 dark:bg-zinc-800/50 p-5 text-center font-semibold text-zinc-700 dark:text-zinc-300 transition hover:border-zinc-900 dark:hover:border-zinc-100 hover:bg-zinc-100/60 dark:hover:bg-zinc-800"
-            : "inline-flex cursor-pointer items-center gap-2 rounded-xl border border-dashed border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 font-semibold text-zinc-800 dark:text-zinc-200 transition hover:bg-zinc-50 dark:hover:bg-zinc-800"
+            ? "flex w-full cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-[#121216] p-5 text-center font-semibold text-zinc-700 dark:text-zinc-300 transition-colors hover:border-[#2563EB] dark:hover:border-blue-500 hover:bg-white dark:hover:bg-[#18181B]"
+            : "inline-flex h-10 cursor-pointer items-center gap-2 rounded-md border border-dashed border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#121216] px-3.5 font-semibold text-zinc-800 dark:text-zinc-200 transition-colors hover:border-[#2563EB] hover:bg-[#F4F5F8] dark:hover:bg-zinc-800"
         }
       >
         <span
@@ -66,7 +66,7 @@ export default function MediaUpload({
         </span>
         <span>{loading ? t("common.uploading", "Đang tải lên...") : displayLabel}</span>
         {dropzone && (
-          <span className="mt-1 font-normal text-zinc-400 dark:text-zinc-500">
+          <span className="mt-1 font-normal text-zinc-500 dark:text-zinc-400">
             {multiple ? t("common.choose_multiple_images", "Chọn một hoặc nhiều ảnh từ thiết bị") : t("common.choose_an_image", "Chọn một ảnh từ thiết bị")}
           </span>
         )}
