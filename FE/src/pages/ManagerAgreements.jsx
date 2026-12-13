@@ -176,7 +176,7 @@ function ManagerAgreements() {
             className="ml-auto inline-flex items-center gap-1.5 rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#121216] px-3 py-1.5 text-xs font-bold text-zinc-800 dark:text-zinc-200 hover:bg-[#F4F5F8] dark:hover:bg-zinc-800 disabled:opacity-40 cursor-pointer"
           >
             <Download size={14} />
-            <span>{tr("Xuất CSV", "Export CSV")}</span>
+            <span>{t("common.export_csv")}</span>
           </button>
         </div>
 

@@ -2,8 +2,7 @@ import { useEffect, useState } from "react";
 import { useLanguage } from "../context/LanguageContext";
 
 export default function NetworkStatusBanner() {
-  const { lang } = useLanguage();
-  const isVi = lang === "vi";
+  const { t } = useLanguage();
   const [isOnline, setIsOnline] = useState(
     typeof navigator !== "undefined" ? navigator.onLine : true
   );
@@ -47,15 +46,7 @@ export default function NetworkStatusBanner() {
         <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
           {!isOnline ? "wifi_off" : "wifi"}
         </span>
-        <span>
-          {!isOnline
-            ? isVi
-              ? "Mất kết nối mạng — Vui lòng kiểm tra Wi-Fi / Internet trước khi thao tác."
-              : "You are offline — Please check your internet connection."
-            : isVi
-            ? "Đã khôi phục kết nối mạng."
-            : "Internet connection restored."}
-        </span>
+        <span>{!isOnline ? t("network.offline") : t("network.restored")}</span>
       </span>
     </div>
   );

@@ -22,7 +22,7 @@ const CLAIM_STATUS_EN = {
 };
 
 export default function StaffCompensationClaimsPanel() {
-  const { lang } = useLanguage();
+  const { t, lang } = useLanguage();
   const isVi = lang === "vi";
   const tr = (vi, en) => (isVi ? vi : en);
   const getClaimStatusLabel = (status) =>
@@ -91,10 +91,10 @@ export default function StaffCompensationClaimsPanel() {
     if (!fileCheck.valid) {
       setSaveError(
         fileCheck.code === "TOO_MANY_FILES"
-          ? tr(`Chỉ được đính kèm tối đa ${fileCheck.maxFiles} tệp.`, `Maximum ${fileCheck.maxFiles} files allowed.`)
+          ? t("validation.too_many_files", { maxFiles: fileCheck.maxFiles })
           : fileCheck.code === "FILE_TOO_LARGE"
-          ? tr(`Tệp "${fileCheck.fileName}" vượt quá dung lượng 10MB.`, `File "${fileCheck.fileName}" exceeds 10MB limit.`)
-          : tr(`Định dạng tệp "${fileCheck.fileName}" không được hỗ trợ.`, `Unsupported file type for "${fileCheck.fileName}".`)
+          ? t("validation.file_too_large", { fileName: fileCheck.fileName })
+          : t("validation.unsupported_file_type", { fileName: fileCheck.fileName })
       );
       return;
     }

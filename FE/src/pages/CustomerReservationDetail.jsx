@@ -120,7 +120,7 @@ export default function CustomerReservationDetail() {
                 className="inline-flex items-center gap-1.5 rounded-sm border border-zinc-700 bg-[#09090B] px-2.5 py-1 text-xs font-bold text-zinc-100 hover:bg-zinc-800 cursor-pointer"
               >
                 <span className="material-symbols-outlined text-[15px]" aria-hidden="true">print</span>
-                <span>{tr("In phiếu", "Print")}</span>
+                <span>{t("common.print_receipt")}</span>
               </button>
               <span className="inline-flex items-center rounded-sm border border-zinc-700 bg-[#09090B] px-2.5 py-1 font-mono text-xs font-bold text-zinc-100 tabular-nums">
                 {detail.reservationCode}

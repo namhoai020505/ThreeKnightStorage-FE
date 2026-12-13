@@ -219,33 +219,18 @@ export default function Profile() {
     // CCCD & Phone Validation using shared validation utilities
     if (!isEmployee && !profile?.identityNumberLocked && form.identityNumber) {
       if (!isValidVietnamCccd(form.identityNumber)) {
-        setMsg({
-          type: "error",
-          text: isVi
-            ? "Số CCCD phải gồm đúng 12 chữ số theo chuẩn thẻ Căn cước công dân Việt Nam."
-            : "Citizen ID must be exactly 12 digits according to Vietnam National ID standard.",
-        });
+        setMsg({ type: "error", text: t("validation.cccd_12_digits") });
         return;
       }
     }
 
     if (form.phoneNumber && !isValidVietnamPhone(form.phoneNumber)) {
-      setMsg({
-        type: "error",
-        text: isVi
-          ? "Số điện thoại không hợp lệ (cần đúng định dạng SĐT Việt Nam 10 số)."
-          : "Invalid phone number (must be a valid 10-digit Vietnam phone number).",
-      });
+      setMsg({ type: "error", text: t("validation.phone_invalid") });
       return;
     }
 
     if (!isEmployee && form.emergencyContactPhone && !isValidVietnamPhone(form.emergencyContactPhone)) {
-      setMsg({
-        type: "error",
-        text: isVi
-          ? "Số điện thoại khẩn cấp không hợp lệ."
-          : "Invalid emergency contact phone number.",
-      });
+      setMsg({ type: "error", text: t("validation.emergency_phone_invalid") });
       return;
     }
 
