@@ -1,6 +1,6 @@
 # Nhật Ký Lỗi & Lưu Ý Phòng Tránh FE (`ER/errorCode.md`)
 
-> File này ghi lại các lỗi đã gặp hoặc các bẫy kỹ thuật đã phát hiện trong quá trình tích hợp `SelfstorageSystem-FE` với `SelfStorageSystem-BE` để quét lại trước khi code các bước tiếp theo, tránh lặp lại sai sót.
+> File này ghi lại các lỗi đã gặp hoặc các bẫy kỹ thuật đã phát hiện trong quá trình tích hợp `ThreeKnightStorage-FE` với `ThreeKnightStorage-BE` để quét lại trước khi code các bước tiếp theo, tránh lặp lại sai sót.
 
 ---
 
@@ -17,7 +17,7 @@
 - **Vị trí:** `FE/src/services/api/staffRentalApi.js` (Wave 2)
 - **Nguyên nhân:** `apiClient` (`FE/src/api/apiClient.js`) đã gắn sẵn `/api` trong `baseURL`. Một số endpoint cũ trong `staffRentalApi.js` dùng `/v1/staff/...` (`StaffV1Controller`), nhưng các endpoint `agreements/{agreementId}/items`, `items/history`, `items/{itemId}/verify` trên BE nằm ở `StaffController` với `[Route("api/staff")]` (không có `v1`). Nếu gọi `/v1/staff/agreements/...` sẽ bị `404`.
 - **Cách phòng tránh:**
-  - Trước khi thêm method API mới ở FE, luôn kiểm tra `[Route(...)]` và `[HttpGet/Post/Put(...)]` trực tiếp trong `SelfStorageSystem-BE/BE/SelfStorageSystem/Controllers/`.
+  - Trước khi thêm method API mới ở FE, luôn kiểm tra `[Route(...)]` và `[HttpGet/Post/Put(...)]` trực tiếp trong `ThreeKnightStorage-BE/BE/ThreeKnightStorage/Controllers/`.
 
 ---
 

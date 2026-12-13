@@ -15,7 +15,7 @@ web
 
 ## Product Purpose
 
-G1 SelfStorage enables renters in Vietnam to discover, reserve, pay for, and access self-storage units completely online, while giving branch staff, facility managers, and administrators unified control over physical inventory, inspections, billing, and security.
+Three Knight Storage enables renters in Vietnam to discover, reserve, pay for, and access self-storage units completely online, while giving branch staff, facility managers, and administrators unified control over physical inventory, inspections, billing, and security.
 
 Success means customers can find a matching unit and move in without counter friction, access their unit reliably 24/7 via personal PIN and QR Gate Pass, and resolve billing or move-out transparently—while operators maintain accurate unit availability, documented handover/inspection records, timely debt collection, and full financial auditability across branches.
 
@@ -45,9 +45,9 @@ End-to-end digital self-service—online unit booking, VietQR payment, QR check-
 
 ## Brand Commitments
 
-- **Product name:** **G1 SelfStorage** (always use `G1 SelfStorage` in user-facing copy; ignore the internal package name `vaultspace-fe`).
+- **Product name:** **Three Knight Storage** (always use `Three Knight Storage` in user-facing copy; ignore the internal package name `three-knight-storage-fe`).
 - **Language commitment:** Maintain bilingual Vietnamese and English parity across customer and operations surfaces.
-- **Existing brand marks:** Retain `public/favicon.svg` and the `G1 SelfStorage` naming identity unless explicitly replaced in a later redesign.
+- **Existing brand marks:** Retain `public/favicon.svg` and the `Three Knight Storage` naming identity unless explicitly replaced in a later redesign.
 
 ## Evidence on Hand
 

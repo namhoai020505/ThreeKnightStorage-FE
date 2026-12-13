@@ -643,7 +643,7 @@ export default function ManagerFacilityUsersPage() {
                   type="email"
                   required
                   disabled={staffModalMode === "edit"}
-                  placeholder={tr("VD: staff.name@selfstorage.vn", "e.g. staff.name@selfstorage.vn")}
+                  placeholder={tr("VD: staff.name@threeknightstorage.vn", "e.g. staff.name@threeknightstorage.vn")}
                   value={staffFormData.email}
                   onChange={(e) => setStaffFormData({ ...staffFormData, email: e.target.value })}
                   className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-slate-900 outline-none focus:border-blue-600 dark:focus:border-blue-500 disabled:bg-slate-50 disabled:text-slate-500"

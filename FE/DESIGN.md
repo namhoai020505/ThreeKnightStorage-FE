@@ -227,7 +227,7 @@ A disciplined monochrome ink-and-silver system punctuated by Command Cobalt for 
 
 ## Layout
 
-G1 SelfStorage separates its spatial architecture cleanly by user context:
+Three Knight Storage separates its spatial architecture cleanly by user context:
 
 - **Customer Self-Service Shell:** Centered max-width layout (`1280px` sticky `64px` topbar and footer; `1152px` / `max-w-6xl` primary content container) with `16px` mobile horizontal padding expanding to `24px` on `sm+` viewports. Search and filter panels use a 12-column responsive grid (`4 / 3 / 3 / 2` on `lg`, 2 columns on `sm`, stacked on mobile).
 - **Manager & Operations Shell:** Persistent `268px` dark-zinc left sidebar (`240px` between `1024px` and `1279px`, collapsing to a `280px` accessible modal drawer below `1024px`) paired with a sticky topbar (`64px–78px`) and fluid workspace. KPI grids render 4 columns at `≥1280px`, 2 columns below `1280px`, and stack cleanly on small mobile viewports (`<640px`), while two-column insight grids (`1.1fr 1fr`) collapse to a single column below `1280px`.
@@ -236,7 +236,7 @@ G1 SelfStorage separates its spatial architecture cleanly by user context:
 
 ## Elevation & Depth
 
-Surfaces are **border-first and flat at rest**. Depth across G1 SelfStorage comes from crisp `1px` structural borders (`#E4E4E7` / `#E2E8F0` in light mode; `#27272A` in Night Shift mode) and clean tonal contrast between the Brushed Silver canvas (`#F2F3F5`) and Pure Surface cards (`#FFFFFF`), rather than stacked drop shadows. Diffused shadows are reserved strictly for elements that break the document plane—dropdown menus, popovers, dialogs, and active carousel slides—while sticky topbars use frosted translucency (`backdrop-filter: blur(12px–16px)`) when passing over content.
+Surfaces are **border-first and flat at rest**. Depth across Three Knight Storage comes from crisp `1px` structural borders (`#E4E4E7` / `#E2E8F0` in light mode; `#27272A` in Night Shift mode) and clean tonal contrast between the Brushed Silver canvas (`#F2F3F5`) and Pure Surface cards (`#FFFFFF`), rather than stacked drop shadows. Diffused shadows are reserved strictly for elements that break the document plane—dropdown menus, popovers, dialogs, and active carousel slides—while sticky topbars use frosted translucency (`backdrop-filter: blur(12px–16px)`) when passing over content.
 
 ### Shadow Vocabulary
 - **Resting Hairline Lift** (`box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03)`): Subtle grounding on sticky topbars, interactive buttons, and pill switchers.

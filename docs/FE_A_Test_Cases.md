@@ -7,7 +7,7 @@
 
 ## 0. Điều Kiện Tiên Quyết & Tài Khoản Test
 
-1. **Database:** Đã chạy `DB/SelfStoragePRN222_SQLServer_Full.sql` *(tùy chọn chạy thêm `DB/Setup_Deploy_Seed.sql` cho giá test `1.000đ – 2.000đ` và hợp đồng quá hạn mẫu)*.
+1. **Database:** Đã chạy `DB/ThreeKnightStorage_SQLServer_CleanInstall.sql` và `DB/Setup_Deploy_Seed_V2.sql` *(hoặc `DB/Setup_Deploy_Seed.sql` cho giá test `1.000đ – 2.000đ`)*.
 2. **Server:** BE chạy tại `http://localhost:51283`, FE chạy tại `http://localhost:5173`.
 3. **Tiêu chuẩn kiểm tra chung:** Mở DevTools (**Network + Console**) — **0 lỗi HTTP `403` bất thường**, **0 lỗi JS runtime**.
 

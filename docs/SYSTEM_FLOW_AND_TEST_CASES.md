@@ -53,7 +53,7 @@ flowchart LR
 | `staff1@gmail.com` | `1` | `facility_staff` | `/staff-dashboard` | Nhân viên Cầu Giấy *(đã check-in ca hôm nay)* |
 | `customer@gmail.com` | `1` | `storage_customer` | `/` | Khách hàng *(có HĐ quá hạn mẫu `A-101` nếu chạy `Setup_Deploy_Seed.sql`)* |
 
-> **Chuẩn bị môi trường trước khi review:** Chạy `DB/SelfStoragePRN222_SQLServer_Full.sql` *(khuyến nghị chạy thêm `DB/Setup_Deploy_Seed.sql` để có giá test `1.000đ – 2.000đ`)* → chạy BE (`http://localhost:51283`) → chạy FE (`http://localhost:5173`).
+> **Chuẩn bị môi trường trước khi review:** Chạy `DB/ThreeKnightStorage_SQLServer_CleanInstall.sql` + `DB/Setup_Deploy_Seed_V2.sql` *(hoặc `DB/Setup_Deploy_Seed.sql` để có giá test `1.000đ – 2.000đ`)* → chạy BE (`http://localhost:51283`) → chạy FE (`http://localhost:5174`).
 
 ---
 
