@@ -6,23 +6,26 @@ import { NotificationProvider } from "./context/NotificationContext";
 import { LanguageProvider } from "./context/LanguageContext";
 import SmoothScroll from "./components/SmoothScroll";
 import GlobalShaderBackground from "./components/GlobalShaderBackground";
+import ErrorBoundary from "./components/ErrorBoundary";
 
 function App() {
   return (
-    <BrowserRouter>
-      <AuthProvider>
-        <SignalRProvider>
-          <NotificationProvider>
-            <LanguageProvider>
-              <GlobalShaderBackground />
-              <SmoothScroll>
-                <AppRoutes />
-              </SmoothScroll>
-            </LanguageProvider>
-          </NotificationProvider>
-        </SignalRProvider>
-      </AuthProvider>
-    </BrowserRouter>
+    <ErrorBoundary>
+      <BrowserRouter>
+        <AuthProvider>
+          <SignalRProvider>
+            <NotificationProvider>
+              <LanguageProvider>
+                <GlobalShaderBackground />
+                <SmoothScroll>
+                  <AppRoutes />
+                </SmoothScroll>
+              </LanguageProvider>
+            </NotificationProvider>
+          </SignalRProvider>
+        </AuthProvider>
+      </BrowserRouter>
+    </ErrorBoundary>
   );
 }
 
