@@ -14,11 +14,13 @@ import {
   Filter,
   ShieldAlert,
   LogIn,
+  Download,
 } from "lucide-react";
 import AuditChangeDetails from "../components/AuditChangeDetails";
 import adminAuditLogService from "../api/adminAuditLogService";
 import { isValidDateRange } from "../lib/validators";
 import PAGINATION from "../constants/pagination";
+import { downloadCsvFile } from "../utils/csvExport";
 
 const defaults = {
   EntityType: "",
@@ -299,6 +301,46 @@ export default function AdminAuditLog() {
           </p>
         </div>
         <div className="reference-toolbar-actions flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            disabled={isCurrentLoading || (activeTab === "audit" ? !(data?.items?.length) : !(loginData?.histories?.items?.length))}
+            onClick={() => {
+              if (activeTab === "audit") {
+                const items = data?.items || [];
+                const headers = isVi
+                  ? ["ID", "Thời gian", "Hành động", "Đối tượng", "Mã đối tượng", "Người thực hiện", "Vai trò"]
+                  : ["ID", "Timestamp", "Action", "Entity", "Entity ID", "Actor", "Role"];
+                const rows = items.map((it) => [
+                  it.id,
+                  it.occurredAt || it.createdAt || "",
+                  it.action || "",
+                  it.entityType || "",
+                  it.entityId || "",
+                  it.actorName || it.actorEmail || it.actorUserId || "",
+                  it.actorRole || "",
+                ]);
+                downloadCsvFile(`audit-logs-${new Date().toISOString().slice(0, 10)}`, headers, rows);
+              } else {
+                const items = loginData?.histories?.items || [];
+                const headers = isVi
+                  ? ["ID", "Thời gian", "Email", "Kết quả", "IP", "Lý do"]
+                  : ["ID", "Timestamp", "Email", "Outcome", "IP", "Reason"];
+                const rows = items.map((it) => [
+                  it.id,
+                  it.attemptedAt || it.createdAt || "",
+                  it.attemptedEmail || "",
+                  it.isSuccess ? "Success" : "Failed",
+                  it.ipAddress || "",
+                  it.failureReason || "",
+                ]);
+                downloadCsvFile(`login-histories-${new Date().toISOString().slice(0, 10)}`, headers, rows);
+              }
+            }}
+            className="inline-flex h-9 items-center gap-1.5 rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] px-3 text-xs font-bold text-zinc-800 dark:text-zinc-200 hover:bg-[#F4F5F8] dark:hover:bg-zinc-800 disabled:opacity-40 cursor-pointer"
+          >
+            <Download size={14} />
+            <span>{tr("Xuất CSV", "Export CSV")}</span>
+          </button>
           <button
             className="reference-refresh !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-600 dark:!text-zinc-300 hover:!bg-[#F4F5F8] dark:hover:!bg-zinc-800 hover:!text-zinc-950 dark:hover:!text-zinc-100"
             type="button"

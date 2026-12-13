@@ -4,11 +4,12 @@ import { useEffect, useState } from "react";
 import { TableSkeleton } from "../components/SkeletonLoader";
 import EmptyState from "../components/EmptyState";
 import { Link } from "react-router-dom";
-import { X, ExternalLink, Clock, FileText, ShieldAlert } from "lucide-react";
+import { X, ExternalLink, Clock, FileText, ShieldAlert, Download } from "lucide-react";
 import managerService from "../api/managerCoreService";
 import { useManagerFacility } from "../context/ManagerFacilityContext";
 import { formatStatusToEnglish, formatVnd } from "../lib/utils";
 import PAGINATION from "../constants/pagination";
+import { downloadCsvFile } from "../utils/csvExport";
 
 function formatDate(value, isVi = true) {
   if (!value) return "—";
@@ -153,6 +154,30 @@ function ManagerAgreements() {
             <option value="terminated">{t("status.terminated", tr("Đã thanh lý", "Terminated"))}</option>
             <option value="cancelled">{tr("Đã hủy", "Cancelled")}</option>
           </SelectDropdown>
+          <button
+            type="button"
+            disabled={loading || agreements.length === 0}
+            onClick={() => {
+              const headers = isVi
+                ? ["Mã hợp đồng", "Khách hàng", "Ô kho", "Ngày bắt đầu", "Ngày kết thúc", "Giá thuê/tháng", "Công nợ", "Trạng thái"]
+                : ["Agreement #", "Customer", "Unit", "Start Date", "End Date", "Monthly Rent", "Balance", "Status"];
+              const rows = agreements.map((ag) => [
+                ag.agreementNo,
+                ag.customerName,
+                ag.unitCode || "",
+                formatDate(ag.startDate, isVi),
+                formatDate(ag.endDate, isVi),
+                ag.monthlyRent ?? 0,
+                ag.outstandingBalance ?? 0,
+                getAgreementStatusLabel(ag.status, isVi),
+              ]);
+              downloadCsvFile(`agreements-${new Date().toISOString().slice(0, 10)}`, headers, rows);
+            }}
+            className="ml-auto inline-flex items-center gap-1.5 rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#121216] px-3 py-1.5 text-xs font-bold text-zinc-800 dark:text-zinc-200 hover:bg-[#F4F5F8] dark:hover:bg-zinc-800 disabled:opacity-40 cursor-pointer"
+          >
+            <Download size={14} />
+            <span>{tr("Xuất CSV", "Export CSV")}</span>
+          </button>
         </div>
 
         <div className="w-full overflow-x-auto">
