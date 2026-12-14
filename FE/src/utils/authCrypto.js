@@ -1,6 +1,10 @@
 import apiClient from "../api/apiClient";
 
-const ENCRYPTED_PASSWORD_PREFIX = "enc:v1:";
+const ENCRYPTED_PASSWORD_V1_PREFIX = "enc:v1:";
+const ENCRYPTED_PASSWORD_V2_PREFIX = "enc:v2:";
+const ALG_RSA_OAEP_256 = "RSA-OAEP-256";
+const ALG_ECDH_P256_AES_GCM = "ECDH-P256-AES-256-GCM";
+const HKDF_INFO_V2 = "threeknight.auth.v2";
 const KEY_EXPIRED_ERROR_CODE = "Auth.EncryptionKeyExpired";
 
 let cachedKeyState = null;
@@ -44,7 +48,7 @@ export function clearCachedAuthPublicKey() {
 
 async function fetchAuthPublicKey(forceRefresh = false) {
   if (!isWebCryptoAvailable()) {
-    return { enabled: false, keyId: "", cryptoKey: null };
+    return { enabled: false, keyId: "", algorithm: "", cryptoKey: null };
   }
 
   if (!forceRefresh && cachedKeyState) {
@@ -62,30 +66,46 @@ async function fetchAuthPublicKey(forceRefresh = false) {
 
   inflightKeyRequest = (async () => {
     try {
-      const res = await apiClient.get("/v1/auth/public-key");
+      const res = await apiClient.get("/v1/auth/public-key", {
+        params: forceRefresh ? { _t: Date.now() } : undefined,
+      });
       const payload = res?.data;
       if (!payload?.enabled || !payload?.keyId || !payload?.publicKeyPem) {
-        cachedKeyState = { enabled: false, keyId: "", cryptoKey: null };
+        cachedKeyState = { enabled: false, keyId: "", algorithm: "", cryptoKey: null };
         return cachedKeyState;
       }
 
       const spkiBuffer = pemToArrayBuffer(payload.publicKeyPem);
-      const cryptoKey = await window.crypto.subtle.importKey(
-        "spki",
-        spkiBuffer,
-        { name: "RSA-OAEP", hash: "SHA-256" },
-        false,
-        ["encrypt"]
-      );
+      const algorithm = payload.algorithm || ALG_RSA_OAEP_256;
+
+      let cryptoKey;
+      if (algorithm === ALG_ECDH_P256_AES_GCM) {
+        cryptoKey = await window.crypto.subtle.importKey(
+          "spki",
+          spkiBuffer,
+          { name: "ECDH", namedCurve: "P-256" },
+          false,
+          []
+        );
+      } else {
+        cryptoKey = await window.crypto.subtle.importKey(
+          "spki",
+          spkiBuffer,
+          { name: "RSA-OAEP", hash: "SHA-256" },
+          false,
+          ["encrypt"]
+        );
+      }
 
       cachedKeyState = {
         enabled: true,
         keyId: payload.keyId,
+        algorithm,
         cryptoKey,
       };
       return cachedKeyState;
     } catch {
-      return { enabled: false, keyId: "", cryptoKey: null };
+      return { enabled: false, keyId: "", algorithm: "", cryptoKey: null };
     } finally {
       inflightKeyRequest = null;
     }
@@ -98,12 +118,73 @@ export function prefetchAuthPublicKey() {
   fetchAuthPublicKey(false).catch(() => {});
 }
 
+async function encryptV2EcdhAesGcm(plaintext, keyState) {
+  const ephemeral = await window.crypto.subtle.generateKey(
+    { name: "ECDH", namedCurve: "P-256" },
+    true,
+    ["deriveBits"]
+  );
+
+  const sharedSecret = await window.crypto.subtle.deriveBits(
+    { name: "ECDH", public: keyState.cryptoKey },
+    ephemeral.privateKey,
+    256
+  );
+
+  const iv = window.crypto.getRandomValues(new Uint8Array(12));
+  const hkdfBaseKey = await window.crypto.subtle.importKey(
+    "raw",
+    sharedSecret,
+    "HKDF",
+    false,
+    ["deriveKey"]
+  );
+
+  const aesKey = await window.crypto.subtle.deriveKey(
+    {
+      name: "HKDF",
+      hash: "SHA-256",
+      salt: iv,
+      info: new TextEncoder().encode(HKDF_INFO_V2),
+    },
+    hkdfBaseKey,
+    { name: "AES-GCM", length: 256 },
+    false,
+    ["encrypt"]
+  );
+
+  const envelope = JSON.stringify({ p: plaintext, ts: Date.now() });
+  const encoded = new TextEncoder().encode(envelope);
+  const cipherWithTag = await window.crypto.subtle.encrypt(
+    { name: "AES-GCM", iv, tagLength: 128 },
+    aesKey,
+    encoded
+  );
+
+  const ephSpki = await window.crypto.subtle.exportKey("spki", ephemeral.publicKey);
+  return `${ENCRYPTED_PASSWORD_V2_PREFIX}${keyState.keyId}:${arrayBufferToBase64(ephSpki)}:${arrayBufferToBase64(iv)}:${arrayBufferToBase64(cipherWithTag)}`;
+}
+
+async function encryptV1RsaOaep(plaintext, keyState) {
+  const envelope = JSON.stringify({ p: plaintext, ts: Date.now() });
+  const encoded = new TextEncoder().encode(envelope);
+  const cipherBuffer = await window.crypto.subtle.encrypt(
+    { name: "RSA-OAEP" },
+    keyState.cryptoKey,
+    encoded
+  );
+  return `${ENCRYPTED_PASSWORD_V1_PREFIX}${keyState.keyId}:${arrayBufferToBase64(cipherBuffer)}`;
+}
+
 export async function encryptPasswordForTransport(plaintext, { forceRefresh = false } = {}) {
   if (!plaintext || typeof plaintext !== "string") {
     return plaintext;
   }
 
-  if (plaintext.startsWith(ENCRYPTED_PASSWORD_PREFIX)) {
+  if (
+    plaintext.startsWith(ENCRYPTED_PASSWORD_V2_PREFIX) ||
+    plaintext.startsWith(ENCRYPTED_PASSWORD_V1_PREFIX)
+  ) {
     return plaintext;
   }
 
@@ -113,14 +194,10 @@ export async function encryptPasswordForTransport(plaintext, { forceRefresh = fa
   }
 
   try {
-    const envelope = JSON.stringify({ p: plaintext, ts: Date.now() });
-    const encoded = new TextEncoder().encode(envelope);
-    const cipherBuffer = await window.crypto.subtle.encrypt(
-      { name: "RSA-OAEP" },
-      keyState.cryptoKey,
-      encoded
-    );
-    return `${ENCRYPTED_PASSWORD_PREFIX}${keyState.keyId}:${arrayBufferToBase64(cipherBuffer)}`;
+    if (keyState.algorithm === ALG_ECDH_P256_AES_GCM) {
+      return await encryptV2EcdhAesGcm(plaintext, keyState);
+    }
+    return await encryptV1RsaOaep(plaintext, keyState);
   } catch {
     return plaintext;
   }
