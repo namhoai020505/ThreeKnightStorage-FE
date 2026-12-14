@@ -503,38 +503,24 @@ export function useAccessControl() {
 
 
   const handleChangePin = async (newPin, currentPin) => {
-
     if (!selectedRentalId) return;
-
     setPinChanging(true);
-
     setPinChangeError("");
-
     try {
-
-      const res = await rentalService.changePin(selectedRentalId, { currentPin, newPin });
-
-      
-
+      const payload = currentPin ? { currentPin, newPin } : { newPin };
+      const res = await rentalService.changePin(selectedRentalId, payload);
       setCredentials((prev) => (prev ? { ...prev, keypadPin: newPin } : prev));
-
       return res;
-
     } catch (err) {
-
       const msg = err?.message || "Failed to update PIN code. Please try again.";
-
       setPinChangeError(msg);
-
       throw err;
-
     } finally {
-
       setPinChanging(false);
-
     }
-
   };
+
+  const handleResetPin = async (newPin) => handleChangePin(newPin, undefined);
 
 
 
@@ -757,6 +743,7 @@ export function useAccessControl() {
     pinChangeError,
 
     handleChangePin,
+    handleResetPin,
 
     authorizedMembers,
 
