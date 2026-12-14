@@ -29,8 +29,6 @@ export default function CustomerAccessControl() {
     setSelectedRentalId,
     currentUnitCode,
     currentFacilityCheckIn,
-    showPin,
-    setShowPin,
     credentials,
     credentialsLoading,
     credentialsError,
@@ -57,7 +55,6 @@ export default function CustomerAccessControl() {
       (!selectedRental.checkedInAt && selectedRental.status?.toLowerCase() !== "active"));
 
   const [rightTab, setRightTab] = useState("members");
-  const [copiedPin, setCopiedPin] = useState(false);
   const [pinModal, setPinModal] = useState(null);
   const pinLock = useRef(false);
   const pinDialogRef = useRef(null);
@@ -169,17 +166,6 @@ export default function CustomerAccessControl() {
     setTimeout(() => {
       navigate(`/storage-pass?agreementId=${targetAgreementId}`);
     }, 280);
-  };
-
-  const handleCopyPin = async () => {
-    if (!displayPin || isSuspended || isAwaitingCheckIn) return;
-    try {
-      await navigator.clipboard.writeText(displayPin);
-      setCopiedPin(true);
-      setTimeout(() => setCopiedPin(false), 2000);
-    } catch {
-      // Clipboard API unavailable
-    }
   };
 
   const submitPinChange = async () => {
@@ -339,12 +325,6 @@ export default function CustomerAccessControl() {
 
   const unitPhoto =
     currentUnit?.imageUrl || currentUnit?.image || UNIT_PHOTOS[selectedSlideIndex % UNIT_PHOTOS.length];
-
-  const displayPin = credentials?.keypadPin || "";
-  const pinDigits = useMemo(() => {
-    const raw = displayPin ? displayPin.slice(0, 6).padEnd(6, "•") : "••••••";
-    return raw.split("");
-  }, [displayPin]);
 
   // Status-Only Chroma Rule (DESIGN.md)
   const accessStatusBadge = isSuspended
@@ -643,12 +623,12 @@ export default function CustomerAccessControl() {
                     </div>
                   ) : (
                     <div className="space-y-4">
-                      {/* 6-Digit Segmented Hardware Vault Panel */}
+                      {/* 6-Digit Always-Masked Hardware Vault Panel (Zero Plaintext Exposure) */}
                       <div className="rounded-md border border-[#D4D7DF] bg-[#F4F5F8] p-4 dark:border-zinc-800 dark:bg-[#09090B]">
                         <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-[0.06em] text-[#71717A] dark:text-[#A1A1AA]">
                           <span>{label("Mã PIN bàn phím (6 số)", "6-Digit Keypad PIN")}</span>
                           <span className="font-mono text-[10px] text-[#059669] dark:text-[#6EE7B7]">
-                            {label("ĐANG HOẠT ĐỘNG", "ACTIVE")}
+                            {label("ĐANG BẢO MẬT", "PROTECTED")}
                           </span>
                         </div>
 
@@ -662,74 +642,51 @@ export default function CustomerAccessControl() {
                             ))}
                           </div>
                         ) : (
-                          <motion.div
-                            key={showPin ? "pin-visible" : "pin-masked"}
-                            initial={{ opacity: 0.4, filter: "blur(3px)" }}
-                            animate={{ opacity: 1, filter: "blur(0px)" }}
-                            transition={{ duration: 0.16 }}
-                            className="mt-3 grid grid-cols-6 gap-2"
-                          >
-                            {pinDigits.map((digit, idx) => (
+                          <div className="mt-3 grid grid-cols-6 gap-2" aria-label={label("Mã PIN 6 chữ số được ẩn bảo mật", "6-digit PIN masked for security")}>
+                            {Array.from({ length: 6 }).map((_, idx) => (
                               <div
                                 key={idx}
                                 className="flex h-12 items-center justify-center rounded-md border border-[#D4D7DF] bg-white font-mono text-xl font-black text-[#09090B] tabular-nums dark:border-zinc-700 dark:bg-[#18181B] dark:text-[#F4F4F5]"
                               >
-                                {showPin ? digit : "•"}
+                                •
                               </div>
                             ))}
-                          </motion.div>
+                          </div>
                         )}
+
+                        <p className="mt-2.5 flex items-center gap-1.5 text-[11px] text-[#71717A] dark:text-[#A1A1AA]">
+                          <span className="material-symbols-outlined text-[14px] text-[#2563EB] dark:text-[#3B82F6]" aria-hidden="true">
+                            shield_lock
+                          </span>
+                          <span>
+                            {label(
+                              "Mã PIN luôn được ẩn để bảo mật. Nếu quên, hãy xác minh danh tính để đặt mã mới.",
+                              "PIN is permanently masked for security. If forgotten, verify your identity to set a new PIN."
+                            )}
+                          </span>
+                        </p>
                       </div>
 
-                      {/* 3 Machined Controls (Show/Hide, Copy, Change PIN) */}
-                      <div className="grid grid-cols-3 gap-2">
-                        <button
-                          type="button"
-                          onClick={() => setShowPin((v) => !v)}
-                          disabled={!displayPin}
-                          className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-md border border-[#D4D7DF] bg-white px-2.5 py-2 text-xs font-bold text-[#09090B] hover:bg-[#F4F5F8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-zinc-700 dark:bg-[#18181B] dark:text-[#F4F4F5] dark:hover:bg-[#27272A] disabled:opacity-40 transition cursor-pointer"
-                        >
-                          <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
-                            {showPin ? "visibility_off" : "visibility"}
-                          </span>
-                          <span>{showPin ? label("Ẩn PIN", "Hide") : label("Hiện PIN", "Show")}</span>
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={handleCopyPin}
-                          disabled={!displayPin}
-                          className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-md border border-[#D4D7DF] bg-white px-2.5 py-2 text-xs font-bold text-[#09090B] hover:bg-[#F4F5F8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-zinc-700 dark:bg-[#18181B] dark:text-[#F4F4F5] dark:hover:bg-[#27272A] disabled:opacity-40 transition cursor-pointer"
-                        >
-                          <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
-                            {copiedPin ? "check" : "content_copy"}
-                          </span>
-                          <span>{copiedPin ? label("Đã chép", "Copied") : label("Sao chép", "Copy")}</span>
-                        </button>
-
+                      {/* 2 Balanced Security Controls: Change PIN & Forgot/Reset PIN */}
+                      <div className="grid grid-cols-2 gap-2.5">
                         <button
                           type="button"
                           onClick={openPinModal}
                           disabled={!credentials}
-                          className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-md border border-[#D4D7DF] bg-white px-2.5 py-2 text-xs font-bold text-[#2563EB] hover:border-[#2563EB] hover:bg-[#EFF6FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-zinc-700 dark:bg-[#18181B] dark:text-[#3B82F6] dark:hover:border-[#3B82F6] dark:hover:bg-[#27272A] disabled:opacity-40 transition cursor-pointer"
+                          className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-md border border-[#D4D7DF] bg-white px-3 py-2 text-xs font-bold text-[#09090B] hover:bg-[#F4F5F8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-zinc-700 dark:bg-[#18181B] dark:text-[#F4F4F5] dark:hover:bg-[#27272A] disabled:opacity-40 transition cursor-pointer"
                         >
                           <span className="material-symbols-outlined text-[16px]" aria-hidden="true">edit</span>
-                          <span>{label("Đổi PIN", "Change")}</span>
+                          <span>{label("Đổi mã PIN", "Change PIN")}</span>
                         </button>
-                      </div>
 
-                      {/* Forgot PIN Security Recovery Trigger */}
-                      <div className="flex items-center justify-between rounded-md border border-[#E4E6EC] bg-[#F4F5F8] px-3 py-2 text-[11px] dark:border-zinc-800 dark:bg-[#18181B]">
-                        <span className="text-[#71717A] dark:text-[#A1A1AA]">
-                          {label("Quên mã PIN cũ hoặc nghi ngờ lộ mã?", "Forgot old PIN or suspect exposure?")}
-                        </span>
                         <button
                           type="button"
                           onClick={openForgotPinModal}
                           disabled={!credentials}
-                          className="font-bold text-[#2563EB] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:text-[#3B82F6] disabled:opacity-40 cursor-pointer"
+                          className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-md border border-[#D4D7DF] bg-white px-3 py-2 text-xs font-bold text-[#2563EB] hover:border-[#2563EB] hover:bg-[#EFF6FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-zinc-700 dark:bg-[#18181B] dark:text-[#3B82F6] dark:hover:border-[#3B82F6] dark:hover:bg-[#27272A] disabled:opacity-40 transition cursor-pointer"
                         >
-                          {label("Đặt lại mã PIN", "Reset PIN")}
+                          <span className="material-symbols-outlined text-[16px]" aria-hidden="true">lock_reset</span>
+                          <span>{label("Quên mã PIN?", "Forgot PIN?")}</span>
                         </button>
                       </div>
                     </div>
