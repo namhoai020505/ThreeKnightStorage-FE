@@ -73,7 +73,6 @@ export default function CustomerAccessControl() {
     setPinModal(null);
   };
 
-  // Sync native <dialog> top-layer modal state and handle Safari light-dismiss fallback
   useEffect(() => {
     const dialog = pinDialogRef.current;
     if (!dialog) return;
@@ -132,7 +131,7 @@ export default function CustomerAccessControl() {
       setCopiedPin(true);
       setTimeout(() => setCopiedPin(false), 2000);
     } catch {
-      // Fallback ignored if clipboard permission unavailable
+      // Clipboard API unavailable
     }
   };
 
@@ -200,7 +199,7 @@ export default function CustomerAccessControl() {
     return idx >= 0 ? idx : 0;
   }, [effectiveRentals, activeRentalId]);
 
-  const heroPhoto =
+  const unitPhoto =
     currentUnit?.imageUrl || currentUnit?.image || UNIT_PHOTOS[selectedSlideIndex % UNIT_PHOTOS.length];
 
   const displayPin = credentials?.keypadPin || "";
@@ -209,99 +208,71 @@ export default function CustomerAccessControl() {
     return raw.split("");
   }, [displayPin]);
 
-  const accessStatusMeta = isSuspended
+  // Status-Only Chroma Rule (DESIGN.md)
+  const accessStatusBadge = isSuspended
     ? {
-        badge: "border-red-400/50 bg-red-600/90 text-white",
-        dot: "bg-red-200 animate-pulse",
-        text: label("Đang bị tạm khóa", "Access Suspended"),
+        cls: "border-[#FECACA] bg-[#FEF2F2] text-[#DC2626] dark:border-red-800 dark:bg-red-950/60 dark:text-[#FDA4AF]",
+        dot: "bg-[#DC2626] dark:bg-[#FDA4AF] animate-pulse",
+        text: label("Tạm khóa", "Suspended"),
       }
     : isAwaitingCheckIn
     ? {
-        badge: "border-amber-400/50 bg-amber-600/90 text-white",
-        dot: "bg-amber-200 animate-pulse",
-        text: label("Chờ nhận kho tại quầy", "Awaiting Check-in"),
+        cls: "border-[#FDE68A] bg-[#FFFBEB] text-[#D97706] dark:border-amber-800 dark:bg-amber-950/60 dark:text-[#FCD34D]",
+        dot: "bg-[#D97706] dark:bg-[#FCD34D] animate-pulse",
+        text: label("Chờ nhận kho", "Awaiting Check-in"),
       }
     : {
-        badge: "border-emerald-400/50 bg-emerald-600/90 text-white",
-        dot: "bg-emerald-200",
-        text: label("Hoạt động 24/7", "24/7 Active Access"),
+        cls: "border-[#A7F3D0] bg-[#ECFDF5] text-[#059669] dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-[#6EE7B7]",
+        dot: "bg-[#059669] dark:bg-[#6EE7B7]",
+        text: currentFacilityCheckIn || selectedRental?.checkedInAt
+          ? label("Đã nhận kho • 24/7", "Checked In • 24/7")
+          : label("Hoạt động 24/7", "Active 24/7"),
       };
 
   return (
-    <div className="relative flex min-h-screen flex-col text-zinc-950 transition-colors dark:text-zinc-100">
+    <div className="relative flex min-h-screen flex-col text-[#09090B] transition-colors dark:text-[#F4F4F5]">
       <PageBackground />
       <Header active="access" />
 
-      {/* Full-Bleed Architectural Security Vault Hero */}
-      <section className="relative w-full overflow-hidden border-b border-zinc-800 bg-[#09090B] text-white">
-        {hasLiveRentals && (
-          <>
-            <img
-              src={heroPhoto}
-              alt={activeUnitCode ? `Unit ${activeUnitCode}` : "Storage Access"}
-              fetchPriority="high"
-              className="absolute inset-0 h-full w-full object-cover object-center opacity-45"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#09090B] via-[#09090B]/75 to-[#09090B]/55" />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#09090B]/95 via-[#09090B]/70 to-transparent" />
-          </>
-        )}
-
-        <div className="relative mx-auto max-w-6xl px-4 py-7 sm:px-6 lg:py-9 space-y-5">
+      {/* Solid Obsidian Context Header Band (Atmosphere Boundary Rule — clinical & high-contrast) */}
+      <section className="border-b border-zinc-800 bg-[#18181B] text-[#F4F4F5]">
+        <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 space-y-4">
           <div className="flex flex-wrap items-end justify-between gap-4">
-            <div className="max-w-2xl space-y-2">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-sm border border-white/15 bg-black/55 px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-[#60A5FA] backdrop-blur-md">
-                  <span className="material-symbols-outlined text-[14px]" aria-hidden="true">shield_lock</span>
-                  {label("Trung tâm bảo mật ô kho", "Unit Security Vault")}
-                </span>
-                {hasLiveRentals && (
-                  <span
-                    className={`inline-flex items-center gap-1.5 rounded-sm border px-2.5 py-1 text-[11px] font-bold backdrop-blur-md ${accessStatusMeta.badge}`}
-                  >
-                    <span className={`h-1.5 w-1.5 rounded-full ${accessStatusMeta.dot}`} />
-                    {accessStatusMeta.text}
-                  </span>
-                )}
-              </div>
-
-              <h1 className="font-display text-2xl font-black tracking-tight text-white sm:text-3xl lg:text-4xl">
-                {activeUnitCode
-                  ? `${label("Mã PIN mở kho", "Keypad Access")} — ${activeUnitCode}`
-                  : label("Kiểm soát ra vào & Mã PIN", "Access Control & Keypad PIN")}
+            <div>
+              <h1 className="font-display text-2xl font-black tracking-tight text-white sm:text-3xl">
+                {label("Kiểm soát ra vào & Mã PIN", "Access Control & Keypad PIN")}
               </h1>
-              <p className="text-xs sm:text-sm text-zinc-300">
-                {currentUnit?.facilityName
-                  ? `${currentUnit.facilityName} • ${label(
-                      "Quản lý mã PIN bàn phím, thẻ QR ra vào và thành viên được ủy quyền.",
-                      "Manage keypad PIN, QR storage pass, and authorized access members."
-                    )}`
-                  : label(
-                      "Xem mã PIN mở khóa, thẻ truy cập QR và quản lý danh sách thành viên ủy quyền mở ô kho.",
-                      "View keypad unlock PIN, digital QR storage pass, and manage shared access members."
-                    )}
+              <p className="mt-1.5 text-xs sm:text-sm text-[#A1A1AA]">
+                {label(
+                  "Xem mã PIN bàn phím 6 số, mở thẻ QR truy cập và quản lý thành viên ủy quyền.",
+                  "View your 6-digit keypad PIN, open QR storage pass, and manage authorized members."
+                )}
               </p>
             </div>
 
-            {hasLiveRentals && (
+            <div className="flex flex-wrap items-center gap-2">
+              {activeUnitCode && (
+                <div className="inline-flex items-center gap-2 rounded-sm border border-zinc-700 bg-[#09090B] px-3 py-1.5 font-mono text-xs font-bold text-zinc-100 tabular-nums">
+                  <span className="material-symbols-outlined text-[15px] text-[#3B82F6]" aria-hidden="true">key</span>
+                  <span>{label("Ô kho:", "Unit:")} {activeUnitCode}</span>
+                </div>
+              )}
               <button
                 type="button"
                 onClick={() => navigate("/my-units")}
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md border border-white/20 bg-black/50 px-3.5 py-2 text-xs font-bold text-zinc-100 backdrop-blur-md transition hover:border-[#60A5FA] hover:bg-black/75 cursor-pointer"
+                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-zinc-700 bg-[#09090B] px-3 py-1.5 text-xs font-bold text-zinc-200 transition hover:border-zinc-500 hover:text-white cursor-pointer"
               >
-                <span className="material-symbols-outlined text-[16px] text-[#60A5FA]" aria-hidden="true">
-                  warehouse
-                </span>
-                {label("Về Kho của tôi", "My Units")}
+                <span className="material-symbols-outlined text-[15px] text-[#3B82F6]" aria-hidden="true">warehouse</span>
+                <span>{label("Kho của tôi", "My Units")}</span>
               </button>
-            )}
+            </div>
           </div>
 
-          {/* Smart 1-Click Unit Switcher Pills (replaces bulky gallery box) */}
+          {/* 1-Click Unit Switcher Strip when customer rents multiple units */}
           {effectiveRentals.length > 1 && (
-            <div className="flex flex-wrap items-center gap-2 pt-1">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-400 mr-1">
-                {label("Chọn ô kho:", "Switch Unit:")}
+            <div className="flex flex-wrap items-center gap-2 border-t border-zinc-800 pt-3.5">
+              <span className="text-[11px] font-bold uppercase tracking-[0.06em] text-[#A1A1AA] mr-1">
+                {label("Chọn ô kho:", "Select Unit:")}
               </span>
               {effectiveRentals.map((r) => {
                 const isSelected = r.agreementId === activeRentalId;
@@ -311,15 +282,15 @@ export default function CustomerAccessControl() {
                     type="button"
                     onClick={() => setSelectedRentalId(r.agreementId)}
                     aria-pressed={isSelected}
-                    className={`inline-flex items-center gap-2 rounded-md border px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
+                    className={`inline-flex min-h-[36px] items-center gap-2 rounded-md border px-3 py-1.5 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6] cursor-pointer ${
                       isSelected
-                        ? "border-[#3B82F6] bg-[#2563EB] text-white shadow-sm"
-                        : "border-white/20 bg-black/50 text-zinc-200 hover:border-white/45 hover:bg-black/75"
+                        ? "border-[#3B82F6] bg-[#2563EB] text-white"
+                        : "border-zinc-700 bg-[#09090B] text-zinc-300 hover:border-zinc-500 hover:text-white"
                     }`}
                   >
                     <span className="font-mono tabular-nums">{r.unitCode}</span>
                     {r.facilityName && (
-                      <span className="hidden sm:inline text-[10px] opacity-80 truncate max-w-[140px]">
+                      <span className="hidden sm:inline text-[11px] opacity-80 truncate max-w-[150px]">
                         • {r.facilityName}
                       </span>
                     )}
@@ -338,26 +309,29 @@ export default function CustomerAccessControl() {
           y: navigatingOut ? -12 : 0,
           filter: navigatingOut ? "blur(4px)" : "blur(0px)",
         }}
-        transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
-        className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 space-y-5"
+        transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+        className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 space-y-6"
       >
-        {/* Suspended Access Alert */}
+        {/* Suspended Access Banner (Overdue Crimson) */}
         {isSuspended && (
-          <div className="rounded-lg border border-red-200 bg-red-50 p-5 dark:border-red-900/60 dark:bg-red-950/35">
+          <div
+            role="alert"
+            className="rounded-lg border border-[#FECACA] bg-[#FEF2F2] p-5 dark:border-red-900/60 dark:bg-red-950/35"
+          >
             <div className="flex items-start gap-3.5">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-red-200 bg-white text-red-600 dark:border-red-800 dark:bg-red-950/70 dark:text-red-400">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-[#FECACA] bg-white text-[#DC2626] dark:border-red-800 dark:bg-red-950/70 dark:text-[#FDA4AF]">
                 <span className="material-symbols-outlined text-[20px]">lock</span>
               </div>
               <div className="flex-1">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="font-display text-sm font-extrabold tracking-tight text-red-900 dark:text-red-200">
+                  <h2 className="font-display text-sm font-extrabold tracking-tight text-[#DC2626] dark:text-[#FDA4AF]">
                     {label("Quyền truy cập đang bị tạm khóa", "Access Suspended")}
                   </h2>
-                  <span className="rounded-sm border border-red-200 bg-white px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-red-700 dark:border-red-800 dark:bg-[#18181B] dark:text-red-300">
+                  <span className="rounded-sm border border-[#FECACA] bg-white px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#DC2626] dark:border-red-800 dark:bg-[#18181B] dark:text-[#FDA4AF]">
                     {label("Tạm khóa", "Suspended")}
                   </span>
                 </div>
-                <p className="mt-1 text-xs leading-relaxed text-red-800 dark:text-red-300">
+                <p className="mt-1 text-xs leading-relaxed text-red-900 dark:text-red-300">
                   {credentials?.suspendedReason ||
                     label(
                       "Quyền mở khóa ô kho bị tạm dừng do có khoản thanh toán quá hạn hoặc yêu cầu từ quản trị viên.",
@@ -368,7 +342,7 @@ export default function CustomerAccessControl() {
                   <button
                     type="button"
                     onClick={() => navigate("/billing")}
-                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md bg-red-600 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-red-700 cursor-pointer"
+                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md bg-[#DC2626] px-3.5 py-2 text-xs font-bold text-white transition hover:bg-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] cursor-pointer"
                   >
                     <span className="material-symbols-outlined text-[16px]">payments</span>
                     <span>{label("Thanh toán ngay", "Pay Now")}</span>
@@ -376,7 +350,7 @@ export default function CustomerAccessControl() {
                   <button
                     type="button"
                     onClick={() => navigate("/support")}
-                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md border border-red-200 bg-white px-3.5 py-2 text-xs font-bold text-red-800 transition hover:bg-red-50 dark:border-red-800 dark:bg-[#121216] dark:text-red-300 dark:hover:bg-red-950/50 cursor-pointer"
+                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md border border-[#FECACA] bg-white px-3.5 py-2 text-xs font-bold text-[#DC2626] transition hover:bg-red-50 dark:border-red-800 dark:bg-[#121216] dark:text-[#FDA4AF] dark:hover:bg-red-950/50 cursor-pointer"
                   >
                     <span className="material-symbols-outlined text-[16px]">support_agent</span>
                     <span>{label("Liên hệ hỗ trợ", "Support")}</span>
@@ -389,20 +363,21 @@ export default function CustomerAccessControl() {
 
         {/* Credentials Error */}
         {!isAwaitingCheckIn && credentialsError && (
-          <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-xs font-semibold text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300">
+          <div
+            role="alert"
+            className="rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-xs font-semibold text-[#DC2626] dark:border-red-900/60 dark:bg-red-950/40 dark:text-[#FDA4AF]"
+          >
             {credentialsError}
           </div>
         )}
 
-        {/* PIN Update Result Feedback */}
+        {/* PIN Update Result Feedback (Available Emerald) */}
         {pinResult && (
           <div
             role="status"
-            className="rounded-lg border border-emerald-200 bg-emerald-50 p-3.5 text-xs font-medium text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-200 flex items-center gap-2"
+            className="rounded-lg border border-[#A7F3D0] bg-[#ECFDF5] p-3.5 text-xs font-medium text-[#059669] dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-[#6EE7B7] flex items-center gap-2"
           >
-            <span className="material-symbols-outlined text-emerald-600 dark:text-emerald-400 text-[18px]">
-              check_circle
-            </span>
+            <span className="material-symbols-outlined text-[18px]">check_circle</span>
             <span>
               {label("Ô kho", "Unit")}{" "}
               <span className="font-mono font-bold tabular-nums">{pinResult.unitCode}</span>:{" "}
@@ -413,7 +388,7 @@ export default function CustomerAccessControl() {
 
         {/* Loading state */}
         {rentalsLoading && (
-          <div className="flex items-center gap-2.5 rounded-lg border border-[#D4D7DF] bg-white p-5 text-xs font-medium text-zinc-600 dark:border-zinc-800 dark:bg-[#121216] dark:text-zinc-400">
+          <div className="flex items-center gap-2.5 rounded-lg border border-[#D4D7DF] bg-white p-5 text-xs font-medium text-[#3F3F46] dark:border-zinc-800 dark:bg-[#121216] dark:text-[#A1A1AA]">
             <span className="material-symbols-outlined animate-spin text-[18px] text-[#2563EB] dark:text-[#3B82F6]">
               progress_activity
             </span>
@@ -424,21 +399,21 @@ export default function CustomerAccessControl() {
         {/* Empty State */}
         {!rentalsLoading && !hasLiveRentals && (
           <div className="rounded-lg border border-dashed border-[#D4D7DF] bg-white p-10 text-center dark:border-zinc-800 dark:bg-[#121216]">
-            <span className="material-symbols-outlined text-[40px] text-zinc-400 dark:text-zinc-500">warehouse</span>
-            <p className="mt-2 font-display text-sm font-extrabold text-zinc-950 dark:text-zinc-100">
+            <span className="material-symbols-outlined text-[38px] text-[#71717A]">warehouse</span>
+            <p className="mt-2 font-display text-sm font-extrabold text-[#09090B] dark:text-[#F4F4F5]">
               {label("Bạn chưa có hợp đồng thuê ô kho nào đang hoạt động", "No active storage unit found")}
             </p>
             <button
               type="button"
               onClick={() => navigate("/units")}
-              className="mt-4 inline-flex min-h-[40px] items-center justify-center bastion-chamfer-sm bg-[#18181B] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#2563EB] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] cursor-pointer"
+              className="mt-4 inline-flex min-h-[40px] items-center justify-center bastion-chamfer-sm bg-[#18181B] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#27272A] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] cursor-pointer"
             >
               {label("Đặt thuê kho ngay", "Rent Unit Now")}
             </button>
           </div>
         )}
 
-        {/* Main Split Security Deck */}
+        {/* Split 12-Column Security Workspace (5 cols PIN Vault + 7 cols Tabbed Console) */}
         {hasLiveRentals && (
           <AnimatePresence mode="wait">
             <motion.div
@@ -446,68 +421,75 @@ export default function CustomerAccessControl() {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
               className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start"
             >
-              {/* Left Column (5 cols): Smart Hardware-Style Keypad PIN Vault */}
+              {/* Left Column (5 cols): Machined 6-Digit PIN Vault Card */}
               <article className="lg:col-span-5 overflow-hidden rounded-lg border border-[#D4D7DF] bg-white dark:border-zinc-800 dark:bg-[#121216]">
-                {/* Vault Module Header */}
-                <header className="flex items-center justify-between gap-2 border-b border-[#E4E6EC] bg-[#F4F5F8] px-5 py-4 dark:border-zinc-800 dark:bg-[#18181B]">
-                  <div className="flex items-center gap-2.5">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-md bg-[#18181B] text-white dark:bg-[#2563EB]">
-                      <span className="material-symbols-outlined text-[20px]" aria-hidden="true">dialpad</span>
+                {/* Full-bleed compact unit photo strip */}
+                <div className="relative h-32 w-full bg-[#09090B]">
+                  <img
+                    src={unitPhoto}
+                    alt={`Unit ${activeUnitCode}`}
+                    fetchPriority="high"
+                    className="h-full w-full object-cover object-center"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#09090B]/90 via-[#09090B]/40 to-transparent" />
+                  <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-4 text-white">
+                    <div className="min-w-0">
+                      <div className="font-mono text-base font-black tracking-tight tabular-nums truncate">
+                        {label("Ô kho", "Unit")} {activeUnitCode}
+                      </div>
+                      <div className="text-[11px] text-zinc-300 truncate">
+                        {currentUnit?.facilityName || label("Cơ sở lưu trữ", "Self Storage Facility")}
+                      </div>
                     </div>
-                    <div>
-                      <h2 className="font-display text-sm font-extrabold tracking-tight text-zinc-950 dark:text-white">
-                        {label("Mã PIN mở cửa", "Smart Keypad PIN")}
-                      </h2>
-                      <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
-                        {label("Nhập trực tiếp tại bàn phím cửa ô kho", "Enter directly at unit door keypad")}
-                      </p>
-                    </div>
+                    <span
+                      className={`inline-flex shrink-0 items-center gap-1.5 rounded-sm border px-2 py-0.5 text-[10px] font-bold ${accessStatusBadge.cls}`}
+                    >
+                      <span className={`h-1.5 w-1.5 rounded-full ${accessStatusBadge.dot}`} />
+                      {accessStatusBadge.text}
+                    </span>
                   </div>
-                  <span className="rounded-sm border border-[#D4D7DF] bg-white px-2 py-0.5 font-mono text-xs font-extrabold text-zinc-900 tabular-nums dark:border-zinc-700 dark:bg-[#121216] dark:text-zinc-100">
-                    {activeUnitCode}
-                  </span>
-                </header>
+                </div>
 
                 <div className="p-5 space-y-5">
                   {isSuspended ? (
-                    <div className="rounded-md border border-red-200 bg-red-50 p-5 text-center dark:border-red-900/60 dark:bg-red-950/35">
-                      <div className="flex items-center justify-center gap-1.5 text-xs font-extrabold text-red-700 dark:text-red-400">
+                    <div className="rounded-md border border-[#FECACA] bg-[#FEF2F2] p-4 text-center dark:border-red-900/60 dark:bg-red-950/35">
+                      <div className="flex items-center justify-center gap-1.5 text-xs font-extrabold text-[#DC2626] dark:text-[#FDA4AF]">
                         <span className="material-symbols-outlined text-[18px]">lock</span>
                         <span>{label("MÃ PIN ĐANG BỊ KHÓA", "PIN CODE SUSPENDED")}</span>
                       </div>
-                      <p className="mt-1.5 text-[11px] leading-relaxed text-red-700 dark:text-red-300">
+                      <p className="mt-1.5 text-[11px] leading-relaxed text-red-900 dark:text-red-300">
                         {label(
-                          "Vui lòng thanh toán hóa đơn để khôi phục quyền truy cập ô kho.",
+                          "Vui lòng thanh toán hóa đơn để mở khóa quyền truy cập ô kho.",
                           "Please settle overdue invoices to restore keypad access."
                         )}
                       </p>
                       <button
                         type="button"
                         onClick={() => navigate("/billing")}
-                        className="mt-3.5 inline-flex min-h-[40px] items-center gap-1.5 rounded-md bg-red-600 px-4 py-2 text-xs font-bold text-white transition hover:bg-red-700 cursor-pointer"
+                        className="mt-3 inline-flex min-h-[40px] items-center gap-1.5 rounded-md bg-[#DC2626] px-4 py-2 text-xs font-bold text-white transition hover:bg-red-700 cursor-pointer"
                       >
-                        <span className="material-symbols-outlined text-[16px]">credit_card</span>
+                        <span className="material-symbols-outlined text-[15px]">credit_card</span>
                         <span>{label("Xem hóa đơn", "View Billing")}</span>
                       </button>
                     </div>
                   ) : isAwaitingCheckIn ? (
                     <div className="space-y-3">
-                      <div className="rounded-md border border-amber-200 bg-amber-50 p-4 dark:border-amber-900/60 dark:bg-amber-950/30">
+                      <div className="rounded-md border border-[#FDE68A] bg-[#FFFBEB] p-3.5 dark:border-amber-900/60 dark:bg-amber-950/30">
                         <div className="flex items-start gap-2.5">
-                          <span className="material-symbols-outlined text-[20px] text-amber-600 dark:text-amber-400 shrink-0 mt-0.5">
+                          <span className="material-symbols-outlined text-[20px] text-[#D97706] dark:text-[#FCD34D] shrink-0 mt-0.5">
                             how_to_reg
                           </span>
                           <div className="text-xs">
                             <span className="font-extrabold text-amber-950 dark:text-amber-200">
                               {label("Đang chờ làm thủ tục nhận kho", "Awaiting Physical Check-in")}
                             </span>
-                            <p className="mt-1 text-[11px] leading-relaxed text-amber-800 dark:text-amber-300">
+                            <p className="mt-1 text-[11px] leading-relaxed text-amber-900 dark:text-amber-300">
                               {label(
-                                "Mã PIN mở khóa sẽ tự động kích hoạt ngay sau khi nhân viên xác nhận bàn giao tại cơ sở. Bấm mở Thẻ truy cập QR bên dưới để làm thủ tục.",
-                                "Your keypad PIN activates immediately after staff check-in at the facility. Open your QR Storage Pass below to check in."
+                                "Mã PIN mở khóa sẽ được kích hoạt ngay khi bạn hoàn tất check-in nhận kho tại cơ sở. Bấm mở Thẻ truy cập QR bên dưới để làm thủ tục.",
+                                "Keypad PIN activates upon facility check-in. Open your QR Storage Pass below to complete check-in."
                               )}
                             </p>
                           </div>
@@ -523,24 +505,21 @@ export default function CustomerAccessControl() {
                     </div>
                   ) : (
                     <div className="space-y-4">
-                      {/* 6-Digit Segmented Hardware Vault Display */}
-                      <div className="rounded-lg border border-zinc-800 bg-[#09090B] p-4 text-white shadow-inner">
-                        <div className="flex items-center justify-between text-[10px] font-mono font-bold uppercase tracking-widest text-zinc-400">
-                          <span>{label("MÃ PIN 6 CHỮ SỐ", "6-DIGIT ACCESS PIN")}</span>
-                          <span className="inline-flex items-center gap-1 text-emerald-400">
-                            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                            {currentFacilityCheckIn || selectedRental?.checkedInAt
-                              ? label("ĐÃ KÍCH HOẠT", "ACTIVE")
-                              : label("SẴN SÀNG", "READY")}
+                      {/* 6-Digit Segmented Hardware Vault Panel */}
+                      <div className="rounded-md border border-[#D4D7DF] bg-[#F4F5F8] p-4 dark:border-zinc-800 dark:bg-[#09090B]">
+                        <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-[0.06em] text-[#71717A] dark:text-[#A1A1AA]">
+                          <span>{label("Mã PIN bàn phím (6 số)", "6-Digit Keypad PIN")}</span>
+                          <span className="font-mono text-[10px] text-[#059669] dark:text-[#6EE7B7]">
+                            {label("ĐANG HOẠT ĐỘNG", "ACTIVE")}
                           </span>
                         </div>
 
                         {credentialsLoading ? (
-                          <div className="mt-4 grid grid-cols-6 gap-2">
+                          <div className="mt-3 grid grid-cols-6 gap-2">
                             {Array.from({ length: 6 }).map((_, i) => (
                               <div
                                 key={i}
-                                className="h-12 rounded-md border border-zinc-800 bg-zinc-900 animate-pulse"
+                                className="h-12 rounded-md border border-[#D4D7DF] bg-white dark:border-zinc-800 dark:bg-[#18181B] animate-pulse"
                               />
                             ))}
                           </div>
@@ -550,12 +529,12 @@ export default function CustomerAccessControl() {
                             initial={{ opacity: 0.4, filter: "blur(3px)" }}
                             animate={{ opacity: 1, filter: "blur(0px)" }}
                             transition={{ duration: 0.16 }}
-                            className="mt-3.5 grid grid-cols-6 gap-2"
+                            className="mt-3 grid grid-cols-6 gap-2"
                           >
                             {pinDigits.map((digit, idx) => (
                               <div
                                 key={idx}
-                                className="flex h-12 items-center justify-center rounded-md border border-zinc-700/80 bg-[#18181B] font-mono text-xl font-black text-white tabular-nums"
+                                className="flex h-12 items-center justify-center rounded-md border border-[#D4D7DF] bg-white font-mono text-xl font-black text-[#09090B] tabular-nums dark:border-zinc-700 dark:bg-[#18181B] dark:text-[#F4F4F5]"
                               >
                                 {showPin ? digit : "•"}
                               </div>
@@ -564,13 +543,13 @@ export default function CustomerAccessControl() {
                         )}
                       </div>
 
-                      {/* Smart PIN Control Bar: Show/Hide, Copy, Change */}
+                      {/* 3 Machined Controls (Show/Hide, Copy, Change PIN) */}
                       <div className="grid grid-cols-3 gap-2">
                         <button
                           type="button"
                           onClick={() => setShowPin((v) => !v)}
                           disabled={!displayPin}
-                          className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-md border border-[#D4D7DF] bg-[#F4F5F8] px-2.5 py-2 text-xs font-bold text-zinc-900 hover:bg-zinc-200 dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-100 dark:hover:bg-zinc-800 disabled:opacity-40 transition cursor-pointer"
+                          className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-md border border-[#D4D7DF] bg-white px-2.5 py-2 text-xs font-bold text-[#09090B] hover:bg-[#F4F5F8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-zinc-700 dark:bg-[#18181B] dark:text-[#F4F4F5] dark:hover:bg-[#27272A] disabled:opacity-40 transition cursor-pointer"
                         >
                           <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
                             {showPin ? "visibility_off" : "visibility"}
@@ -582,7 +561,7 @@ export default function CustomerAccessControl() {
                           type="button"
                           onClick={handleCopyPin}
                           disabled={!displayPin}
-                          className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-md border border-[#D4D7DF] bg-[#F4F5F8] px-2.5 py-2 text-xs font-bold text-zinc-900 hover:bg-zinc-200 dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-100 dark:hover:bg-zinc-800 disabled:opacity-40 transition cursor-pointer"
+                          className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-md border border-[#D4D7DF] bg-white px-2.5 py-2 text-xs font-bold text-[#09090B] hover:bg-[#F4F5F8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-zinc-700 dark:bg-[#18181B] dark:text-[#F4F4F5] dark:hover:bg-[#27272A] disabled:opacity-40 transition cursor-pointer"
                         >
                           <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
                             {copiedPin ? "check" : "content_copy"}
@@ -594,7 +573,7 @@ export default function CustomerAccessControl() {
                           type="button"
                           onClick={openPinModal}
                           disabled={!credentials}
-                          className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-md border border-[#2563EB]/40 bg-[#EFF6FF] px-2.5 py-2 text-xs font-bold text-[#1D4ED8] hover:bg-[#DBEAFE] dark:border-[#3B82F6]/40 dark:bg-[#2563EB]/15 dark:text-[#93C5FD] dark:hover:bg-[#2563EB]/25 disabled:opacity-40 transition cursor-pointer"
+                          className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-md border border-[#D4D7DF] bg-white px-2.5 py-2 text-xs font-bold text-[#2563EB] hover:border-[#2563EB] hover:bg-[#EFF6FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-zinc-700 dark:bg-[#18181B] dark:text-[#3B82F6] dark:hover:border-[#3B82F6] dark:hover:bg-[#27272A] disabled:opacity-40 transition cursor-pointer"
                         >
                           <span className="material-symbols-outlined text-[16px]" aria-hidden="true">edit</span>
                           <span>{label("Đổi PIN", "Change")}</span>
@@ -603,7 +582,7 @@ export default function CustomerAccessControl() {
                     </div>
                   )}
 
-                  {/* Storage Pass QR Primary Action */}
+                  {/* Primary Action: QR Storage Pass */}
                   <div className="border-t border-[#E4E6EC] pt-4 dark:border-zinc-800 space-y-2">
                     <button
                       type="button"
@@ -611,8 +590,8 @@ export default function CustomerAccessControl() {
                       disabled={!selectedRentalId || credentialsLoading || isSuspended || navigatingOut}
                       className={`flex min-h-[44px] w-full items-center justify-center gap-2 px-4 py-3 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] cursor-pointer ${
                         isSuspended
-                          ? "rounded-md bg-red-600 text-white opacity-80 cursor-not-allowed"
-                          : "bastion-chamfer-sm bg-[#18181B] text-white hover:bg-[#2563EB] disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#2563EB] dark:hover:bg-[#3B82F6]"
+                          ? "rounded-md bg-[#DC2626] text-white opacity-80 cursor-not-allowed"
+                          : "bastion-chamfer-sm bg-[#18181B] text-white hover:bg-[#27272A] disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#2563EB] dark:hover:bg-[#3B82F6]"
                       }`}
                     >
                       <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
@@ -625,13 +604,13 @@ export default function CustomerAccessControl() {
                           ? label("Đang tải dữ liệu...", "Loading...")
                           : navigatingOut
                           ? label("Đang mở thẻ...", "Opening Pass...")
-                          : label("Mở Thẻ QR / Storage Pass & PIN", "Open QR Storage Pass & PIN")}
+                          : label("Thẻ truy cập QR / Storage Pass & PIN", "Storage Pass & PIN (QR)")}
                       </span>
                     </button>
-                    <p className="text-center text-[11px] text-zinc-500 dark:text-zinc-400">
+                    <p className="text-center text-[11px] text-[#71717A] dark:text-[#A1A1AA]">
                       {label(
-                        "Quét mã QR tại cổng kiểm soát ra vào hoặc quầy lễ tân cơ sở",
-                        "Scan QR pass at facility security gates and reception desk"
+                        "Quét mã QR tại cổng kiểm soát ra vào và quầy làm việc cơ sở",
+                        "Scan QR pass at facility security gates and reception counter"
                       )}
                     </p>
                   </div>
@@ -640,14 +619,14 @@ export default function CustomerAccessControl() {
 
               {/* Right Column (7 cols): Tabbed Security & Unit Console */}
               <div className="lg:col-span-7 space-y-4">
-                <div className="inline-flex w-full sm:w-auto rounded-lg border border-[#D4D7DF] bg-white p-1 dark:border-zinc-800 dark:bg-[#121216]">
+                <div className="inline-flex w-full sm:w-auto rounded-md border border-[#D4D7DF] bg-[#F4F5F8] p-1 dark:border-zinc-800 dark:bg-[#18181B]">
                   <button
                     type="button"
                     onClick={() => setRightTab("members")}
-                    className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 text-xs font-bold transition cursor-pointer ${
+                    className={`flex-1 sm:flex-initial inline-flex min-h-[38px] items-center justify-center gap-2 rounded-md px-4 py-1.5 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] cursor-pointer ${
                       rightTab === "members"
                         ? "bg-[#18181B] text-white dark:bg-[#2563EB]"
-                        : "text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100"
+                        : "text-[#3F3F46] hover:text-[#09090B] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
                     }`}
                   >
                     <span className="material-symbols-outlined text-[16px]" aria-hidden="true">group</span>
@@ -656,7 +635,7 @@ export default function CustomerAccessControl() {
                       className={`rounded-sm px-1.5 py-0.5 font-mono text-[10px] tabular-nums ${
                         rightTab === "members"
                           ? "bg-white/20 text-white"
-                          : "bg-[#F4F5F8] text-zinc-700 dark:bg-[#18181B] dark:text-zinc-300"
+                          : "bg-white text-[#09090B] border border-[#D4D7DF] dark:bg-[#121216] dark:text-[#F4F4F5] dark:border-zinc-700"
                       }`}
                     >
                       {authorizedMembers?.length || 0}
@@ -666,10 +645,10 @@ export default function CustomerAccessControl() {
                   <button
                     type="button"
                     onClick={() => setRightTab("unit")}
-                    className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 text-xs font-bold transition cursor-pointer ${
+                    className={`flex-1 sm:flex-initial inline-flex min-h-[38px] items-center justify-center gap-2 rounded-md px-4 py-1.5 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] cursor-pointer ${
                       rightTab === "unit"
                         ? "bg-[#18181B] text-white dark:bg-[#2563EB]"
-                        : "text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100"
+                        : "text-[#3F3F46] hover:text-[#09090B] dark:text-[#A1A1AA] dark:hover:text-[#F4F4F5]"
                     }`}
                   >
                     <span className="material-symbols-outlined text-[16px]" aria-hidden="true">info</span>
@@ -704,16 +683,16 @@ export default function CustomerAccessControl() {
         ref={pinDialogRef}
         aria-labelledby={pinDialogTitleId}
         {...({ closedby: "any" })}
-        className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-lg border border-[#D4D7DF] bg-white p-0 text-zinc-950 shadow-2xl overscroll-contain backdrop:bg-black/55 backdrop:backdrop-blur-xs backdrop:overflow-hidden backdrop:overscroll-contain dark:border-zinc-800 dark:bg-[#121216] dark:text-zinc-100"
+        className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-lg border border-[#D4D7DF] bg-white p-0 text-[#09090B] shadow-2xl overscroll-contain backdrop:bg-black/55 backdrop:backdrop-blur-xs backdrop:overflow-hidden backdrop:overscroll-contain dark:border-zinc-800 dark:bg-[#121216] dark:text-[#F4F4F5]"
       >
         {pinModal && (
           <div className="p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-[#E4E6EC] pb-3 dark:border-zinc-800">
               <div>
-                <h1 id={pinDialogTitleId} className="font-display text-sm font-extrabold tracking-tight text-zinc-950 dark:text-zinc-100">
+                <h1 id={pinDialogTitleId} className="font-display text-sm font-extrabold tracking-tight text-[#09090B] dark:text-[#F4F4F5]">
                   {label("Đổi mã PIN mở khóa", "Change Keypad PIN")}
                 </h1>
-                <p className="font-mono text-[11px] text-zinc-500 tabular-nums dark:text-zinc-400">
+                <p className="font-mono text-[11px] text-[#71717A] tabular-nums dark:text-[#A1A1AA]">
                   {label("Ô kho", "Unit")} {activeUnitCode}
                 </p>
               </div>
@@ -721,7 +700,7 @@ export default function CustomerAccessControl() {
                 type="button"
                 onClick={closePinModal}
                 aria-label={label("Đóng hộp thoại", "Close dialog")}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-md text-zinc-500 hover:bg-[#F4F5F8] hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-[#18181B] dark:hover:text-zinc-100 cursor-pointer"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[#71717A] hover:bg-[#F4F5F8] hover:text-[#09090B] dark:text-[#A1A1AA] dark:hover:bg-[#18181B] dark:hover:text-[#F4F4F5] cursor-pointer"
               >
                 <span className="material-symbols-outlined text-[18px]">close</span>
               </button>
@@ -729,8 +708,8 @@ export default function CustomerAccessControl() {
 
             <div className="space-y-3 text-xs">
               <div>
-                <label htmlFor="current-keypad-pin" className="mb-1 block font-semibold text-zinc-700 dark:text-zinc-300">
-                  {label("Mã PIN hiện tại", "Current PIN")} <span className="text-red-500">*</span>
+                <label htmlFor="current-keypad-pin" className="mb-1 block font-semibold text-[#3F3F46] dark:text-zinc-300">
+                  {label("Mã PIN hiện tại", "Current PIN")} <span className="text-[#DC2626]">*</span>
                 </label>
                 <input
                   id="current-keypad-pin"
@@ -747,13 +726,13 @@ export default function CustomerAccessControl() {
                     }))
                   }
                   placeholder="••••••"
-                  className="w-full rounded-md border border-[#D4D7DF] bg-white px-3 py-2.5 text-center font-mono text-base font-bold tracking-[0.25em] text-zinc-950 tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-100"
+                  className="w-full rounded-md border border-[#D4D7DF] bg-white px-3 py-2.5 text-center font-mono text-base font-bold tracking-[0.25em] text-[#09090B] tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-zinc-700 dark:bg-[#18181B] dark:text-[#F4F4F5]"
                 />
               </div>
 
               <div>
-                <label htmlFor="new-keypad-pin" className="mb-1 block font-semibold text-zinc-700 dark:text-zinc-300">
-                  {label("Mã PIN mới (6 chữ số)", "New PIN (6 digits)")} <span className="text-red-500">*</span>
+                <label htmlFor="new-keypad-pin" className="mb-1 block font-semibold text-[#3F3F46] dark:text-zinc-300">
+                  {label("Mã PIN mới (6 chữ số)", "New PIN (6 digits)")} <span className="text-[#DC2626]">*</span>
                 </label>
                 <input
                   id="new-keypad-pin"
@@ -770,12 +749,12 @@ export default function CustomerAccessControl() {
                   }
                   onKeyDown={(e) => e.key === "Enter" && submitPinChange()}
                   placeholder={label("Nhập 6 số mới", "Enter 6 digits")}
-                  className="w-full rounded-md border border-[#D4D7DF] bg-white px-3 py-2.5 text-center font-mono text-base font-bold tracking-[0.25em] text-zinc-950 tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-100"
+                  className="w-full rounded-md border border-[#D4D7DF] bg-white px-3 py-2.5 text-center font-mono text-base font-bold tracking-[0.25em] text-[#09090B] tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-zinc-700 dark:bg-[#18181B] dark:text-[#F4F4F5]"
                 />
               </div>
 
               {pinModal.error && (
-                <div className="rounded-md border border-red-200 bg-red-50 p-2.5 text-[11px] font-semibold text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300">
+                <div className="rounded-md border border-[#FECACA] bg-[#FEF2F2] p-2.5 text-[11px] font-semibold text-[#DC2626] dark:border-red-900/60 dark:bg-red-950/40 dark:text-[#FDA4AF]">
                   {pinModal.error}
                 </div>
               )}
@@ -785,7 +764,7 @@ export default function CustomerAccessControl() {
               <button
                 type="button"
                 onClick={closePinModal}
-                className="min-h-[40px] rounded-md border border-[#D4D7DF] bg-white px-3.5 py-2 text-xs font-semibold text-zinc-700 hover:bg-[#F4F5F8] dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-300 dark:hover:bg-zinc-800 cursor-pointer"
+                className="min-h-[40px] rounded-md border border-[#D4D7DF] bg-white px-3.5 py-2 text-xs font-semibold text-[#3F3F46] hover:bg-[#F4F5F8] dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-300 dark:hover:bg-[#27272A] cursor-pointer"
               >
                 {label("Hủy bỏ", "Cancel")}
               </button>
@@ -793,7 +772,7 @@ export default function CustomerAccessControl() {
                 type="button"
                 onClick={submitPinChange}
                 disabled={pinModal.loading || pinModal.newPin.length !== 6 || pinModal.currentPin.length !== 6}
-                className="min-h-[40px] bastion-chamfer-sm bg-[#18181B] px-4 py-2 text-xs font-bold text-white hover:bg-[#2563EB] disabled:opacity-50 transition cursor-pointer dark:bg-[#2563EB] dark:hover:bg-[#3B82F6]"
+                className="min-h-[40px] bastion-chamfer-sm bg-[#18181B] px-4 py-2 text-xs font-bold text-white hover:bg-[#27272A] disabled:opacity-50 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] cursor-pointer dark:bg-[#2563EB] dark:hover:bg-[#3B82F6]"
               >
                 {pinModal.loading
                   ? label("Đang lưu...", "Saving...")
