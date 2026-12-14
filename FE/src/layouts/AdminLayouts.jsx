@@ -43,7 +43,7 @@ function ManagementShell() {
   );
 
   return (
-    <div className={`admin-shell ${isAdminView ? "admin-reference" : ""} relative flex min-h-screen w-full overflow-x-clip bg-white dark:bg-zinc-950 text-[#0b1c30] dark:text-zinc-100`}>
+    <div className={`admin-shell ${isAdminView ? "admin-reference" : ""} relative flex min-h-screen w-full overflow-x-clip bg-[#ECEEF2] dark:bg-[#09090B] text-[#09090B] dark:text-zinc-100`}>
       <AdminSidebar
         navGroups={sidebarNav}
         activeId={activeId}

@@ -4,11 +4,12 @@ import { useEffect, useState } from "react";
 import { TableSkeleton } from "../components/SkeletonLoader";
 import EmptyState from "../components/EmptyState";
 import { Link } from "react-router-dom";
-import { X, ExternalLink, Clock, FileText, ShieldAlert } from "lucide-react";
+import { X, ExternalLink, Clock, FileText, ShieldAlert, Download } from "lucide-react";
 import managerService from "../api/managerCoreService";
 import { useManagerFacility } from "../context/ManagerFacilityContext";
 import { formatStatusToEnglish, formatVnd } from "../lib/utils";
 import PAGINATION from "../constants/pagination";
+import { downloadCsvFile } from "../utils/csvExport";
 
 function formatDate(value, isVi = true) {
   if (!value) return "—";
@@ -56,11 +57,11 @@ function getAgreementStatusLabel(status, isVi = true) {
 
 function getStatusBadgeClass(status) {
   const s = String(status || "").toLowerCase();
-  if (s === "active") return "bg-emerald-50 text-emerald-700 border border-emerald-200";
-  if (s === "overdue" || s === "delinquent") return "bg-rose-50 text-rose-700 border border-rose-200";
-  if (s === "terminated" || s === "cancelled") return "bg-slate-100 text-slate-700 border border-slate-200";
-  if (s === "pending") return "bg-amber-50 text-amber-700 border border-amber-200";
-  return "bg-slate-50 text-slate-600 border border-slate-200";
+  if (s === "active") return "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800";
+  if (s === "overdue" || s === "delinquent") return "bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800";
+  if (s === "terminated" || s === "cancelled") return "bg-[#F4F5F8] dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-[#D4D7DF] dark:border-zinc-700";
+  if (s === "pending") return "bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800";
+  return "bg-[#F4F5F8] dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 border border-[#D4D7DF] dark:border-zinc-700";
 }
 
 function ManagerAgreements() {
@@ -120,32 +121,32 @@ function ManagerAgreements() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-lg font-bold text-slate-900">{t("manager.agreements", tr("Quản lý hợp đồng thuê", "Rental Agreements"))}</h1>
-        <p className="text-xs text-slate-500">
+        <h1 className="font-display text-xl font-bold text-zinc-950 dark:text-zinc-100">{t("manager.agreements", tr("Quản lý hợp đồng thuê", "Rental Agreements"))}</h1>
+        <p className="text-xs text-zinc-500 dark:text-zinc-400">
           {tr("Giám sát thông tin hợp đồng, thời hạn thuê, bảng giá và nội quy kho", "Monitor rental contracts, lease terms, rates, and facility rules")}
         </p>
       </div>
 
       {error && (
-        <div role="alert" className="rounded-md border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-semibold text-rose-700">
+        <div role="alert" className="rounded-lg border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 px-3.5 py-2.5 text-xs font-semibold text-rose-700 dark:text-rose-300">
           {error}
         </div>
       )}
 
-      <div className="min-w-0 overflow-hidden rounded-lg border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-none">
-        <div className="flex flex-wrap items-center gap-3 border-b border-slate-100 p-3">
+      <div className="min-w-0 overflow-hidden rounded-lg border border-[#D4D7DF] dark:border-zinc-800 bg-white dark:bg-[#121216]">
+        <div className="flex flex-wrap items-center gap-3 border-b border-[#E4E6EC] dark:border-zinc-800 bg-[#F4F5F8] dark:bg-[#18181B] p-3.5">
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter") load(); }}
             onBlur={load}
             placeholder={tr("Tìm theo mã hợp đồng / khách hàng...", "Search agreement # / customer...")}
-            className="w-64 rounded-md border border-slate-200 px-3 py-1.5 text-xs text-slate-700 placeholder-slate-400 focus:border-blue-500 focus:outline-none"
+            className="w-64 rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#121216] px-3 py-1.5 text-xs text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 focus:border-[#2563EB] dark:focus:border-[#3B82F6] focus:outline-none"
           />
           <SelectDropdown
             value={status}
             onChange={(e) => setStatus(e.target.value)}
-            className="rounded-md border border-slate-200 px-3 py-1.5 text-xs text-slate-700 focus:border-blue-500 focus:outline-none"
+            className="rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#121216] px-3 py-1.5 text-xs text-zinc-900 dark:text-zinc-100 focus:border-[#2563EB] dark:focus:border-[#3B82F6] focus:outline-none"
           >
             <option value="">{t("manager.all_statuses", tr("Tất cả trạng thái", "All Statuses"))}</option>
             <option value="active">{t("status.active", tr("Hiệu lực", "Active"))}</option>
@@ -153,23 +154,47 @@ function ManagerAgreements() {
             <option value="terminated">{t("status.terminated", tr("Đã thanh lý", "Terminated"))}</option>
             <option value="cancelled">{tr("Đã hủy", "Cancelled")}</option>
           </SelectDropdown>
+          <button
+            type="button"
+            disabled={loading || agreements.length === 0}
+            onClick={() => {
+              const headers = isVi
+                ? ["Mã hợp đồng", "Khách hàng", "Ô kho", "Ngày bắt đầu", "Ngày kết thúc", "Giá thuê/tháng", "Công nợ", "Trạng thái"]
+                : ["Agreement #", "Customer", "Unit", "Start Date", "End Date", "Monthly Rent", "Balance", "Status"];
+              const rows = agreements.map((ag) => [
+                ag.agreementNo,
+                ag.customerName,
+                ag.unitCode || "",
+                formatDate(ag.startDate, isVi),
+                formatDate(ag.endDate, isVi),
+                ag.monthlyRent ?? 0,
+                ag.outstandingBalance ?? 0,
+                getAgreementStatusLabel(ag.status, isVi),
+              ]);
+              downloadCsvFile(`agreements-${new Date().toISOString().slice(0, 10)}`, headers, rows);
+            }}
+            className="ml-auto inline-flex items-center gap-1.5 rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#121216] px-3 py-1.5 text-xs font-bold text-zinc-800 dark:text-zinc-200 hover:bg-[#F4F5F8] dark:hover:bg-zinc-800 disabled:opacity-40 cursor-pointer"
+          >
+            <Download size={14} />
+            <span>{t("common.export_csv")}</span>
+          </button>
         </div>
 
         <div className="w-full overflow-x-auto">
           <table className="w-full min-w-[760px] text-left text-xs">
             <thead>
-              <tr className="border-b border-slate-200 dark:border-zinc-800 bg-slate-50/80 dark:bg-zinc-800/60 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
-                <th className="px-3 py-3 whitespace-nowrap">{tr("Mã hợp đồng", "Agreement #")}</th>
-                <th className="px-3 py-3 whitespace-nowrap">{t("common.customer", tr("Khách hàng", "Customer"))}</th>
-                <th className="px-3 py-3 whitespace-nowrap">{t("common.unit", tr("Ô kho", "Unit"))}</th>
-                <th className="px-3 py-3 whitespace-nowrap">{tr("Thời hạn", "Term")}</th>
-                <th className="px-3 py-3 text-right whitespace-nowrap">{tr("Giá thuê / tháng", "Rent / Mo")}</th>
-                <th className="px-3 py-3 text-right whitespace-nowrap">{tr("Công nợ", "Balance")}</th>
-                <th className="px-3 py-3 text-center whitespace-nowrap">{tr("Trạng thái", "Status")}</th>
-                <th className="px-3 py-3 text-right whitespace-nowrap">{tr("Thao tác", "Actions")}</th>
+              <tr className="border-b border-[#E4E6EC] dark:border-zinc-800 bg-[#F4F5F8] dark:bg-[#18181B] text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                <th className="px-4 py-3 whitespace-nowrap">{tr("Mã hợp đồng", "Agreement #")}</th>
+                <th className="px-4 py-3 whitespace-nowrap">{t("common.customer", tr("Khách hàng", "Customer"))}</th>
+                <th className="px-4 py-3 whitespace-nowrap">{t("common.unit", tr("Ô kho", "Unit"))}</th>
+                <th className="px-4 py-3 whitespace-nowrap">{tr("Thời hạn", "Term")}</th>
+                <th className="px-4 py-3 text-right whitespace-nowrap">{tr("Giá thuê / tháng", "Rent / Mo")}</th>
+                <th className="px-4 py-3 text-right whitespace-nowrap">{tr("Công nợ", "Balance")}</th>
+                <th className="px-4 py-3 text-center whitespace-nowrap">{tr("Trạng thái", "Status")}</th>
+                <th className="px-4 py-3 text-right whitespace-nowrap">{tr("Thao tác", "Actions")}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-[#E4E6EC] dark:divide-zinc-800">
                 {loading ? (
                   <tr>
                     <td colSpan={8} className="p-0">
@@ -191,19 +216,19 @@ function ManagerAgreements() {
                   </tr>
               ) : (
                 agreements.map((agreement) => (
-                  <tr key={agreement.id} className="text-slate-700 transition hover:bg-slate-50/60">
-                    <td className="px-4 py-3 font-semibold text-slate-900 whitespace-nowrap">{agreement.agreementNo}</td>
-                    <td className="px-4 py-3">{agreement.customerName}</td>
-                    <td className="px-4 py-3 font-mono font-medium text-slate-700 whitespace-nowrap">{agreement.unitCode || "—"}</td>
-                    <td className="px-4 py-3 text-slate-500 whitespace-nowrap">
+                  <tr key={agreement.id} className="text-zinc-700 dark:text-zinc-300 transition hover:bg-[#F4F5F8]/70 dark:hover:bg-zinc-900/60">
+                    <td className="px-4 py-3 font-mono tabular-nums font-bold text-zinc-950 dark:text-zinc-100 whitespace-nowrap">{agreement.agreementNo}</td>
+                    <td className="px-4 py-3 font-medium text-zinc-900 dark:text-zinc-100">{agreement.customerName}</td>
+                    <td className="px-4 py-3 font-mono tabular-nums font-semibold text-zinc-800 dark:text-zinc-200 whitespace-nowrap">{agreement.unitCode || "—"}</td>
+                    <td className="px-4 py-3 font-mono tabular-nums text-zinc-500 dark:text-zinc-400 whitespace-nowrap">
                       {formatDate(agreement.startDate, isVi)} → {formatDate(agreement.endDate, isVi)}
                     </td>
-                    <td className="px-4 py-3 text-right font-medium whitespace-nowrap">{formatVnd(agreement.monthlyRent)}</td>
-                    <td className={`px-4 py-3 text-right font-semibold whitespace-nowrap ${agreement.outstandingBalance > 0 ? "text-red-600 font-bold" : "text-slate-500 font-normal"}`}>
+                    <td className="px-4 py-3 text-right font-mono tabular-nums font-semibold text-zinc-900 dark:text-zinc-100 whitespace-nowrap">{formatVnd(agreement.monthlyRent)}</td>
+                    <td className={`px-4 py-3 text-right font-mono tabular-nums whitespace-nowrap ${agreement.outstandingBalance > 0 ? "text-rose-600 dark:text-rose-400 font-bold" : "text-zinc-500 dark:text-zinc-400 font-normal"}`}>
                       {formatVnd(agreement.outstandingBalance)}
                     </td>
                     <td className="px-4 py-3 text-center">
-                      <span className={`inline-flex items-center whitespace-nowrap px-2 py-0.5 rounded text-[11px] font-medium ${getStatusBadgeClass(agreement.status)}`}>
+                      <span className={`inline-flex items-center whitespace-nowrap px-2 py-0.5 rounded-sm text-[11px] font-semibold ${getStatusBadgeClass(agreement.status)}`}>
                         {getAgreementStatusLabel(agreement.status, isVi)}
                       </span>
                     </td>
@@ -212,13 +237,13 @@ function ManagerAgreements() {
                         <button
                           type="button"
                           onClick={() => openDetail(agreement.id)}
-                          className="whitespace-nowrap rounded-md border border-slate-200 bg-white px-2 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 transition cursor-pointer"
+                          className="whitespace-nowrap rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] px-2.5 py-1 text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:bg-[#F4F5F8] dark:hover:bg-zinc-800 transition cursor-pointer"
                         >
                           {tr("Xem nhanh", "Quick View")}
                         </button>
                         <Link
                           to={`/manager-agreements/${agreement.id}`}
-                          className="whitespace-nowrap rounded-md bg-blue-50 border border-blue-200 px-2 py-1 text-xs font-medium text-blue-700 hover:bg-blue-100 transition"
+                          className="whitespace-nowrap rounded-md bg-[#18181B] hover:bg-[#2563EB] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] px-2.5 py-1 text-xs font-semibold text-white transition"
                           title={tr("Trang chi tiết hợp đồng", "Open full agreement details")}
                         >
                           {tr("Chi tiết", "Details")}
@@ -235,23 +260,24 @@ function ManagerAgreements() {
 
       {/* Quick View Modal (NO emergency reassignment button) */}
       {detailId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4 overflow-y-auto">
-          <div className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3.5 mb-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto">
+          <div className="relative w-full max-w-2xl max-h-[90vh] overflow-hidden rounded-lg border border-[#D4D7DF] dark:border-zinc-800 bg-white dark:bg-[#121216] shadow-2xl flex flex-col">
+            {/* Obsidian Header */}
+            <div className="flex items-center justify-between border-b border-zinc-800 bg-[#18181B] px-6 py-4 text-white shrink-0">
               <div className="flex flex-wrap items-center gap-2.5">
-                <FileText className="text-blue-600" size={20} />
+                <FileText className="text-[#3B82F6]" size={20} />
                 <div>
-                  <h2 className="text-base font-bold text-slate-900">
-                    {tr("Hợp đồng:", "Agreement:")} {detail?.agreementNo || detailId}
+                  <h2 className="font-display text-base font-bold text-white">
+                    {tr("Hợp đồng:", "Agreement:")} <span className="font-mono tabular-nums">{detail?.agreementNo || detailId}</span>
                   </h2>
-                  <p className="text-[11px] text-slate-500">
+                  <p className="text-[11px] text-zinc-400">
                     {detail?.createdAt
                       ? `${tr("Lập lúc:", "Created:")} ${formatDateTime(detail.createdAt, isVi)}`
                       : tr("Hồ sơ hợp đồng lưu trữ", "Archived agreement record")}
                   </p>
                 </div>
                 {detail?.status && (
-                  <span className={`inline-flex items-center whitespace-nowrap px-2 py-0.5 rounded text-[11px] font-semibold ${getStatusBadgeClass(detail.status)}`}>
+                  <span className={`inline-flex items-center whitespace-nowrap px-2 py-0.5 rounded-sm text-[11px] font-semibold ${getStatusBadgeClass(detail.status)}`}>
                     {getAgreementStatusLabel(detail.status, isVi)}
                   </span>
                 )}
@@ -262,143 +288,147 @@ function ManagerAgreements() {
                   setDetailId(null);
                   setDetail(null);
                 }}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+                className="p-1.5 rounded-md text-zinc-400 hover:text-white hover:bg-zinc-800 transition cursor-pointer"
                 aria-label={tr("Đóng hộp thoại", "Close modal")}
               >
                 <X size={18} />
               </button>
             </div>
 
-            {loadingDetail ? (
-              <div className="py-8 text-center text-xs text-slate-400 flex flex-col items-center gap-2">
-                <span className="material-symbols-outlined animate-spin text-[24px] text-blue-600">
-                  progress_activity
-                </span>
-                <span>{tr("Đang tải thông tin hợp đồng...", "Loading agreement details...")}</span>
-              </div>
-            ) : detail ? (
-              <div className="space-y-4 text-xs">
-                {/* Milestone Bar */}
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 bg-slate-50 p-2.5 rounded-xl border border-slate-100 text-[11px]">
-                  <div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">{tr("Thời điểm tạo", "Created At")}</span>
-                    <strong className="text-slate-800">{formatDateTime(detail.createdAt, isVi)}</strong>
-                  </div>
-                  <div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">{tr("Ký kết", "Signed At")}</span>
-                    <strong className="text-slate-800">{formatDateTime(detail.signedAt || detail.createdAt, isVi)}</strong>
-                  </div>
-                  <div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">{tr("Thời hạn thuê", "Lease Term")}</span>
-                    <strong className="text-slate-800">{formatDate(detail.startDate, isVi)} → {formatDate(detail.endDate, isVi)}</strong>
-                  </div>
+            <div className="overflow-y-auto p-6">
+              {loadingDetail ? (
+                <div className="py-8 text-center text-xs text-zinc-400 dark:text-zinc-500 flex flex-col items-center gap-2">
+                  <span className="material-symbols-outlined animate-spin text-[24px] text-[#2563EB] dark:text-[#3B82F6]">
+                    progress_activity
+                  </span>
+                  <span>{tr("Đang tải thông tin hợp đồng...", "Loading agreement details...")}</span>
                 </div>
-
-                {/* Details Grid */}
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                  <div className="rounded-lg border border-slate-100 bg-slate-50/50 p-2.5">
-                    <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">{t("common.customer", tr("Khách hàng", "Customer"))}</div>
-                    <div className="mt-0.5 font-bold text-slate-900">{detail.customerName}</div>
-                    <div className="text-[11px] text-slate-500 truncate">{detail.customerEmail || "—"}</div>
-                    <div className="text-[11px] text-slate-500">{detail.customerPhone || "—"}</div>
-                  </div>
-
-                  <div className="rounded-lg border border-slate-100 bg-slate-50/50 p-2.5">
-                    <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">{tr("Ô kho & Cơ sở", "Unit & Facility")}</div>
-                    <div className="mt-0.5 font-mono font-black text-slate-900 text-sm">
-                      {detail.unitCode ? tr(`Kho ${detail.unitCode}`, `Unit ${detail.unitCode}`) : tr("Chưa gán kho", "Unassigned")}
+              ) : detail ? (
+                <div className="space-y-4 text-xs">
+                  {/* Milestone Bar */}
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 bg-[#F4F5F8] dark:bg-[#18181B] p-3 rounded-lg border border-[#E4E6EC] dark:border-zinc-800 text-[11px]">
+                    <div>
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 block">{tr("Thời điểm tạo", "Created At")}</span>
+                      <strong className="font-mono tabular-nums text-zinc-900 dark:text-zinc-100">{formatDateTime(detail.createdAt, isVi)}</strong>
                     </div>
-                    <div className="text-[11px] text-slate-600">{detail.unitTypeName || tr("Tiêu chuẩn", "Standard")}</div>
-                    <div className="text-[11px] text-slate-400 truncate">
-                      {detail.facilityName || tr(`Cơ sở #${detail.facilityId || ""}`, `Facility #${detail.facilityId || ""}`)}
+                    <div>
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 block">{tr("Ký kết", "Signed At")}</span>
+                      <strong className="font-mono tabular-nums text-zinc-900 dark:text-zinc-100">{formatDateTime(detail.signedAt || detail.createdAt, isVi)}</strong>
+                    </div>
+                    <div>
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 block">{tr("Thời hạn thuê", "Lease Term")}</span>
+                      <strong className="font-mono tabular-nums text-zinc-900 dark:text-zinc-100">{formatDate(detail.startDate, isVi)} → {formatDate(detail.endDate, isVi)}</strong>
                     </div>
                   </div>
 
-                  <div className="rounded-lg border border-slate-100 bg-slate-50/50 p-2.5">
-                    <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">{tr("Tài chính & Tiền cọc", "Rent & Deposit")}</div>
-                    <div className="mt-0.5 font-bold text-slate-900">{formatVnd(detail.monthlyRent)}/{tr("tháng", "mo")}</div>
-                    <div className="text-[11px] text-emerald-700">{tr("Cọc:", "Deposit:")} {formatVnd(detail.depositAmount)}</div>
-                    <div className={`text-[11px] font-bold ${detail.totalDebt > 0 ? "text-rose-600" : "text-slate-500 font-normal"}`}>
-                      {tr("Nợ:", "Balance:")} {formatVnd(detail.totalDebt || 0)}
+                  {/* Details Grid */}
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                    <div className="rounded-lg border border-[#E4E6EC] dark:border-zinc-800 bg-[#F4F5F8] dark:bg-[#18181B] p-3">
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">{t("common.customer", tr("Khách hàng", "Customer"))}</div>
+                      <div className="mt-0.5 font-bold text-zinc-950 dark:text-zinc-100">{detail.customerName}</div>
+                      <div className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">{detail.customerEmail || "—"}</div>
+                      <div className="font-mono tabular-nums text-[11px] text-zinc-500 dark:text-zinc-400">{detail.customerPhone || "—"}</div>
+                    </div>
+
+                    <div className="rounded-lg border border-[#E4E6EC] dark:border-zinc-800 bg-[#F4F5F8] dark:bg-[#18181B] p-3">
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">{tr("Ô kho & Cơ sở", "Unit & Facility")}</div>
+                      <div className="mt-0.5 font-mono tabular-nums font-black text-zinc-950 dark:text-zinc-100 text-sm">
+                        {detail.unitCode ? tr(`Kho ${detail.unitCode}`, `Unit ${detail.unitCode}`) : tr("Chưa gán kho", "Unassigned")}
+                      </div>
+                      <div className="text-[11px] text-zinc-600 dark:text-zinc-300">{detail.unitTypeName || tr("Tiêu chuẩn", "Standard")}</div>
+                      <div className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
+                        {detail.facilityName || tr(`Cơ sở #${detail.facilityId || ""}`, `Facility #${detail.facilityId || ""}`)}
+                      </div>
+                    </div>
+
+                    <div className="rounded-lg border border-[#E4E6EC] dark:border-zinc-800 bg-[#F4F5F8] dark:bg-[#18181B] p-3">
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">{tr("Tài chính & Tiền cọc", "Rent & Deposit")}</div>
+                      <div className="mt-0.5 font-mono tabular-nums font-bold text-zinc-950 dark:text-zinc-100">{formatVnd(detail.monthlyRent)}/{tr("tháng", "mo")}</div>
+                      <div className="font-mono tabular-nums text-[11px] text-emerald-700 dark:text-emerald-400">{tr("Cọc:", "Deposit:")} {formatVnd(detail.depositAmount)}</div>
+                      <div className={`font-mono tabular-nums text-[11px] font-bold ${detail.totalDebt > 0 ? "text-rose-600 dark:text-rose-400" : "text-zinc-500 dark:text-zinc-400 font-normal"}`}>
+                        {tr("Nợ:", "Balance:")} {formatVnd(detail.totalDebt || 0)}
+                      </div>
                     </div>
                   </div>
-                </div>
 
-                {/* Invoices List */}
-                <div>
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
-                    {tr("Lịch sử hóa đơn", "Invoice History")} ({detail.invoices?.length || 0})
-                  </div>
-                  <div className="space-y-1.5 max-h-36 overflow-y-auto">
-                    {(detail.invoices ?? []).length === 0 ? (
-                      <p className="text-xs text-slate-400 italic">{tr("Không có hóa đơn ghi nhận.", "No invoices recorded.")}</p>
-                    ) : (
-                      detail.invoices.map((invoice) => (
-                        <div key={invoice.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-100 bg-slate-50/50 p-2 text-xs">
-                          <span className="font-mono font-semibold text-slate-800">
-                            {invoice.invoiceNo} <span className="font-normal text-slate-400">· {tr("Hạn", "Due")} {formatDate(invoice.dueDate, isVi)}</span>
-                          </span>
-                          <span className="font-bold text-slate-900">
-                            {formatVnd(invoice.paidAmount)} / {formatVnd(invoice.totalAmount)}
-                            <span className="ml-2 font-semibold text-[10px] text-slate-500">({getAgreementStatusLabel(invoice.status, isVi)})</span>
-                          </span>
-                        </div>
-                      ))
-                    )}
-                  </div>
-                </div>
-
-                {/* Stored Inventory Items */}
-                <div>
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
-                    {tr("Danh mục đồ vật khai báo", "Declared Stored Items")} ({detail.storedItems?.length || 0})
-                  </div>
-                  <div className="space-y-1.5 max-h-28 overflow-y-auto">
-                    {(detail.storedItems ?? []).length === 0 ? (
-                      <p className="text-xs text-slate-400 italic">
-                        {tr("Khách hàng chưa khai báo danh mục đồ vật chi tiết.", "Customer has not declared itemized inventory yet.")}
-                      </p>
-                    ) : (
-                      detail.storedItems.map((item) => (
-                        <div key={item.id} className="rounded-lg border border-slate-100 bg-slate-50/50 p-2 flex flex-wrap items-center justify-between gap-2">
-                          <div>
-                            <span className="font-bold text-slate-800">{item.itemName}</span>
-                            <span className="ml-2 text-slate-500 text-[11px]">×{item.quantity} · {item.category}</span>
+                  {/* Invoices List */}
+                  <div>
+                    <div className="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1.5">
+                      {tr("Lịch sử hóa đơn", "Invoice History")} ({detail.invoices?.length || 0})
+                    </div>
+                    <div className="space-y-1.5 max-h-36 overflow-y-auto">
+                      {(detail.invoices ?? []).length === 0 ? (
+                        <p className="text-xs text-zinc-400 dark:text-zinc-500 italic">{tr("Không có hóa đơn ghi nhận.", "No invoices recorded.")}</p>
+                      ) : (
+                        detail.invoices.map((invoice) => (
+                          <div key={invoice.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[#E4E6EC] dark:border-zinc-800 bg-[#F4F5F8] dark:bg-[#18181B] p-2 text-xs">
+                            <span className="font-mono tabular-nums font-semibold text-zinc-900 dark:text-zinc-100">
+                              {invoice.invoiceNo} <span className="font-normal text-zinc-500 dark:text-zinc-400">· {tr("Hạn", "Due")} {formatDate(invoice.dueDate, isVi)}</span>
+                            </span>
+                            <span className="font-mono tabular-nums font-bold text-zinc-950 dark:text-zinc-100">
+                              {formatVnd(invoice.paidAmount)} / {formatVnd(invoice.totalAmount)}
+                              <span className="ml-2 font-sans font-semibold text-[10px] text-zinc-500 dark:text-zinc-400">({getAgreementStatusLabel(invoice.status, isVi)})</span>
+                            </span>
                           </div>
-                          <span className="whitespace-nowrap text-[10px] font-semibold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded">
-                            {tr("Rủi ro:", "Risk:")} {item.riskClassification || tr("Không", "None")}
-                          </span>
-                        </div>
-                      ))
-                    )}
+                        ))
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Stored Inventory Items */}
+                  <div>
+                    <div className="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1.5">
+                      {tr("Danh mục đồ vật khai báo", "Declared Stored Items")} ({detail.storedItems?.length || 0})
+                    </div>
+                    <div className="space-y-1.5 max-h-28 overflow-y-auto">
+                      {(detail.storedItems ?? []).length === 0 ? (
+                        <p className="text-xs text-zinc-400 dark:text-zinc-500 italic">
+                          {tr("Khách hàng chưa khai báo danh mục đồ vật chi tiết.", "Customer has not declared itemized inventory yet.")}
+                        </p>
+                      ) : (
+                        detail.storedItems.map((item) => (
+                          <div key={item.id} className="rounded-md border border-[#E4E6EC] dark:border-zinc-800 bg-[#F4F5F8] dark:bg-[#18181B] p-2 flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                              <span className="font-bold text-zinc-900 dark:text-zinc-100">{item.itemName}</span>
+                              <span className="ml-2 text-zinc-500 dark:text-zinc-400 text-[11px] font-mono tabular-nums">×{item.quantity} · {item.category}</span>
+                            </div>
+                            <span className="whitespace-nowrap text-[10px] font-semibold text-zinc-600 dark:text-zinc-300 bg-white dark:bg-[#121216] border border-[#D4D7DF] dark:border-zinc-700 px-1.5 py-0.5 rounded-sm">
+                              {tr("Rủi ro:", "Risk:")} {item.riskClassification || tr("Không", "None")}
+                            </span>
+                          </div>
+                        ))
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Quick Rules Snapshot */}
+                  <div className="rounded-lg border border-indigo-200 dark:border-indigo-800/70 bg-indigo-50/50 dark:bg-indigo-950/25 p-3 text-xs text-indigo-950 dark:text-indigo-200 flex items-start gap-2.5">
+                    <ShieldAlert size={18} className="text-[#2563EB] dark:text-[#3B82F6] shrink-0 mt-0.5" />
+                    <div className="text-[11px] leading-relaxed">
+                      <strong className="block font-bold text-zinc-950 dark:text-zinc-100">{tr("Nội quy lưu trữ cốt lõi:", "Core Storage Rules:")}</strong>
+                      {tr(
+                        "Nghiêm cấm lưu trữ chất dễ cháy nổ, bình gas, vũ khí, hàng lậu, động vật sống hoặc dùng ô kho làm nơi cư trú. Quá hạn thanh toán sau 01 ngày hệ thống sẽ tạm dừng quyền mở cửa kho.",
+                        "Strictly prohibited: flammables, gas cylinders, weapons, contraband, live animals, or using units as living space. Access is suspended automatically after 1 day overdue."
+                      )}
+                    </div>
                   </div>
                 </div>
+              ) : (
+                <p className="mt-4 text-xs text-zinc-400 dark:text-zinc-500">{tr("Không có dữ liệu hợp đồng.", "No agreement data available.")}</p>
+              )}
+            </div>
 
-                {/* Quick Rules Snapshot */}
-                <div className="rounded-xl border border-blue-100 bg-blue-50/50 p-3 text-xs text-blue-900 flex items-start gap-2.5">
-                  <ShieldAlert size={18} className="text-blue-600 shrink-0 mt-0.5" />
-                  <div className="text-[11px] leading-relaxed">
-                    <strong className="block font-bold text-blue-950">{tr("Nội quy lưu trữ cốt lõi:", "Core Storage Rules:")}</strong>
-                    {tr(
-                      "Nghiêm cấm lưu trữ chất dễ cháy nổ, bình gas, vũ khí, hàng lậu, động vật sống hoặc dùng ô kho làm nơi cư trú. Quá hạn thanh toán sau 01 ngày hệ thống sẽ tạm dừng quyền mở cửa kho.",
-                      "Strictly prohibited: flammables, gas cylinders, weapons, contraband, live animals, or using units as living space. Access is suspended automatically after 1 day overdue."
-                    )}
-                  </div>
-                </div>
-
-                {/* Link to Full Detail Page */}
-                <div className="pt-2 border-t border-slate-100">
-                  <Link
-                    to={`/manager-agreements/${detail.id}`}
-                    className="w-full flex items-center justify-center gap-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-4 text-xs shadow-xs transition cursor-pointer"
-                  >
-                    <span>{tr("Xem toàn bộ hợp đồng, điều khoản & nội quy chi tiết", "View Full Agreement, Terms & Facility Rules")}</span>
-                    <ExternalLink size={15} />
-                  </Link>
-                </div>
+            {/* Footer Link to Full Detail Page */}
+            {detail && (
+              <div className="border-t border-[#E4E6EC] dark:border-zinc-800 bg-[#F4F5F8] dark:bg-[#18181B] px-6 py-3.5 shrink-0">
+                <Link
+                  to={`/manager-agreements/${detail.id}`}
+                  className="w-full flex items-center justify-center gap-2 rounded-md bg-[#18181B] hover:bg-[#2563EB] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] text-white font-bold py-2.5 px-4 text-xs transition cursor-pointer"
+                >
+                  <span>{tr("Xem toàn bộ hợp đồng, điều khoản & nội quy chi tiết", "View Full Agreement, Terms & Facility Rules")}</span>
+                  <ExternalLink size={15} />
+                </Link>
               </div>
-            ) : (
-              <p className="mt-4 text-xs text-slate-400">{tr("Không có dữ liệu hợp đồng.", "No agreement data available.")}</p>
             )}
           </div>
         </div>

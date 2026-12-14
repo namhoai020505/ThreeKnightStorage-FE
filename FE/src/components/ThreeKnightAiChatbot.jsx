@@ -687,16 +687,16 @@ export default function ThreeKnightAiChatbot() {
           id={DIALOG_ID}
           role="dialog"
           aria-labelledby={DIALOG_TITLE_ID}
-          className="tk-drawer-enter pointer-events-auto fixed inset-x-3 bottom-3 flex h-[min(600px,calc(100dvh-24px))] max-h-[calc(100dvh-24px)] flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-[0_20px_25px_-5px_rgba(0,0,0,0.10),0_8px_10px_-6px_rgba(0,0,0,0.10)] sm:left-auto sm:right-6 sm:bottom-6 sm:h-[min(620px,calc(100dvh-96px))] sm:w-[400px] dark:border-zinc-800 dark:bg-zinc-950 dark:shadow-[0_10px_25px_-5px_rgba(0,0,0,0.60)]"
+          className="tk-drawer-enter pointer-events-auto fixed inset-x-3 bottom-3 flex h-[min(600px,calc(100dvh-24px))] max-h-[calc(100dvh-24px)] flex-col overflow-hidden rounded-lg border border-[#D4D7DF] bg-white shadow-[0_20px_28px_-6px_rgba(0,0,0,0.16)] sm:left-auto sm:right-6 sm:bottom-6 sm:h-[min(620px,calc(100dvh-96px))] sm:w-[400px] dark:border-zinc-800 dark:bg-[#121216] dark:shadow-[0_14px_30px_-5px_rgba(0,0,0,0.65)]"
         >
-          {/* Header — Flat Vault Obsidian (#18181B), zero gradients */}
-          <header className="flex items-center justify-between gap-2 border-b border-zinc-800 bg-[#18181B] px-3.5 py-2.5 text-white dark:bg-zinc-900">
+          {/* Header — Flat Bastion Obsidian (#18181B), zero gradients */}
+          <header className="flex items-center justify-between gap-2 border-b border-zinc-800 bg-[#18181B] px-3.5 py-2.5 text-white">
             <div className="flex min-w-0 items-center gap-2.5">
               <ChibiKnightAvatar className="h-9 w-9" isThinking={sending} />
               <div className="min-w-0">
                 <h2
                   id={DIALOG_TITLE_ID}
-                  className="truncate text-sm font-semibold tracking-tight text-white"
+                  className="font-display truncate text-sm font-extrabold tracking-tight text-white"
                 >
                   {assistantTitle}
                 </h2>
@@ -721,7 +721,7 @@ export default function ThreeKnightAiChatbot() {
                         <button
                           type="button"
                           onClick={() => handleNavigateAction("/login", "/login")}
-                          className="inline-flex items-center gap-1 rounded px-1 py-0.5 text-[11px] font-semibold text-blue-300 underline decoration-blue-400/60 underline-offset-2 transition hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white tabular-nums"
+                          className="inline-flex items-center gap-1 rounded px-1 py-0.5 font-mono text-[11px] font-semibold text-blue-300 underline decoration-blue-400/60 underline-offset-2 transition hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white tabular-nums cursor-pointer"
                         >
                           <span>
                             {isVi
@@ -730,7 +730,7 @@ export default function ThreeKnightAiChatbot() {
                           </span>
                         </button>
                       ) : (
-                        <span className="truncate text-zinc-300 tabular-nums">
+                        <span className="truncate font-mono text-zinc-300 tabular-nums">
                           {isVi
                             ? `Còn ${quota.remainingToday}/${quota.dailyLimit} lượt`
                             : `${quota.remainingToday}/${quota.dailyLimit} left`}
@@ -789,20 +789,20 @@ export default function ThreeKnightAiChatbot() {
             role="log"
             aria-live="polite"
             aria-relevant="additions text"
-            className="flex-1 space-y-3 overflow-y-auto bg-[#FAFAFA] px-3.5 py-3.5 dark:bg-zinc-950"
+            className="flex-1 space-y-3 overflow-y-auto bg-[#ECEEF2] px-3.5 py-3.5 dark:bg-[#09090B]"
           >
             {/* Initial Greeting Bubble */}
             {greetingLoading && !greetingData ? (
               <div role="status" className="flex items-start gap-2.5">
                 <ChibiKnightAvatar className="mt-0.5 h-7 w-7" isThinking showShield={false} />
-                <div className="rounded-xl rounded-tl-sm border border-zinc-200 bg-white px-3.5 py-2.5 text-xs text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300">
+                <div className="rounded-lg rounded-tl-sm border border-[#D4D7DF] bg-white px-3.5 py-2.5 text-xs text-zinc-600 dark:border-zinc-800 dark:bg-[#121216] dark:text-zinc-300">
                   {isVi ? "Đang kết nối trợ lý Three Knight..." : "Connecting to Three Knight Assistant..."}
                 </div>
               </div>
             ) : (
               <div className="flex items-start gap-2.5">
                 <ChibiKnightAvatar className="mt-0.5 h-7 w-7" showShield={false} />
-                <div className="max-w-[85%] rounded-xl rounded-tl-sm border border-zinc-200 bg-white px-3.5 py-2.5 text-xs text-zinc-800 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200">
+                <div className="max-w-[85%] rounded-lg rounded-tl-sm border border-[#D4D7DF] bg-white px-3.5 py-2.5 text-xs text-zinc-800 dark:border-zinc-800 dark:bg-[#121216] dark:text-zinc-200">
                   <SafeFormattedText
                     text={
                       greetingData?.greeting ||
@@ -1062,9 +1062,9 @@ export default function ThreeKnightAiChatbot() {
           {/* Input Composer + Direct Support Escalation Bar (safe-area aware) */}
           <form
             onSubmit={handleSubmit}
-            className="border-t border-zinc-200 bg-white px-3 pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] dark:border-zinc-800 dark:bg-zinc-950"
+            className="border-t border-[#D4D7DF] bg-white px-3 pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] dark:border-zinc-800 dark:bg-[#121216]"
           >
-            <div className="flex items-end gap-2 rounded-xl border border-zinc-200 bg-zinc-50 p-1.5 transition-colors focus-within:border-[#2563EB] focus-within:ring-2 focus-within:ring-[#2563EB]/20 dark:border-zinc-800 dark:bg-zinc-900">
+            <div className="flex items-end gap-2 rounded-lg border border-[#D4D7DF] bg-[#F4F5F8] p-1.5 transition-colors focus-within:border-[#2563EB] focus-within:ring-2 focus-within:ring-[#2563EB]/20 dark:border-zinc-700 dark:bg-[#18181B]">
               <label htmlFor={INPUT_ID} className="sr-only">
                 {isVi ? `Nhập câu hỏi cho ${assistantTitle}` : `Enter a question for ${assistantTitle}`}
               </label>
@@ -1152,11 +1152,11 @@ export default function ThreeKnightAiChatbot() {
               aria-expanded={false}
               aria-controls={DIALOG_ID}
               aria-label={isVi ? `Mở ${assistantTitle}` : `Open ${assistantTitle}`}
-              className="inline-flex h-12 min-w-[48px] items-center justify-center gap-2 rounded-2xl border border-[#27272A] bg-[#18181B] px-2 text-white shadow-[0_12px_28px_rgba(15,23,42,0.16)] transition-colors duration-150 hover:bg-[#27272A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 sm:px-3.5 dark:border-zinc-700 dark:bg-zinc-900 dark:shadow-[0_10px_25px_-5px_rgba(0,0,0,0.60)] dark:hover:bg-zinc-800 dark:focus-visible:ring-offset-zinc-950"
+              className="inline-flex h-12 min-w-[48px] items-center justify-center gap-2 bastion-chamfer-sm border border-zinc-700 bg-[#18181B] px-2.5 text-white shadow-[0_12px_28px_rgba(15,23,42,0.18)] transition-colors duration-150 hover:border-[#3B82F6] hover:bg-[#27272A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 sm:px-3.5 dark:border-zinc-700 dark:bg-[#18181B] dark:shadow-[0_10px_25px_-5px_rgba(0,0,0,0.65)] dark:hover:border-[#3B82F6] dark:hover:bg-zinc-800 dark:focus-visible:ring-offset-[#09090B] cursor-pointer"
             >
               <ChibiKnightAvatar className="h-7 w-7" isThinking={sending} />
-              <span className="hidden items-center gap-1.5 text-xs font-semibold tracking-tight sm:inline-flex">
-                <MessageSquare className="h-3.5 w-3.5 text-[#60A5FA]" aria-hidden="true" />
+              <span className="hidden items-center gap-1.5 font-display text-xs font-bold tracking-tight sm:inline-flex">
+                <MessageSquare className="h-3.5 w-3.5 text-[#3B82F6]" aria-hidden="true" />
                 <span>{isVi ? "Trợ lý AI" : "AI Assistant"}</span>
               </span>
             </button>

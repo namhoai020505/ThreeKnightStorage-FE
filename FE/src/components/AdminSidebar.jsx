@@ -170,11 +170,11 @@ export default function AdminSidebar({
         </div>
       )}
 
-      {/* Role indicator pill when expanded */}
+      {/* Role indicator strip when expanded */}
       {!isCollapsed && (
-        <div className="mx-3 mt-3 flex shrink-0 items-center justify-between rounded-lg border border-zinc-800 bg-zinc-900/90 px-3 py-2 text-[11px] font-semibold text-zinc-300">
+        <div className="mx-3 mt-3 flex shrink-0 items-center justify-between rounded-md border border-zinc-800 bg-[#121216] px-3 py-2 text-[11px] font-semibold text-zinc-300">
           <span className="truncate">{roleSubtitle}</span>
-          <span className="ml-2 shrink-0 rounded bg-blue-600/20 px-1.5 py-0.5 font-mono text-[9px] font-bold tracking-wider text-blue-400">
+          <span className="ml-2 shrink-0 rounded-xs border border-[#3B82F6]/35 bg-[#2563EB]/15 px-1.5 py-0.5 font-mono text-[9px] font-bold tracking-wider text-[#60A5FA]">
             {roleTag}
           </span>
         </div>
@@ -206,20 +206,20 @@ export default function AdminSidebar({
                     title={isCollapsed ? item.label : undefined}
                     aria-label={isCollapsed ? item.label : undefined}
                     aria-current={isActive ? "page" : undefined}
-                    className={`relative flex items-center rounded-lg text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
+                    className={`relative flex items-center rounded-md text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6] ${
                       isCollapsed
                         ? "justify-center px-2 py-2.5"
                         : "justify-between gap-2.5 px-3 py-2"
                     } ${
                       isActive
-                        ? "bg-zinc-800 text-white font-semibold ring-1 ring-zinc-700/70"
-                        : "text-zinc-300 font-medium hover:bg-zinc-900 hover:text-white"
+                        ? "border border-[#3B82F6]/45 bg-[#18181B] text-white font-semibold"
+                        : "border border-transparent text-zinc-400 font-medium hover:bg-[#121216] hover:text-zinc-100"
                     }`}
                   >
                     <span className="flex min-w-0 items-center gap-2.5">
                       <Icon
                         className={`h-4 w-4 shrink-0 ${
-                          isActive ? "text-blue-400" : "text-zinc-400"
+                          isActive ? "text-[#3B82F6]" : "text-zinc-500"
                         }`}
                         aria-hidden="true"
                       />
@@ -230,7 +230,7 @@ export default function AdminSidebar({
                         className={
                           isCollapsed
                             ? "absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-rose-500"
-                            : "ml-2 inline-flex items-center justify-center rounded-full bg-rose-500 px-2 py-0.5 text-[10px] font-extrabold text-white shadow-xs"
+                            : "ml-2 inline-flex items-center justify-center rounded-sm bg-rose-600 px-1.5 py-0.5 font-mono text-[10px] font-bold tabular-nums text-white"
                         }
                       >
                         {!isCollapsed && item.badge}

@@ -130,111 +130,111 @@ export default function MoveOutRequest({ agreementId }) {
 
   return (
     <details className="text-xs group">
-      <summary className="cursor-pointer font-semibold text-zinc-900 dark:text-zinc-100 hover:text-blue-600 dark:hover:text-blue-400 flex items-center justify-between transition-colors select-none py-0.5">
+      <summary className="cursor-pointer font-semibold text-zinc-950 dark:text-zinc-100 hover:text-[#2563EB] dark:hover:text-[#60A5FA] flex items-center justify-between transition-colors select-none py-0.5">
         <span className="flex items-center gap-2">
-          <span className="material-symbols-outlined text-[18px] text-amber-600">output</span>
-          <span className="font-bold text-slate-800 dark:text-zinc-200">{t("moveout.preview", "Báo trả kho & Xem trước hoàn cọc")}</span>
+          <span className="material-symbols-outlined text-[18px] text-amber-600 dark:text-amber-400">output</span>
+          <span className="font-display font-extrabold text-zinc-950 dark:text-zinc-100">{t("moveout.preview", "Báo trả kho & Xem trước hoàn cọc")}</span>
         </span>
-        <span className="material-symbols-outlined text-[18px] text-slate-400 group-open:rotate-180 transition-transform">expand_more</span>
+        <span className="material-symbols-outlined text-[18px] text-zinc-400 group-open:rotate-180 transition-transform">expand_more</span>
       </summary>
-      <div className="pt-3 border-t border-slate-100 dark:border-zinc-800 mt-2.5">
+      <div className="pt-3 border-t border-[#E4E6EC] dark:border-zinc-800 mt-2.5">
         <RefundPreview agreementId={agreementId} requestedMoveOutDate={date} />
 
       {payoutCompleted ? (
-        <div className="mt-3 rounded-xl border border-emerald-300 bg-emerald-50/90 p-3.5 text-xs text-emerald-950 space-y-3 shadow-xs">
+        <div className="mt-3 rounded-lg border border-emerald-200 bg-emerald-50 p-3.5 text-xs text-emerald-950 dark:border-emerald-800 dark:bg-emerald-950/35 dark:text-emerald-100 space-y-3">
           <div className="flex items-center gap-2">
-            <span className="material-symbols-outlined text-emerald-600 text-[22px]">verified</span>
+            <span className="material-symbols-outlined text-emerald-600 dark:text-emerald-400 text-[22px]">verified</span>
             <div>
-              <h4 className="font-bold text-sm text-emerald-900">{t("status.refunded", "Refund Completed")}</h4>
+              <h4 className="font-display font-extrabold text-sm text-emerald-900 dark:text-emerald-200">{t("status.refunded", "Refund Completed")}</h4>
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-2 rounded-lg bg-white/90 p-2.5 border border-emerald-200">
+          <div className="grid grid-cols-2 gap-2 rounded-md bg-white dark:bg-[#121216] p-2.5 border border-emerald-200 dark:border-emerald-900/60">
             <div>
-              <span className="text-[10px] text-slate-500 block">{t("common.net_refund", "Refund Amount")}:</span>
-              <span className="font-bold text-emerald-700 text-xs">
+              <span className="text-[10px] text-zinc-500 dark:text-zinc-400 block">{t("common.net_refund", "Refund Amount")}:</span>
+              <span className="font-mono font-bold text-emerald-700 dark:text-emerald-400 text-xs tabular-nums">
                 {formatCurrency(payoutCompleted.amount)}
               </span>
             </div>
             {payoutCompleted.transactionRef && (
               <div>
-                <span className="text-[10px] text-slate-500 block">{t("table.code", "Ref")}:</span>
-                <span className="font-mono font-bold text-slate-800 text-xs">{payoutCompleted.transactionRef}</span>
+                <span className="text-[10px] text-zinc-500 dark:text-zinc-400 block">{t("table.code", "Ref")}:</span>
+                <span className="font-mono font-bold text-zinc-900 dark:text-zinc-100 text-xs tabular-nums">{payoutCompleted.transactionRef}</span>
               </div>
             )}
             {payoutCompleted.bankName && (
               <div>
-                <span className="text-[10px] text-slate-500 block">{t("common.account_number", "Account")}:</span>
-                <span className="font-semibold text-slate-700 text-xs">{payoutCompleted.bankName} - {payoutCompleted.accountNumber}</span>
+                <span className="text-[10px] text-zinc-500 dark:text-zinc-400 block">{t("common.account_number", "Account")}:</span>
+                <span className="font-mono font-semibold text-zinc-800 dark:text-zinc-200 text-xs tabular-nums">{payoutCompleted.bankName} - {payoutCompleted.accountNumber}</span>
               </div>
             )}
             {payoutCompleted.completedAt && (
               <div>
-                <span className="text-[10px] text-slate-500 block">{t("common.date", "Date")}:</span>
-                <span className="text-slate-600 text-xs">{formatDate(payoutCompleted.completedAt)}</span>
+                <span className="text-[10px] text-zinc-500 dark:text-zinc-400 block">{t("common.date", "Date")}:</span>
+                <span className="font-mono text-zinc-600 dark:text-zinc-400 text-xs tabular-nums">{formatDate(payoutCompleted.completedAt)}</span>
               </div>
             )}
           </div>
 
           {payoutCompleted.proofUrl && (
-            <div className="space-y-1.5 border-t border-emerald-200 pt-2.5">
-              <span className="font-bold text-emerald-900 flex items-center gap-1.5">
+            <div className="space-y-1.5 border-t border-emerald-200 dark:border-emerald-900/60 pt-2.5">
+              <span className="font-bold text-emerald-900 dark:text-emerald-200 flex items-center gap-1.5">
                 <span className="material-symbols-outlined text-[16px]">receipt_long</span>
                 {t("common.upload_proof", "Receipt Proof")}:
               </span>
-              <div className="overflow-hidden rounded-lg border border-emerald-200 bg-white p-1 max-w-sm">
+              <div className="overflow-hidden rounded-md border border-emerald-200 dark:border-emerald-900/60 bg-white dark:bg-[#121216] p-1 max-w-sm">
                 <img
                   src={payoutCompleted.proofUrl}
                   alt={t("common.upload_proof", "Proof")}
-                  className="max-h-56 w-full object-contain rounded-md"
+                  className="max-h-56 w-full object-contain rounded-sm"
                 />
               </div>
             </div>
           )}
         </div>
       ) : bankSubmitted ? (
-        <div className="mt-3 rounded-xl border border-blue-200 bg-blue-50/80 p-3.5 text-xs text-blue-950 space-y-2.5">
+        <div className="mt-3 rounded-lg border border-[#BFDBFE] bg-[#EFF6FF] p-3.5 text-xs text-zinc-950 dark:border-[#3B82F6]/35 dark:bg-[#2563EB]/10 dark:text-zinc-100 space-y-2.5">
           <div className="flex items-start gap-2.5">
-            <span className="material-symbols-outlined text-blue-600 text-[20px] mt-0.5">mark_email_read</span>
+            <span className="material-symbols-outlined text-[#2563EB] dark:text-[#60A5FA] text-[20px] mt-0.5">mark_email_read</span>
             <div>
-              <p className="font-bold text-blue-950 text-xs leading-snug">
+              <p className="font-bold text-zinc-950 dark:text-zinc-100 text-xs leading-snug">
                 {t("moveout.request_submitted", "Bank details submitted")}
               </p>
             </div>
           </div>
 
-          <div className="rounded-lg bg-white/90 p-2.5 border border-blue-100 space-y-1.5 text-slate-700">
-            <p className="font-semibold text-slate-800 text-[11px]">{t("common.bank_info", "Bank Information")}:</p>
+          <div className="rounded-md bg-white dark:bg-[#121216] p-2.5 border border-[#D4D7DF] dark:border-zinc-800 space-y-1.5 text-zinc-700 dark:text-zinc-300">
+            <p className="font-semibold text-zinc-900 dark:text-zinc-100 text-[11px]">{t("common.bank_info", "Bank Information")}:</p>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
               <div>
-                <span className="text-slate-400 block text-[10px]">{t("common.bank_name", "Bank")}:</span>
-                <strong className="text-slate-800">{bankName || "—"}</strong>
+                <span className="text-zinc-500 dark:text-zinc-400 block text-[10px]">{t("common.bank_name", "Bank")}:</span>
+                <strong className="text-zinc-950 dark:text-zinc-100">{bankName || "—"}</strong>
               </div>
               <div>
-                <span className="text-slate-400 block text-[10px]">{t("common.account_number", "Account")}:</span>
-                <strong className="text-slate-800 font-mono">{accountNumber || "—"}</strong>
+                <span className="text-zinc-500 dark:text-zinc-400 block text-[10px]">{t("common.account_number", "Account")}:</span>
+                <strong className="text-zinc-950 dark:text-zinc-100 font-mono tabular-nums">{accountNumber || "—"}</strong>
               </div>
               <div>
-                <span className="text-slate-400 block text-[10px]">{t("common.account_holder", "Holder")}:</span>
-                <strong className="text-slate-800 uppercase">{accountHolder || "—"}</strong>
+                <span className="text-zinc-500 dark:text-zinc-400 block text-[10px]">{t("common.account_holder", "Holder")}:</span>
+                <strong className="text-zinc-950 dark:text-zinc-100 uppercase">{accountHolder || "—"}</strong>
               </div>
             </div>
           </div>
 
-          <div className="flex items-center justify-between border-t border-blue-200/60 pt-2 text-[11px]">
-            <span className="text-blue-700 font-medium flex items-center gap-1">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#BFDBFE]/80 dark:border-zinc-800 pt-2 text-[11px]">
+            <span className="text-[#1D4ED8] dark:text-[#93C5FD] font-medium flex items-center gap-1">
               <span className="material-symbols-outlined text-[14px]">schedule</span>
               {translateStatus("pending_manager_payout")}
             </span>
             {moveOutQrToken && (
-              <span className="font-mono text-[10px] text-slate-600 bg-white px-2 py-0.5 rounded border border-blue-200 truncate max-w-[180px]" title={moveOutQrToken}>
+              <span className="font-mono text-[10px] text-zinc-700 dark:text-zinc-300 bg-white dark:bg-[#121216] px-2 py-0.5 rounded-sm border border-[#D4D7DF] dark:border-zinc-700 truncate max-w-[180px]" title={moveOutQrToken}>
                 QR: {moveOutQrToken.slice(0, 18)}...
               </span>
             )}
             <button
               type="button"
               onClick={() => setBankSubmitted(false)}
-              className="text-zinc-900 dark:text-zinc-100 font-semibold underline hover:text-blue-800 cursor-pointer"
+              className="text-[#2563EB] dark:text-[#60A5FA] font-semibold underline hover:text-[#1D4ED8] cursor-pointer"
             >
               {t("common.edit", "Edit")}
             </button>
@@ -244,14 +244,14 @@ export default function MoveOutRequest({ agreementId }) {
         <form onSubmit={submit} aria-busy={sending} className="mt-3 space-y-3">
           <fieldset disabled={sending} className="space-y-3 text-xs">
             <div>
-              <label htmlFor={`${id}-date`} className="mb-1 block font-semibold text-slate-700">
+              <label htmlFor={`${id}-date`} className="mb-1 block font-semibold text-zinc-700 dark:text-zinc-300">
                 {t("moveout.expected_date", "Expected Move-out Date")} *
               </label>
               <DatePicker id={`${id}-date`} required value={date} onChange={(event) => setDate(event.target.value)} />
             </div>
 
             <div>
-              <label htmlFor={`${id}-reason`} className="mb-1 block font-semibold text-slate-700">
+              <label htmlFor={`${id}-reason`} className="mb-1 block font-semibold text-zinc-700 dark:text-zinc-300">
                 {t("moveout.reason", "Reason (Optional)")}
               </label>
               <textarea
@@ -260,19 +260,19 @@ export default function MoveOutRequest({ agreementId }) {
                 value={reason}
                 onChange={(event) => setReason(event.target.value)}
                 placeholder={t("common.notes", "Notes...")}
-                className="w-full rounded-lg border border-[#dfe7f5] bg-[#f8faff] p-2 text-xs outline-none focus:border-zinc-900 dark:border-zinc-100"
+                className="w-full rounded-md border border-[#D4D7DF] bg-white p-2 text-xs text-zinc-950 outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-zinc-700 dark:bg-[#121216] dark:text-zinc-100"
               />
             </div>
 
-            <div className="rounded-xl border border-indigo-100 bg-indigo-50/50 p-3 space-y-2.5">
-              <div className="flex items-center gap-1.5 font-bold text-slate-800 text-xs">
-                <span className="material-symbols-outlined text-zinc-900 dark:text-zinc-100 text-[18px]">account_balance</span>
+            <div className="rounded-md border border-[#D4D7DF] bg-white p-3 space-y-2.5 dark:border-zinc-800 dark:bg-[#121216]">
+              <div className="flex items-center gap-1.5 font-bold text-zinc-950 dark:text-zinc-100 text-xs">
+                <span className="material-symbols-outlined text-[#2563EB] dark:text-[#3B82F6] text-[18px]">account_balance</span>
                 <span>{t("common.bank_info", "Bank Account for Refund")} *</span>
               </div>
 
               <div className="space-y-2 pt-1">
                 <div>
-                  <label htmlFor={`${id}-bank`} className="mb-1 block text-[11px] font-semibold text-slate-700">
+                  <label htmlFor={`${id}-bank`} className="mb-1 block text-[11px] font-semibold text-zinc-700 dark:text-zinc-300">
                     {t("common.bank_name", "Beneficiary Bank")} *
                   </label>
                   <select
@@ -280,7 +280,7 @@ export default function MoveOutRequest({ agreementId }) {
                     required
                     value={bankName}
                     onChange={(e) => setBankName(e.target.value)}
-                    className="w-full rounded-lg border border-[#dfe7f5] bg-white p-2 text-xs outline-none focus:border-zinc-900 dark:border-zinc-100 cursor-pointer"
+                    className="w-full rounded-md border border-[#D4D7DF] bg-white p-2 text-xs text-zinc-950 outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-100 cursor-pointer"
                   >
                     {POPULAR_BANKS.map((b) => (
                       <option key={b} value={b}>
@@ -292,7 +292,7 @@ export default function MoveOutRequest({ agreementId }) {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <div>
-                    <label htmlFor={`${id}-acc`} className="mb-1 block text-[11px] font-semibold text-slate-700">
+                    <label htmlFor={`${id}-acc`} className="mb-1 block text-[11px] font-semibold text-zinc-700 dark:text-zinc-300">
                       {t("common.account_number", "Account Number")} *
                     </label>
                     <input
@@ -302,12 +302,12 @@ export default function MoveOutRequest({ agreementId }) {
                       value={accountNumber}
                       onChange={(e) => setAccountNumber(e.target.value)}
                       placeholder={t("common.account_number", "Account number")}
-                      className="w-full rounded-lg border border-[#dfe7f5] bg-white p-2 text-xs outline-none focus:border-zinc-900 dark:border-zinc-100 font-mono"
+                      className="w-full rounded-md border border-[#D4D7DF] bg-white p-2 font-mono text-xs text-zinc-950 tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-100"
                     />
                   </div>
 
                   <div>
-                    <label htmlFor={`${id}-holder`} className="mb-1 block text-[11px] font-semibold text-slate-700">
+                    <label htmlFor={`${id}-holder`} className="mb-1 block text-[11px] font-semibold text-zinc-700 dark:text-zinc-300">
                       {t("common.account_holder", "Account Holder")} *
                     </label>
                     <input
@@ -317,19 +317,19 @@ export default function MoveOutRequest({ agreementId }) {
                       value={accountHolder}
                       onChange={(e) => setAccountHolder(e.target.value)}
                       placeholder={t("common.account_holder", "Holder name")}
-                      className="w-full rounded-lg border border-[#dfe7f5] bg-white p-2 text-xs outline-none focus:border-zinc-900 dark:border-zinc-100 uppercase"
+                      className="w-full rounded-md border border-[#D4D7DF] bg-white p-2 text-xs text-zinc-950 outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-100 uppercase"
                     />
                   </div>
                 </div>
               </div>
             </div>
 
-            {error && <p role="alert" className="text-red-600 text-xs">{error}</p>}
+            {error && <p role="alert" className="text-red-600 dark:text-red-400 text-xs font-medium">{error}</p>}
 
             <button
               type="submit"
               disabled={sending || !date || !bankName || !accountNumber || !accountHolder}
-              className="w-full rounded-lg bg-zinc-900 text-white hover:bg-blue-700 p-2.5 font-bold text-white transition disabled:opacity-50 text-xs shadow-xs cursor-pointer"
+              className="w-full min-h-[40px] bastion-chamfer-sm bg-[#18181B] hover:bg-[#2563EB] p-2.5 font-bold text-white transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] disabled:opacity-50 text-xs dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] cursor-pointer"
             >
               {sending ? t("common.loading", "Submitting...") : t("moveout.send_bank", "Submit Bank Account")}
             </button>

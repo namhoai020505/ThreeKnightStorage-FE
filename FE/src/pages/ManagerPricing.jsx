@@ -667,17 +667,17 @@ export default function ManagerPricing() {
   return (
     <div className="space-y-4">
       {/* Dynamic Pricing Config: Price per m² + Storage Category Surcharges */}
-      <div className="rounded-2xl border border-[#dfe7f5] bg-white p-5 shadow-[0_10px_28px_rgba(15,23,42,0.04)] space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
+      <div className="rounded-lg border border-[#D4D7DF] dark:border-zinc-800 bg-white dark:bg-[#121216] p-5 space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E4E6EC] dark:border-zinc-800 pb-4">
           <div className="flex items-start gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600 border border-blue-100">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-[#F4F5F8] dark:bg-[#18181B] text-[#2563EB] dark:text-[#3B82F6] border border-[#D4D7DF] dark:border-zinc-700">
               <span className="material-symbols-outlined text-[22px]">calculate</span>
             </div>
             <div>
-              <h3 className="text-[15px] font-bold text-[#0b1c30]">
+              <h3 className="font-display text-[15px] font-extrabold tracking-tight text-zinc-950 dark:text-white">
                 {tr("Cấu hình giá theo m² & Phụ phí loại kho", "Per-m² Pricing & Category Surcharges")}
               </h3>
-              <p className="mt-0.5 text-xs text-slate-500">
+              <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
                 {tr(
                   "Đơn giá diện tích toàn hệ thống và mức phụ phí cộng thêm theo từng loại kho lưu trữ.",
                   "System-wide base rate per square meter and additional surcharges by storage category."
@@ -686,9 +686,9 @@ export default function ManagerPricing() {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 rounded-xl border border-blue-200/80 bg-blue-50/50 px-3.5 py-2">
+          <div className="flex flex-wrap items-center gap-2.5 rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-[#18181B] px-3.5 py-2">
             <div className="text-right">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-blue-800">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-400">
                 {tr("Đơn giá cơ bản / 1m²", "Base Rate / m²")}
               </div>
               <div className="mt-0.5 flex items-center gap-1">
@@ -698,16 +698,16 @@ export default function ManagerPricing() {
                   onKeyDown={blockNegativeKeys}
                   value={pricePerSqm}
                   onChange={(e) => setPricePerSqm(sanitizeNonNegative(e.target.value))}
-                  className="w-28 rounded-lg border border-blue-200 bg-white px-2.5 py-1 text-right font-mono text-sm font-bold text-[#0b1c30] outline-none focus:border-blue-500"
+                  className="w-28 rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#121216] px-2.5 py-1 text-right font-mono tabular-nums text-sm font-bold text-zinc-950 dark:text-zinc-100 outline-none focus:border-[#2563EB]"
                 />
-                <span className="text-xs font-bold text-blue-900">{tr("đ/m²", "VND/m²")}</span>
+                <span className="text-xs font-bold text-zinc-700 dark:text-zinc-300">{tr("đ/m²", "VND/m²")}</span>
               </div>
             </div>
             <button
               type="button"
               disabled={saving}
               onClick={handleSavePricePerSqm}
-              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-zinc-900 px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-zinc-800 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 whitespace-nowrap bastion-chamfer-sm bg-[#18181B] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#2563EB] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] disabled:opacity-50 cursor-pointer"
             >
               <span className="material-symbols-outlined text-[16px]">save</span>
               {tr("Lưu giá/m²", "Save Rate/m²")}
@@ -719,15 +719,15 @@ export default function ManagerPricing() {
           {storageCategories.map((cat) => (
             <div
               key={cat.id}
-              className="flex items-center justify-between gap-2 rounded-xl border border-slate-200/90 bg-slate-50/70 px-3.5 py-2.5 transition hover:border-blue-300 hover:bg-white"
+              className="flex items-center justify-between gap-2 rounded-md border border-[#D4D7DF] dark:border-zinc-800 bg-[#F4F5F8] dark:bg-[#18181B] px-3.5 py-2.5 transition hover:border-[#18181B] dark:hover:border-zinc-600"
             >
               <div className="min-w-0">
-                <div className="truncate text-xs font-bold text-[#0b1c30]">{cat.name}</div>
-                <div className="text-[10px] text-slate-500">{tr("Phụ phí cộng thêm", "Category surcharge")}</div>
+                <div className="truncate text-xs font-bold text-zinc-950 dark:text-zinc-100">{cat.name}</div>
+                <div className="text-[10px] text-zinc-500 dark:text-zinc-400">{tr("Phụ phí cộng thêm", "Category surcharge")}</div>
               </div>
               <div className="flex items-center gap-1.5 shrink-0">
                 <div className="relative flex items-center">
-                  <span className="pl-2 text-[11px] font-bold text-slate-400">+</span>
+                  <span className="pl-2 text-[11px] font-bold text-zinc-400">+</span>
                   <input
                     type="number"
                     min="0"
@@ -738,14 +738,14 @@ export default function ManagerPricing() {
                         prev.map((c) => (c.id === cat.id ? { ...c, surchargeAmount: sanitizeNonNegative(e.target.value) } : c))
                       )
                     }
-                    className="w-24 rounded-lg border border-slate-200 bg-white px-2 py-1 text-right font-mono text-xs font-semibold text-slate-900 outline-none focus:border-blue-500"
+                    className="w-24 rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#121216] px-2 py-1 text-right font-mono tabular-nums text-xs font-semibold text-zinc-950 dark:text-zinc-100 outline-none focus:border-[#2563EB]"
                   />
                 </div>
                 <button
                   type="button"
                   disabled={saving}
                   onClick={() => handleSaveCategorySurcharge(cat)}
-                  className="whitespace-nowrap rounded-lg bg-zinc-900 px-2.5 py-1.5 text-[11px] font-bold text-white transition hover:bg-zinc-800"
+                  className="whitespace-nowrap rounded-md bg-[#18181B] dark:bg-[#2563EB] px-2.5 py-1.5 text-[11px] font-bold text-white transition hover:bg-[#2563EB] dark:hover:bg-[#3B82F6] cursor-pointer"
                 >
                   {tr("Lưu", "Save")}
                 </button>
@@ -756,15 +756,15 @@ export default function ManagerPricing() {
 
         <form
           onSubmit={handleCreateCategory}
-          className="flex flex-wrap items-center gap-2.5 rounded-xl border border-dashed border-slate-300 bg-slate-50/50 p-3 text-xs"
+          className="flex flex-wrap items-center gap-2.5 rounded-md border border-dashed border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-[#18181B] p-3 text-xs"
         >
-          <span className="font-bold text-slate-700">{tr("Thêm loại kho mới:", "Add New Category:")}</span>
+          <span className="font-bold text-zinc-700 dark:text-zinc-300">{tr("Thêm loại kho mới:", "Add New Category:")}</span>
           <input
             type="text"
             value={newCatName}
             onChange={(e) => setNewCatName(e.target.value)}
             placeholder={tr("Tên loại kho (VD: Kho hóa chất, Kho đông lạnh...)", "Category name (e.g. Chemical storage, Cold storage...)")}
-            className="min-w-[220px] flex-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs outline-none focus:border-zinc-900"
+            className="min-w-[220px] flex-1 rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#121216] px-3 py-1.5 text-xs text-zinc-950 dark:text-zinc-100 outline-none focus:border-[#2563EB]"
           />
           <input
             type="number"
@@ -773,12 +773,12 @@ export default function ManagerPricing() {
             value={newCatSurcharge}
             onChange={(e) => setNewCatSurcharge(sanitizeNonNegative(e.target.value))}
             placeholder={tr("Phụ phí (+VNĐ)", "Surcharge (+VND)")}
-            className="w-36 rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-mono text-xs outline-none focus:border-zinc-900"
+            className="w-36 rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#121216] px-3 py-1.5 font-mono tabular-nums text-xs text-zinc-950 dark:text-zinc-100 outline-none focus:border-[#2563EB]"
           />
           <button
             type="submit"
             disabled={saving || !newCatName.trim()}
-            className="inline-flex items-center gap-1 whitespace-nowrap rounded-lg bg-blue-600 px-3.5 py-1.5 text-xs font-bold text-white transition hover:bg-blue-700 disabled:opacity-50"
+            className="inline-flex items-center gap-1 whitespace-nowrap bastion-chamfer-sm bg-[#18181B] dark:bg-[#2563EB] px-3.5 py-1.5 text-xs font-bold text-white transition hover:bg-[#2563EB] dark:hover:bg-[#3B82F6] disabled:opacity-50 cursor-pointer"
           >
             <span className="material-symbols-outlined text-[15px]">add</span>
             {tr("Thêm loại kho", "Add Category")}
@@ -792,7 +792,7 @@ export default function ManagerPricing() {
           type="button"
           onClick={handleRefreshAll}
           disabled={loading || loadingFees}
-          className="whitespace-nowrap rounded-md border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 transition disabled:opacity-50"
+          className="whitespace-nowrap rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] px-3 py-1.5 text-xs font-semibold text-zinc-800 dark:text-zinc-200 hover:border-[#18181B] dark:hover:border-zinc-500 transition disabled:opacity-50 cursor-pointer"
         >
           {loading || loadingFees ? tr("Đang tải lại...", "Refreshing...") : tr("Làm mới", "Refresh")}
         </button>
@@ -800,27 +800,27 @@ export default function ManagerPricing() {
 
       {/* Notice Banner */}
       {notice && (
-        <div role="status" className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-xs font-medium text-emerald-800">
+        <div role="status" className="rounded-md border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/50 p-3 text-xs font-medium text-emerald-800 dark:text-emerald-200">
           {notice}
         </div>
       )}
 
       {/* Error Banner */}
       {error && (
-        <div role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs font-medium text-red-800">
+        <div role="alert" className="rounded-md border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/50 p-3 text-xs font-medium text-rose-800 dark:text-rose-200">
           {error}
         </div>
       )}
 
       {/* Tab Navigation Pill Bar with Right-side Primary Action */}
       {!isAdmin && (
-        <div className="rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-950 flex items-center gap-2.5 shadow-xs">
-          <span className="material-symbols-outlined text-amber-600 text-[20px]">lock</span>
+        <div className="rounded-lg border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 p-3.5 text-xs text-amber-950 dark:text-amber-200 flex items-center gap-2.5">
+          <span className="material-symbols-outlined text-amber-600 dark:text-amber-400 text-[20px]">lock</span>
           <div>
-            <p className="font-bold text-amber-900">
+            <p className="font-bold text-amber-900 dark:text-amber-200">
               {tr("Chế độ chỉ xem biểu giá", "Read-Only Pricing Mode")}
             </p>
-            <p className="text-[11px] text-amber-700 mt-0.5">
+            <p className="text-[11px] text-amber-800 dark:text-amber-300 mt-0.5">
               {tr(
                 "Chỉ Quản trị viên hệ thống (Admin) mới có quyền điều chỉnh đơn giá và chính sách biểu phí.",
                 "Only System Administrators can modify base rates and fee policies."
@@ -1065,15 +1065,15 @@ export default function ManagerPricing() {
 
       {/* Modal: Create / Edit Fee Policy */}
       {isAdmin && showFeeModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4" role="dialog" aria-modal="true">
-          <div className="w-full max-w-lg rounded-lg border border-slate-200 bg-white p-5 shadow-xl max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 backdrop-blur-xs p-4" role="dialog" aria-modal="true">
+          <div className="w-full max-w-lg rounded-lg border border-[#D4D7DF] dark:border-zinc-800 bg-white dark:bg-[#121216] p-5 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between border-b border-[#E4E6EC] dark:border-zinc-800 pb-3 mb-4">
               <div>
-                <h2 className="text-sm font-bold text-slate-900">
+                <h2 className="font-display text-sm font-extrabold tracking-tight text-zinc-950 dark:text-white">
                   {feeFormData.id ? tr("Chỉnh sửa chính sách biểu phí", "Edit Fee Policy") : tr("Tạo mới chính sách biểu phí", "Create Fee Policy")}
                 </h2>
                 {!feeFormData.id && (
-                  <p className="text-[11px] text-slate-500">
+                  <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
                     {tr(
                       "Chọn mẫu biểu phí nhanh hoặc thiết lập các thông số chi tiết bên dưới.",
                       "Choose a quick fee template or configure the details below."
@@ -1084,7 +1084,7 @@ export default function ManagerPricing() {
               <button
                 type="button"
                 onClick={() => setShowFeeModal(false)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+                className="p-1.5 rounded-md text-zinc-500 hover:text-zinc-900 hover:bg-[#F4F5F8] dark:text-zinc-400 dark:hover:text-zinc-100 dark:hover:bg-[#18181B] transition cursor-pointer"
                 aria-label={tr("Đóng hộp thoại", "Close modal")}
               >
                 <X size={18} />
@@ -1093,8 +1093,8 @@ export default function ManagerPricing() {
 
             {/* Quick Templates 1-Click Bar */}
             {!feeFormData.id && (
-              <div className="mb-4 rounded-xl border border-slate-200 bg-slate-50/80 p-3">
-                <div className="text-[11px] font-bold text-slate-700 mb-1.5 flex items-center gap-1.5">
+              <div className="mb-4 rounded-md border border-[#D4D7DF] dark:border-zinc-800 bg-[#F4F5F8] dark:bg-[#18181B] p-3">
+                <div className="text-[11px] font-bold text-zinc-700 dark:text-zinc-300 mb-1.5 flex items-center gap-1.5">
                   <span>{tr("Mẫu biểu phí nhanh:", "Quick Fee Templates:")}</span>
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -1109,7 +1109,7 @@ export default function ManagerPricing() {
                           facilityId: prev.facilityId || (facilityId ? String(facilityId) : ""),
                         }))
                       }
-                      className="rounded-lg border border-slate-200 bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:border-[#2563eb] hover:bg-blue-50/60 hover:text-[#2563eb] transition shadow-xs cursor-pointer"
+                      className="rounded-sm border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#121216] px-2.5 py-1 text-[11px] font-medium text-zinc-700 dark:text-zinc-300 hover:border-[#2563EB] hover:text-[#2563EB] dark:hover:border-[#3B82F6] dark:hover:text-[#60A5FA] transition cursor-pointer"
                     >
                       + {tpl.name}
                     </button>

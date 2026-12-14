@@ -205,16 +205,16 @@ export default function PeakAccessHoursPanel({
   );
 
   return (
-    <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs overflow-hidden">
+    <section className="rounded-lg border border-[#D4D7DF] dark:border-zinc-800 bg-white dark:bg-[#121216] overflow-hidden">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 px-5 py-3.5 bg-slate-50/60 dark:bg-slate-800/50">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E4E6EC] dark:border-zinc-800 px-5 py-3.5 bg-[#F4F5F8] dark:bg-[#18181B]">
         <div className="flex items-center gap-2.5 min-w-0">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 border border-blue-100 dark:border-blue-900">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-white dark:bg-[#121216] text-zinc-900 dark:text-zinc-100 border border-[#D4D7DF] dark:border-zinc-700">
             <BarChart3 size={18} />
           </span>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100 truncate">
+              <h2 className="font-display text-sm font-bold text-zinc-950 dark:text-zinc-100 truncate">
                 {resolvedTitle}
               </h2>
               {data?.effectiveTimezone && (
@@ -230,14 +230,14 @@ export default function PeakAccessHoursPanel({
                           `Time windows are computed in ${data.effectiveTimezone} (not converted to browser timezone).`
                         )
                   }
-                  className="inline-flex items-center gap-1 rounded-full bg-indigo-50 dark:bg-indigo-950/50 px-2 py-0.5 font-mono text-[10px] font-semibold text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 whitespace-nowrap"
+                  className="inline-flex items-center gap-1 rounded-sm bg-indigo-50 dark:bg-indigo-950/50 px-2 py-0.5 font-mono tabular-nums text-[10px] font-semibold text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 whitespace-nowrap"
                 >
                   <Globe size={11} />
                   {timezoneLabel}
                 </span>
               )}
               {understaffedSlots.length > 0 && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 dark:bg-rose-950/50 px-2 py-0.5 text-[10px] font-bold text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 whitespace-nowrap">
+                <span className="inline-flex items-center gap-1 rounded-sm bg-rose-50 dark:bg-rose-950/50 px-2 py-0.5 text-[10px] font-bold text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 whitespace-nowrap">
                   <AlertTriangle size={11} />
                   {tr(
                     `${understaffedSlots.length} khung giờ thiếu nhân sự`,
@@ -246,7 +246,7 @@ export default function PeakAccessHoursPanel({
                 </span>
               )}
             </div>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400">
+            <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
               {tr(
                 "6 khung 4 giờ chuẩn (00:00–24:00): lưu lượng ra/vào cửa (access_events) & tải bàn giao tại quầy (Check-in / Check-out) so với ca trực thực tế.",
                 "6 standard 4-hour windows (00:00–24:00): gate access volume (access_events) & counter handovers (Check-in / Check-out) vs. actual shift coverage."
@@ -260,7 +260,7 @@ export default function PeakAccessHoursPanel({
             <button
               type="button"
               onClick={handleOpenShiftScheduling}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 px-3 py-1.5 text-xs font-bold text-white shadow-xs transition cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 rounded-md bg-[#18181B] hover:bg-[#2563EB] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] px-3 py-1.5 text-xs font-bold text-white transition cursor-pointer whitespace-nowrap"
             >
               <CalendarClock size={14} />
               <span>{tr("Điều chỉnh phân ca", "Adjust Shifts")}</span>
@@ -271,18 +271,18 @@ export default function PeakAccessHoursPanel({
               type="button"
               onClick={loadAnalytics}
               disabled={loading}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition cursor-pointer disabled:opacity-50"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#121216] text-zinc-600 dark:text-zinc-300 hover:bg-[#F4F5F8] dark:hover:bg-zinc-800 transition cursor-pointer disabled:opacity-50"
               title={tr("Làm mới thống kê", "Refresh analytics")}
               aria-label={tr("Làm mới thống kê", "Refresh analytics")}
             >
-              <RefreshCw size={14} className={loading ? "animate-spin text-blue-600 dark:text-blue-400" : ""} />
+              <RefreshCw size={14} className={loading ? "animate-spin text-[#2563EB] dark:text-[#3B82F6]" : ""} />
             </button>
           )}
           {collapsible && (
             <button
               type="button"
               onClick={() => setExpanded((prev) => !prev)}
-              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1 rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#121216] px-2.5 py-1.5 text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:bg-[#F4F5F8] dark:hover:bg-zinc-800 transition cursor-pointer whitespace-nowrap"
             >
               <span>{expanded ? tr("Thu gọn", "Collapse") : tr("Mở rộng", "Expand")}</span>
               {expanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
@@ -294,12 +294,12 @@ export default function PeakAccessHoursPanel({
       {expanded && (
         <div className="p-5 space-y-5">
           {/* Filters Bar */}
-          <div className="flex flex-wrap items-end justify-between gap-3 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-3.5">
+          <div className="flex flex-wrap items-end justify-between gap-3 rounded-lg border border-[#E4E6EC] dark:border-zinc-800 bg-[#F4F5F8] dark:bg-[#18181B] p-3.5">
             <div className="flex flex-wrap items-end gap-3">
               {/* Facility selector */}
               {(mode === "operations" || facilities.length > 1) && (
                 <label className="block">
-                  <span className="mb-1 block text-[11px] font-bold text-slate-600 dark:text-slate-300">
+                  <span className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-400">
                     {tr("Cơ sở", "Facility")}
                   </span>
                   <select
@@ -308,7 +308,7 @@ export default function PeakAccessHoursPanel({
                       setCtaWarning("");
                       setSelectedFacilityId(e.target.value);
                     }}
-                    className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-slate-800 dark:text-slate-100 focus:border-blue-500 focus:outline-none"
+                    className="rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#121216] px-2.5 py-1.5 text-xs font-medium text-zinc-900 dark:text-zinc-100 focus:border-[#2563EB] dark:focus:border-[#3B82F6] focus:outline-none"
                   >
                     <option value="">
                       {mode === "operations"
@@ -326,19 +326,19 @@ export default function PeakAccessHoursPanel({
 
               {/* Quick range presets */}
               <div>
-                <span className="mb-1 block text-[11px] font-bold text-slate-600 dark:text-slate-300">
+                <span className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-400">
                   {tr("Khoảng thời gian", "Date Range")}
                 </span>
-                <div className="inline-flex rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-0.5">
+                <div className="inline-flex rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#121216] p-0.5">
                   {rangePresets.map((p) => (
                     <button
                       key={p.days}
                       type="button"
                       onClick={() => handleSelectPreset(p.days)}
-                      className={`rounded-md px-2.5 py-1 text-xs font-semibold transition cursor-pointer whitespace-nowrap ${
+                      className={`rounded-sm px-2.5 py-1 text-xs font-semibold transition cursor-pointer whitespace-nowrap ${
                         selectedPresetDays === p.days
-                          ? "bg-slate-900 dark:bg-blue-600 text-white"
-                          : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                          ? "bg-[#18181B] dark:bg-[#2563EB] text-white"
+                          : "text-zinc-600 dark:text-zinc-400 hover:bg-[#F4F5F8] dark:hover:bg-zinc-800 hover:text-zinc-950 dark:hover:text-zinc-100"
                       }`}
                     >
                       {p.label}
@@ -349,7 +349,7 @@ export default function PeakAccessHoursPanel({
 
               {/* Custom dates */}
               <label className="block">
-                <span className="mb-1 block text-[11px] font-bold text-slate-600 dark:text-slate-300">
+                <span className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-400">
                   {tr("Từ ngày", "From Date")}
                 </span>
                 <input
@@ -359,12 +359,12 @@ export default function PeakAccessHoursPanel({
                     setSelectedPresetDays(null);
                     setFromDate(e.target.value);
                   }}
-                  className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1 text-xs text-slate-800 dark:text-slate-100"
+                  className="rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#121216] px-2.5 py-1 font-mono tabular-nums text-xs text-zinc-900 dark:text-zinc-100 focus:border-[#2563EB] dark:focus:border-[#3B82F6] focus:outline-none"
                 />
               </label>
 
               <label className="block">
-                <span className="mb-1 block text-[11px] font-bold text-slate-600 dark:text-slate-300">
+                <span className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-400">
                   {tr("Đến ngày", "To Date")}
                 </span>
                 <input
@@ -374,20 +374,20 @@ export default function PeakAccessHoursPanel({
                     setSelectedPresetDays(null);
                     setToDate(e.target.value);
                   }}
-                  className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1 text-xs text-slate-800 dark:text-slate-100"
+                  className="rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#121216] px-2.5 py-1 font-mono tabular-nums text-xs text-zinc-900 dark:text-zinc-100 focus:border-[#2563EB] dark:focus:border-[#3B82F6] focus:outline-none"
                 />
               </label>
             </div>
 
             {/* Result filter (only applies to access_events) */}
             <label className="block">
-              <span className="mb-1 block text-[11px] font-bold text-slate-600 dark:text-slate-300">
+              <span className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-400">
                 {tr("Lọc kết quả truy cập (access_events)", "Access Result Filter (access_events)")}
               </span>
               <select
                 value={resultFilter}
                 onChange={(e) => setResultFilter(e.target.value)}
-                className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-slate-800 dark:text-slate-100 focus:border-blue-500 focus:outline-none"
+                className="rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#121216] px-2.5 py-1.5 text-xs font-medium text-zinc-900 dark:text-zinc-100 focus:border-[#2563EB] dark:focus:border-[#3B82F6] focus:outline-none"
               >
                 {resultFilters.map((opt) => (
                   <option key={opt.value} value={opt.value}>
@@ -401,7 +401,7 @@ export default function PeakAccessHoursPanel({
           {ctaWarning && (
             <div
               role="status"
-              className="flex items-center gap-2 rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 px-3.5 py-2.5 text-xs font-semibold text-amber-800 dark:text-amber-200"
+              className="flex items-center gap-2 rounded-lg border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 px-3.5 py-2.5 text-xs font-semibold text-amber-800 dark:text-amber-200"
             >
               <AlertTriangle size={15} className="shrink-0 text-amber-600 dark:text-amber-400" />
               <span>{ctaWarning}</span>
@@ -411,7 +411,7 @@ export default function PeakAccessHoursPanel({
           {error && (
             <div
               role="alert"
-              className="flex items-center gap-2 rounded-xl border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 px-3.5 py-2.5 text-xs font-semibold text-rose-800 dark:text-rose-200"
+              className="flex items-center gap-2 rounded-lg border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 px-3.5 py-2.5 text-xs font-semibold text-rose-800 dark:text-rose-200"
             >
               <AlertTriangle size={15} className="shrink-0 text-rose-600 dark:text-rose-400" />
               <span>{error}</span>
@@ -419,46 +419,46 @@ export default function PeakAccessHoursPanel({
           )}
 
           {loading && !data ? (
-            <div className="py-10 text-center text-xs text-slate-400 dark:text-slate-500">
-              <RefreshCw size={20} className="mx-auto mb-2 animate-spin text-blue-600 dark:text-blue-400" />
+            <div className="py-10 text-center text-xs text-zinc-500 dark:text-zinc-400">
+              <RefreshCw size={20} className="mx-auto mb-2 animate-spin text-[#2563EB] dark:text-[#3B82F6]" />
               {tr("Đang tổng hợp thống kê giờ cao điểm...", "Aggregating peak access hours analytics...")}
             </div>
           ) : data ? (
             <>
               {/* KPI Summary Strip */}
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-3.5">
-                  <span className="text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400">
+                <div className="rounded-lg border border-zinc-800 bg-[#18181B] p-3.5 text-white">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-400">
                     {tr("Tổng lượt ra/vào cửa", "Total Gate Accesses")}
                   </span>
-                  <strong className="mt-1 block text-2xl font-extrabold text-slate-900 dark:text-slate-100">
+                  <strong className="mt-1 block font-display font-mono tabular-nums text-2xl font-extrabold text-white">
                     {data.totalEvents ?? 0}
                   </strong>
-                  <div className="mt-1 flex flex-wrap gap-2 text-[11px]">
-                    <span className="font-semibold text-blue-700 dark:text-blue-400">
+                  <div className="mt-1 flex flex-wrap gap-2 text-[11px] font-mono tabular-nums">
+                    <span className="font-semibold text-blue-400">
                       {tr("Được cấp", "Granted")}: {data.totalGrantedCount ?? 0}
                     </span>
-                    <span className="font-semibold text-amber-700 dark:text-amber-400">
+                    <span className="font-semibold text-amber-400">
                       {tr("Từ chối", "Denied")}: {data.totalDeniedCount ?? 0}
                     </span>
                     {showErrorCol && (
-                      <span className="font-semibold text-rose-700 dark:text-rose-400">
+                      <span className="font-semibold text-rose-400">
                         {tr("Lỗi", "Error")}: {data.totalErrorCount ?? 0}
                       </span>
                     )}
                   </div>
                 </div>
 
-                <div className="rounded-xl border border-blue-200 dark:border-blue-900/60 bg-blue-50/50 dark:bg-blue-950/30 p-3.5">
-                  <span className="text-[11px] font-bold uppercase text-blue-700 dark:text-blue-300 flex items-center gap-1">
-                    <Clock size={12} /> {tr("Cao điểm ra/vào kho", "Peak Access Window")}
+                <div className="rounded-lg border border-[#D4D7DF] dark:border-zinc-800 bg-white dark:bg-[#18181B] p-3.5">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 flex items-center gap-1">
+                    <Clock size={12} className="text-[#2563EB] dark:text-[#3B82F6]" /> {tr("Cao điểm ra/vào kho", "Peak Access Window")}
                   </span>
                   {data.peakSlot ? (
                     <>
-                      <strong className="mt-1 block text-xl font-extrabold text-blue-950 dark:text-blue-100 font-mono">
+                      <strong className="mt-1 block font-display font-mono tabular-nums text-xl font-extrabold text-zinc-950 dark:text-zinc-100">
                         {data.peakSlot.label}
                       </strong>
-                      <span className="text-[11px] font-semibold text-blue-700 dark:text-blue-300">
+                      <span className="text-[11px] font-semibold font-mono tabular-nums text-[#2563EB] dark:text-[#3B82F6]">
                         {tr(
                           `${data.peakSlot.totalEvents} lượt truy cập`,
                           `${data.peakSlot.totalEvents} access events`
@@ -466,37 +466,37 @@ export default function PeakAccessHoursPanel({
                       </span>
                     </>
                   ) : (
-                    <span className="mt-2 block text-xs text-slate-500 dark:text-slate-400">
+                    <span className="mt-2 block text-xs text-zinc-500 dark:text-zinc-400">
                       {tr("Chưa có dữ liệu truy cập", "No access data yet")}
                     </span>
                   )}
                 </div>
 
-                <div className="rounded-xl border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/50 dark:bg-emerald-950/30 p-3.5">
-                  <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                <div className="rounded-lg border border-[#D4D7DF] dark:border-zinc-800 bg-white dark:bg-[#18181B] p-3.5">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                     {tr("Check-in tại quầy (Cần nhân sự)", "Counter Check-ins (Staff Required)")}
                   </span>
-                  <strong className="mt-1 block text-2xl font-extrabold text-emerald-950 dark:text-emerald-100">
+                  <strong className="mt-1 block font-display font-mono tabular-nums text-2xl font-extrabold text-emerald-700 dark:text-emerald-400">
                     {data.totalCheckInCount ?? 0}
                   </strong>
-                  <span className="text-[11px] text-emerald-800 dark:text-emerald-300">
+                  <span className="text-[11px] text-zinc-600 dark:text-zinc-400">
                     {tr("Cao điểm", "Peak")}:{" "}
-                    <strong className="font-mono">
+                    <strong className="font-mono tabular-nums text-zinc-950 dark:text-zinc-100">
                       {data.peakCheckInSlot?.label || tr("Chưa có", "None")}
                     </strong>
                   </span>
                 </div>
 
-                <div className="rounded-xl border border-indigo-200 dark:border-indigo-900/60 bg-indigo-50/50 dark:bg-indigo-950/30 p-3.5">
-                  <span className="text-[11px] font-bold uppercase text-indigo-700 dark:text-indigo-300">
+                <div className="rounded-lg border border-[#D4D7DF] dark:border-zinc-800 bg-white dark:bg-[#18181B] p-3.5">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                     {tr("Check-out / Trả kho (Cần nhân sự)", "Counter Check-outs (Staff Required)")}
                   </span>
-                  <strong className="mt-1 block text-2xl font-extrabold text-indigo-950 dark:text-indigo-100">
+                  <strong className="mt-1 block font-display font-mono tabular-nums text-2xl font-extrabold text-indigo-700 dark:text-indigo-400">
                     {data.totalCheckOutCount ?? 0}
                   </strong>
-                  <span className="text-[11px] text-indigo-800 dark:text-indigo-300">
+                  <span className="text-[11px] text-zinc-600 dark:text-zinc-400">
                     {tr("Cao điểm", "Peak")}:{" "}
-                    <strong className="font-mono">
+                    <strong className="font-mono tabular-nums text-zinc-950 dark:text-zinc-100">
                       {data.peakCheckOutSlot?.label || tr("Chưa có", "None")}
                     </strong>
                   </span>
@@ -504,13 +504,13 @@ export default function PeakAccessHoursPanel({
               </div>
 
               {/* Stacked Bar Chart (Pure CSS/SVG + Tailwind — zero chart lib) */}
-              <div className="rounded-xl border border-slate-200 dark:border-slate-800 p-4 space-y-4">
+              <div className="rounded-lg border border-[#D4D7DF] dark:border-zinc-800 bg-white dark:bg-[#121216] p-4 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
+                    <h3 className="font-display text-xs font-bold uppercase tracking-wider text-zinc-800 dark:text-zinc-200">
                       {tr("Biểu đồ phân bổ theo 6 khung 4 giờ", "Distribution Across 6 Four-Hour Windows")}
                     </h3>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                    <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
                       {chartMode === "access"
                         ? tr(
                             "Số lượt quẹt mã PIN / cửa từ (Được cấp vs Từ chối).",
@@ -523,14 +523,14 @@ export default function PeakAccessHoursPanel({
                     </p>
                   </div>
 
-                  <div className="inline-flex rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-100/80 dark:bg-slate-800 p-0.5">
+                  <div className="inline-flex rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-[#18181B] p-0.5">
                     <button
                       type="button"
                       onClick={() => setChartMode("access")}
-                      className={`rounded-md px-3 py-1 text-xs font-bold transition cursor-pointer whitespace-nowrap ${
+                      className={`rounded-sm px-3 py-1 text-xs font-bold transition cursor-pointer whitespace-nowrap ${
                         chartMode === "access"
-                          ? "bg-white dark:bg-slate-900 text-blue-700 dark:text-blue-400 shadow-2xs"
-                          : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
+                          ? "bg-[#18181B] dark:bg-[#2563EB] text-white"
+                          : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white"
                       }`}
                     >
                       {tr("Ra/vào kho", "Gate Access")}
@@ -538,10 +538,10 @@ export default function PeakAccessHoursPanel({
                     <button
                       type="button"
                       onClick={() => setChartMode("counter")}
-                      className={`rounded-md px-3 py-1 text-xs font-bold transition cursor-pointer whitespace-nowrap ${
+                      className={`rounded-sm px-3 py-1 text-xs font-bold transition cursor-pointer whitespace-nowrap ${
                         chartMode === "counter"
-                          ? "bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-400 shadow-2xs"
-                          : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
+                          ? "bg-[#18181B] dark:bg-[#2563EB] text-white"
+                          : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white"
                       }`}
                     >
                       {tr("Tại quầy (Check-in / Out)", "Counter (Check-in / Out)")}
@@ -550,11 +550,11 @@ export default function PeakAccessHoursPanel({
                 </div>
 
                 {/* Legend */}
-                <div className="flex flex-wrap items-center gap-4 text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                <div className="flex flex-wrap items-center gap-4 text-[11px] font-semibold text-zinc-600 dark:text-zinc-300">
                   {chartMode === "access" ? (
                     <>
                       <span className="inline-flex items-center gap-1.5">
-                        <i className="h-2.5 w-2.5 rounded-xs bg-blue-600 inline-block" />
+                        <i className="h-2.5 w-2.5 rounded-xs bg-[#2563EB] inline-block" />
                         {tr("Được cấp (Granted)", "Granted")}
                       </span>
                       <span className="inline-flex items-center gap-1.5">
@@ -583,7 +583,7 @@ export default function PeakAccessHoursPanel({
                 </div>
 
                 {/* 6 Vertical Stacked Columns */}
-                <div className="grid grid-cols-6 gap-2 sm:gap-4 items-end h-48 pt-6 px-2 border-b border-slate-200 dark:border-slate-800">
+                <div className="grid grid-cols-6 gap-2 sm:gap-4 items-end h-48 pt-6 px-2 border-b border-[#E4E6EC] dark:border-zinc-800">
                   {slots.map((slot) => {
                     const isPeakAccess =
                       chartMode === "access" && data.peakSlot?.slotIndex === slot.slotIndex;
@@ -613,8 +613,8 @@ export default function PeakAccessHoursPanel({
                     return (
                       <div key={slot.slotIndex} className="flex flex-col items-center h-full justify-end">
                         <span
-                          className={`mb-1 text-[11px] font-bold ${
-                            isPeak ? "text-blue-700 dark:text-blue-400" : "text-slate-600 dark:text-slate-300"
+                          className={`mb-1 font-mono tabular-nums text-[11px] font-bold ${
+                            isPeak ? "text-[#2563EB] dark:text-[#3B82F6]" : "text-zinc-600 dark:text-zinc-300"
                           }`}
                         >
                           {totalVal}
@@ -626,14 +626,14 @@ export default function PeakAccessHoursPanel({
                               `${slot.label}: Tổng ${totalVal} | Lượt phân ca: ${slot.shiftAssignmentCount}`,
                               `${slot.label}: Total ${totalVal} | Shift assignments: ${slot.shiftAssignmentCount}`
                             )}
-                            className={`w-full rounded-t-lg overflow-hidden flex flex-col-reverse transition-all duration-300 ${
-                              isPeak ? "ring-2 ring-blue-500 ring-offset-1 dark:ring-offset-slate-900" : ""
-                            } ${totalVal === 0 ? "bg-slate-100 dark:bg-slate-800 !h-1" : ""}`}
+                            className={`w-full rounded-t-md overflow-hidden flex flex-col-reverse transition-all duration-300 ${
+                              isPeak ? "ring-2 ring-[#2563EB] ring-offset-1 dark:ring-offset-[#121216]" : ""
+                            } ${totalVal === 0 ? "bg-[#E4E6EC] dark:bg-zinc-800 !h-1" : ""}`}
                           >
                             {valA > 0 && (
                               <div
                                 style={{ height: `${pctA}%` }}
-                                className={chartMode === "access" ? "bg-blue-600" : "bg-emerald-600"}
+                                className={chartMode === "access" ? "bg-[#2563EB]" : "bg-emerald-600"}
                               />
                             )}
                             {valB > 0 && (
@@ -663,14 +663,14 @@ export default function PeakAccessHoursPanel({
                     return (
                       <div key={slot.slotIndex} className="space-y-0.5">
                         <div
-                          className={`font-mono text-[11px] font-bold ${
-                            isPeak ? "text-blue-700 dark:text-blue-400" : "text-slate-700 dark:text-slate-300"
+                          className={`font-mono tabular-nums text-[11px] font-bold ${
+                            isPeak ? "text-[#2563EB] dark:text-[#3B82F6]" : "text-zinc-700 dark:text-zinc-300"
                           }`}
                         >
                           {slot.label}
                         </div>
                         {isPeak && (
-                          <span className="inline-block rounded bg-blue-100 dark:bg-blue-900/60 px-1.5 py-0.5 text-[9px] font-extrabold text-blue-700 dark:text-blue-300 whitespace-nowrap">
+                          <span className="inline-block rounded-sm border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/60 px-1.5 py-0.5 text-[9px] font-extrabold text-[#2563EB] dark:text-blue-300 whitespace-nowrap">
                             {tr("CAO ĐIỂM", "PEAK")}
                           </span>
                         )}
@@ -681,16 +681,16 @@ export default function PeakAccessHoursPanel({
               </div>
 
               {/* 6-Slot Staffing Coverage Comparison Table */}
-              <div className="rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden">
-                <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-50 dark:bg-slate-800/60 px-4 py-2.5 border-b border-slate-200 dark:border-slate-800">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-800 dark:text-slate-100">
-                    <Users size={14} className="text-blue-600 dark:text-blue-400" />
+              <div className="rounded-lg border border-[#D4D7DF] dark:border-zinc-800 overflow-hidden bg-white dark:bg-[#121216]">
+                <div className="flex flex-wrap items-center justify-between gap-2 bg-[#F4F5F8] dark:bg-[#18181B] px-4 py-2.5 border-b border-[#E4E6EC] dark:border-zinc-800">
+                  <span className="inline-flex items-center gap-1.5 font-display text-xs font-bold text-zinc-900 dark:text-zinc-100">
+                    <Users size={14} className="text-[#2563EB] dark:text-[#3B82F6]" />
                     {tr(
                       "Bảng đối chiếu Tải truy cập / Quầy vs Nhân sự trực thực tế",
                       "Access & Counter Load vs. Actual Shift Coverage"
                     )}
                   </span>
-                  <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                  <span className="text-[11px] text-zinc-500 dark:text-zinc-400">
                     {tr(
                       "Số liệu ca trực tính từ staff_shifts (trừ cancelled) & shift_assignments (trừ absent)",
                       "Shift counts from staff_shifts (excl. cancelled) & shift_assignments (excl. absent)"
@@ -700,7 +700,7 @@ export default function PeakAccessHoursPanel({
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs border-collapse">
                     <thead>
-                      <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                      <tr className="border-b border-[#E4E6EC] dark:border-zinc-800 bg-[#F4F5F8] dark:bg-[#18181B] text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                         <th className="px-3 py-2.5 whitespace-nowrap">{tr("Khung giờ", "Time Window")}</th>
                         <th className="px-2.5 py-2.5 text-right whitespace-nowrap">{tr("Được cấp", "Granted")}</th>
                         <th className="px-2.5 py-2.5 text-right whitespace-nowrap">{tr("Từ chối", "Denied")}</th>
@@ -737,7 +737,7 @@ export default function PeakAccessHoursPanel({
                         <th className="px-3 py-2.5 whitespace-nowrap">{tr("Cảnh báo độ phủ", "Coverage Status")}</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                    <tbody className="divide-y divide-[#E4E6EC] dark:divide-zinc-800">
                       {slots.map((slot) => {
                         const counterLoad = Number(slot.checkInCount || 0) + Number(slot.checkOutCount || 0);
                         const hasDemand = Number(slot.totalEvents || 0) > 0 || counterLoad > 0;
@@ -756,65 +756,65 @@ export default function PeakAccessHoursPanel({
                                 ? "bg-rose-50/50 dark:bg-rose-950/20"
                                 : isPeakSlot
                                 ? "bg-blue-50/40 dark:bg-blue-950/20"
-                                : "hover:bg-slate-50/70 dark:hover:bg-slate-800/40"
+                                : "hover:bg-[#F4F5F8]/70 dark:hover:bg-zinc-900/60"
                             }
                           >
-                            <td className="px-3 py-2 font-mono font-bold text-slate-900 dark:text-slate-100 whitespace-nowrap">
+                            <td className="px-3 py-2 font-mono tabular-nums font-bold text-zinc-950 dark:text-zinc-100 whitespace-nowrap">
                               {slot.label}
                               {isPeakSlot && (
-                                <span className="ml-1.5 rounded bg-blue-100 dark:bg-blue-900/60 px-1.5 py-0.5 text-[9px] font-extrabold text-blue-700 dark:text-blue-300 whitespace-nowrap">
+                                <span className="ml-1.5 rounded-sm border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/60 px-1.5 py-0.5 text-[9px] font-extrabold text-[#2563EB] dark:text-blue-300 whitespace-nowrap">
                                   {tr("CAO ĐIỂM", "PEAK")}
                                 </span>
                               )}
                             </td>
-                            <td className="px-2.5 py-2 text-right font-semibold text-blue-700 dark:text-blue-400">
+                            <td className="px-2.5 py-2 text-right font-mono tabular-nums font-semibold text-[#2563EB] dark:text-blue-400">
                               {slot.grantedCount}
                             </td>
-                            <td className="px-2.5 py-2 text-right font-semibold text-amber-700 dark:text-amber-400">
+                            <td className="px-2.5 py-2 text-right font-mono tabular-nums font-semibold text-amber-700 dark:text-amber-400">
                               {slot.deniedCount}
                             </td>
                             {showErrorCol && (
-                              <td className="px-2.5 py-2 text-right font-semibold text-rose-700 dark:text-rose-400">
+                              <td className="px-2.5 py-2 text-right font-mono tabular-nums font-semibold text-rose-700 dark:text-rose-400">
                                 {slot.errorCount}
                               </td>
                             )}
-                            <td className="px-2.5 py-2 text-right font-extrabold text-slate-900 dark:text-slate-100">
+                            <td className="px-2.5 py-2 text-right font-mono tabular-nums font-extrabold text-zinc-950 dark:text-zinc-100">
                               {slot.totalEvents}
                             </td>
-                            <td className="px-2.5 py-2 text-right font-bold text-emerald-700 dark:text-emerald-400">
+                            <td className="px-2.5 py-2 text-right font-mono tabular-nums font-bold text-emerald-700 dark:text-emerald-400">
                               {slot.checkInCount}
                             </td>
-                            <td className="px-2.5 py-2 text-right font-bold text-indigo-700 dark:text-indigo-400">
+                            <td className="px-2.5 py-2 text-right font-mono tabular-nums font-bold text-indigo-700 dark:text-indigo-400">
                               {slot.checkOutCount}
                             </td>
-                            <td className="px-2.5 py-2 text-right text-slate-700 dark:text-slate-300">
+                            <td className="px-2.5 py-2 text-right font-mono tabular-nums text-zinc-700 dark:text-zinc-300">
                               {slot.shiftCount}
                             </td>
-                            <td className="px-2.5 py-2 text-right text-slate-700 dark:text-slate-300">
+                            <td className="px-2.5 py-2 text-right font-mono tabular-nums text-zinc-700 dark:text-zinc-300">
                               {slot.assignedStaffCount}
                             </td>
-                            <td className="px-2.5 py-2 text-right font-bold text-slate-900 dark:text-slate-100">
+                            <td className="px-2.5 py-2 text-right font-mono tabular-nums font-bold text-zinc-950 dark:text-zinc-100">
                               {slot.shiftAssignmentCount}
                             </td>
-                            <td className="px-2.5 py-2 text-right text-emerald-700 dark:text-emerald-400 font-semibold">
+                            <td className="px-2.5 py-2 text-right font-mono tabular-nums text-emerald-700 dark:text-emerald-400 font-semibold">
                               {slot.attendedAssignmentCount}
                             </td>
                             <td className="px-3 py-2 whitespace-nowrap">
                               {noStaff ? (
-                                <span className="inline-flex items-center gap-1 rounded-full bg-rose-100 dark:bg-rose-950/60 px-2 py-0.5 text-[10px] font-bold text-rose-800 dark:text-rose-300 whitespace-nowrap">
+                                <span className="inline-flex items-center gap-1 rounded-sm border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/60 px-2 py-0.5 text-[10px] font-bold text-rose-800 dark:text-rose-300 whitespace-nowrap">
                                   <AlertTriangle size={11} />
                                   {tr("Chưa có nhân sự trực", "No staff scheduled")}
                                 </span>
                               ) : highLoad ? (
-                                <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 dark:bg-amber-950/60 px-2 py-0.5 text-[10px] font-bold text-amber-800 dark:text-amber-300 whitespace-nowrap">
+                                <span className="inline-flex items-center gap-1 rounded-sm border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/60 px-2 py-0.5 text-[10px] font-bold text-amber-800 dark:text-amber-300 whitespace-nowrap">
                                   {tr("Tải cao / ca", "High load / shift")}
                                 </span>
                               ) : hasDemand ? (
-                                <span className="inline-flex rounded-full bg-emerald-50 dark:bg-emerald-950/50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300 whitespace-nowrap">
+                                <span className="inline-flex rounded-sm border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300 whitespace-nowrap">
                                   {tr("Đủ độ phủ", "Adequate coverage")}
                                 </span>
                               ) : (
-                                <span className="text-[10px] text-slate-400 dark:text-slate-500 whitespace-nowrap">
+                                <span className="text-[10px] text-zinc-400 dark:text-zinc-500 whitespace-nowrap">
                                   {tr("Thấp / Không phát sinh", "Low / No activity")}
                                 </span>
                               )}

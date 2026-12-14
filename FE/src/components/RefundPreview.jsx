@@ -40,34 +40,34 @@ export default function RefundPreview({ agreementId, requestedMoveOutDate }) {
   }
 
   return (
-    <section className="mt-2 border-t border-[#dfe7f5] pt-2 text-xs">
+    <section className="mt-2 border-t border-[#E4E6EC] dark:border-zinc-800 pt-2.5 text-xs">
       <button
         type="button"
         onClick={load}
         disabled={loading}
         aria-expanded={opened}
         aria-controls={panelId}
-        className="font-semibold text-zinc-900 dark:text-zinc-100 hover:underline disabled:opacity-50 cursor-pointer"
+        className="font-semibold text-[#2563EB] dark:text-[#60A5FA] hover:underline disabled:opacity-50 cursor-pointer"
       >
         {loading ? t("common.loading", "...") : t("moveout.estimate", "Ước tính tiền cọc hoàn lại")}
       </button>
       <div id={panelId} hidden={!opened} aria-busy={loading}>
-        {loading && <p role="status" className="mt-1 text-slate-400">{t("common.loading", "Đang tải...")}</p>}
-        {error && <p role="alert" className="mt-1 text-red-600">{error}</p>}
+        {loading && <p role="status" className="mt-1.5 text-zinc-500 dark:text-zinc-400">{t("common.loading", "Đang tải...")}</p>}
+        {error && <p role="alert" className="mt-1.5 text-red-600 dark:text-red-400 font-medium">{error}</p>}
         {preview && (
-          <div className="mt-2 rounded-lg bg-[#f8faff] p-2.5">
-            <dl className="space-y-1 text-xs">
+          <div className="mt-2 rounded-md border border-[#D4D7DF] bg-white p-3 dark:border-zinc-800 dark:bg-[#121216]">
+            <dl className="space-y-1.5 text-xs">
               {fieldDefs.map(({ label, key, isBold }) => (
                 <div
                   key={key}
                   className={`flex justify-between gap-2 ${
                     isBold
-                      ? "border-t border-[#dfe7f5] pt-1 font-bold text-slate-900"
-                      : "text-slate-600"
+                      ? "border-t border-[#E4E6EC] dark:border-zinc-800 pt-1.5 font-bold text-zinc-950 dark:text-white"
+                      : "text-zinc-600 dark:text-zinc-400"
                   }`}
                 >
                   <dt>{label}</dt>
-                  <dd>
+                  <dd className="font-mono tabular-nums">
                     {typeof preview[key] === "number" && Number.isFinite(preview[key])
                       ? formatCurrency(preview[key])
                       : "—"}
@@ -75,11 +75,11 @@ export default function RefundPreview({ agreementId, requestedMoveOutDate }) {
                 </div>
               ))}
             </dl>
-            <p className="mt-1.5 text-[10px] text-slate-400">
+            <p className="mt-2 text-[10px] text-zinc-500 dark:text-zinc-400">
               *{t("moveout.estimate_note", "Chỉ mang tính chất ước tính dựa trên biên bản kiểm tra kho.")}
             </p>
             {preview.note && (
-              <p className="mt-1 text-[10px] text-slate-500 italic">
+              <p className="mt-1 text-[10px] text-zinc-500 dark:text-zinc-400 italic">
                 {preview.note}
               </p>
             )}

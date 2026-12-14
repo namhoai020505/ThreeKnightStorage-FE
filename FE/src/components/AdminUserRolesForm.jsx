@@ -81,11 +81,13 @@ export default function AdminUserRolesForm({
   }
 
   return (
-    <section className="reference-card mb-5 p-5">
-      <div className="reference-card-heading mb-3 flex flex-wrap items-center justify-between gap-3">
+    <section className="reference-card mb-5 !rounded-lg !border-[#D4D7DF] !bg-white !shadow-none dark:!border-zinc-800 dark:!bg-[#121216] p-5">
+      <div className="reference-card-heading mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-[#E4E6EC] dark:border-zinc-800 pb-3.5">
         <div>
-          <h2>{tr("Quản lý vai trò & phân quyền hệ thống", "Manage System Roles & Permissions")}</h2>
-          <p className="reference-muted">
+          <h2 className="font-display text-base font-bold text-zinc-950 dark:text-zinc-100">
+            {tr("Quản lý vai trò & phân quyền hệ thống", "Manage System Roles & Permissions")}
+          </h2>
+          <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
             {tr(
               "Chọn một vai trò phân quyền duy nhất cho tài khoản này.",
               "Select a single system role for this account."
@@ -95,7 +97,7 @@ export default function AdminUserRolesForm({
       </div>
 
       {original.length > 1 && (
-        <div className="mb-4 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 p-3 text-xs text-amber-800 dark:text-amber-200 flex items-center gap-2.5">
+        <div className="mb-4 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 p-3 text-xs text-amber-800 dark:text-amber-200 flex items-center gap-2.5">
           <AlertTriangle size={16} className="shrink-0 text-amber-600 dark:text-amber-400" />
           <span>
             {isVi ? (
@@ -114,11 +116,11 @@ export default function AdminUserRolesForm({
       )}
 
       {error && (
-        <div role="alert" className="reference-error mb-4">
-          <AlertTriangle size={18} />
+        <div role="alert" className="mb-4 flex items-start gap-2.5 rounded-lg border border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/40 px-4 py-3 text-xs text-red-700 dark:text-red-300">
+          <AlertTriangle size={18} className="shrink-0 mt-0.5" />
           <div>
-            <strong>{tr("Lỗi cập nhật vai trò", "Role Update Error")}</strong>
-            <p>{error}</p>
+            <strong className="block font-bold">{tr("Lỗi cập nhật vai trò", "Role Update Error")}</strong>
+            <p className="mt-0.5">{error}</p>
           </div>
         </div>
       )}
@@ -132,10 +134,10 @@ export default function AdminUserRolesForm({
             return (
               <label
                 key={code}
-                className={`flex items-start gap-3 p-3.5 rounded-xl border transition-all cursor-pointer relative ${
+                className={`flex items-start gap-3 p-3.5 rounded-lg border transition-colors cursor-pointer relative ${
                   isSelected
-                    ? "bg-blue-50/70 dark:bg-blue-950/35 border-blue-600 dark:border-blue-500 shadow-sm ring-2 ring-blue-500/20"
-                    : "bg-white dark:bg-zinc-900 border-slate-200 dark:border-zinc-700 hover:bg-slate-50 dark:hover:bg-zinc-800 hover:border-slate-300 dark:hover:border-zinc-600"
+                    ? "bg-[#EFF6FF] dark:bg-[#2563EB]/15 border-[#2563EB] dark:border-[#3B82F6]"
+                    : "bg-white dark:bg-[#18181B] border-[#D4D7DF] dark:border-zinc-800 hover:bg-[#F4F5F8] dark:hover:bg-zinc-800/80 hover:border-zinc-400 dark:hover:border-zinc-700"
                 }`}
               >
                 <input
@@ -144,20 +146,20 @@ export default function AdminUserRolesForm({
                   value={code}
                   checked={isSelected}
                   onChange={() => setSelectedRole(code)}
-                  className="mt-0.5 h-4 w-4 border-slate-300 dark:border-zinc-600 text-blue-600 focus:ring-blue-500"
+                  className="mt-0.5 h-4 w-4 border-[#D4D7DF] dark:border-zinc-600 text-[#2563EB] focus:ring-[#2563EB]"
                 />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-1">
-                    <span className="block text-xs font-bold text-slate-900 dark:text-zinc-100">
+                    <span className="block text-xs font-bold text-zinc-950 dark:text-zinc-100">
                       {getRoleLabel(code, label)}
                     </span>
                     {isSelected && (
-                      <span className="inline-block shrink-0 px-1.5 py-0.5 rounded text-[9px] font-bold bg-blue-100 dark:bg-blue-900/60 text-blue-700 dark:text-blue-200 whitespace-nowrap">
+                      <span className="inline-block shrink-0 px-1.5 py-0.5 rounded-sm border border-[#BFDBFE] dark:border-[#3B82F6]/40 text-[9px] font-bold bg-white dark:bg-[#2563EB]/25 text-[#2563EB] dark:text-[#60A5FA] whitespace-nowrap">
                         {tr("Đang chọn", "Selected")}
                       </span>
                     )}
                   </div>
-                  <span className="block font-mono text-[10px] text-slate-500 dark:text-zinc-400 mt-0.5 truncate">
+                  <span className="block font-mono text-[10px] text-zinc-500 dark:text-zinc-400 mt-0.5 truncate">
                     {code}
                   </span>
                   {assignedRole && (
@@ -174,8 +176,8 @@ export default function AdminUserRolesForm({
           })}
         </fieldset>
 
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 dark:border-zinc-800 pt-3">
-          <span className="text-xs text-slate-500 dark:text-zinc-400">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#E4E6EC] dark:border-zinc-800 pt-3.5">
+          <span className="text-xs text-zinc-500 dark:text-zinc-400">
             {changed
               ? tr("Có thay đổi vai trò chưa được lưu.", "Unsaved role modifications pending.")
               : tr("Chưa có thay đổi vai trò nào.", "No role changes pending.")}
@@ -183,10 +185,10 @@ export default function AdminUserRolesForm({
           <button
             type="submit"
             disabled={saving || disabled || !changed}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition whitespace-nowrap ${
+            className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
               changed
-                ? "bg-blue-600 text-white shadow-sm hover:bg-blue-700 cursor-pointer"
-                : "bg-slate-100 dark:bg-zinc-800 text-slate-400 dark:text-zinc-500 cursor-not-allowed"
+                ? "bg-[#18181B] text-white hover:bg-[#2563EB] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] cursor-pointer"
+                : "bg-[#F4F5F8] dark:bg-zinc-800 text-zinc-400 dark:text-zinc-500 cursor-not-allowed"
             }`}
           >
             <ShieldCheck size={14} />

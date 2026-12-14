@@ -1,9 +1,9 @@
 /* Styles for AuditChangeDetails component */
 .audit-detail {
   padding: 1.25rem;
-  background-color: #f8fafc;
-  border-radius: 0.75rem;
-  border: 1px solid #e2e8f0;
+  background-color: var(--color-neutral-subtle);
+  border-radius: 0.5rem;
+  border: 1px solid var(--color-neutral-border);
   margin-top: 0.75rem;
 }
 
@@ -53,11 +53,11 @@
 }
 
 .audit-request code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  background-color: #f1f5f9;
+  font-family: var(--font-mono);
+  background-color: var(--color-neutral-bg);
   padding: 0.125rem 0.375rem;
   border-radius: 0.25rem;
-  color: #334155;
+  color: var(--color-neutral-body);
   margin-right: 0.25rem;
 }
 
@@ -208,13 +208,13 @@
 }
 
 .audit-raw-grid pre {
-  background: #0f172a;
-  color: #f8fafc;
+  background: #09090b;
+  color: #f4f4f5;
   padding: 0.75rem;
   border-radius: 0.375rem;
   overflow-x: auto;
   font-size: 0.6875rem;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-family: var(--font-mono);
 }
 
 /* Night Shift Dark Mode for AuditChangeDetails */

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import SelectDropdown from "@/components/ui/select-dropdown";
 import { useLanguage } from "../context/LanguageContext";
+import { validateUploadFiles } from "../utils/validation";
 import compensationClaimService, {
   CLAIM_STATUS_LABELS,
   uploadClaimEvidenceFiles,
@@ -21,7 +22,7 @@ const CLAIM_STATUS_EN = {
 };
 
 export default function StaffCompensationClaimsPanel() {
-  const { lang } = useLanguage();
+  const { t, lang } = useLanguage();
   const isVi = lang === "vi";
   const tr = (vi, en) => (isVi ? vi : en);
   const getClaimStatusLabel = (status) =>
@@ -86,6 +87,17 @@ export default function StaffCompensationClaimsPanel() {
       setSaveError(tr("Vui lòng nhập tóm tắt biên bản hiện trường.", "Please enter an incident report summary."));
       return;
     }
+    const fileCheck = validateUploadFiles(files, { maxFiles: 8 });
+    if (!fileCheck.valid) {
+      setSaveError(
+        fileCheck.code === "TOO_MANY_FILES"
+          ? t("validation.too_many_files", { maxFiles: fileCheck.maxFiles })
+          : fileCheck.code === "FILE_TOO_LARGE"
+          ? t("validation.file_too_large", { fileName: fileCheck.fileName })
+          : t("validation.unsupported_file_type", { fileName: fileCheck.fileName })
+      );
+      return;
+    }
     setSaving(true);
     setSaveError("");
     try {
@@ -110,10 +122,10 @@ export default function StaffCompensationClaimsPanel() {
     <div className="space-y-4 text-xs">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h3 className="text-sm font-extrabold text-[#0B1C30] dark:text-[#F4F4F5]">
+          <h3 className="font-display text-sm font-bold text-zinc-950 dark:text-zinc-100">
             {tr("Hồ sơ bồi thường hàng hóa (Biên bản hiện trường)", "Goods Compensation Claims (Incident Reports)")}
           </h3>
-          <p className="text-[11px] text-[#71717A] dark:text-zinc-400">
+          <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
             {tr(
               "Nhân viên chỉ ghi nhận biên bản hiện trường và đính kèm chứng cứ, không thực hiện định giá hay duyệt bồi thường.",
               "Staff only record on-site incident reports and attach evidence; valuation and claim approval are handled by management."
@@ -133,15 +145,15 @@ export default function StaffCompensationClaimsPanel() {
       </div>
 
       {error && (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-rose-700 font-semibold dark:border-rose-500/30 dark:bg-rose-950/40 dark:text-rose-200">{error}</div>
+        <div className="rounded-md border border-rose-200 bg-rose-50 p-3 text-rose-700 font-semibold dark:border-rose-900/60 dark:bg-rose-950/30 dark:text-rose-200">{error}</div>
       )}
 
       {loading ? (
-        <p className="py-8 text-center text-slate-500 dark:text-zinc-400">
+        <p className="py-8 text-center text-zinc-500 dark:text-zinc-400">
           {tr("Đang tải danh sách...", "Loading claims...")}
         </p>
       ) : claims.length === 0 ? (
-        <p className="py-8 text-center text-slate-500 dark:text-zinc-400 border border-dashed border-slate-200 dark:border-zinc-800 rounded-xl">
+        <p className="py-8 text-center text-zinc-500 dark:text-zinc-400 border border-dashed border-[#D4D7DF] dark:border-zinc-800 bg-[#F4F5F8] dark:bg-[#121216] rounded-lg">
           {tr("Không có hồ sơ bồi thường nào thuộc cơ sở của bạn.", "No compensation claims found for your facility.")}
         </p>
       ) : (
@@ -149,22 +161,22 @@ export default function StaffCompensationClaimsPanel() {
           {claims.map((claim) => (
             <div
               key={claim.id}
-              className="rounded-xl border border-slate-200 bg-white p-4 flex flex-wrap items-center justify-between gap-3 dark:border-zinc-800 dark:bg-zinc-900/80"
+              className="rounded-lg border border-[#D4D7DF] bg-white p-4 flex flex-wrap items-center justify-between gap-3 dark:border-zinc-800 dark:bg-[#121216]"
             >
               <div className="space-y-1 min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-mono font-bold text-blue-700 dark:text-blue-400">{claim.claimNo || `#${claim.id}`}</span>
-                  <span className="whitespace-nowrap rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-700 dark:bg-zinc-800 dark:text-zinc-300">
+                  <span className="font-mono tabular-nums font-bold text-[#2563EB] dark:text-blue-400">{claim.claimNo || `#${claim.id}`}</span>
+                  <span className="whitespace-nowrap rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-[#18181B] px-2 py-0.5 text-[10px] font-bold text-zinc-700 dark:text-zinc-300">
                     {getClaimStatusLabel(claim.status)}
                   </span>
                 </div>
-                <p className="font-bold text-slate-900 dark:text-zinc-100">{claim.title}</p>
-                <p className="text-[11px] text-slate-500 dark:text-zinc-400 line-clamp-2">{claim.incidentDescription}</p>
+                <p className="font-bold text-zinc-950 dark:text-zinc-100">{claim.title}</p>
+                <p className="text-[11px] text-zinc-500 dark:text-zinc-400 line-clamp-2">{claim.incidentDescription}</p>
               </div>
               <button
                 type="button"
                 onClick={() => openReportModal(claim)}
-                className="whitespace-nowrap rounded-lg bg-zinc-900 px-3.5 py-2 text-xs font-bold text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200 cursor-pointer"
+                className="h-10 whitespace-nowrap bastion-chamfer-sm bg-[#18181B] px-3.5 text-xs font-bold text-white hover:bg-[#2563EB] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] transition-colors cursor-pointer"
               >
                 {tr("Lập / cập nhật biên bản hiện trường", "Record / Update Incident Report")}
               </button>
@@ -176,37 +188,37 @@ export default function StaffCompensationClaimsPanel() {
       {reportClaim &&
         createPortal(
           <div
-            className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
+            className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/55 backdrop-blur-xs p-4"
             onClick={(e) => e.target === e.currentTarget && !saving && setReportClaim(null)}
           >
-            <div className="w-full max-w-lg rounded-2xl border border-[#E4E4E7] bg-white p-6 text-[#0B1C30] shadow-[0_20px_25px_-5px_rgba(0,0,0,0.10)] dark:border-zinc-800 dark:bg-[#18181B] dark:text-[#F4F4F5] dark:shadow-[0_10px_25px_-5px_rgba(0,0,0,0.60)] space-y-4 text-xs">
-              <div className="flex items-start justify-between gap-3">
+            <div className="w-full max-w-lg rounded-lg border border-[#D4D7DF] bg-white p-6 text-zinc-950 shadow-xl dark:border-zinc-800 dark:bg-[#18181B] dark:text-zinc-100 space-y-4 text-xs">
+              <div className="flex items-start justify-between gap-3 border-b border-[#E4E6EC] dark:border-zinc-800 pb-3">
                 <div>
-                  <h3 className="text-base font-extrabold text-slate-900 dark:text-zinc-100">
+                  <h3 className="font-display text-base font-bold text-zinc-950 dark:text-zinc-100">
                     {tr("Biên bản hiện trường", "On-site Incident Report")}
                   </h3>
-                  <p className="text-[11px] text-slate-500 dark:text-zinc-400">
-                    {reportClaim.claimNo || `#${reportClaim.id}`} • {reportClaim.title}
+                  <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                    <span className="font-mono tabular-nums">{reportClaim.claimNo || `#${reportClaim.id}`}</span> · {reportClaim.title}
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => !saving && setReportClaim(null)}
-                  className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-700 cursor-pointer"
+                  className="flex h-8 w-8 items-center justify-center rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-[#121216] text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-zinc-800 cursor-pointer"
                 >
                   <span className="material-symbols-outlined text-[18px]">close</span>
                 </button>
               </div>
 
               {saveError && (
-                <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 font-semibold text-rose-700 dark:border-rose-500/30 dark:bg-rose-950/40 dark:text-rose-200">
+                <div className="rounded-md border border-rose-200 bg-rose-50 p-3 font-semibold text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/30 dark:text-rose-200">
                   {saveError}
                 </div>
               )}
 
               <form onSubmit={handleSaveReport} className="space-y-3">
                 <label className="block">
-                  <span className="font-bold text-slate-700 dark:text-zinc-300">
+                  <span className="font-bold text-zinc-700 dark:text-zinc-300">
                     {tr("Tóm tắt hiện trường *", "Incident Summary *")}
                   </span>
                   <input
@@ -215,11 +227,11 @@ export default function StaffCompensationClaimsPanel() {
                     value={summary}
                     onChange={(e) => setSummary(e.target.value)}
                     placeholder={tr("VD: Xác nhận khớp nối ống thoát nước trần bị rò rỉ", "e.g., Confirmed leaking ceiling drain pipe joint")}
-                    className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-zinc-900 outline-none focus:border-blue-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
+                    className="mt-1 h-10 w-full rounded-md border border-[#D4D7DF] bg-white px-3 text-zinc-950 outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 dark:border-zinc-700 dark:bg-[#121216] dark:text-zinc-100"
                   />
                 </label>
                 <label className="block">
-                  <span className="font-bold text-slate-700 dark:text-zinc-300">
+                  <span className="font-bold text-zinc-700 dark:text-zinc-300">
                     {tr("Chi tiết ghi nhận", "Detailed Observations")}
                   </span>
                   <textarea
@@ -227,23 +239,23 @@ export default function StaffCompensationClaimsPanel() {
                     value={details}
                     onChange={(e) => setDetails(e.target.value)}
                     placeholder={tr("Mô tả biện pháp xử lý ban đầu, tình trạng hàng hóa...", "Describe initial mitigation steps, observed item condition...")}
-                    className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-zinc-900 outline-none focus:border-blue-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
+                    className="mt-1 w-full rounded-md border border-[#D4D7DF] bg-white px-3 py-2 text-zinc-950 outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 dark:border-zinc-700 dark:bg-[#121216] dark:text-zinc-100"
                   />
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <label className="block">
-                    <span className="font-bold text-slate-700 dark:text-zinc-300">
+                    <span className="font-bold text-zinc-700 dark:text-zinc-300">
                       {tr("Thời điểm kiểm tra", "Observed At")}
                     </span>
                     <input
                       type="datetime-local"
                       value={observedAt}
                       onChange={(e) => setObservedAt(e.target.value)}
-                      className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-zinc-900 outline-none focus:border-blue-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
+                      className="mt-1 h-10 w-full rounded-md border border-[#D4D7DF] bg-white px-3 font-mono tabular-nums text-zinc-950 outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 dark:border-zinc-700 dark:bg-[#121216] dark:text-zinc-100"
                     />
                   </label>
                   <label className="block">
-                    <span className="font-bold text-slate-700 dark:text-zinc-300">
+                    <span className="font-bold text-zinc-700 dark:text-zinc-300">
                       {tr("Mã kiểm tra (tùy chọn)", "Inspection ID (optional)")}
                     </span>
                     <input
@@ -251,12 +263,12 @@ export default function StaffCompensationClaimsPanel() {
                       min="1"
                       value={inspectionId}
                       onChange={(e) => setInspectionId(e.target.value)}
-                      className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 tabular-nums text-zinc-900 outline-none focus:border-blue-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
+                      className="mt-1 h-10 w-full rounded-md border border-[#D4D7DF] bg-white px-3 font-mono tabular-nums text-zinc-950 outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 dark:border-zinc-700 dark:bg-[#121216] dark:text-zinc-100"
                     />
                   </label>
                 </div>
                 <label className="block">
-                  <span className="font-bold text-slate-700 dark:text-zinc-300">
+                  <span className="font-bold text-zinc-700 dark:text-zinc-300">
                     {tr("Đính kèm ảnh / PDF biên bản", "Attach Photos / PDF Report")}
                   </span>
                   <input
@@ -266,18 +278,18 @@ export default function StaffCompensationClaimsPanel() {
                     className="mt-1 block text-zinc-700 dark:text-zinc-300"
                   />
                 </label>
-                <div className="flex justify-end gap-2 pt-2">
+                <div className="flex justify-end gap-2 pt-2 border-t border-[#E4E6EC] dark:border-zinc-800">
                   <button
                     type="button"
                     onClick={() => setReportClaim(null)}
-                    className="whitespace-nowrap rounded-xl border border-slate-200 px-4 py-2 font-bold text-slate-700 hover:bg-slate-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800 cursor-pointer"
+                    className="h-10 whitespace-nowrap rounded-md border border-[#D4D7DF] px-4 font-bold text-zinc-700 hover:bg-[#F4F5F8] dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800 cursor-pointer"
                   >
                     {tr("Hủy", "Cancel")}
                   </button>
                   <button
                     type="submit"
                     disabled={saving}
-                    className="whitespace-nowrap rounded-xl bg-zinc-900 px-4 py-2 font-bold text-white disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900 cursor-pointer"
+                    className="h-10 whitespace-nowrap bastion-chamfer-sm bg-[#18181B] px-4 font-bold text-white hover:bg-[#2563EB] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] disabled:opacity-50 transition-colors cursor-pointer"
                   >
                     {saving ? tr("Đang lưu...", "Saving...") : tr("Lưu biên bản", "Save Report")}
                   </button>

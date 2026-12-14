@@ -27,11 +27,11 @@ import {
 } from "../constants/notificationConstants";
 
 const COLOR_BADGE_MAP = {
-  emerald: "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300",
-  amber: "bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300",
-  rose: "bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300",
-  blue: "bg-blue-100 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300",
-  indigo: "bg-indigo-100 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300",
+  emerald: "border border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300",
+  amber: "border border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300",
+  rose: "border border-red-200 bg-red-50 text-red-700 dark:border-red-900/60 dark:bg-red-950/60 dark:text-red-300",
+  blue: "border border-[#BFDBFE] bg-[#EFF6FF] text-[#1D4ED8] dark:border-[#3B82F6]/35 dark:bg-[#2563EB]/15 dark:text-[#93C5FD]",
+  indigo: "border border-indigo-200 bg-indigo-50 text-indigo-700 dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300",
 };
 
 export default function NotificationsPage() {
@@ -102,32 +102,35 @@ export default function NotificationsPage() {
   };
 
   return (
-    <div className="relative flex min-h-screen flex-col text-zinc-900 dark:text-zinc-100">
+    <div className="relative flex min-h-screen flex-col text-zinc-950 transition-colors dark:text-zinc-100">
       <PageBackground />
       <Header active="notifications" hideCustomerNav={isInternalEmployee} />
 
-      <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 sm:px-6 space-y-6">
-        {isInternalEmployee && (
-          <div>
-            <Link
-              to={defaultHomeRoute}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-xs font-bold text-zinc-700 shadow-2xs hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800 transition"
-            >
-              {lang === "vi" ? "← Quay về bảng điều khiển" : "← Back to Dashboard"}
-            </Link>
-          </div>
-        )}
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900">
-              <Bell className="h-5 w-5" />
-            </div>
-            <div>
-              <h1 className="text-xl font-extrabold">{t("notifications.inbox_title", "Hộp thư thông báo")}</h1>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                {t("notifications.unread_summary", "Chưa đọc")}:{" "}
-                <strong className="text-zinc-900 dark:text-zinc-100">{unreadCount}</strong>
-              </p>
+      {/* Full-Width Obsidian Notifications Header Band */}
+      <section className="border-b border-zinc-800 bg-[#18181B] text-zinc-100">
+        <div className="mx-auto flex max-w-4xl flex-wrap items-end justify-between gap-4 px-4 py-6 sm:px-6">
+          <div className="space-y-2">
+            {isInternalEmployee && (
+              <Link
+                to={defaultHomeRoute}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-300 transition-colors hover:text-white"
+              >
+                {lang === "vi" ? "← Quay về bảng điều khiển" : "← Back to Dashboard"}
+              </Link>
+            )}
+            <div className="flex items-center gap-3">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center bastion-chamfer-sm bg-[#2563EB] text-white">
+                <Bell className="h-5 w-5" />
+              </div>
+              <div>
+                <h1 className="font-display text-2xl font-black tracking-tight text-white">
+                  {t("notifications.inbox_title", "Hộp thư thông báo")}
+                </h1>
+                <p className="text-xs text-zinc-300">
+                  {t("notifications.unread_summary", "Chưa đọc")}:{" "}
+                  <strong className="font-mono text-white tabular-nums">{unreadCount}</strong>
+                </p>
+              </div>
             </div>
           </div>
 
@@ -135,22 +138,24 @@ export default function NotificationsPage() {
             type="button"
             disabled={unreadCount === 0}
             onClick={handleMarkAll}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-xs font-bold text-zinc-800 shadow-xs hover:bg-zinc-50 disabled:opacity-40 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800 cursor-pointer disabled:cursor-default"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md border border-zinc-700 bg-[#09090B] px-3.5 py-2 text-xs font-bold text-zinc-100 transition hover:border-[#3B82F6] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6] disabled:opacity-40 cursor-pointer disabled:cursor-default"
           >
-            <CheckCheck className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+            <CheckCheck className="h-4 w-4 text-[#3B82F6]" />
             {t("notifications.mark_all_read", "Đánh dấu đã đọc tất cả")}
           </button>
         </div>
+      </section>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-zinc-200/80 bg-white/90 p-3 dark:border-zinc-800 dark:bg-zinc-900/90">
-          <div className="flex flex-wrap items-center gap-1.5 text-xs font-bold">
+      <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-6 sm:px-6 space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#D4D7DF] bg-white p-3 dark:border-zinc-800 dark:bg-[#121216]">
+          <div className="flex flex-wrap items-center gap-1 text-xs font-bold">
             <button
               type="button"
               onClick={() => setCategory(NOTIFICATION_CATEGORIES.ALL)}
-              className={`rounded-lg px-3 py-1.5 transition cursor-pointer ${
+              className={`rounded-md border px-3 py-1.5 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] cursor-pointer ${
                 category === NOTIFICATION_CATEGORIES.ALL
-                  ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900"
-                  : "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800"
+                  ? "border-[#18181B] bg-[#18181B] text-white dark:border-[#3B82F6] dark:bg-[#2563EB]"
+                  : "border-transparent text-zinc-600 hover:bg-[#F4F5F8] hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-[#18181B] dark:hover:text-zinc-100"
               }`}
             >
               {t("common.all", "Tất cả")}
@@ -160,10 +165,10 @@ export default function NotificationsPage() {
                 key={key}
                 type="button"
                 onClick={() => setCategory(key)}
-                className={`rounded-lg px-3 py-1.5 transition cursor-pointer ${
+                className={`rounded-md border px-3 py-1.5 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] cursor-pointer ${
                   category === key
-                    ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900"
-                    : "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800"
+                    ? "border-[#18181B] bg-[#18181B] text-white dark:border-[#3B82F6] dark:bg-[#2563EB]"
+                    : "border-transparent text-zinc-600 hover:bg-[#F4F5F8] hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-[#18181B] dark:hover:text-zinc-100"
                 }`}
               >
                 {lang === "en" ? meta.labelEn || meta.label : meta.label}
@@ -179,17 +184,17 @@ export default function NotificationsPage() {
                 setUnreadOnly(e.target.checked);
                 setPageNumber(1);
               }}
-              className="h-4 w-4 rounded border-zinc-300 text-blue-600 focus:ring-blue-500"
+              className="h-4 w-4 rounded border-[#D4D7DF] accent-[#2563EB] focus:ring-[#2563EB]"
             />
             {t("notifications.unread_only", "Chỉ hiện chưa đọc")}
           </label>
         </div>
 
-        <div className="rounded-2xl border border-zinc-200/80 bg-white/95 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/95 divide-y divide-zinc-100 dark:divide-zinc-800 overflow-hidden">
+        <div className="rounded-lg border border-[#D4D7DF] bg-white dark:border-zinc-800 dark:bg-[#121216] divide-y divide-[#E4E6EC] dark:divide-zinc-800 overflow-hidden">
           {loading ? (
-            <div className="py-12 text-center text-xs text-zinc-500">{t("common.loading", "Đang tải...")}</div>
+            <div className="py-12 text-center text-xs text-zinc-500 dark:text-zinc-400">{t("common.loading", "Đang tải...")}</div>
           ) : filteredItems.length === 0 ? (
-            <div className="py-12 text-center text-xs text-zinc-500">
+            <div className="py-12 text-center text-xs text-zinc-500 dark:text-zinc-400">
               {t("notifications.empty", "Không có thông báo nào phù hợp.")}
             </div>
           ) : (
@@ -201,24 +206,24 @@ export default function NotificationsPage() {
                   key={item.id}
                   type="button"
                   onClick={() => handleOpenItem(item)}
-                  className={`w-full text-left px-5 py-4 flex items-start gap-3.5 transition-colors hover:bg-zinc-50 dark:hover:bg-zinc-800/70 cursor-pointer ${
-                    !item.isRead ? "bg-blue-50/40 dark:bg-blue-950/20" : ""
+                  className={`w-full text-left px-5 py-4 flex items-start gap-3.5 transition-colors hover:bg-[#F4F5F8] dark:hover:bg-[#18181B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#2563EB] cursor-pointer ${
+                    !item.isRead ? "bg-[#EFF6FF]/60 dark:bg-[#2563EB]/10" : ""
                   }`}
                 >
                   <div className="relative shrink-0 mt-0.5">
                     {!item.isRead && (
-                      <span className="absolute -left-2.5 top-3.5 h-2 w-2 rounded-full bg-blue-600" />
+                      <span className="absolute -left-2.5 top-3.5 h-2 w-2 rounded-full bg-[#2563EB] dark:bg-[#3B82F6]" />
                     )}
-                    <span className={`flex h-9 w-9 items-center justify-center rounded-xl ${iconClass}`}>
+                    <span className={`flex h-9 w-9 items-center justify-center rounded-md ${iconClass}`}>
                       <span className="material-symbols-outlined text-[18px]">{meta.icon}</span>
                     </span>
                   </div>
                   <div className="min-w-0 flex-1 space-y-1">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <h2 className={`text-sm ${!item.isRead ? "font-bold text-zinc-900 dark:text-zinc-100" : "font-semibold text-zinc-700 dark:text-zinc-300"}`}>
+                      <h2 className={`text-sm ${!item.isRead ? "font-bold text-zinc-950 dark:text-white" : "font-semibold text-zinc-700 dark:text-zinc-300"}`}>
                         {item.title}
                       </h2>
-                      <span className="text-[11px] text-zinc-400 dark:text-zinc-500">
+                      <span className="font-mono text-[11px] text-zinc-500 tabular-nums dark:text-zinc-400">
                         {formatRelativeTime(item.createdAt, lang)}
                       </span>
                     </div>
@@ -238,18 +243,18 @@ export default function NotificationsPage() {
               type="button"
               disabled={pageNumber <= 1}
               onClick={() => setPageNumber((p) => Math.max(1, p - 1))}
-              className="rounded-lg border border-zinc-200 bg-white px-3 py-1.5 disabled:opacity-40 dark:border-zinc-800 dark:bg-zinc-900 cursor-pointer"
+              className="min-h-[36px] rounded-md border border-[#D4D7DF] bg-white px-3.5 py-1.5 text-zinc-800 hover:border-[#18181B] disabled:opacity-40 dark:border-zinc-700 dark:bg-[#121216] dark:text-zinc-200 cursor-pointer"
             >
               {t("common.prev", "Trước")}
             </button>
-            <span className="text-zinc-600 dark:text-zinc-400">
+            <span className="font-mono text-zinc-600 tabular-nums dark:text-zinc-400">
               {pageNumber} / {pageData.totalPages}
             </span>
             <button
               type="button"
               disabled={pageNumber >= (pageData.totalPages || 1)}
               onClick={() => setPageNumber((p) => p + 1)}
-              className="rounded-lg border border-zinc-200 bg-white px-3 py-1.5 disabled:opacity-40 dark:border-zinc-800 dark:bg-zinc-900 cursor-pointer"
+              className="min-h-[36px] rounded-md border border-[#D4D7DF] bg-white px-3.5 py-1.5 text-zinc-800 hover:border-[#18181B] disabled:opacity-40 dark:border-zinc-700 dark:bg-[#121216] dark:text-zinc-200 cursor-pointer"
             >
               {t("common.next", "Sau")}
             </button>

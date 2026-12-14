@@ -42,53 +42,56 @@ export default function UnitInformation({ rental, className = "" }) {
       : missing;
 
   const items = [
-    [label("Mã ô kho", "Unit Code"), rental.unitCode || missing],
-    [label("Số hợp đồng", "Agreement No"), rental.agreementNo || missing],
-    [label("Loại kho", "Storage Category"), category],
-    [label("Kích thước (Dài × Rộng × Cao)", "Dimensions (L × W × H)"), dimensions],
-    [label("Diện tích mặt sàn", "Floor Area"), measurement(rental.areaM2, "m²")],
-    [label("Thể tích lưu trữ", "Storage Volume"), measurement(rental.volumeM3 || (rental.areaM2 ? Number(rental.areaM2) * 2.5 : null), "m³")],
-    [label("Khu vực / Tầng", "Zone / Floor"), location || missing],
-    [label("Thời hạn hợp đồng", "Contract Duration"), duration],
-    [label("Giá thuê / tháng", "Monthly Rate"), amount(rental.monthlyRate)],
-    [label("Số dư tiền cọc", "Deposit Balance"), amount(rental.depositBalance)],
-    [label("Trạng thái hợp đồng", "Contract Status"), rental.status ? translateStatus(rental.status) : missing],
+    [label("Mã ô kho", "Unit Code"), rental.unitCode || missing, true],
+    [label("Số hợp đồng", "Agreement No"), rental.agreementNo || missing, true],
+    [label("Loại kho", "Storage Category"), category, false],
+    [label("Kích thước (Dài × Rộng × Cao)", "Dimensions (L × W × H)"), dimensions, true],
+    [label("Diện tích mặt sàn", "Floor Area"), measurement(rental.areaM2, "m²"), true],
+    [label("Thể tích lưu trữ", "Storage Volume"), measurement(rental.volumeM3 || (rental.areaM2 ? Number(rental.areaM2) * 2.5 : null), "m³"), true],
+    [label("Khu vực / Tầng", "Zone / Floor"), location || missing, false],
+    [label("Thời hạn hợp đồng", "Contract Duration"), duration, true],
+    [label("Giá thuê / tháng", "Monthly Rate"), amount(rental.monthlyRate), true],
+    [label("Số dư tiền cọc", "Deposit Balance"), amount(rental.depositBalance), true],
+    [label("Trạng thái hợp đồng", "Contract Status"), rental.status ? translateStatus(rental.status) : missing, false],
   ];
 
   return (
     <section
       aria-label={label("Thông tin chi tiết ô kho", "Unit Details")}
-      className={`rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900 ${className}`}
+      className={`rounded-lg border border-[#D4D7DF] bg-white p-5 dark:border-zinc-800 dark:bg-[#121216] ${className}`}
     >
-      <div className="flex items-center justify-between border-b border-slate-100 pb-3 dark:border-zinc-800">
-        <h2 className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-zinc-100">
-          <span aria-hidden="true" className="material-symbols-outlined text-lg text-blue-600">
+      <div className="flex items-center justify-between border-b border-[#E4E6EC] pb-3.5 dark:border-zinc-800">
+        <h2 className="flex items-center gap-2 font-display text-sm font-extrabold tracking-tight text-zinc-950 dark:text-zinc-100">
+          <span aria-hidden="true" className="material-symbols-outlined text-lg text-[#2563EB] dark:text-[#3B82F6]">
             warehouse
           </span>
           {label("Thông tin chi tiết ô kho", "Unit Details")}
         </h2>
         {rental.unitCode && (
-          <span className="rounded-full bg-blue-50 px-3 py-0.5 text-xs font-bold text-blue-700 dark:bg-blue-950/60 dark:text-blue-300 border border-blue-100 dark:border-blue-900">
+          <span className="rounded-sm bg-[#EFF6FF] px-2.5 py-0.5 font-mono text-xs font-bold text-[#1D4ED8] tabular-nums dark:bg-[#2563EB]/15 dark:text-[#93C5FD] border border-[#BFDBFE] dark:border-[#3B82F6]/35">
             {rental.unitCode}
           </span>
         )}
       </div>
 
-      <div className="mt-3.5 rounded-xl bg-slate-50 p-3.5 dark:bg-zinc-800/60 border border-slate-100 dark:border-zinc-800">
-        <div className="flex items-center gap-2 text-xs font-bold text-slate-900 dark:text-zinc-100">
-          <span className="material-symbols-outlined text-[16px] text-slate-500">location_on</span>
+      <div className="mt-3.5 rounded-md bg-[#F4F5F8] p-3.5 dark:bg-[#18181B] border border-[#E4E6EC] dark:border-zinc-800">
+        <div className="flex items-center gap-2 text-xs font-bold text-zinc-950 dark:text-zinc-100">
+          <span className="material-symbols-outlined text-[16px] text-zinc-500 dark:text-zinc-400">location_on</span>
           <span>{rental.facilityName || missing}</span>
         </div>
-        <p className="mt-1 pl-6 text-xs leading-relaxed text-slate-600 dark:text-zinc-400">
+        <p className="mt-1 pl-6 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
           {address || label("Chưa có địa chỉ cơ sở", "Facility address unavailable")}
         </p>
       </div>
 
       <dl className="mt-4 grid grid-cols-1 gap-x-6 gap-y-3.5 sm:grid-cols-2 lg:grid-cols-3">
-        {items.map(([title, value]) => (
+        {items.map(([title, value, isMono]) => (
           <div key={title} className="min-w-0">
-            <dt className="text-[11px] font-medium text-slate-500 dark:text-zinc-400">{title}</dt>
-            <dd className="mt-0.5 truncate text-xs font-bold text-slate-900 dark:text-zinc-100" title={typeof value === "string" ? value : undefined}>
+            <dt className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">{title}</dt>
+            <dd
+              className={`mt-0.5 truncate text-xs font-bold text-zinc-950 dark:text-zinc-100 ${isMono ? "font-mono tabular-nums" : ""}`}
+              title={typeof value === "string" ? value : undefined}
+            >
               {value}
             </dd>
           </div>
@@ -96,7 +99,7 @@ export default function UnitInformation({ rental, className = "" }) {
       </dl>
 
       {rental.hasOverdueDebt && (
-        <p className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs font-medium text-amber-800 dark:bg-amber-950/30 dark:border-amber-900/60 dark:text-amber-200">
+        <p className="mt-4 rounded-md border border-amber-200 bg-amber-50 p-3 text-xs font-medium text-amber-800 dark:bg-amber-950/35 dark:border-amber-800 dark:text-amber-200">
           {label(
             "Hợp đồng có khoản nợ quá hạn cần thanh toán. Xem chi tiết tại Hóa đơn & Thanh toán.",
             "This agreement has overdue charges. View Invoices & Payments for details."

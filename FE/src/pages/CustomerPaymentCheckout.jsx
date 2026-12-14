@@ -84,40 +84,67 @@ function CustomerPaymentCheckout() {
   };
 
   return (
-    <div className="relative flex min-h-screen flex-col text-[#0b1c30]">
+    <div className="relative flex min-h-screen flex-col text-zinc-950 transition-colors dark:text-zinc-100">
       <PageBackground />
       <Header active="billing" />
 
+      {/* Full-Width Obsidian Payment Header Band */}
+      <section className="border-b border-zinc-800 bg-[#18181B] text-zinc-100">
+        <div className="mx-auto flex max-w-[1280px] flex-wrap items-end justify-between gap-4 px-4 py-5 lg:px-6">
+          <div>
+            <h1 className="font-display text-2xl font-black tracking-tight text-white sm:text-3xl">
+              {t("billing.vnpay_qr", "VietQR Payment")}
+            </h1>
+            {reservation?.reservationCode && (
+              <p className="mt-1 text-xs text-zinc-300">
+                {t("table.code", "Code")}:{" "}
+                <span className="font-mono font-bold text-white tabular-nums">{reservation.reservationCode}</span>
+              </p>
+            )}
+          </div>
+          {status !== CHECKOUT_STATUS.SUCCESS &&
+            status !== CHECKOUT_STATUS.EXPIRED &&
+            status !== CHECKOUT_STATUS.FAILED &&
+            !loading &&
+            !(error && !checkout) && (
+              <div className="inline-flex items-center gap-2 rounded-sm border border-amber-500/40 bg-amber-950/60 px-3 py-1.5 font-mono text-xs font-bold text-amber-300 tabular-nums">
+                <span className="material-symbols-outlined animate-pulse text-[16px] text-amber-400">timer</span>
+                <span>{t("common.due_date", "Hold Time")}: {formattedCountdown}</span>
+              </div>
+            )}
+        </div>
+      </section>
+
       <main className="mx-auto w-full max-w-[1280px] flex-1 px-4 py-8 lg:px-6">
         {loading ? (
-          <div className="mx-auto mt-16 flex max-w-[480px] flex-col items-center justify-center rounded-[20px] border border-[#dfe7f5] bg-white/80 p-12 text-center shadow-[0_12px_32px_rgba(15,23,42,0.04)] backdrop-blur-md">
-            <span className="material-symbols-outlined animate-spin text-[36px] text-zinc-900 dark:text-zinc-100">
+          <div className="mx-auto mt-12 flex max-w-[480px] flex-col items-center justify-center rounded-lg border border-[#D4D7DF] bg-white p-12 text-center dark:border-zinc-800 dark:bg-[#121216]">
+            <span className="material-symbols-outlined animate-spin text-[36px] text-[#2563EB] dark:text-[#3B82F6]">
               progress_activity
             </span>
-            <div className="mt-4 text-[16px] font-bold text-[#0b1c30]">
+            <div className="mt-4 font-display text-base font-extrabold text-zinc-950 dark:text-zinc-100">
               {t("common.loading", "Loading...")}
             </div>
           </div>
         ) : error && !checkout ? (
-          <div className="mx-auto mt-12 max-w-[500px] rounded-[20px] border border-[#fecdca] bg-white p-8 text-center shadow-sm">
-            <span className="material-symbols-outlined text-[48px] text-[#d92d20]">
+          <div className="mx-auto mt-10 max-w-[500px] rounded-lg border border-red-200 bg-white p-8 text-center dark:border-red-900/60 dark:bg-[#121216]">
+            <span className="material-symbols-outlined text-[44px] text-red-600 dark:text-red-400">
               error_outline
             </span>
-            <h2 className="mt-3 text-[18px] font-bold text-[#b42318]">
+            <h2 className="mt-3 font-display text-lg font-extrabold text-red-700 dark:text-red-300">
               {t("billing.pay_failed", "Payment Error")}
             </h2>
-            <p className="mt-2 text-[13px] text-[#58657a]">{error}</p>
+            <p className="mt-2 text-xs text-zinc-600 dark:text-zinc-400">{error}</p>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
               <button
                 onClick={() => navigate("/units")}
-                className="inline-flex items-center gap-2 rounded-[12px] bg-zinc-900 text-white px-5 py-2.5 text-[13px] font-bold text-white shadow-sm transition hover:bg-[#154ec1]"
+                className="inline-flex min-h-[40px] items-center gap-2 bastion-chamfer-sm bg-[#18181B] px-5 py-2.5 text-xs font-bold text-white transition hover:bg-[#2563EB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] cursor-pointer"
               >
                 <span className="material-symbols-outlined text-[18px]">search</span>
                 {t("home.available_units", "Available Units")}
               </button>
               <button
                 onClick={() => navigate("/billing")}
-                className="inline-flex items-center gap-2 rounded-[12px] border border-[#dfe7f5] bg-white px-5 py-2.5 text-[13px] font-semibold text-[#3a475a] transition hover:bg-[#f8faff]"
+                className="inline-flex min-h-[40px] items-center gap-2 rounded-md border border-[#D4D7DF] bg-white px-5 py-2.5 text-xs font-semibold text-zinc-700 transition hover:bg-[#F4F5F8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-200 dark:hover:bg-zinc-800 cursor-pointer"
               >
                 {t("nav.billing", "Invoices")}
               </button>
@@ -162,47 +189,47 @@ function CustomerPaymentCheckout() {
               : tr("Đặt chỗ & Thuê kho", "Reservation & Storage Rental");
 
             return (
-              <div className="mx-auto mt-8 max-w-[540px] rounded-[22px] border border-[#a6f4c5] bg-white p-8 text-center shadow-[0_16px_40px_rgba(16,24,40,0.06)]">
-                <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-[#ecfdf3] text-[#12b76a]">
-                  <span className="material-symbols-outlined text-[48px]">check_circle</span>
+              <div className="mx-auto mt-4 max-w-[540px] rounded-lg border border-emerald-200 bg-white p-7 sm:p-8 text-center dark:border-emerald-900/60 dark:bg-[#121216]">
+                <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-md border border-emerald-200 bg-emerald-50 text-emerald-600 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-400">
+                  <span className="material-symbols-outlined text-[40px]">check_circle</span>
                 </div>
-                <h1 className="mt-5 text-[24px] font-extrabold text-[#027a48]">
+                <h2 className="mt-5 font-display text-2xl font-extrabold tracking-tight text-emerald-700 dark:text-emerald-300">
                   {successTitle}
-                </h1>
-                <p className="mt-2 text-[14px] leading-relaxed text-[#475467]">
+                </h2>
+                <p className="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
                   {successSubtitle}
                 </p>
 
-                <div className="mt-6 rounded-[14px] border border-[#e4e7ec] bg-[#f8f9fc] p-4 text-left text-[13px]">
-                  <div className="flex justify-between py-1.5 border-b border-[#eaecf0]">
-                    <span className="text-[#667085]">{t("table.code", "Code")}:</span>
-                    <span className="font-bold text-[#0b1c30]">
+                <div className="mt-6 rounded-md border border-[#D4D7DF] bg-[#F4F5F8] p-4 text-left text-xs dark:border-zinc-800 dark:bg-[#18181B]">
+                  <div className="flex justify-between py-2 border-b border-[#E4E6EC] dark:border-zinc-800">
+                    <span className="text-zinc-500 dark:text-zinc-400">{t("table.code", "Code")}:</span>
+                    <span className="font-mono font-bold text-zinc-950 tabular-nums dark:text-zinc-100">
                       {checkout?.invoiceNo || reservation?.reservationCode || "—"}
                     </span>
                   </div>
-                  <div className="flex justify-between py-1.5 border-b border-[#eaecf0]">
-                    <span className="text-[#667085]">{t("common.type", "Loại hóa đơn")}:</span>
-                    <span className="font-semibold text-[#0b1c30]">{successTypeLabel}</span>
+                  <div className="flex justify-between py-2 border-b border-[#E4E6EC] dark:border-zinc-800">
+                    <span className="text-zinc-500 dark:text-zinc-400">{t("common.type", "Loại hóa đơn")}:</span>
+                    <span className="font-semibold text-zinc-950 dark:text-zinc-100">{successTypeLabel}</span>
                   </div>
-                  <div className="flex justify-between py-1.5 border-b border-[#eaecf0]">
-                    <span className="text-[#667085]">{t("common.amount", "Amount")}:</span>
-                    <span className="font-bold text-zinc-900 dark:text-zinc-100">
+                  <div className="flex justify-between py-2 border-b border-[#E4E6EC] dark:border-zinc-800">
+                    <span className="text-zinc-500 dark:text-zinc-400">{t("common.amount", "Amount")}:</span>
+                    <span className="font-mono font-bold text-zinc-950 tabular-nums dark:text-zinc-100">
                       {formatCurrency(displayAmount)}
                     </span>
                   </div>
-                  <div className="flex justify-between py-1.5">
-                    <span className="text-[#667085]">{t("billing.payment_method", "Method")}:</span>
-                    <span className="font-medium text-[#0b1c30]">
+                  <div className="flex justify-between py-2">
+                    <span className="text-zinc-500 dark:text-zinc-400">{t("billing.payment_method", "Method")}:</span>
+                    <span className="font-medium text-zinc-950 dark:text-zinc-100">
                       {isPayOs ? "PayOS (VietQR)" : t("billing.bank_transfer", "Bank Transfer")}
                     </span>
                   </div>
                 </div>
 
-                <div className="mt-6 flex flex-wrap justify-center gap-3">
+                <div className="mt-6 flex flex-wrap justify-center gap-2.5">
                   {hasReservationTarget && !isChargeInvoice && !isPenaltyInvoice && (
                     <button
                       onClick={() => navigate(`/reservations/${rsvTargetId}`)}
-                      className="inline-flex items-center gap-2 rounded-[12px] bg-[#0e7b4c] px-5 py-2.5 text-[13px] font-bold text-white shadow-sm transition hover:bg-[#0b633d]"
+                      className="inline-flex min-h-[40px] items-center gap-2 rounded-md bg-emerald-600 px-4 py-2 text-xs font-bold text-white transition hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] cursor-pointer"
                     >
                       <span className="material-symbols-outlined text-[18px]">qr_code_2</span>
                       {t("reservation.view_checkin_qr", "Check-in QR")}
@@ -211,7 +238,7 @@ function CustomerPaymentCheckout() {
                   {(isChargeInvoice || isPenaltyInvoice) && (
                     <button
                       onClick={() => navigate("/billing")}
-                      className="inline-flex items-center gap-2 rounded-[12px] bg-[#0e7b4c] px-5 py-2.5 text-[13px] font-bold text-white shadow-sm transition hover:bg-[#0b633d]"
+                      className="inline-flex min-h-[40px] items-center gap-2 rounded-md bg-emerald-600 px-4 py-2 text-xs font-bold text-white transition hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] cursor-pointer"
                     >
                       <span className="material-symbols-outlined text-[18px]">receipt_long</span>
                       {t("nav.billing", "Lịch sử hóa đơn")}
@@ -220,7 +247,7 @@ function CustomerPaymentCheckout() {
                   {isChargeInvoice && (
                     <button
                       onClick={() => navigate("/support")}
-                      className="inline-flex items-center gap-2 rounded-[12px] bg-[#0b1c30] px-5 py-2.5 text-[13px] font-bold text-white shadow-sm transition hover:bg-[#182d49]"
+                      className="inline-flex min-h-[40px] items-center gap-2 bastion-chamfer-sm bg-[#18181B] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#2563EB] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] cursor-pointer"
                     >
                       <span className="material-symbols-outlined text-[18px]">support_agent</span>
                       {t("nav.support", "Ticket hỗ trợ")}
@@ -229,7 +256,7 @@ function CustomerPaymentCheckout() {
                   {!isChargeInvoice && (
                     <button
                       onClick={() => navigate("/my-units")}
-                      className="inline-flex items-center gap-2 rounded-[12px] bg-[#0b1c30] px-5 py-2.5 text-[13px] font-bold text-white shadow-sm transition hover:bg-[#182d49]"
+                      className="inline-flex min-h-[40px] items-center gap-2 bastion-chamfer-sm bg-[#18181B] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#2563EB] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] cursor-pointer"
                     >
                       <span className="material-symbols-outlined text-[18px]">warehouse</span>
                       {t("nav.my_units", "My Units")}
@@ -238,43 +265,45 @@ function CustomerPaymentCheckout() {
                   {!isChargeInvoice && !isPenaltyInvoice && (
                     <button
                       onClick={() => navigate("/access-control")}
-                      className="inline-flex items-center gap-2 rounded-[12px] bg-zinc-900 px-5 py-2.5 text-[13px] font-bold text-white shadow-sm transition hover:bg-[#154ec1]"
+                      className="inline-flex min-h-[40px] items-center gap-2 rounded-md border border-[#D4D7DF] bg-white px-4 py-2 text-xs font-bold text-zinc-900 transition hover:border-[#18181B] hover:bg-[#F4F5F8] dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-100 dark:hover:border-zinc-500 cursor-pointer"
                     >
                       <span className="material-symbols-outlined text-[18px]">key</span>
                       {t("access.pin_display", "PIN Code")}
                     </button>
                   )}
                 </div>
-                    {checkInQrToken && (
-                  <div className="mt-5 rounded-[12px] border border-[#dfe7f5] bg-[#f8faff] p-4 text-center text-xs">
-                    <div className="font-bold text-[#0b1c30] mb-2">
+                {checkInQrToken && (
+                  <div className="mt-5 rounded-md border border-[#D4D7DF] bg-[#F4F5F8] p-4 text-center text-xs dark:border-zinc-800 dark:bg-[#18181B]">
+                    <div className="font-bold text-zinc-950 dark:text-zinc-100 mb-2">
                       {tr("Mã QR Check-in (Xuất trình tại quầy)", "Check-in QR (Present at Counter)")}
                     </div>
                     {checkInQrImageUrl && (
-                      <img
-                        src={checkInQrImageUrl}
-                        alt="Check-in QR"
-                        className="mx-auto mb-3 h-44 w-44 rounded-lg border border-[#dfe7f5] bg-white p-2"
-                      />
+                      <div className="mx-auto mb-3 inline-block rounded-lg border-2 border-[#18181B] bg-white p-2 dark:border-zinc-600">
+                        <img
+                          src={checkInQrImageUrl}
+                          alt="Check-in QR"
+                          className="h-44 w-44"
+                        />
+                      </div>
                     )}
-                    <p className="break-all font-mono text-[11px] text-[#3a475a]">{checkInQrToken}</p>
+                    <p className="break-all font-mono text-[11px] text-zinc-600 tabular-nums dark:text-zinc-300">{checkInQrToken}</p>
                   </div>
                 )}
               </div>
             );
           })()
         ) : status === CHECKOUT_STATUS.EXPIRED ? (
-          <div className="mx-auto mt-8 max-w-[520px] rounded-[22px] border border-[#fecdca] bg-white p-8 text-center shadow-[0_16px_40px_rgba(16,24,40,0.06)]">
-            <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-[#fffbfa] text-[#d92d20]">
-              <span className="material-symbols-outlined text-[48px]">timer_off</span>
+          <div className="mx-auto mt-6 max-w-[520px] rounded-lg border border-red-200 bg-white p-8 text-center dark:border-red-900/60 dark:bg-[#121216]">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-md border border-red-200 bg-red-50 text-red-600 dark:border-red-800 dark:bg-red-950/60 dark:text-red-400">
+              <span className="material-symbols-outlined text-[40px]">timer_off</span>
             </div>
-            <h1 className="mt-5 text-[22px] font-extrabold text-[#b42318]">
+            <h2 className="mt-5 font-display text-2xl font-extrabold text-red-700 dark:text-red-300">
               {t("status.expired", "Expired")}
-            </h1>
+            </h2>
             <div className="mt-6">
               <button
                 onClick={() => navigate("/units")}
-                className="inline-flex items-center gap-2 rounded-[12px] bg-zinc-900 text-white px-6 py-3 text-[14px] font-bold text-white shadow-sm transition hover:bg-[#154ec1]"
+                className="inline-flex min-h-[44px] items-center gap-2 bastion-chamfer-sm bg-[#18181B] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#2563EB] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] cursor-pointer"
               >
                 <span className="material-symbols-outlined text-[20px]">refresh</span>
                 {t("my_units.rent_btn", "Rent Unit")}
@@ -282,17 +311,17 @@ function CustomerPaymentCheckout() {
             </div>
           </div>
         ) : status === CHECKOUT_STATUS.FAILED ? (
-          <div className="mx-auto mt-8 max-w-[520px] rounded-[22px] border border-[#fecdca] bg-white p-8 text-center shadow-[0_16px_40px_rgba(16,24,40,0.06)]">
-            <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-[#fffbfa] text-[#d92d20]">
-              <span className="material-symbols-outlined text-[48px]">cancel</span>
+          <div className="mx-auto mt-6 max-w-[520px] rounded-lg border border-red-200 bg-white p-8 text-center dark:border-red-900/60 dark:bg-[#121216]">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-md border border-red-200 bg-red-50 text-red-600 dark:border-red-800 dark:bg-red-950/60 dark:text-red-400">
+              <span className="material-symbols-outlined text-[40px]">cancel</span>
             </div>
-            <h1 className="mt-5 text-[22px] font-extrabold text-[#b42318]">
+            <h2 className="mt-5 font-display text-2xl font-extrabold text-red-700 dark:text-red-300">
               {t("status.cancelled", "Cancelled")}
-            </h1>
+            </h2>
             <div className="mt-6 flex justify-center gap-3">
               <button
                 onClick={() => navigate("/units")}
-                className="inline-flex items-center gap-2 rounded-[12px] bg-zinc-900 text-white px-6 py-3 text-[14px] font-bold text-white shadow-sm transition hover:bg-[#154ec1]"
+                className="inline-flex min-h-[44px] items-center gap-2 bastion-chamfer-sm bg-[#18181B] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#2563EB] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] cursor-pointer"
               >
                 <span className="material-symbols-outlined text-[20px]">search</span>
                 {t("my_units.rent_btn", "Rent Unit")}
@@ -300,23 +329,23 @@ function CustomerPaymentCheckout() {
             </div>
           </div>
         ) : (
-          <div className="mx-auto max-w-[490px]">
-            <div className="overflow-hidden rounded-[20px] border border-[#fedf89] bg-[#fffcf5] p-4 shadow-sm">
+          <div className="mx-auto max-w-[500px]">
+            <div className="overflow-hidden rounded-lg border border-amber-200 bg-amber-50 p-4 dark:border-amber-800/70 dark:bg-amber-950/35">
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2 text-[14px] font-bold text-[#b54708]">
-                  <span className="material-symbols-outlined animate-pulse text-[20px] text-[#f79009]">
+                <div className="flex items-center gap-2 text-xs font-bold text-amber-800 dark:text-amber-200">
+                  <span className="material-symbols-outlined animate-pulse text-[18px] text-amber-600 dark:text-amber-400">
                     timer
                   </span>
                   {t("common.due_date", "Hold Time")}:
                 </div>
-                <div className="font-mono text-[20px] font-black tracking-wider text-[#b54708]">
+                <div className="font-mono text-xl font-black tracking-wider text-amber-800 tabular-nums dark:text-amber-300">
                   {formattedCountdown}
                 </div>
               </div>
 
-              <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-[#fef0c7]">
+              <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-amber-200/70 dark:bg-amber-950">
                 <div
-                  className="h-full bg-gradient-to-r from-[#f79009] to-[#d92d20] transition-all duration-1000"
+                  className="h-full bg-gradient-to-r from-amber-500 to-red-600 transition-all duration-1000"
                   style={{ width: `${progressPercent}%` }}
                 />
               </div>
@@ -333,24 +362,24 @@ function CustomerPaymentCheckout() {
               </div>
             )}
 
-            <div className="mt-5 rounded-[24px] border border-[#dfe7f5] bg-white p-6 text-center shadow-[0_12px_32px_rgba(15,23,42,0.06)]">
-              <div className="flex items-center justify-center gap-2 text-[19px] font-black text-[#0b1c30]">
+            <div className="mt-5 rounded-lg border border-[#D4D7DF] bg-white p-6 text-center dark:border-zinc-800 dark:bg-[#121216]">
+              <div className="flex items-center justify-center gap-2 font-display text-lg font-extrabold tracking-tight text-zinc-950 dark:text-white">
                 <span>{t("billing.vnpay_qr", "VietQR Payment")}</span>
                 {isPayOs && (
-                  <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
+                  <span className="rounded-sm bg-emerald-50 border border-emerald-200 px-2 py-0.5 font-mono text-[11px] font-bold text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
                     PayOS
                   </span>
                 )}
               </div>
               {reservation?.reservationCode && (
-                <div className="mt-1 text-[13px] text-[#58657a]">
+                <div className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
                   {t("table.code", "Code")}:{" "}
-                  <span className="font-bold text-[#0b1c30]">{reservation.reservationCode}</span>
+                  <span className="font-mono font-bold text-zinc-950 tabular-nums dark:text-zinc-100">{reservation.reservationCode}</span>
                 </div>
               )}
 
               <div className="mt-4 flex flex-col items-center">
-                <div className="relative h-[290px] w-[290px] overflow-hidden rounded-[18px] border-2 border-[#dfe7f5] bg-white p-2.5 shadow-sm transition hover:shadow-md flex items-center justify-center">
+                <div className="relative h-[290px] w-[290px] overflow-hidden rounded-lg border-2 border-[#18181B] bg-white p-2.5 dark:border-zinc-600 flex items-center justify-center">
                   {currentQrSrc ? (
                     <img
                       key={currentQrSrc}
@@ -359,26 +388,26 @@ function CustomerPaymentCheckout() {
                       className="h-full w-full object-contain"
                     />
                   ) : (
-                    <div className="flex flex-col items-center justify-center text-[#8996a9] p-4 text-center">
-                      <span className="material-symbols-outlined text-[40px] text-[#cbd5e1] mb-2">qr_code_scanner</span>
+                    <div className="flex flex-col items-center justify-center text-zinc-500 p-4 text-center">
+                      <span className="material-symbols-outlined text-[40px] text-zinc-300 mb-2">qr_code_scanner</span>
                       <span className="text-xs">{t("billing.qr_not_available", "QR code is being generated...")}</span>
                     </div>
                   )}
                 </div>
 
-                <div className="mt-2 text-[11px] text-[#8996a9] flex items-center gap-1.5">
-                  <span className="material-symbols-outlined text-[14px] text-emerald-600">verified</span>
+                <div className="mt-2.5 text-[11px] text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5">
+                  <span className="material-symbols-outlined text-[14px] text-emerald-600 dark:text-emerald-400">verified</span>
                   {t("billing.payment_method", "Mobile Banking / E-Wallet")}
                 </div>
 
-                <div className="mt-3 text-[14px] font-bold text-[#0b1c30]">
+                <div className="mt-3 text-sm font-bold text-zinc-950 dark:text-zinc-100">
                   {accountName || t("billing.bank_transfer", "Bank Transfer")}
                 </div>
-                <div className="text-[26px] font-black text-zinc-900 dark:text-zinc-100">
+                <div className="mt-0.5 font-mono text-2xl font-black text-[#2563EB] tabular-nums dark:text-[#60A5FA]">
                   {formatCurrency(displayAmount)}
                 </div>
                 {partialInfo && (
-                  <div className="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800">
+                  <div className="mt-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
                     {tr(
                       `Đã nhận thanh toán một phần: ${formatCurrency(partialInfo.paidAmount)} / ${formatCurrency(partialInfo.totalAmount)}. Vui lòng chuyển khoản phần còn lại ${formatCurrency(partialInfo.remainingAmount)}.`,
                       `Partial payment received: ${formatCurrency(partialInfo.paidAmount)} / ${formatCurrency(partialInfo.totalAmount)}. Please transfer remaining ${formatCurrency(partialInfo.remainingAmount)}.`
@@ -386,21 +415,21 @@ function CustomerPaymentCheckout() {
                   </div>
                 )}
 
-                <div className="mt-4 w-full rounded-[16px] bg-[#f8faff] border border-[#e8effd] p-4 text-left text-[12px] space-y-2.5">
+                <div className="mt-4 w-full rounded-md bg-[#F4F5F8] border border-[#D4D7DF] p-4 text-left text-xs space-y-2.5 dark:border-zinc-800 dark:bg-[#18181B]">
                   <div className="flex items-center justify-between">
-                    <span className="text-[#64748b]">{t("common.bank_name", "Bank")}:</span>
-                    <span className="font-bold text-[#0b1c30]">{bankCode || "—"}</span>
+                    <span className="text-zinc-500 dark:text-zinc-400">{t("common.bank_name", "Bank")}:</span>
+                    <span className="font-bold text-zinc-950 dark:text-zinc-100">{bankCode || "—"}</span>
                   </div>
 
-                  <div className="flex items-center justify-between border-t border-[#edf2fc] pt-2">
-                    <span className="text-[#64748b]">{t("common.account_number", "Account Number")}:</span>
+                  <div className="flex items-center justify-between border-t border-[#E4E6EC] pt-2.5 dark:border-zinc-800">
+                    <span className="text-zinc-500 dark:text-zinc-400">{t("common.account_number", "Account Number")}:</span>
                     <div className="flex items-center gap-2">
-                      <span className="font-mono font-bold text-[13px] text-[#0b1c30]">{accountNo || "—"}</span>
+                      <span className="font-mono font-bold text-xs text-zinc-950 tabular-nums dark:text-zinc-100">{accountNo || "—"}</span>
                       {accountNo && (
                         <button
                           type="button"
                           onClick={() => copyToClipboard(accountNo, "acc")}
-                          className="rounded-md bg-white border border-[#dfe7f5] px-2 py-0.5 text-[11px] font-semibold text-zinc-900 dark:text-zinc-100 hover:bg-[#edf3ff] transition cursor-pointer"
+                          className="rounded-md bg-white border border-[#D4D7DF] px-2.5 py-1 text-[11px] font-semibold text-zinc-900 hover:border-[#18181B] hover:text-[#2563EB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-zinc-700 dark:bg-[#121216] dark:text-zinc-100 dark:hover:border-[#3B82F6] transition cursor-pointer"
                         >
                           {copiedField === "acc" ? t("common.copied", "Copied") : t("common.copy", "Copy")}
                         </button>
@@ -408,20 +437,20 @@ function CustomerPaymentCheckout() {
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between border-t border-[#edf2fc] pt-2">
-                    <span className="text-[#64748b]">{t("common.account_holder", "Account Holder")}:</span>
-                    <span className="font-bold text-[#0b1c30]">{accountName || "—"}</span>
+                  <div className="flex items-center justify-between border-t border-[#E4E6EC] pt-2.5 dark:border-zinc-800">
+                    <span className="text-zinc-500 dark:text-zinc-400">{t("common.account_holder", "Account Holder")}:</span>
+                    <span className="font-bold text-zinc-950 dark:text-zinc-100">{accountName || "—"}</span>
                   </div>
 
-                  <div className="flex items-center justify-between border-t border-[#edf2fc] pt-2">
-                    <span className="text-[#64748b]">{t("common.notes", "Memo")}:</span>
+                  <div className="flex items-center justify-between border-t border-[#E4E6EC] pt-2.5 dark:border-zinc-800">
+                    <span className="text-zinc-500 dark:text-zinc-400">{t("common.notes", "Memo")}:</span>
                     <div className="flex items-center gap-2">
-                      <span className="font-mono font-black text-[13px] text-zinc-900 dark:text-zinc-100">{memo || "—"}</span>
+                      <span className="font-mono font-black text-xs text-zinc-950 tabular-nums dark:text-zinc-100">{memo || "—"}</span>
                       {memo && (
                         <button
                           type="button"
                           onClick={() => copyToClipboard(memo, "memo")}
-                          className="rounded-md bg-white border border-[#dfe7f5] px-2 py-0.5 text-[11px] font-semibold text-zinc-900 dark:text-zinc-100 hover:bg-[#edf3ff] transition cursor-pointer"
+                          className="rounded-md bg-white border border-[#D4D7DF] px-2.5 py-1 text-[11px] font-semibold text-zinc-900 hover:border-[#18181B] hover:text-[#2563EB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-zinc-700 dark:bg-[#121216] dark:text-zinc-100 dark:hover:border-[#3B82F6] transition cursor-pointer"
                         >
                           {copiedField === "memo" ? t("common.copied", "Copied") : t("common.copy", "Copy")}
                         </button>
@@ -430,8 +459,8 @@ function CustomerPaymentCheckout() {
                   </div>
                 </div>
 
-                <div className="mt-4 flex items-center justify-center gap-2 text-[12px] text-[#58657a]">
-                  <span className="material-symbols-outlined animate-spin text-[16px] text-zinc-900 dark:text-zinc-100">
+                <div className="mt-4 flex items-center justify-center gap-2 text-xs text-zinc-600 dark:text-zinc-400">
+                  <span className="material-symbols-outlined animate-spin text-[16px] text-[#2563EB] dark:text-[#3B82F6]">
                     sync
                   </span>
                   {t("common.loading", "Listening for payment...")}
@@ -442,7 +471,7 @@ function CustomerPaymentCheckout() {
                     href={checkout.checkoutUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-[12px] bg-zinc-900 px-5 py-2.5 text-[13px] font-bold text-white shadow-sm transition hover:bg-[#154ec1]"
+                    className="mt-4 inline-flex min-h-[44px] w-full items-center justify-center gap-2 bastion-chamfer-sm bg-[#18181B] px-5 py-2.5 text-xs font-bold text-white transition hover:bg-[#2563EB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6]"
                   >
                     <span className="material-symbols-outlined text-[18px]">open_in_new</span>
                     {t("billing.open_payos_checkout", tr("Mở trang thanh toán PayOS", "Open PayOS Checkout"))}
@@ -450,11 +479,11 @@ function CustomerPaymentCheckout() {
                 )}
               </div>
 
-              <div className="mt-6 border-t border-[#f2f4fa] pt-4">
+              <div className="mt-6 border-t border-[#E4E6EC] pt-4 dark:border-zinc-800">
                 <button
                   type="button"
                   onClick={handleOpenCancelModal}
-                  className="rounded-[10px] border border-[#fecdca] bg-white px-4 py-2 text-[12px] font-bold text-[#b42318] hover:bg-[#fffbfa] transition"
+                  className="min-h-[40px] rounded-md border border-red-200 bg-white px-4 py-2 text-xs font-bold text-red-700 hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-red-900/60 dark:bg-[#18181B] dark:text-red-300 dark:hover:bg-red-950/50 transition cursor-pointer"
                 >
                   {t("common.cancel", "Cancel Reservation")}
                 </button>
@@ -468,25 +497,25 @@ function CustomerPaymentCheckout() {
 
       {cancelModalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4"
           onClick={(e) => e.target === e.currentTarget && handleCloseCancelModal()}
         >
-          <div className="w-full max-w-[400px] rounded-[22px] border border-[#dfe7f5] bg-white p-6 shadow-[0_24px_60px_rgba(15,23,42,0.18)]">
+          <div className="w-full max-w-[400px] rounded-lg border border-[#D4D7DF] bg-white p-6 text-zinc-950 shadow-2xl dark:border-zinc-800 dark:bg-[#121216] dark:text-zinc-100">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#fee4e2] text-[#d92d20]">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-red-200 bg-red-50 text-red-600 dark:border-red-800 dark:bg-red-950/60 dark:text-red-400">
                 <span className="material-symbols-outlined text-[22px]">warning</span>
               </div>
               <div>
-                <h3 className="text-[16px] font-bold text-[#0b1c30]">{t("reservation.cancel_confirm_title", "Confirm Cancel")}</h3>
+                <h3 className="font-display text-base font-extrabold text-zinc-950 dark:text-white">{t("reservation.cancel_confirm_title", "Confirm Cancel")}</h3>
               </div>
             </div>
 
-            <p className="mt-4 text-[13px] leading-relaxed text-[#58657a]">
+            <p className="mt-4 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
               {t("reservation.cancel_confirm_message", "Are you sure you want to cancel this reservation?")}
             </p>
 
             {cancelError && (
-              <div className="mt-3 rounded-[10px] bg-[#fff1f1] border border-[#fecdca] p-2.5 text-[12px] font-semibold text-[#b3261e]">
+              <div className="mt-3 rounded-md bg-red-50 border border-red-200 p-2.5 text-xs font-semibold text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300">
                 {cancelError}
               </div>
             )}
@@ -496,7 +525,7 @@ function CustomerPaymentCheckout() {
                 type="button"
                 onClick={handleCloseCancelModal}
                 disabled={cancelling}
-                className="rounded-[10px] border border-[#dfe7f5] bg-white px-4 py-2 text-[13px] font-semibold text-[#3a475a] hover:bg-[#f8faff] transition disabled:opacity-50"
+                className="min-h-[40px] rounded-md border border-[#D4D7DF] bg-white px-4 py-2 text-xs font-semibold text-zinc-700 hover:bg-[#F4F5F8] dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-300 dark:hover:bg-zinc-800 transition disabled:opacity-50 cursor-pointer"
               >
                 {t("common.back", "Keep")}
               </button>
@@ -504,7 +533,7 @@ function CustomerPaymentCheckout() {
                 type="button"
                 onClick={handleConfirmCancel}
                 disabled={cancelling}
-                className="rounded-[10px] bg-[#d92d20] px-4 py-2 text-[13px] font-bold text-white shadow transition hover:bg-[#b42318] disabled:opacity-50"
+                className="min-h-[40px] rounded-md bg-red-600 px-4 py-2 text-xs font-bold text-white transition hover:bg-red-700 disabled:opacity-50 cursor-pointer"
               >
                 {cancelling ? t("common.loading", "Cancelling...") : t("reservation.cancel_confirm_title", "Confirm Cancel")}
               </button>

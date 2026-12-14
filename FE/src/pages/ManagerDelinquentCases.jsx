@@ -5,6 +5,7 @@ import EmptyState from "../components/EmptyState";
 import managerService from "../api/managerCoreService";
 import { useManagerFacility } from "../context/ManagerFacilityContext";
 import { formatVnd } from "../lib/utils";
+import SelectDropdown from "@/components/ui/select-dropdown";
 
 function formatDateTime(value, isVi = true) {
   if (!value) return "—";
@@ -256,10 +257,10 @@ function ManagerDelinquentCases() {
       {/* Page Title & Overview */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-slate-900">
+          <h1 className="font-display text-xl font-extrabold tracking-tight text-zinc-950 dark:text-white">
             {t("manager.delinquent", tr("Xử lý nợ quá hạn & Khóa kho", "Delinquent Cases & Lockout"))}
           </h1>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
             {tr(
               "Quản lý thu hồi công nợ, ghi nhận biên bản liên hệ, tạm khóa mã PIN mở kho hoặc đơn phương thanh lý hợp đồng.",
               "Manage overdue debt collection, log customer outreach, suspend unit access PINs, or execute contract liquidation."
@@ -270,42 +271,42 @@ function ManagerDelinquentCases() {
 
       {/* KPI Stats Cards */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-2xs">
-          <div className="flex items-center justify-between text-slate-500">
-            <span className="text-xs font-medium">{tr("Tổng hồ sơ nợ", "Total Cases")}</span>
-            <span className="material-symbols-outlined text-[20px] text-blue-500">rule_folder</span>
+        <div className="rounded-lg border border-[#D4D7DF] bg-white p-3.5 dark:border-zinc-800 dark:bg-[#121216]">
+          <div className="flex items-center justify-between text-zinc-500 dark:text-zinc-400">
+            <span className="text-xs font-semibold">{tr("Tổng hồ sơ nợ", "Total Cases")}</span>
+            <span className="material-symbols-outlined text-[20px] text-[#2563EB] dark:text-[#3B82F6]">rule_folder</span>
           </div>
-          <div className="mt-1.5 text-2xl font-black tracking-tight text-slate-900">
+          <div className="mt-1.5 font-mono text-2xl font-black tracking-tight tabular-nums text-zinc-950 dark:text-white">
             {stats.totalCount}
           </div>
         </div>
 
-        <div className="rounded-xl border border-rose-200 bg-rose-50/50 p-3.5 shadow-2xs">
-          <div className="flex items-center justify-between text-rose-600">
+        <div className="rounded-lg border border-rose-200 bg-rose-50/60 p-3.5 dark:border-rose-900/70 dark:bg-rose-950/35">
+          <div className="flex items-center justify-between text-rose-700 dark:text-rose-300">
             <span className="text-xs font-semibold">{tr("Tổng nợ tồn đọng", "Outstanding Debt")}</span>
-            <span className="material-symbols-outlined text-[20px] text-rose-500">payments</span>
+            <span className="material-symbols-outlined text-[20px] text-rose-600 dark:text-rose-400">payments</span>
           </div>
-          <div className="mt-1.5 text-2xl font-black tracking-tight text-rose-700">
+          <div className="mt-1.5 font-mono text-2xl font-black tracking-tight tabular-nums text-rose-700 dark:text-rose-300">
             {formatVnd(stats.totalDebt)}
           </div>
         </div>
 
-        <div className="rounded-xl border border-amber-200 bg-amber-50/50 p-3.5 shadow-2xs">
-          <div className="flex items-center justify-between text-amber-700">
+        <div className="rounded-lg border border-amber-200 bg-amber-50/60 p-3.5 dark:border-amber-900/70 dark:bg-amber-950/35">
+          <div className="flex items-center justify-between text-amber-800 dark:text-amber-300">
             <span className="text-xs font-semibold">{tr("Đang ân hạn", "In Grace Period")}</span>
-            <span className="material-symbols-outlined text-[20px] text-amber-500">hourglass_top</span>
+            <span className="material-symbols-outlined text-[20px] text-amber-600 dark:text-amber-400">hourglass_top</span>
           </div>
-          <div className="mt-1.5 text-2xl font-black tracking-tight text-amber-800">
+          <div className="mt-1.5 font-mono text-2xl font-black tracking-tight tabular-nums text-amber-900 dark:text-amber-200">
             {stats.graceCount}
           </div>
         </div>
 
-        <div className="rounded-xl border border-rose-200 bg-white p-3.5 shadow-2xs">
-          <div className="flex items-center justify-between text-slate-500">
-            <span className="text-xs font-medium">{tr("Nợ xấu / Khóa kho", "Delinquent / Locked")}</span>
-            <span className="material-symbols-outlined text-[20px] text-rose-600">lock</span>
+        <div className="rounded-lg border border-rose-200 bg-white p-3.5 dark:border-rose-900/70 dark:bg-[#121216]">
+          <div className="flex items-center justify-between text-zinc-600 dark:text-zinc-400">
+            <span className="text-xs font-semibold">{tr("Nợ xấu / Khóa kho", "Delinquent / Locked")}</span>
+            <span className="material-symbols-outlined text-[20px] text-rose-600 dark:text-rose-400">lock</span>
           </div>
-          <div className="mt-1.5 text-2xl font-black tracking-tight text-rose-600">
+          <div className="mt-1.5 font-mono text-2xl font-black tracking-tight tabular-nums text-rose-600 dark:text-rose-400">
             {stats.delinquentCount}
           </div>
         </div>
@@ -313,15 +314,15 @@ function ManagerDelinquentCases() {
 
       {/* Notifications / Alerts */}
       {notice && (
-        <div className="flex items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-800 shadow-2xs">
+        <div role="status" className="flex items-center justify-between gap-2 rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200">
           <div className="flex items-center gap-2">
-            <span className="material-symbols-outlined text-[18px] text-emerald-600">check_circle</span>
+            <span className="material-symbols-outlined text-[18px] text-emerald-600 dark:text-emerald-400">check_circle</span>
             <span>{notice}</span>
           </div>
           <button
             type="button"
             onClick={() => setNotice("")}
-            className="text-emerald-600 hover:text-emerald-800"
+            className="text-emerald-600 hover:text-emerald-800 dark:text-emerald-400 cursor-pointer"
           >
             <span className="material-symbols-outlined text-[16px]">close</span>
           </button>
@@ -329,15 +330,15 @@ function ManagerDelinquentCases() {
       )}
 
       {error && (
-        <div className="flex items-center justify-between gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-800 shadow-2xs">
+        <div role="alert" className="flex items-center justify-between gap-2 rounded-md border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-800 dark:border-rose-800 dark:bg-rose-950/50 dark:text-rose-200">
           <div className="flex items-center gap-2">
-            <span className="material-symbols-outlined text-[18px] text-rose-600">error</span>
+            <span className="material-symbols-outlined text-[18px] text-rose-600 dark:text-rose-400">error</span>
             <span>{error}</span>
           </div>
           <button
             type="button"
             onClick={() => setError("")}
-            className="text-rose-600 hover:text-rose-800"
+            className="text-rose-600 hover:text-rose-800 dark:text-rose-400 cursor-pointer"
           >
             <span className="material-symbols-outlined text-[16px]">close</span>
           </button>
@@ -345,10 +346,10 @@ function ManagerDelinquentCases() {
       )}
 
       {/* Filter and Search Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-3 shadow-2xs">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#D4D7DF] bg-white p-3 dark:border-zinc-800 dark:bg-[#121216]">
         {/* Search Input */}
         <div className="relative min-w-[240px] flex-1">
-          <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-[18px] text-slate-400">
+          <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-[18px] text-zinc-400">
             search
           </span>
           <input
@@ -356,7 +357,7 @@ function ManagerDelinquentCases() {
             placeholder={tr("Tìm theo tên khách, mã hợp đồng (#AGR...), mã kho...", "Search by customer name, agreement #, unit code...")}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full rounded-lg border border-slate-200 bg-slate-50/60 py-1.5 pl-9 pr-3 text-xs text-slate-800 placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none"
+            className="w-full rounded-md border border-[#D4D7DF] bg-[#F4F5F8] py-1.5 pl-9 pr-3 text-xs text-zinc-950 placeholder:text-zinc-400 focus:border-[#2563EB] focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-[#3B82F6]"
           />
         </div>
 
@@ -365,46 +366,46 @@ function ManagerDelinquentCases() {
           <button
             type="button"
             onClick={() => setStatusFilter("all")}
-            className={`whitespace-nowrap rounded-lg px-3 py-1.5 font-medium transition ${
+            className={`whitespace-nowrap rounded-md border px-3 py-1.5 font-semibold transition cursor-pointer ${
               statusFilter === "all"
-                ? "bg-slate-900 text-white"
-                : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                ? "border-[#18181B] bg-[#18181B] text-white dark:border-[#3B82F6] dark:bg-[#2563EB]"
+                : "border-[#D4D7DF] bg-[#F4F5F8] text-zinc-700 hover:border-[#18181B] dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-300"
             }`}
           >
-            {tr("Tất cả", "All")} ({cases.length})
+            {tr("Tất cả", "All")} (<span className="font-mono tabular-nums">{cases.length}</span>)
           </button>
           <button
             type="button"
             onClick={() => setStatusFilter("delinquent")}
-            className={`whitespace-nowrap rounded-lg px-3 py-1.5 font-medium transition ${
+            className={`whitespace-nowrap rounded-md border px-3 py-1.5 font-semibold transition cursor-pointer ${
               statusFilter === "delinquent"
-                ? "bg-rose-600 text-white"
-                : "bg-rose-50 text-rose-700 hover:bg-rose-100"
+                ? "border-rose-600 bg-rose-600 text-white"
+                : "border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 dark:border-rose-800 dark:bg-rose-950/50 dark:text-rose-300"
             }`}
           >
-            {tr("Khóa kho", "Locked")} ({stats.delinquentCount})
+            {tr("Khóa kho", "Locked")} (<span className="font-mono tabular-nums">{stats.delinquentCount}</span>)
           </button>
           <button
             type="button"
             onClick={() => setStatusFilter("grace")}
-            className={`whitespace-nowrap rounded-lg px-3 py-1.5 font-medium transition ${
+            className={`whitespace-nowrap rounded-md border px-3 py-1.5 font-semibold transition cursor-pointer ${
               statusFilter === "grace"
-                ? "bg-amber-600 text-white"
-                : "bg-amber-50 text-amber-800 hover:bg-amber-100"
+                ? "border-amber-600 bg-amber-600 text-white"
+                : "border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-300"
             }`}
           >
-            {tr("Đang ân hạn", "Grace Period")} ({stats.graceCount})
+            {tr("Đang ân hạn", "Grace Period")} (<span className="font-mono tabular-nums">{stats.graceCount}</span>)
           </button>
           <button
             type="button"
             onClick={() => setStatusFilter("cured")}
-            className={`whitespace-nowrap rounded-lg px-3 py-1.5 font-medium transition ${
+            className={`whitespace-nowrap rounded-md border px-3 py-1.5 font-semibold transition cursor-pointer ${
               statusFilter === "cured"
-                ? "bg-emerald-600 text-white"
-                : "bg-emerald-50 text-emerald-800 hover:bg-emerald-100"
+                ? "border-emerald-600 bg-emerald-600 text-white"
+                : "border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300"
             }`}
           >
-            {tr("Đã giải quyết", "Cured")} ({stats.curedCount})
+            {tr("Đã giải quyết", "Cured")} (<span className="font-mono tabular-nums">{stats.curedCount}</span>)
           </button>
         </div>
       </div>
@@ -428,53 +429,53 @@ function ManagerDelinquentCases() {
             const expanded = expandedId === item.id;
             const statusMeta = statusConfig[item.status] || {
               label: item.status,
-              badgeClass: "bg-slate-50 text-slate-700 border-slate-200",
-              dotClass: "bg-slate-400",
+              badgeClass: "bg-[#F4F5F8] text-zinc-700 border-[#D4D7DF] dark:bg-[#18181B] dark:text-zinc-300 dark:border-zinc-700",
+              dotClass: "bg-zinc-400",
             };
 
             return (
               <div
                 key={item.id}
-                className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs transition hover:border-slate-300 sm:p-6"
+                className="overflow-hidden rounded-lg border border-[#D4D7DF] bg-white p-5 transition hover:border-[#18181B] dark:border-zinc-800 dark:bg-[#121216] dark:hover:border-zinc-600 sm:p-6"
               >
                 {/* Header row: Customer name, Unit, Agreement & Status */}
-                <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
+                <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#E4E6EC] dark:border-zinc-800 pb-4">
                   <div className="flex items-start gap-3">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600 font-bold text-sm">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-[#D4D7DF] bg-[#F4F5F8] font-display font-extrabold text-zinc-900 dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-100 text-sm">
                       {item.customerName ? item.customerName.charAt(0).toUpperCase() : "U"}
                     </div>
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-base font-bold text-slate-900">{item.customerName}</span>
+                        <span className="font-display text-base font-extrabold tracking-tight text-zinc-950 dark:text-white">{item.customerName}</span>
                         {item.customerPhone && (
                           <a
                             href={`tel:${item.customerPhone}`}
-                            className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 hover:bg-slate-200 transition"
+                            className="inline-flex items-center gap-1 rounded-sm border border-[#D4D7DF] bg-[#F4F5F8] px-2 py-0.5 font-mono text-xs font-medium tabular-nums text-zinc-700 hover:border-[#18181B] dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-300 transition"
                           >
-                            <span className="material-symbols-outlined text-[13px] text-slate-500">call</span>
+                            <span className="material-symbols-outlined text-[13px] text-zinc-500 dark:text-zinc-400">call</span>
                             {item.customerPhone}
                           </a>
                         )}
                       </div>
 
-                      <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                      <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
                         {/* Unit Badge */}
-                        <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-md bg-indigo-50 px-2.5 py-0.5 font-bold text-indigo-700">
-                          <span className="material-symbols-outlined text-[14px]">warehouse</span>
+                        <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-sm border border-[#D4D7DF] bg-[#F4F5F8] px-2 py-0.5 font-mono font-bold tabular-nums text-zinc-900 dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-100">
+                          <span className="material-symbols-outlined text-[14px] text-[#2563EB] dark:text-[#3B82F6]">warehouse</span>
                           {tr("Kho", "Unit")} {item.unitCode || "—"}
                         </span>
 
                         <span>•</span>
 
                         {/* Agreement No */}
-                        <span className="font-mono text-slate-700 font-semibold">
+                        <span className="font-mono text-zinc-800 dark:text-zinc-200 font-semibold tabular-nums">
                           #{item.agreementNo}
                         </span>
 
                         <button
                           type="button"
                           onClick={() => handleCopy(item.agreementNo)}
-                          className="text-slate-400 hover:text-slate-600 transition"
+                          className="text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200 transition cursor-pointer"
                           title={tr("Sao chép mã hợp đồng", "Copy agreement number")}
                         >
                           <span className="material-symbols-outlined text-[14px]">
@@ -487,9 +488,9 @@ function ManagerDelinquentCases() {
 
                   {/* Status Badge */}
                   <span
-                    className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1 text-xs font-bold ${statusMeta.badgeClass}`}
+                    className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-sm border px-2.5 py-1 text-xs font-bold ${statusMeta.badgeClass}`}
                   >
-                    <span className={`h-2 w-2 rounded-full ${statusMeta.dotClass}`} />
+                    <span className={`h-1.5 w-1.5 rounded-full ${statusMeta.dotClass}`} />
                     <span>{statusMeta.label}</span>
                   </span>
                 </div>
@@ -497,18 +498,18 @@ function ManagerDelinquentCases() {
                 {/* Metrics 3-Col Box */}
                 <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
                   {/* Metric 1: Overdue Days */}
-                  <div className="rounded-xl border border-slate-100 bg-slate-50/60 p-3">
-                    <span className="text-[11px] font-semibold text-slate-500 flex items-center gap-1">
-                      <span className="material-symbols-outlined text-[15px] text-slate-400">schedule</span>
+                  <div className="rounded-md border border-[#E4E6EC] bg-[#F4F5F8] p-3 dark:border-zinc-800 dark:bg-[#18181B]">
+                    <span className="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400 flex items-center gap-1">
+                      <span className="material-symbols-outlined text-[15px] text-zinc-400">schedule</span>
                       {tr("Thời gian quá hạn:", "Overdue Duration:")}
                     </span>
-                    <div className="mt-1">
+                    <div className="mt-1 font-mono tabular-nums">
                       {item.overdueDays > 0 ? (
-                        <span className="text-sm font-bold text-rose-600">
+                        <span className="text-sm font-bold text-rose-600 dark:text-rose-400">
                           {tr(`Quá hạn ${item.overdueDays} ngày`, `${item.overdueDays} day(s) overdue`)}
                         </span>
                       ) : (
-                        <span className="text-sm font-semibold text-slate-700">
+                        <span className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">
                           {tr("0 ngày (Trong hạn ân hạn)", "0 days (Within grace period)")}
                         </span>
                       )}
@@ -516,34 +517,34 @@ function ManagerDelinquentCases() {
                   </div>
 
                   {/* Metric 2: Current Debt */}
-                  <div className="rounded-xl border border-rose-100 bg-rose-50/40 p-3">
-                    <span className="text-[11px] font-semibold text-rose-600 flex items-center gap-1">
-                      <span className="material-symbols-outlined text-[15px] text-rose-500">payments</span>
+                  <div className="rounded-md border border-rose-200 bg-rose-50/50 p-3 dark:border-rose-900/70 dark:bg-rose-950/35">
+                    <span className="text-[11px] font-semibold text-rose-700 dark:text-rose-300 flex items-center gap-1">
+                      <span className="material-symbols-outlined text-[15px] text-rose-600 dark:text-rose-400">payments</span>
                       {tr("Tổng công nợ tồn đọng:", "Total Outstanding Debt:")}
                     </span>
-                    <div className="mt-1 text-base font-extrabold text-rose-700">
+                    <div className="mt-1 font-mono text-base font-extrabold tabular-nums text-rose-700 dark:text-rose-300">
                       {formatVnd(item.currentDebt || item.outstandingSnapshot)}
                     </div>
                   </div>
 
                   {/* Metric 3: Grace Period Ends */}
-                  <div className="rounded-xl border border-slate-100 bg-slate-50/60 p-3">
-                    <span className="text-[11px] font-semibold text-slate-500 flex items-center gap-1">
-                      <span className="material-symbols-outlined text-[15px] text-slate-400">event_available</span>
+                  <div className="rounded-md border border-[#E4E6EC] bg-[#F4F5F8] p-3 dark:border-zinc-800 dark:bg-[#18181B]">
+                    <span className="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400 flex items-center gap-1">
+                      <span className="material-symbols-outlined text-[15px] text-zinc-400">event_available</span>
                       {tr("Hạn chót ân hạn:", "Grace Period Ends:")}
                     </span>
-                    <div className="mt-1 text-xs font-bold text-slate-800">
+                    <div className="mt-1 font-mono text-xs font-bold tabular-nums text-zinc-900 dark:text-zinc-100">
                       {formatDateTime(item.graceEndsAt, isVi)}
                     </div>
                   </div>
                 </div>
 
                 {/* Collapsible Action History Toggle & Liquidation Button */}
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2">
                   <button
                     type="button"
                     onClick={() => setExpandedId(expanded ? null : item.id)}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-700 transition"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#2563EB] hover:text-[#1D4ED8] dark:text-[#60A5FA] transition cursor-pointer"
                   >
                     <span>
                       {expanded
@@ -572,7 +573,7 @@ function ManagerDelinquentCases() {
                         setAuctionProceeds("");
                         setDeductDeposit(true);
                       }}
-                      className="inline-flex items-center gap-1 whitespace-nowrap rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-700 hover:bg-rose-100 transition"
+                      className="inline-flex items-center gap-1 whitespace-nowrap rounded-md border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-700 hover:bg-rose-100 dark:border-rose-800 dark:bg-rose-950/50 dark:text-rose-300 dark:hover:bg-rose-900/60 transition cursor-pointer"
                     >
                       <span className="material-symbols-outlined text-[15px]">gavel</span>
                       <span>{tr("Thanh lý hợp đồng", "Liquidate Agreement")}</span>
@@ -582,9 +583,9 @@ function ManagerDelinquentCases() {
 
                 {/* Action History Timeline */}
                 {expanded && (
-                  <div className="mt-3 space-y-2 border-t border-slate-100 pt-3">
+                  <div className="mt-3 space-y-2 border-t border-[#E4E6EC] dark:border-zinc-800 pt-3">
                     {(item.actions ?? []).length === 0 ? (
-                      <p className="rounded-lg bg-slate-50 p-3 text-center text-xs text-slate-400">
+                      <p className="rounded-md bg-[#F4F5F8] dark:bg-[#18181B] p-3 text-center text-xs text-zinc-500 dark:text-zinc-400">
                         {tr("Chưa có lịch sử xử lý nợ nào được ghi nhận cho hồ sơ này.", "No collection actions recorded for this case yet.")}
                       </p>
                     ) : (
@@ -595,18 +596,18 @@ function ManagerDelinquentCases() {
                         return (
                           <div
                             key={action.id}
-                            className="rounded-xl border border-slate-200/80 bg-slate-50/50 p-3 text-xs"
+                            className="rounded-md border border-[#D4D7DF] bg-[#F4F5F8] p-3 text-xs dark:border-zinc-800 dark:bg-[#18181B]"
                           >
                             <div className="flex flex-wrap items-center justify-between gap-2">
-                              <span className="font-semibold text-slate-900">
+                              <span className="font-semibold text-zinc-950 dark:text-zinc-100">
                                 {actionMeta ? actionMeta.label : action.actionType}
                               </span>
-                              <span className="text-[11px] text-slate-400">
-                                {tr("bởi", "by")} <strong className="text-slate-600">{action.performedByName || tr("Hệ thống", "System")}</strong> • {formatDateTime(action.occurredAt, isVi)}
+                              <span className="font-mono text-[11px] tabular-nums text-zinc-500 dark:text-zinc-400">
+                                {tr("bởi", "by")} <strong className="font-sans text-zinc-700 dark:text-zinc-300">{action.performedByName || tr("Hệ thống", "System")}</strong> • {formatDateTime(action.occurredAt, isVi)}
                               </span>
                             </div>
                             {noteContent ? (
-                              <div className="mt-2 text-xs text-slate-700 leading-relaxed bg-white p-2.5 rounded-lg border border-slate-200/70">
+                              <div className="mt-2 text-xs text-zinc-700 dark:text-zinc-300 leading-relaxed bg-white dark:bg-[#121216] p-2.5 rounded-md border border-[#E4E6EC] dark:border-zinc-800">
                                 {noteContent}
                               </div>
                             ) : null}
@@ -619,64 +620,54 @@ function ManagerDelinquentCases() {
 
                 {/* Form Ghi nhận hành động mới */}
                 {item.status !== "cured" && item.status !== "waived" && (
-                  <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50/60 p-4">
-                    <div className="flex items-center gap-1.5 mb-3 text-xs font-bold uppercase tracking-wider text-slate-700">
+                  <div className="mt-4 rounded-lg border border-[#D4D7DF] bg-[#F4F5F8] p-4 dark:border-zinc-800 dark:bg-[#18181B]">
+                    <div className="flex items-center gap-1.5 mb-3 text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300">
                       {tr("Ghi nhận biện pháp xử lý & Cập nhật trạng thái kho", "Record Collection Action & Update Status")}
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                       {/* Action Type */}
                       <div>
-                        <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                        <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
                           {tr("Hành động xử lý", "Action Type")} <span className="text-rose-500">*</span>
                         </label>
-                        <div className="relative">
-                          <select
-                            value={draft.actionType || ""}
-                            onChange={(e) => updateDraft(item.id, "actionType", e.target.value)}
-                            className="w-full appearance-none rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-800 shadow-2xs focus:border-blue-500 focus:ring-1 focus:ring-blue-500 pr-8"
-                          >
-                            <option value="" disabled>{tr("-- Chọn biện pháp xử lý --", "-- Select action type --")}</option>
-                            {actionTypeOptions.map((opt) => (
-                              <option key={opt.value} value={opt.value}>
-                                {opt.label}
-                              </option>
-                            ))}
-                          </select>
-                          <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 material-symbols-outlined text-[18px] text-slate-400">
-                            expand_more
-                          </span>
-                        </div>
+                        <SelectDropdown
+                          value={draft.actionType || ""}
+                          onChange={(e) => updateDraft(item.id, "actionType", e.target.value)}
+                          className="w-full rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#121216] px-3 py-2 text-xs font-medium text-zinc-900 dark:text-zinc-100 focus:border-[#2563EB]"
+                        >
+                          <option value="" disabled>{tr("-- Chọn biện pháp xử lý --", "-- Select action type --")}</option>
+                          {actionTypeOptions.map((opt) => (
+                            <option key={opt.value} value={opt.value}>
+                              {opt.label}
+                            </option>
+                          ))}
+                        </SelectDropdown>
                       </div>
 
                       {/* Update Case Status */}
                       <div>
-                        <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                        <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
                           {tr("Cập nhật trạng thái hồ sơ (tùy chọn)", "Update Case Status (optional)")}
                         </label>
-                        <div className="relative">
-                          <select
-                            value={draft.updateCaseStatus || ""}
-                            onChange={(e) => updateDraft(item.id, "updateCaseStatus", e.target.value)}
-                            className="w-full appearance-none rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-800 shadow-2xs focus:border-blue-500 focus:ring-1 focus:ring-blue-500 pr-8"
-                          >
-                            {caseStatusOptions.map((opt) => (
-                              <option key={opt.value} value={opt.value}>
-                                {opt.label}
-                              </option>
-                            ))}
-                          </select>
-                          <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 material-symbols-outlined text-[18px] text-slate-400">
-                            expand_more
-                          </span>
-                        </div>
+                        <SelectDropdown
+                          value={draft.updateCaseStatus || ""}
+                          onChange={(e) => updateDraft(item.id, "updateCaseStatus", e.target.value)}
+                          className="w-full rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#121216] px-3 py-2 text-xs font-medium text-zinc-900 dark:text-zinc-100 focus:border-[#2563EB]"
+                        >
+                          {caseStatusOptions.map((opt) => (
+                            <option key={opt.value} value={opt.value}>
+                              {opt.label}
+                            </option>
+                          ))}
+                        </SelectDropdown>
                       </div>
                     </div>
 
                     {/* Late Fee Amount when adding manual penalty */}
                     {draft.actionType === "late_fee_added" && (
                       <div className="mt-3">
-                        <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                        <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
                           {tr("Số tiền phí phạt bổ sung (VNĐ)", "Additional Late Fee Amount (VND)")}
                         </label>
                         <input
@@ -686,14 +677,14 @@ function ManagerDelinquentCases() {
                           value={draft.lateFeeAmount || ""}
                           onChange={(e) => updateDraft(item.id, "lateFeeAmount", e.target.value)}
                           placeholder={tr("VD: 50000", "e.g. 50000")}
-                          className="w-full max-w-xs rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800"
+                          className="w-full max-w-xs rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#121216] px-3 py-2 font-mono tabular-nums text-xs text-zinc-900 dark:text-zinc-100 outline-none focus:border-[#2563EB]"
                         />
                       </div>
                     )}
 
                     {/* Notes */}
                     <div className="mt-3">
-                      <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                      <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
                         {tr("Ghi chú chi tiết / Tóm tắt trao đổi", "Detailed Notes / Contact Summary")}
                       </label>
                       <textarea
@@ -704,14 +695,14 @@ function ManagerDelinquentCases() {
                         )}
                         value={draft.note || ""}
                         onChange={(e) => updateDraft(item.id, "note", e.target.value)}
-                        className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800 shadow-2xs placeholder:text-slate-400 focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                        className="w-full rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#121216] px-3 py-2 text-xs text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 outline-none focus:border-[#2563EB]"
                       />
                     </div>
 
                     {/* Shortcuts & Submit Action */}
-                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-slate-200/80">
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#D4D7DF] dark:border-zinc-700">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="text-[11px] font-medium text-slate-500">{tr("Phím tắt nhanh:", "Quick Actions:")}</span>
+                        <span className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">{tr("Phím tắt nhanh:", "Quick Actions:")}</span>
                         <button
                           type="button"
                           onClick={() => {
@@ -726,7 +717,7 @@ function ManagerDelinquentCases() {
                               )
                             );
                           }}
-                          className="whitespace-nowrap px-2.5 py-1 rounded-md text-[11px] font-semibold bg-rose-50 border border-rose-200 text-rose-700 hover:bg-rose-100 transition shadow-2xs"
+                          className="whitespace-nowrap px-2.5 py-1 rounded-sm text-[11px] font-semibold bg-rose-50 border border-rose-200 text-rose-700 hover:bg-rose-100 dark:bg-rose-950/50 dark:border-rose-800 dark:text-rose-300 transition cursor-pointer"
                         >
                           {tr("Khóa mã PIN", "Suspend PIN")}
                         </button>
@@ -743,7 +734,7 @@ function ManagerDelinquentCases() {
                               )
                             );
                           }}
-                          className="whitespace-nowrap px-2.5 py-1 rounded-md text-[11px] font-semibold bg-blue-50 border border-blue-200 text-blue-700 hover:bg-blue-100 transition shadow-2xs"
+                          className="whitespace-nowrap px-2.5 py-1 rounded-sm text-[11px] font-semibold bg-blue-50 border border-blue-200 text-blue-700 hover:bg-blue-100 dark:bg-blue-950/50 dark:border-blue-800 dark:text-blue-300 transition cursor-pointer"
                         >
                           {tr("Gửi nhắc nợ", "Send Reminder")}
                         </button>
@@ -761,7 +752,7 @@ function ManagerDelinquentCases() {
                               )
                             );
                           }}
-                          className="whitespace-nowrap px-2.5 py-1 rounded-md text-[11px] font-semibold bg-emerald-50 border border-emerald-200 text-emerald-700 hover:bg-emerald-100 transition shadow-2xs"
+                          className="whitespace-nowrap px-2.5 py-1 rounded-sm text-[11px] font-semibold bg-emerald-50 border border-emerald-200 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/50 dark:border-emerald-800 dark:text-emerald-300 transition cursor-pointer"
                         >
                           {tr("Đã tất toán nợ", "Mark Cured")}
                         </button>
@@ -771,7 +762,7 @@ function ManagerDelinquentCases() {
                         type="button"
                         disabled={submittingId === item.id}
                         onClick={() => submitAction(item.id)}
-                        className="whitespace-nowrap rounded-lg bg-blue-600 px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-blue-700 disabled:opacity-50 transition"
+                        className="whitespace-nowrap bastion-chamfer-sm bg-[#18181B] px-4 py-2 text-xs font-bold text-white hover:bg-[#2563EB] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] disabled:opacity-50 transition cursor-pointer"
                       >
                         {submittingId === item.id ? tr("Đang lưu...", "Saving...") : tr("Lưu biện pháp xử lý", "Save Action")}
                       </button>
@@ -785,26 +776,26 @@ function ManagerDelinquentCases() {
       </div>
 
       {liquidatingItem && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs">
           <form
             onSubmit={submitLiquidation}
-            className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl space-y-4 text-xs"
+            className="w-full max-w-md rounded-lg border border-[#D4D7DF] dark:border-zinc-800 bg-white dark:bg-[#121216] p-6 shadow-2xl space-y-4 text-xs"
           >
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="text-base font-bold text-slate-900">
-                {tr("Thanh lý & Niêm phong HĐ", "Liquidate & Seal Agreement")} #{liquidatingItem.agreementNo}
+            <div className="flex items-center justify-between border-b border-[#E4E6EC] dark:border-zinc-800 pb-3">
+              <h3 className="font-display text-base font-extrabold tracking-tight text-zinc-950 dark:text-white">
+                {tr("Thanh lý & Niêm phong HĐ", "Liquidate & Seal Agreement")} <span className="font-mono tabular-nums">#{liquidatingItem.agreementNo}</span>
               </h3>
               <button
                 type="button"
                 onClick={() => setLiquidatingItem(null)}
-                className="whitespace-nowrap rounded-lg border px-2.5 py-1 text-slate-600 hover:bg-slate-50"
+                className="whitespace-nowrap rounded-md border border-[#D4D7DF] dark:border-zinc-700 px-2.5 py-1 text-zinc-700 dark:text-zinc-300 hover:bg-[#F4F5F8] dark:hover:bg-[#18181B] cursor-pointer"
               >
                 {tr("Đóng", "Close")}
               </button>
             </div>
 
-            <div className="rounded-xl bg-rose-50 border border-rose-200 p-3 text-rose-800">
-              <p className="font-semibold">
+            <div className="rounded-md bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 p-3 text-rose-800 dark:text-rose-200">
+              <p className="font-semibold font-mono tabular-nums">
                 {tr("Kho", "Unit")} {liquidatingItem.unitCode} • {tr("Công nợ:", "Debt:")} {formatVnd(liquidatingItem.currentDebt || liquidatingItem.outstandingSnapshot)}
               </p>
               <p className="mt-1 text-[11px]">
@@ -816,18 +807,18 @@ function ManagerDelinquentCases() {
             </div>
 
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">{tr("Lý do thanh lý *", "Liquidation Reason *")}</label>
+              <label className="block font-semibold text-zinc-700 dark:text-zinc-300 mb-1">{tr("Lý do thanh lý *", "Liquidation Reason *")}</label>
               <textarea
                 required
                 rows={3}
                 value={liquidateReason}
                 onChange={(e) => setLiquidateReason(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 p-2.5 text-xs"
+                className="w-full rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] p-2.5 text-xs text-zinc-950 dark:text-zinc-100 outline-none focus:border-[#2563EB]"
               />
             </div>
 
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">
+              <label className="block font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
                 {tr("Số tiền thu hồi đấu giá / thanh lý (VNĐ, tùy chọn)", "Auction / Liquidation Proceeds (VND, optional)")}
               </label>
               <input
@@ -837,33 +828,33 @@ function ManagerDelinquentCases() {
                 value={auctionProceeds}
                 onChange={(e) => setAuctionProceeds(e.target.value)}
                 placeholder="0"
-                className="w-full rounded-lg border border-slate-300 p-2.5 text-xs"
+                className="w-full rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] p-2.5 font-mono tabular-nums text-xs text-zinc-950 dark:text-zinc-100 outline-none focus:border-[#2563EB]"
               />
             </div>
 
-            <label className="flex items-center gap-2 font-medium text-slate-700 cursor-pointer">
+            <label className="flex items-center gap-2 font-medium text-zinc-700 dark:text-zinc-300 cursor-pointer">
               <input
                 type="checkbox"
                 checked={deductDeposit}
                 onChange={(e) => setDeductDeposit(e.target.checked)}
-                className="rounded border-slate-300"
+                className="rounded border-[#D4D7DF] dark:border-zinc-700 text-[#2563EB]"
               />
               {tr("Khấu trừ toàn bộ tiền cọc còn lại để bù đắp công nợ", "Deduct remaining security deposit toward outstanding debt")}
             </label>
 
-            <div className="flex flex-wrap justify-end gap-2 pt-2 border-t border-slate-100">
+            <div className="flex flex-wrap justify-end gap-2 pt-3 border-t border-[#E4E6EC] dark:border-zinc-800">
               <button
                 type="button"
                 disabled={liquidating}
                 onClick={() => setLiquidatingItem(null)}
-                className="whitespace-nowrap rounded-lg border border-slate-200 px-4 py-2 font-semibold text-slate-600"
+                className="whitespace-nowrap rounded-md border border-[#D4D7DF] dark:border-zinc-700 px-4 py-2 font-semibold text-zinc-700 dark:text-zinc-300 hover:bg-[#F4F5F8] dark:hover:bg-[#18181B] cursor-pointer"
               >
                 {tr("Hủy", "Cancel")}
               </button>
               <button
                 type="submit"
                 disabled={liquidating || !liquidateReason.trim()}
-                className="whitespace-nowrap rounded-lg bg-rose-600 px-4 py-2 font-bold text-white hover:bg-rose-700 disabled:opacity-50"
+                className="whitespace-nowrap rounded-md bg-rose-600 px-4 py-2 font-bold text-white hover:bg-rose-700 disabled:opacity-50 cursor-pointer"
               >
                 {liquidating ? tr("Đang xử lý...", "Processing...") : tr("Xác nhận thanh lý", "Confirm Liquidation")}
               </button>

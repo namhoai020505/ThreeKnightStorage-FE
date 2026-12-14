@@ -8,7 +8,7 @@ export default function LanguageSwitcher({ className = "" }) {
 
   return (
     <div
-      className={`inline-flex h-9 items-center gap-0.5 rounded-lg border border-zinc-200 bg-zinc-100/90 p-1 text-xs font-semibold shadow-xs transition-colors dark:border-zinc-800 dark:bg-zinc-900 ${className}`}
+      className={`inline-flex h-9 items-center gap-0.5 rounded-md border border-[#D4D7DF] bg-[#F4F5F8] p-1 text-xs font-semibold transition-colors dark:border-zinc-800 dark:bg-[#121216] ${className}`}
       role="group"
       aria-label={isVi ? "Chọn ngôn ngữ" : "Language selector"}
     >
@@ -20,9 +20,9 @@ export default function LanguageSwitcher({ className = "" }) {
         type="button"
         onClick={() => setLang("vi")}
         aria-pressed={lang === "vi"}
-        className={`inline-flex h-7 items-center rounded-md px-2 text-[11px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 cursor-pointer ${
+        className={`inline-flex h-7 items-center rounded-sm px-2 text-[11px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] cursor-pointer ${
           lang === "vi"
-            ? "bg-zinc-900 text-white shadow-xs dark:bg-zinc-100 dark:text-zinc-950"
+            ? "bg-[#18181B] text-white dark:bg-[#2563EB] dark:text-white"
             : "text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white"
         }`}
         title="Tiếng Việt"
@@ -34,9 +34,9 @@ export default function LanguageSwitcher({ className = "" }) {
         type="button"
         onClick={() => setLang("en")}
         aria-pressed={lang === "en"}
-        className={`inline-flex h-7 items-center rounded-md px-2 text-[11px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 cursor-pointer ${
+        className={`inline-flex h-7 items-center rounded-sm px-2 text-[11px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] cursor-pointer ${
           lang === "en"
-            ? "bg-zinc-900 text-white shadow-xs dark:bg-zinc-100 dark:text-zinc-950"
+            ? "bg-[#18181B] text-white dark:bg-[#2563EB] dark:text-white"
             : "text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white"
         }`}
         title="English"

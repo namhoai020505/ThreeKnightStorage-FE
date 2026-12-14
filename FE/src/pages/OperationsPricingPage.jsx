@@ -521,20 +521,24 @@ export default function OperationsPricingPage() {
   return (
     <div className="reference-dashboard max-w-7xl mx-auto space-y-5">
       {/* Header */}
-      <div className="reference-toolbar">
+      <div className="reference-toolbar flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="flex flex-wrap items-center gap-3">
-            <h1>{tr("Khung giá, Biểu giá & Phí hệ thống", "Price Ranges, Rates & System Fees")}</h1>
-            <span className="reference-pill whitespace-nowrap">SYS-OPS</span>
+            <h1 className="font-display text-2xl font-extrabold tracking-tight text-zinc-950 dark:text-zinc-100">
+              {tr("Khung giá, Biểu giá & Phí hệ thống", "Price Ranges, Rates & System Fees")}
+            </h1>
+            <span className="inline-flex items-center rounded-sm border border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-[#18181B] px-2.5 py-0.5 font-mono text-[11px] font-bold text-zinc-700 dark:text-zinc-300 whitespace-nowrap">
+              SYS-OPS
+            </span>
           </div>
-          <p className="reference-muted mt-0.5">
+          <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
             {tr(
               "Quản lý khung giá sàn–trần, biểu giá thuê theo cơ sở, phí chuyển cơ sở, phí vệ sinh kho cũ và các biểu phí hệ thống.",
               "Manage floor–ceiling price ranges, facility rental rates, cross-facility transfer fees, old-unit cleaning fees, and system fee rules."
             )}
           </p>
         </div>
-        <div className="reference-toolbar-actions">
+        <div className="reference-toolbar-actions flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => {
@@ -542,7 +546,7 @@ export default function OperationsPricingPage() {
               if (activeTab === "rates") loadRates();
               if (activeTab === "fees") loadFees();
             }}
-            className="reference-refresh"
+            className="reference-refresh !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-600 dark:!text-zinc-300 hover:!bg-[#F4F5F8] dark:hover:!bg-zinc-800 hover:!text-zinc-950 dark:hover:!text-zinc-100"
             title={tr("Làm mới", "Refresh")}
             aria-label={tr("Làm mới", "Refresh")}
           >
@@ -554,21 +558,21 @@ export default function OperationsPricingPage() {
       {notice && (
         <div
           role="status"
-          className="flex items-center gap-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 px-4 py-3 text-xs font-semibold text-emerald-800 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800"
+          className="flex items-center gap-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 px-4 py-3 text-xs font-semibold text-emerald-800 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800/60"
         >
           <CheckCircle2 size={16} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
           <span>{notice}</span>
         </div>
       )}
       {error && (
-        <div role="alert" className="reference-error">
-          <AlertTriangle size={18} className="shrink-0" />
+        <div role="alert" className="flex items-start gap-2.5 rounded-lg border border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/40 px-4 py-3 text-xs text-red-700 dark:text-red-300">
+          <AlertTriangle size={18} className="shrink-0 mt-0.5" />
           <p>{error}</p>
         </div>
       )}
 
       {/* 3 Tabs Navigation */}
-      <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 dark:border-slate-800">
+      <div className="flex flex-wrap items-center gap-2 border-b border-[#D4D7DF] dark:border-zinc-800">
         {[
           ["ranges", tr("1. Khung giá sàn–trần (PriceRange)", "1. Floor–Ceiling Ranges (PriceRange)"), Sliders],
           ["rates", tr("2. Biểu giá theo cơ sở (FacilityRate)", "2. Facility Rates (FacilityRate)"), Layers],
@@ -581,10 +585,10 @@ export default function OperationsPricingPage() {
               setError("");
               setActiveTab(id);
             }}
-            className={`flex items-center gap-2 px-4 py-2.5 text-xs font-bold transition border-b-2 -mb-px cursor-pointer whitespace-nowrap ${
+            className={`flex items-center gap-2 px-4 py-2.5 text-xs font-bold transition-colors border-b-2 -mb-px cursor-pointer whitespace-nowrap ${
               activeTab === id
-                ? "border-blue-600 text-blue-600 dark:border-blue-400 dark:text-blue-400"
-                : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
+                ? "border-[#18181B] text-zinc-950 dark:border-[#3B82F6] dark:text-[#60A5FA]"
+                : "border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200"
             }`}
           >
             <Icon size={14} />
@@ -595,11 +599,13 @@ export default function OperationsPricingPage() {
 
       {/* TAB 1: Price Ranges */}
       {activeTab === "ranges" && (
-        <section className="reference-card reference-table-card">
-          <div className="reference-card-heading">
+        <section className="reference-card reference-table-card !rounded-lg !border-[#D4D7DF] !bg-white !shadow-none dark:!border-zinc-800 dark:!bg-[#121216] overflow-hidden">
+          <div className="reference-card-heading flex flex-wrap items-center justify-between gap-3 border-b border-[#E4E6EC] dark:border-zinc-800">
             <div>
-              <h2>{tr("Khung giá sàn–trần theo Loại kho", "Floor–Ceiling Price Ranges by Unit Type")}</h2>
-              <p className="reference-muted">
+              <h2 className="font-display text-base font-bold text-zinc-950 dark:text-zinc-100">
+                {tr("Khung giá sàn–trần theo Loại kho", "Floor–Ceiling Price Ranges by Unit Type")}
+              </h2>
+              <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
                 {tr(
                   "Quản lý cơ sở chỉ được phép đặt giá thuê cơ sở nằm trong khung [Giá sàn – Giá trần] này.",
                   "Facility Managers may only set facility rental rates within these [Floor – Ceiling] bounds."
@@ -610,7 +616,7 @@ export default function OperationsPricingPage() {
               <select
                 value={rangeFilterUt}
                 onChange={(e) => setRangeFilterUt(e.target.value)}
-                className="reference-select !w-auto !py-1.5 text-xs"
+                className="reference-select !w-auto !py-1.5 !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100 text-xs"
               >
                 <option value="">{tr("Tất cả loại kho", "All unit types")}</option>
                 {unitTypes.map((ut) => (
@@ -632,7 +638,7 @@ export default function OperationsPricingPage() {
                     reason: "",
                   })
                 }
-                className="reference-button-primary !py-1.5 !text-xs whitespace-nowrap"
+                className="bastion-chamfer-sm inline-flex items-center gap-1.5 bg-[#18181B] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#2563EB] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] transition-colors cursor-pointer whitespace-nowrap"
               >
                 <Plus size={14} /> {tr("Thêm khung giá", "Add Price Range")}
               </button>
@@ -640,9 +646,9 @@ export default function OperationsPricingPage() {
           </div>
 
           <div className="reference-table-scroll overflow-x-auto">
-            <table className="reference-table">
-              <thead>
-                <tr>
+            <table className="reference-table w-full">
+              <thead className="bg-[#F4F5F8] dark:bg-[#18181B]">
+                <tr className="border-b border-[#D4D7DF] dark:border-zinc-800 text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                   <th>{tr("Loại kho", "Unit Type")}</th>
                   <th className="whitespace-nowrap">{tr("Giá sàn / tháng", "Floor / Month")}</th>
                   <th className="whitespace-nowrap">{tr("Giá trần / tháng", "Ceiling / Month")}</th>
@@ -650,35 +656,35 @@ export default function OperationsPricingPage() {
                   <th className="text-right pr-6 whitespace-nowrap">{tr("Thao tác", "Actions")}</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y divide-[#E4E6EC] dark:divide-zinc-800">
                 {rangesLoading ? (
                   <tr>
-                    <td colSpan={5} className="py-10 text-center text-xs text-slate-400 dark:text-slate-500">
+                    <td colSpan={5} className="py-10 text-center text-xs text-zinc-500 dark:text-zinc-400">
                       {tr("Đang tải khung giá...", "Loading price ranges...")}
                     </td>
                   </tr>
                 ) : ranges.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="py-10 text-center text-xs text-slate-400 dark:text-slate-500">
+                    <td colSpan={5} className="py-10 text-center text-xs text-zinc-500 dark:text-zinc-400">
                       {tr("Chưa có khung giá sàn–trần nào được cấu hình.", "No price ranges configured yet.")}
                     </td>
                   </tr>
                 ) : (
                   ranges.map((r) => (
-                    <tr key={r.id}>
+                    <tr key={r.id} className="hover:bg-[#F4F5F8]/70 dark:hover:bg-[#18181B]/70 transition-colors">
                       <td>
-                        <div className="font-semibold text-slate-900 dark:text-slate-100">{r.unitTypeName}</div>
-                        <div className="font-mono text-[11px] text-slate-400 dark:text-slate-500">
+                        <div className="font-semibold text-zinc-950 dark:text-zinc-100">{r.unitTypeName}</div>
+                        <div className="font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
                           {r.unitTypeCode}
                         </div>
                       </td>
-                      <td className="font-bold text-emerald-700 dark:text-emerald-400 whitespace-nowrap">
+                      <td className="font-mono tabular-nums font-bold text-emerald-700 dark:text-emerald-400 whitespace-nowrap">
                         {formatMoney(r.minMonthlyRate, isVi)}
                       </td>
-                      <td className="font-bold text-blue-700 dark:text-blue-400 whitespace-nowrap">
+                      <td className="font-mono tabular-nums font-bold text-[#2563EB] dark:text-[#60A5FA] whitespace-nowrap">
                         {formatMoney(r.maxMonthlyRate, isVi)}
                       </td>
-                      <td className="text-xs text-slate-600 dark:text-slate-400 whitespace-nowrap">
+                      <td className="font-mono tabular-nums text-xs text-zinc-600 dark:text-zinc-400 whitespace-nowrap">
                         {r.validFrom} → {r.validTo || tr("Không giới hạn", "No end date")}
                       </td>
                       <td className="text-right pr-6">
@@ -695,7 +701,7 @@ export default function OperationsPricingPage() {
                               reason: "",
                             })
                           }
-                          className="reference-button-secondary !py-1 !px-2.5 !text-[11px] whitespace-nowrap"
+                          className="inline-flex items-center rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] px-2.5 py-1 text-[11px] font-semibold text-zinc-700 dark:text-zinc-200 hover:border-[#18181B] dark:hover:border-zinc-500 hover:text-zinc-950 dark:hover:text-white transition-colors cursor-pointer whitespace-nowrap"
                         >
                           {tr("Chỉnh sửa", "Edit")}
                         </button>
@@ -711,11 +717,13 @@ export default function OperationsPricingPage() {
 
       {/* TAB 2: Facility Rates */}
       {activeTab === "rates" && (
-        <section className="reference-card reference-table-card">
-          <div className="reference-card-heading">
+        <section className="reference-card reference-table-card !rounded-lg !border-[#D4D7DF] !bg-white !shadow-none dark:!border-zinc-800 dark:!bg-[#121216] overflow-hidden">
+          <div className="reference-card-heading flex flex-wrap items-center justify-between gap-3 border-b border-[#E4E6EC] dark:border-zinc-800">
             <div>
-              <h2>{tr("Biểu giá thuê theo Cơ sở", "Facility Rental Rates")}</h2>
-              <p className="reference-muted">
+              <h2 className="font-display text-base font-bold text-zinc-950 dark:text-zinc-100">
+                {tr("Biểu giá thuê theo Cơ sở", "Facility Rental Rates")}
+              </h2>
+              <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
                 {tr(
                   "Cấu hình giá thuê tháng, tiền cọc và phí đặt giữ chỗ cho từng cơ sở (bắt buộc nằm trong khung giá sàn–trần).",
                   "Configure monthly rent, security deposit, and booking fees per facility (must fall within PriceRange)."
@@ -726,7 +734,7 @@ export default function OperationsPricingPage() {
               <select
                 value={rateFilterFacility}
                 onChange={(e) => setRateFilterFacility(e.target.value)}
-                className="reference-select !w-auto !py-1.5 text-xs"
+                className="reference-select !w-auto !py-1.5 !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100 text-xs"
               >
                 <option value="">{tr("Tất cả cơ sở", "All facilities")}</option>
                 {facilities.map((f) => (
@@ -738,7 +746,7 @@ export default function OperationsPricingPage() {
               <select
                 value={rateFilterUt}
                 onChange={(e) => setRateFilterUt(e.target.value)}
-                className="reference-select !w-auto !py-1.5 text-xs"
+                className="reference-select !w-auto !py-1.5 !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100 text-xs"
               >
                 <option value="">{tr("Tất cả loại kho", "All unit types")}</option>
                 {unitTypes.map((ut) => (
@@ -750,7 +758,7 @@ export default function OperationsPricingPage() {
               <button
                 type="button"
                 onClick={openBulkSyncModal}
-                className="reference-button-secondary !py-1.5 !text-xs whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] px-3 py-1.5 text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:bg-[#F4F5F8] dark:hover:bg-zinc-800 transition-colors cursor-pointer whitespace-nowrap"
               >
                 <Sparkles size={14} /> {tr("Đồng bộ hàng loạt", "Bulk Sync")}
               </button>
@@ -768,7 +776,7 @@ export default function OperationsPricingPage() {
                     validTo: "",
                   })
                 }
-                className="reference-button-primary !py-1.5 !text-xs whitespace-nowrap"
+                className="bastion-chamfer-sm inline-flex items-center gap-1.5 bg-[#18181B] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#2563EB] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] transition-colors cursor-pointer whitespace-nowrap"
               >
                 <Plus size={14} /> {tr("Thêm biểu giá", "Add Rate")}
               </button>
@@ -776,9 +784,9 @@ export default function OperationsPricingPage() {
           </div>
 
           <div className="reference-table-scroll overflow-x-auto">
-            <table className="reference-table">
-              <thead>
-                <tr>
+            <table className="reference-table w-full">
+              <thead className="bg-[#F4F5F8] dark:bg-[#18181B]">
+                <tr className="border-b border-[#D4D7DF] dark:border-zinc-800 text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                   <th>{tr("Cơ sở", "Facility")}</th>
                   <th>{tr("Loại kho", "Unit Type")}</th>
                   <th className="whitespace-nowrap">{tr("Giá thuê / tháng", "Monthly Rate")}</th>
@@ -789,16 +797,16 @@ export default function OperationsPricingPage() {
                   <th className="text-right pr-6 whitespace-nowrap">{tr("Thao tác", "Actions")}</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y divide-[#E4E6EC] dark:divide-zinc-800">
                 {ratesLoading ? (
                   <tr>
-                    <td colSpan={8} className="py-10 text-center text-xs text-slate-400 dark:text-slate-500">
+                    <td colSpan={8} className="py-10 text-center text-xs text-zinc-500 dark:text-zinc-400">
                       {tr("Đang tải biểu giá cơ sở...", "Loading facility rates...")}
                     </td>
                   </tr>
                 ) : rates.length === 0 ? (
                   <tr>
-                    <td colSpan={8} className="py-10 text-center text-xs text-slate-400 dark:text-slate-500">
+                    <td colSpan={8} className="py-10 text-center text-xs text-zinc-500 dark:text-zinc-400">
                       {tr("Chưa có biểu giá cơ sở nào khớp bộ lọc.", "No facility rates match the current filters.")}
                     </td>
                   </tr>
@@ -806,20 +814,24 @@ export default function OperationsPricingPage() {
                   rates.map((rate) => {
                     const range = priceRangeByUt.get(rate.unitTypeId);
                     return (
-                      <tr key={rate.id}>
-                        <td className="font-semibold text-slate-900 dark:text-slate-100">{rate.facilityName}</td>
-                        <td>{rate.unitTypeName}</td>
-                        <td className="font-bold text-blue-700 dark:text-blue-400 whitespace-nowrap">
+                      <tr key={rate.id} className="hover:bg-[#F4F5F8]/70 dark:hover:bg-[#18181B]/70 transition-colors">
+                        <td className="font-semibold text-zinc-950 dark:text-zinc-100">{rate.facilityName}</td>
+                        <td className="text-zinc-700 dark:text-zinc-300">{rate.unitTypeName}</td>
+                        <td className="font-mono tabular-nums font-bold text-[#2563EB] dark:text-[#60A5FA] whitespace-nowrap">
                           {formatMoney(rate.monthlyRate, isVi)}
                         </td>
-                        <td className="text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                        <td className="font-mono tabular-nums text-xs text-zinc-500 dark:text-zinc-400 whitespace-nowrap">
                           {range
                             ? `${formatMoney(range.minMonthlyRate, isVi)} – ${formatMoney(range.maxMonthlyRate, isVi)}`
                             : tr("Chưa giới hạn", "Unbounded")}
                         </td>
-                        <td className="whitespace-nowrap">{formatMoney(rate.depositAmount, isVi)}</td>
-                        <td className="whitespace-nowrap">{formatMoney(rate.bookingFee, isVi)}</td>
-                        <td className="text-xs text-slate-600 dark:text-slate-400 whitespace-nowrap">
+                        <td className="font-mono tabular-nums text-zinc-800 dark:text-zinc-200 whitespace-nowrap">
+                          {formatMoney(rate.depositAmount, isVi)}
+                        </td>
+                        <td className="font-mono tabular-nums text-zinc-800 dark:text-zinc-200 whitespace-nowrap">
+                          {formatMoney(rate.bookingFee, isVi)}
+                        </td>
+                        <td className="font-mono tabular-nums text-xs text-zinc-600 dark:text-zinc-400 whitespace-nowrap">
                           {rate.validFrom} → {rate.validTo || "∞"}
                         </td>
                         <td className="text-right pr-6">
@@ -837,7 +849,7 @@ export default function OperationsPricingPage() {
                                 validTo: rate.validTo || "",
                               })
                             }
-                            className="reference-button-secondary !py-1 !px-2.5 !text-[11px] whitespace-nowrap"
+                            className="inline-flex items-center rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] px-2.5 py-1 text-[11px] font-semibold text-zinc-700 dark:text-zinc-200 hover:border-[#18181B] dark:hover:border-zinc-500 hover:text-zinc-950 dark:hover:text-white transition-colors cursor-pointer whitespace-nowrap"
                           >
                             {tr("Sửa", "Edit")}
                           </button>
@@ -858,19 +870,19 @@ export default function OperationsPricingPage() {
           {/* Sub-section A: Transfer Processing Fee & Old-Unit Cleaning Fees */}
           <div className="grid gap-5 lg:grid-cols-2">
             {/* Cross-Facility Processing Fee */}
-            <section className="reference-card p-5 space-y-4">
-              <div className="flex items-start gap-2.5 border-b border-slate-100 dark:border-slate-800 pb-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400">
+            <section className="reference-card !rounded-lg !border-[#D4D7DF] !bg-white !shadow-none dark:!border-zinc-800 dark:!bg-[#121216] p-5 space-y-4">
+              <div className="flex items-start gap-2.5 border-b border-[#E4E6EC] dark:border-zinc-800 pb-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[#F4F5F8] dark:bg-[#18181B] border border-[#D4D7DF] dark:border-zinc-700 text-[#2563EB] dark:text-[#3B82F6]">
                   <ArrowLeftRight size={17} />
                 </span>
                 <div>
-                  <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                  <h2 className="font-display text-sm font-bold text-zinc-950 dark:text-zinc-100">
                     {tr(
                       "Phí xử lý chuyển cơ sở (CROSS_FACILITY_PROCESSING_FEE)",
                       "Cross-Facility Transfer Processing Fee (CROSS_FACILITY_PROCESSING_FEE)"
                     )}
                   </h2>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                  <p className="text-xs text-zinc-500 dark:text-zinc-400">
                     {tr(
                       "Áp dụng cố định khi chuyển khác cơ sở (amount >= 0, không khóa trần; bắt buộc nhập lý do).",
                       "Flat fee applied to cross-facility transfers (amount >= 0, no upper cap; reason required)."
@@ -882,8 +894,8 @@ export default function OperationsPricingPage() {
               <form onSubmit={handleSaveProcessingFee} className="space-y-3">
                 <div className="grid gap-3 sm:grid-cols-3">
                   <label className="block">
-                    <span className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                      {tr("Số tiền (VNĐ)", "Amount (VND)")} <span className="text-rose-500">*</span>
+                    <span className="mb-1 block text-xs font-semibold text-zinc-800 dark:text-zinc-300">
+                      {tr("Số tiền (VNĐ)", "Amount (VND)")} <span className="text-red-600 dark:text-red-400">*</span>
                     </span>
                     <input
                       type="number"
@@ -892,11 +904,11 @@ export default function OperationsPricingPage() {
                       required
                       value={processingForm.amount}
                       onChange={(e) => setProcessingForm({ ...processingForm, amount: e.target.value })}
-                      className="reference-input"
+                      className="reference-input w-full font-mono tabular-nums !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100"
                     />
                   </label>
                   <label className="block">
-                    <span className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    <span className="mb-1 block text-xs font-semibold text-zinc-800 dark:text-zinc-300">
                       {tr("Hiệu lực từ", "ValidFrom")} *
                     </span>
                     <input
@@ -904,33 +916,33 @@ export default function OperationsPricingPage() {
                       required
                       value={processingForm.validFrom}
                       onChange={(e) => setProcessingForm({ ...processingForm, validFrom: e.target.value })}
-                      className="reference-input"
+                      className="reference-input w-full font-mono !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100"
                     />
                   </label>
                   <label className="block">
-                    <span className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    <span className="mb-1 block text-xs font-semibold text-zinc-800 dark:text-zinc-300">
                       {tr("Đến ngày (tùy chọn)", "ValidTo (optional)")}
                     </span>
                     <input
                       type="date"
                       value={processingForm.validTo}
                       onChange={(e) => setProcessingForm({ ...processingForm, validTo: e.target.value })}
-                      className="reference-input"
+                      className="reference-input w-full font-mono !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100"
                     />
                   </label>
                 </div>
 
                 <label className="block">
-                  <span className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  <span className="mb-1 block text-xs font-semibold text-zinc-800 dark:text-zinc-300">
                     {tr("Lý do thay đổi (Audit Log)", "Change Reason (Audit Log)")}{" "}
-                    <span className="text-rose-500">*</span>
+                    <span className="text-red-600 dark:text-red-400">*</span>
                   </span>
                   <input
                     type="text"
                     required
                     value={processingForm.reason}
                     onChange={(e) => setProcessingForm({ ...processingForm, reason: e.target.value })}
-                    className="reference-input"
+                    className="reference-input w-full !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100"
                     placeholder={tr(
                       "VD: Điều chỉnh phí xử lý chuyển kho theo chi phí vận hành...",
                       "e.g. Adjust transfer processing fee to match operating costs..."
@@ -939,19 +951,19 @@ export default function OperationsPricingPage() {
                 </label>
 
                 <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                  <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer">
+                  <label className="inline-flex items-center gap-2 text-xs font-medium text-zinc-700 dark:text-zinc-300 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={processingForm.isActive}
                       onChange={(e) => setProcessingForm({ ...processingForm, isActive: e.target.checked })}
-                      className="h-4 w-4 rounded border-slate-300 dark:border-slate-600 text-blue-600"
+                      className="h-4 w-4 rounded-sm border-[#D4D7DF] dark:border-zinc-600 text-[#2563EB]"
                     />
                     <span>{tr("Đang kích hoạt", "Active")}</span>
                   </label>
                   <button
                     type="submit"
                     disabled={savingProcessing}
-                    className="reference-button-primary !py-1.5 !text-xs whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 rounded-md bg-[#18181B] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#2563EB] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] transition-colors cursor-pointer whitespace-nowrap disabled:opacity-50"
                   >
                     <Save size={13} />
                     {savingProcessing
@@ -961,8 +973,8 @@ export default function OperationsPricingPage() {
                 </div>
               </form>
 
-              <div className="border-t border-slate-100 dark:border-slate-800 pt-3">
-                <span className="text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400 block mb-2">
+              <div className="border-t border-[#E4E6EC] dark:border-zinc-800 pt-3">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 block mb-2">
                   {tr("Phiên bản phí xử lý hiện có", "Existing Processing Fee Versions")} (
                   {transferFeeOverview?.processingFees?.length || 0})
                 </span>
@@ -970,16 +982,20 @@ export default function OperationsPricingPage() {
                   {(transferFeeOverview?.processingFees || []).map((f) => (
                     <div
                       key={f.id}
-                      className="flex items-center justify-between gap-2 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 px-3 py-1.5 text-xs"
+                      className="flex items-center justify-between gap-2 rounded-md bg-[#F4F5F8] dark:bg-[#18181B] border border-[#E4E6EC] dark:border-zinc-800 px-3 py-1.5 text-xs"
                     >
-                      <span className="font-bold text-slate-900 dark:text-slate-100 whitespace-nowrap">
+                      <span className="font-mono tabular-nums font-bold text-zinc-950 dark:text-zinc-100 whitespace-nowrap">
                         {formatMoney(f.amount || 0, isVi)}
                       </span>
-                      <span className="text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                      <span className="font-mono tabular-nums text-zinc-500 dark:text-zinc-400 whitespace-nowrap">
                         {f.validFrom} → {f.validTo || "∞"}
                       </span>
                       <span
-                        className={`reference-status whitespace-nowrap ${f.isActive ? "active" : "inactive"}`}
+                        className={`inline-flex items-center rounded-sm border px-2 py-0.5 text-[10px] font-semibold whitespace-nowrap ${
+                          f.isActive
+                            ? "border-emerald-200 dark:border-emerald-800/60 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300"
+                            : "border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400"
+                        }`}
                       >
                         {f.isActive ? tr("Đang bật", "Active") : tr("Đã tắt", "Inactive")}
                       </span>
@@ -990,19 +1006,19 @@ export default function OperationsPricingPage() {
             </section>
 
             {/* Old-Unit Cleaning Fees (Global facilityId: null) */}
-            <section className="reference-card p-5 space-y-4">
-              <div className="flex items-start gap-2.5 border-b border-slate-100 dark:border-slate-800 pb-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400">
+            <section className="reference-card !rounded-lg !border-[#D4D7DF] !bg-white !shadow-none dark:!border-zinc-800 dark:!bg-[#121216] p-5 space-y-4">
+              <div className="flex items-start gap-2.5 border-b border-[#E4E6EC] dark:border-zinc-800 pb-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-400">
                   <Sparkles size={17} />
                 </span>
                 <div>
-                  <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                  <h2 className="font-display text-sm font-bold text-zinc-950 dark:text-zinc-100">
                     {tr(
                       "Phí vệ sinh kho cũ theo Loại kho (Hybrid — facilityId: null)",
                       "Old-Unit Cleaning Fee by Unit Type (Hybrid — facilityId: null)"
                     )}
                   </h2>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                  <p className="text-xs text-zinc-500 dark:text-zinc-400">
                     {tr(
                       "Áp dụng toàn hệ thống theo loại kho rời đi (0 đ cho kho khô; thu phí theo loại kho chuyên dụng).",
                       "Applies system-wide by departing unit type (0 VND for dry units; charged for specialized units)."
@@ -1014,14 +1030,14 @@ export default function OperationsPricingPage() {
               <form onSubmit={handleSaveCleaningFee} className="space-y-3">
                 <div className="grid gap-3 sm:grid-cols-2">
                   <label className="block">
-                    <span className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                      {tr("Loại kho cũ (UnitType)", "Departing Unit Type")} <span className="text-rose-500">*</span>
+                    <span className="mb-1 block text-xs font-semibold text-zinc-800 dark:text-zinc-300">
+                      {tr("Loại kho cũ (UnitType)", "Departing Unit Type")} <span className="text-red-600 dark:text-red-400">*</span>
                     </span>
                     <select
                       required
                       value={cleaningForm.unitTypeId}
                       onChange={(e) => setCleaningForm({ ...cleaningForm, unitTypeId: e.target.value })}
-                      className="reference-select text-xs"
+                      className="reference-select w-full !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100 text-xs"
                     >
                       {unitTypes.map((ut) => (
                         <option key={ut.id} value={ut.id}>
@@ -1031,8 +1047,8 @@ export default function OperationsPricingPage() {
                     </select>
                   </label>
                   <label className="block">
-                    <span className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                      {tr("Phí vệ sinh (VNĐ)", "Cleaning Fee (VND)")} <span className="text-rose-500">*</span>
+                    <span className="mb-1 block text-xs font-semibold text-zinc-800 dark:text-zinc-300">
+                      {tr("Phí vệ sinh (VNĐ)", "Cleaning Fee (VND)")} <span className="text-red-600 dark:text-red-400">*</span>
                     </span>
                     <input
                       type="number"
@@ -1041,11 +1057,11 @@ export default function OperationsPricingPage() {
                       required
                       value={cleaningForm.amount}
                       onChange={(e) => setCleaningForm({ ...cleaningForm, amount: e.target.value })}
-                      className="reference-input"
+                      className="reference-input w-full font-mono tabular-nums !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100"
                     />
                   </label>
                   <label className="block">
-                    <span className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    <span className="mb-1 block text-xs font-semibold text-zinc-800 dark:text-zinc-300">
                       {tr("Hiệu lực từ", "ValidFrom")} *
                     </span>
                     <input
@@ -1053,33 +1069,33 @@ export default function OperationsPricingPage() {
                       required
                       value={cleaningForm.validFrom}
                       onChange={(e) => setCleaningForm({ ...cleaningForm, validFrom: e.target.value })}
-                      className="reference-input"
+                      className="reference-input w-full font-mono !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100"
                     />
                   </label>
                   <label className="block">
-                    <span className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    <span className="mb-1 block text-xs font-semibold text-zinc-800 dark:text-zinc-300">
                       {tr("Đến ngày (tùy chọn)", "ValidTo (optional)")}
                     </span>
                     <input
                       type="date"
                       value={cleaningForm.validTo}
                       onChange={(e) => setCleaningForm({ ...cleaningForm, validTo: e.target.value })}
-                      className="reference-input"
+                      className="reference-input w-full font-mono !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100"
                     />
                   </label>
                 </div>
 
                 <label className="block">
-                  <span className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  <span className="mb-1 block text-xs font-semibold text-zinc-800 dark:text-zinc-300">
                     {tr("Lý do thay đổi (Audit Log)", "Change Reason (Audit Log)")}{" "}
-                    <span className="text-rose-500">*</span>
+                    <span className="text-red-600 dark:text-red-400">*</span>
                   </span>
                   <input
                     type="text"
                     required
                     value={cleaningForm.reason}
                     onChange={(e) => setCleaningForm({ ...cleaningForm, reason: e.target.value })}
-                    className="reference-input"
+                    className="reference-input w-full !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100"
                     placeholder={tr(
                       "VD: Chuẩn hóa biểu phí vệ sinh kho lạnh...",
                       "e.g. Standardize cold-storage unit cleaning fee..."
@@ -1088,19 +1104,19 @@ export default function OperationsPricingPage() {
                 </label>
 
                 <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                  <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer">
+                  <label className="inline-flex items-center gap-2 text-xs font-medium text-zinc-700 dark:text-zinc-300 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={cleaningForm.isActive}
                       onChange={(e) => setCleaningForm({ ...cleaningForm, isActive: e.target.checked })}
-                      className="h-4 w-4 rounded border-slate-300 dark:border-slate-600 text-blue-600"
+                      className="h-4 w-4 rounded-sm border-[#D4D7DF] dark:border-zinc-600 text-[#2563EB]"
                     />
                     <span>{tr("Đang kích hoạt", "Active")}</span>
                   </label>
                   <button
                     type="submit"
                     disabled={savingCleaning}
-                    className="reference-button-primary !py-1.5 !text-xs whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 rounded-md bg-[#18181B] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#2563EB] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] transition-colors cursor-pointer whitespace-nowrap disabled:opacity-50"
                   >
                     <Save size={13} />
                     {savingCleaning
@@ -1110,8 +1126,8 @@ export default function OperationsPricingPage() {
                 </div>
               </form>
 
-              <div className="border-t border-slate-100 dark:border-slate-800 pt-3">
-                <span className="text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400 block mb-2">
+              <div className="border-t border-[#E4E6EC] dark:border-zinc-800 pt-3">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 block mb-2">
                   {tr("Biểu phí vệ sinh theo loại kho", "Cleaning Fees by Unit Type")} (
                   {transferFeeOverview?.cleaningFees?.length || 0})
                 </span>
@@ -1119,15 +1135,15 @@ export default function OperationsPricingPage() {
                   {(transferFeeOverview?.cleaningFees || []).map((f) => (
                     <div
                       key={f.id}
-                      className="flex items-center justify-between gap-2 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 px-3 py-1.5 text-xs"
+                      className="flex items-center justify-between gap-2 rounded-md bg-[#F4F5F8] dark:bg-[#18181B] border border-[#E4E6EC] dark:border-zinc-800 px-3 py-1.5 text-xs"
                     >
-                      <span className="font-mono text-slate-700 dark:text-slate-300 truncate">
+                      <span className="font-mono text-zinc-700 dark:text-zinc-300 truncate">
                         {f.unitTypeName || f.code}
                       </span>
-                      <span className="font-bold text-slate-900 dark:text-slate-100 whitespace-nowrap">
+                      <span className="font-mono tabular-nums font-bold text-zinc-950 dark:text-zinc-100 whitespace-nowrap">
                         {formatMoney(f.amount || 0, isVi)}
                       </span>
-                      <span className="text-slate-500 dark:text-slate-400 whitespace-nowrap">{f.validFrom}</span>
+                      <span className="font-mono tabular-nums text-zinc-500 dark:text-zinc-400 whitespace-nowrap">{f.validFrom}</span>
                     </div>
                   ))}
                 </div>
@@ -1136,11 +1152,13 @@ export default function OperationsPricingPage() {
           </div>
 
           {/* Sub-section B: General Fee Rules Table */}
-          <section className="reference-card reference-table-card">
-            <div className="reference-card-heading">
+          <section className="reference-card reference-table-card !rounded-lg !border-[#D4D7DF] !bg-white !shadow-none dark:!border-zinc-800 dark:!bg-[#121216] overflow-hidden">
+            <div className="reference-card-heading flex flex-wrap items-center justify-between gap-3 border-b border-[#E4E6EC] dark:border-zinc-800">
               <div>
-                <h2>{tr("Toàn bộ Biểu phí Hệ thống (Fee Rules)", "All System Fee Rules")}</h2>
-                <p className="reference-muted">
+                <h2 className="font-display text-base font-bold text-zinc-950 dark:text-zinc-100">
+                  {tr("Toàn bộ Biểu phí Hệ thống (Fee Rules)", "All System Fee Rules")}
+                </h2>
+                <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
                   {tr(
                     "Phí quá hạn, hư hỏng, mất chìa khóa, bảo trì và các biểu phí bổ sung.",
                     "Late fees, damage fees, lost key fees, maintenance charges, and other fee rules."
@@ -1166,16 +1184,16 @@ export default function OperationsPricingPage() {
                     reason: "",
                   })
                 }
-                className="reference-button-primary !py-1.5 !text-xs whitespace-nowrap"
+                className="bastion-chamfer-sm inline-flex items-center gap-1.5 bg-[#18181B] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#2563EB] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] transition-colors cursor-pointer whitespace-nowrap"
               >
                 <Plus size={14} /> {tr("Thêm biểu phí", "Add Fee Rule")}
               </button>
             </div>
 
             <div className="reference-table-scroll overflow-x-auto">
-              <table className="reference-table">
-                <thead>
-                  <tr>
+              <table className="reference-table w-full">
+                <thead className="bg-[#F4F5F8] dark:bg-[#18181B]">
+                  <tr className="border-b border-[#D4D7DF] dark:border-zinc-800 text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                     <th className="whitespace-nowrap">{tr("Mã phí", "Fee Code")}</th>
                     <th className="whitespace-nowrap">{tr("Loại phí", "Fee Type")}</th>
                     <th className="whitespace-nowrap">{tr("Phạm vi", "Scope")}</th>
@@ -1186,47 +1204,49 @@ export default function OperationsPricingPage() {
                     <th className="whitespace-nowrap">{tr("Trạng thái", "Status")}</th>
                   </tr>
                 </thead>
-                <tbody>
+                <tbody className="divide-y divide-[#E4E6EC] dark:divide-zinc-800">
                   {feesLoading ? (
                     <tr>
-                      <td colSpan={8} className="py-10 text-center text-xs text-slate-400 dark:text-slate-500">
+                      <td colSpan={8} className="py-10 text-center text-xs text-zinc-500 dark:text-zinc-400">
                         {tr("Đang tải biểu phí...", "Loading fee rules...")}
                       </td>
                     </tr>
                   ) : feesList.length === 0 ? (
                     <tr>
-                      <td colSpan={8} className="py-10 text-center text-xs text-slate-400 dark:text-slate-500">
+                      <td colSpan={8} className="py-10 text-center text-xs text-zinc-500 dark:text-zinc-400">
                         {tr("Chưa có biểu phí nào.", "No fee rules configured yet.")}
                       </td>
                     </tr>
                   ) : (
                     feesList.map((fee) => (
-                      <tr key={fee.id}>
-                        <td className="font-mono text-xs font-bold text-slate-900 dark:text-slate-100 whitespace-nowrap">
+                      <tr key={fee.id} className="hover:bg-[#F4F5F8]/70 dark:hover:bg-[#18181B]/70 transition-colors">
+                        <td className="font-mono text-xs font-bold text-zinc-950 dark:text-zinc-100 whitespace-nowrap">
                           {fee.code}
                         </td>
                         <td>
-                          <span className="reference-pill !py-0.5 !px-2 !text-[10px] font-mono whitespace-nowrap">
+                          <span className="inline-flex items-center rounded-sm border border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-[#18181B] px-2 py-0.5 font-mono text-[10px] font-semibold text-zinc-700 dark:text-zinc-300 whitespace-nowrap">
                             {fee.feeType}
                           </span>
                         </td>
-                        <td className="text-xs text-slate-600 dark:text-slate-400">
+                        <td className="text-xs text-zinc-600 dark:text-zinc-400">
                           {fee.facilityName || tr("Toàn hệ thống", "System-wide")}
                         </td>
-                        <td className="font-mono text-xs whitespace-nowrap">{fee.calculationMethod}</td>
-                        <td className="font-bold text-slate-900 dark:text-slate-100 whitespace-nowrap">
+                        <td className="font-mono text-xs text-zinc-700 dark:text-zinc-300 whitespace-nowrap">{fee.calculationMethod}</td>
+                        <td className="font-mono tabular-nums font-bold text-zinc-950 dark:text-zinc-100 whitespace-nowrap">
                           {fee.calculationMethod === "percentage"
                             ? `${fee.ratePercent ?? 0}%`
                             : formatMoney(fee.amount ?? 0, isVi)}
                         </td>
-                        <td>{fee.graceDays}</td>
-                        <td className="text-xs text-slate-600 dark:text-slate-400 whitespace-nowrap">
+                        <td className="font-mono tabular-nums text-zinc-700 dark:text-zinc-300">{fee.graceDays}</td>
+                        <td className="font-mono tabular-nums text-xs text-zinc-600 dark:text-zinc-400 whitespace-nowrap">
                           {fee.validFrom} → {fee.validTo || "∞"}
                         </td>
                         <td>
                           <span
-                            className={`reference-status whitespace-nowrap ${
-                              fee.isActive ? "active" : "inactive"
+                            className={`inline-flex items-center rounded-sm border px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap ${
+                              fee.isActive
+                                ? "border-emerald-200 dark:border-emerald-800/60 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300"
+                                : "border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400"
                             }`}
                           >
                             {fee.isActive ? tr("Đang bật", "Active") : tr("Đã tắt", "Inactive")}
@@ -1241,13 +1261,15 @@ export default function OperationsPricingPage() {
           </section>
 
           {/* Sub-section C: Transfer & Cleaning Fee Audit History */}
-          <section className="reference-card reference-table-card">
-            <div className="reference-card-heading">
+          <section className="reference-card reference-table-card !rounded-lg !border-[#D4D7DF] !bg-white !shadow-none dark:!border-zinc-800 dark:!bg-[#121216] overflow-hidden">
+            <div className="reference-card-heading flex flex-wrap items-center justify-between gap-3 border-b border-[#E4E6EC] dark:border-zinc-800">
               <div className="flex items-center gap-2">
-                <History size={16} className="text-slate-600 dark:text-slate-400" />
-                <h2>{tr("Lịch sử kiểm toán thay đổi Biểu phí", "Fee Change Audit History")}</h2>
+                <History size={16} className="text-zinc-600 dark:text-zinc-400" />
+                <h2 className="font-display text-base font-bold text-zinc-950 dark:text-zinc-100">
+                  {tr("Lịch sử kiểm toán thay đổi Biểu phí", "Fee Change Audit History")}
+                </h2>
               </div>
-              <span className="reference-pill whitespace-nowrap">
+              <span className="inline-flex items-center rounded-sm border border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-[#18181B] px-2.5 py-0.5 font-mono text-xs font-semibold tabular-nums text-zinc-700 dark:text-zinc-300 whitespace-nowrap">
                 {tr(
                   `${transferFeeOverview?.auditHistory?.length || 0} bản ghi`,
                   `${transferFeeOverview?.auditHistory?.length || 0} records`
@@ -1255,9 +1277,9 @@ export default function OperationsPricingPage() {
               </span>
             </div>
             <div className="reference-table-scroll overflow-x-auto">
-              <table className="reference-table text-xs">
-                <thead>
-                  <tr>
+              <table className="reference-table w-full text-xs">
+                <thead className="bg-[#F4F5F8] dark:bg-[#18181B]">
+                  <tr className="border-b border-[#D4D7DF] dark:border-zinc-800 text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                     <th className="whitespace-nowrap">{tr("Thời gian", "Timestamp")}</th>
                     <th className="whitespace-nowrap">{tr("Người thực hiện", "Actor")}</th>
                     <th className="whitespace-nowrap">{tr("Hành động", "Action")}</th>
@@ -1265,10 +1287,10 @@ export default function OperationsPricingPage() {
                     <th>{tr("Lý do", "Reason")}</th>
                   </tr>
                 </thead>
-                <tbody>
+                <tbody className="divide-y divide-[#E4E6EC] dark:divide-zinc-800">
                   {!transferFeeOverview?.auditHistory?.length ? (
                     <tr>
-                      <td colSpan={5} className="py-8 text-center text-slate-400 dark:text-slate-500">
+                      <td colSpan={5} className="py-8 text-center text-zinc-500 dark:text-zinc-400">
                         {tr(
                           "Chưa có lịch sử chỉnh sửa biểu phí chuyển kho/vệ sinh.",
                           "No transfer or cleaning fee audit history yet."
@@ -1277,20 +1299,20 @@ export default function OperationsPricingPage() {
                     </tr>
                   ) : (
                     transferFeeOverview.auditHistory.map((log) => (
-                      <tr key={log.auditLogId}>
-                        <td className="whitespace-nowrap text-slate-600 dark:text-slate-400">
+                      <tr key={log.auditLogId} className="hover:bg-[#F4F5F8]/70 dark:hover:bg-[#18181B]/70 transition-colors">
+                        <td className="font-mono tabular-nums whitespace-nowrap text-zinc-600 dark:text-zinc-400">
                           {formatDateTime(log.occurredAt, isVi)}
                         </td>
-                        <td className="font-mono text-slate-900 dark:text-slate-100">
+                        <td className="font-mono text-zinc-950 dark:text-zinc-100">
                           {log.actorEmail || `#${log.actorUserId ?? "—"}`}
                         </td>
                         <td>
-                          <span className="reference-pill !py-0.5 !px-2 !text-[10px] whitespace-nowrap">
+                          <span className="inline-flex items-center rounded-sm border border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-[#18181B] px-2 py-0.5 font-mono text-[10px] font-semibold text-zinc-700 dark:text-zinc-300 whitespace-nowrap">
                             {log.action}
                           </span>
                         </td>
-                        <td className="font-mono text-slate-500 dark:text-slate-400">#{log.entityId}</td>
-                        <td className="text-slate-700 dark:text-slate-300">{log.reason || "—"}</td>
+                        <td className="font-mono tabular-nums text-zinc-500 dark:text-zinc-400">#{log.entityId}</td>
+                        <td className="text-zinc-700 dark:text-zinc-300">{log.reason || "—"}</td>
                       </tr>
                     ))
                   )}
@@ -1303,10 +1325,10 @@ export default function OperationsPricingPage() {
 
       {/* Modal: Upsert Price Range */}
       {rangeModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 backdrop-blur-xs p-4">
-          <div className="w-full max-w-lg rounded-2xl bg-white dark:bg-slate-900 p-6 shadow-2xl border border-slate-200 dark:border-slate-800">
-            <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3 mb-4">
-              <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+          <div className="w-full max-w-lg overflow-hidden rounded-lg bg-white dark:bg-[#121216] shadow-2xl border border-[#D4D7DF] dark:border-zinc-800">
+            <div className="flex items-center justify-between px-6 py-4 bg-[#18181B] text-white border-b border-zinc-800">
+              <h3 className="font-display text-base font-bold text-white">
                 {rangeModal.id
                   ? tr("Cập nhật Khung giá sàn–trần", "Update Price Range")
                   : tr("Thêm Khung giá sàn–trần", "Add Price Range")}
@@ -1315,21 +1337,21 @@ export default function OperationsPricingPage() {
                 type="button"
                 onClick={() => setRangeModal(null)}
                 aria-label={tr("Đóng", "Close")}
-                className="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
+                className="rounded-md p-1 text-zinc-400 hover:bg-zinc-800 hover:text-white transition-colors cursor-pointer"
               >
                 <X size={18} />
               </button>
             </div>
-            <form onSubmit={handleSaveRange} className="space-y-3.5">
+            <form onSubmit={handleSaveRange} className="p-6 space-y-3.5">
               <label className="block">
-                <span className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                <span className="mb-1 block text-xs font-semibold text-zinc-800 dark:text-zinc-300">
                   {tr("Loại kho", "Unit Type")} *
                 </span>
                 <select
                   required
                   value={rangeModal.unitTypeId}
                   onChange={(e) => setRangeModal({ ...rangeModal, unitTypeId: e.target.value })}
-                  className="reference-select"
+                  className="reference-select w-full !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100"
                 >
                   {unitTypes.map((ut) => (
                     <option key={ut.id} value={ut.id}>
@@ -1340,7 +1362,7 @@ export default function OperationsPricingPage() {
               </label>
               <div className="grid grid-cols-2 gap-3">
                 <label className="block">
-                  <span className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  <span className="mb-1 block text-xs font-semibold text-zinc-800 dark:text-zinc-300">
                     {tr("Giá sàn / tháng (VNĐ)", "Floor Rate / Month (VND)")} *
                   </span>
                   <input
@@ -1349,11 +1371,11 @@ export default function OperationsPricingPage() {
                     required
                     value={rangeModal.minMonthlyRate}
                     onChange={(e) => setRangeModal({ ...rangeModal, minMonthlyRate: e.target.value })}
-                    className="reference-input"
+                    className="reference-input w-full font-mono tabular-nums !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100"
                   />
                 </label>
                 <label className="block">
-                  <span className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  <span className="mb-1 block text-xs font-semibold text-zinc-800 dark:text-zinc-300">
                     {tr("Giá trần / tháng (VNĐ)", "Ceiling Rate / Month (VND)")} *
                   </span>
                   <input
@@ -1362,11 +1384,11 @@ export default function OperationsPricingPage() {
                     required
                     value={rangeModal.maxMonthlyRate}
                     onChange={(e) => setRangeModal({ ...rangeModal, maxMonthlyRate: e.target.value })}
-                    className="reference-input"
+                    className="reference-input w-full font-mono tabular-nums !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100"
                   />
                 </label>
                 <label className="block">
-                  <span className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  <span className="mb-1 block text-xs font-semibold text-zinc-800 dark:text-zinc-300">
                     {tr("Hiệu lực từ", "ValidFrom")} *
                   </span>
                   <input
@@ -1374,45 +1396,45 @@ export default function OperationsPricingPage() {
                     required
                     value={rangeModal.validFrom}
                     onChange={(e) => setRangeModal({ ...rangeModal, validFrom: e.target.value })}
-                    className="reference-input"
+                    className="reference-input w-full font-mono !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100"
                   />
                 </label>
                 <label className="block">
-                  <span className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  <span className="mb-1 block text-xs font-semibold text-zinc-800 dark:text-zinc-300">
                     {tr("Đến ngày (tùy chọn)", "ValidTo (optional)")}
                   </span>
                   <input
                     type="date"
                     value={rangeModal.validTo}
                     onChange={(e) => setRangeModal({ ...rangeModal, validTo: e.target.value })}
-                    className="reference-input"
+                    className="reference-input w-full font-mono !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100"
                   />
                 </label>
               </div>
               <label className="block">
-                <span className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                <span className="mb-1 block text-xs font-semibold text-zinc-800 dark:text-zinc-300">
                   {tr("Lý do (tùy chọn)", "Reason (optional)")}
                 </span>
                 <input
                   type="text"
                   value={rangeModal.reason}
                   onChange={(e) => setRangeModal({ ...rangeModal, reason: e.target.value })}
-                  className="reference-input"
+                  className="reference-input w-full !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100"
                   placeholder={tr("Ghi chú thay đổi khung giá...", "Notes on price range change...")}
                 />
               </label>
-              <div className="flex justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+              <div className="flex justify-end gap-2 pt-3 border-t border-[#E4E6EC] dark:border-zinc-800">
                 <button
                   type="button"
                   onClick={() => setRangeModal(null)}
-                  className="reference-button-secondary whitespace-nowrap"
+                  className="inline-flex items-center rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] px-4 py-2 text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:bg-[#F4F5F8] dark:hover:bg-zinc-800 transition-colors cursor-pointer whitespace-nowrap"
                 >
                   {tr("Hủy", "Cancel")}
                 </button>
                 <button
                   type="submit"
                   disabled={savingRange}
-                  className="reference-button-primary whitespace-nowrap"
+                  className="inline-flex items-center rounded-md bg-[#18181B] px-4 py-2 text-xs font-semibold text-white hover:bg-[#2563EB] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] transition-colors cursor-pointer whitespace-nowrap disabled:opacity-50"
                 >
                   {savingRange ? tr("Đang lưu...", "Saving...") : tr("Lưu khung giá", "Save Price Range")}
                 </button>
@@ -1424,10 +1446,10 @@ export default function OperationsPricingPage() {
 
       {/* Modal: Upsert Facility Rate */}
       {rateModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 backdrop-blur-xs p-4">
-          <div className="w-full max-w-lg rounded-2xl bg-white dark:bg-slate-900 p-6 shadow-2xl border border-slate-200 dark:border-slate-800">
-            <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3 mb-4">
-              <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+          <div className="w-full max-w-lg overflow-hidden rounded-lg bg-white dark:bg-[#121216] shadow-2xl border border-[#D4D7DF] dark:border-zinc-800">
+            <div className="flex items-center justify-between px-6 py-4 bg-[#18181B] text-white border-b border-zinc-800">
+              <h3 className="font-display text-base font-bold text-white">
                 {rateModal.id
                   ? tr("Cập nhật Biểu giá Cơ sở", "Update Facility Rate")
                   : tr("Thêm Biểu giá Cơ sở", "Add Facility Rate")}
@@ -1436,22 +1458,22 @@ export default function OperationsPricingPage() {
                 type="button"
                 onClick={() => setRateModal(null)}
                 aria-label={tr("Đóng", "Close")}
-                className="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
+                className="rounded-md p-1 text-zinc-400 hover:bg-zinc-800 hover:text-white transition-colors cursor-pointer"
               >
                 <X size={18} />
               </button>
             </div>
-            <form onSubmit={handleSaveRate} className="space-y-3.5">
+            <form onSubmit={handleSaveRate} className="p-6 space-y-3.5">
               <div className="grid grid-cols-2 gap-3">
                 <label className="block">
-                  <span className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  <span className="mb-1 block text-xs font-semibold text-zinc-800 dark:text-zinc-300">
                     {tr("Cơ sở", "Facility")} *
                   </span>
                   <select
                     required
                     value={rateModal.facilityId}
                     onChange={(e) => setRateModal({ ...rateModal, facilityId: e.target.value })}
-                    className="reference-select"
+                    className="reference-select w-full !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100"
                   >
                     {facilities.map((f) => (
                       <option key={f.id} value={f.id}>
@@ -1461,14 +1483,14 @@ export default function OperationsPricingPage() {
                   </select>
                 </label>
                 <label className="block">
-                  <span className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  <span className="mb-1 block text-xs font-semibold text-zinc-800 dark:text-zinc-300">
                     {tr("Loại kho", "Unit Type")} *
                   </span>
                   <select
                     required
                     value={rateModal.unitTypeId}
                     onChange={(e) => setRateModal({ ...rateModal, unitTypeId: e.target.value })}
-                    className="reference-select"
+                    className="reference-select w-full !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100"
                   >
                     {unitTypes.map((ut) => (
                       <option key={ut.id} value={ut.id}>
@@ -1479,9 +1501,9 @@ export default function OperationsPricingPage() {
                 </label>
               </div>
               {selectedRateRange && (
-                <div className="rounded-lg bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 px-3 py-2 text-xs text-blue-800 dark:text-blue-200">
+                <div className="rounded-md bg-[#EFF6FF] dark:bg-[#2563EB]/15 border border-[#BFDBFE] dark:border-[#3B82F6]/40 px-3 py-2 text-xs text-[#1D4ED8] dark:text-[#93C5FD]">
                   {tr("Khung giá hiệu lực:", "Effective price range:")}{" "}
-                  <strong>
+                  <strong className="font-mono tabular-nums">
                     {formatMoney(selectedRateRange.minMonthlyRate, isVi)} –{" "}
                     {formatMoney(selectedRateRange.maxMonthlyRate, isVi)}
                   </strong>
@@ -1489,7 +1511,7 @@ export default function OperationsPricingPage() {
               )}
               <div className="grid grid-cols-3 gap-3">
                 <label className="block">
-                  <span className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  <span className="mb-1 block text-xs font-semibold text-zinc-800 dark:text-zinc-300">
                     {tr("Giá tháng (VNĐ)", "Monthly Rate (VND)")} *
                   </span>
                   <input
@@ -1498,11 +1520,11 @@ export default function OperationsPricingPage() {
                     required
                     value={rateModal.monthlyRate}
                     onChange={(e) => setRateModal({ ...rateModal, monthlyRate: e.target.value })}
-                    className="reference-input"
+                    className="reference-input w-full font-mono tabular-nums !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100"
                   />
                 </label>
                 <label className="block">
-                  <span className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  <span className="mb-1 block text-xs font-semibold text-zinc-800 dark:text-zinc-300">
                     {tr("Tiền cọc (tùy chọn)", "Deposit (optional)")}
                   </span>
                   <input
@@ -1510,12 +1532,12 @@ export default function OperationsPricingPage() {
                     min="0"
                     value={rateModal.depositAmount}
                     onChange={(e) => setRateModal({ ...rateModal, depositAmount: e.target.value })}
-                    className="reference-input"
+                    className="reference-input w-full font-mono tabular-nums !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100"
                     placeholder={tr("= Giá tháng", "= Monthly rate")}
                   />
                 </label>
                 <label className="block">
-                  <span className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  <span className="mb-1 block text-xs font-semibold text-zinc-800 dark:text-zinc-300">
                     {tr("Phí đặt chỗ", "Booking Fee")}
                   </span>
                   <input
@@ -1523,13 +1545,13 @@ export default function OperationsPricingPage() {
                     min="0"
                     value={rateModal.bookingFee}
                     onChange={(e) => setRateModal({ ...rateModal, bookingFee: e.target.value })}
-                    className="reference-input"
+                    className="reference-input w-full font-mono tabular-nums !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100"
                   />
                 </label>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <label className="block">
-                  <span className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  <span className="mb-1 block text-xs font-semibold text-zinc-800 dark:text-zinc-300">
                     {tr("Hiệu lực từ", "ValidFrom")} *
                   </span>
                   <input
@@ -1537,33 +1559,33 @@ export default function OperationsPricingPage() {
                     required
                     value={rateModal.validFrom}
                     onChange={(e) => setRateModal({ ...rateModal, validFrom: e.target.value })}
-                    className="reference-input"
+                    className="reference-input w-full font-mono !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100"
                   />
                 </label>
                 <label className="block">
-                  <span className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  <span className="mb-1 block text-xs font-semibold text-zinc-800 dark:text-zinc-300">
                     {tr("Đến ngày (tùy chọn)", "ValidTo (optional)")}
                   </span>
                   <input
                     type="date"
                     value={rateModal.validTo}
                     onChange={(e) => setRateModal({ ...rateModal, validTo: e.target.value })}
-                    className="reference-input"
+                    className="reference-input w-full font-mono !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100"
                   />
                 </label>
               </div>
-              <div className="flex justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+              <div className="flex justify-end gap-2 pt-3 border-t border-[#E4E6EC] dark:border-zinc-800">
                 <button
                   type="button"
                   onClick={() => setRateModal(null)}
-                  className="reference-button-secondary whitespace-nowrap"
+                  className="inline-flex items-center rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] px-4 py-2 text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:bg-[#F4F5F8] dark:hover:bg-zinc-800 transition-colors cursor-pointer whitespace-nowrap"
                 >
                   {tr("Hủy", "Cancel")}
                 </button>
                 <button
                   type="submit"
                   disabled={savingRate}
-                  className="reference-button-primary whitespace-nowrap"
+                  className="inline-flex items-center rounded-md bg-[#18181B] px-4 py-2 text-xs font-semibold text-white hover:bg-[#2563EB] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] transition-colors cursor-pointer whitespace-nowrap disabled:opacity-50"
                 >
                   {savingRate ? tr("Đang lưu...", "Saving...") : tr("Lưu biểu giá", "Save Rate")}
                 </button>
@@ -1575,14 +1597,14 @@ export default function OperationsPricingPage() {
 
       {/* Modal: Bulk Sync Rates */}
       {bulkModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 backdrop-blur-xs p-4 overflow-y-auto">
-          <div className="w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white dark:bg-slate-900 p-6 shadow-2xl border border-slate-200 dark:border-slate-800">
-            <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3 mb-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto">
+          <div className="w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col rounded-lg bg-white dark:bg-[#121216] shadow-2xl border border-[#D4D7DF] dark:border-zinc-800">
+            <div className="flex items-center justify-between px-6 py-4 bg-[#18181B] text-white border-b border-zinc-800">
               <div>
-                <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
+                <h3 className="font-display text-base font-bold text-white">
                   {tr("Đồng bộ Biểu giá Hàng loạt (Bulk Sync)", "Bulk Sync Facility Rates")}
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 font-mono">
+                <p className="text-xs text-zinc-400 font-mono mt-0.5">
                   POST /api/v1/operations/pricing/rates/bulk-sync
                 </p>
               </div>
@@ -1590,21 +1612,21 @@ export default function OperationsPricingPage() {
                 type="button"
                 onClick={() => setBulkModalOpen(false)}
                 aria-label={tr("Đóng", "Close")}
-                className="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
+                className="rounded-md p-1 text-zinc-400 hover:bg-zinc-800 hover:text-white transition-colors cursor-pointer"
               >
                 <X size={18} />
               </button>
             </div>
-            <form onSubmit={handleBulkSyncSubmit} className="space-y-4">
+            <form onSubmit={handleBulkSyncSubmit} className="flex-1 overflow-y-auto p-6 space-y-4">
               <div className="grid gap-3 sm:grid-cols-3">
                 <label className="block">
-                  <span className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  <span className="mb-1 block text-xs font-semibold text-zinc-800 dark:text-zinc-300">
                     {tr("Cơ sở", "Facility")} *
                   </span>
                   <select
                     value={bulkFacilityId}
                     onChange={(e) => setBulkFacilityId(e.target.value)}
-                    className="reference-select text-xs"
+                    className="reference-select w-full !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100 text-xs"
                   >
                     {facilities.map((f) => (
                       <option key={f.id} value={f.id}>
@@ -1614,7 +1636,7 @@ export default function OperationsPricingPage() {
                   </select>
                 </label>
                 <label className="block">
-                  <span className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  <span className="mb-1 block text-xs font-semibold text-zinc-800 dark:text-zinc-300">
                     {tr("Hiệu lực từ", "ValidFrom")} *
                   </span>
                   <input
@@ -1622,26 +1644,26 @@ export default function OperationsPricingPage() {
                     required
                     value={bulkValidFrom}
                     onChange={(e) => setBulkValidFrom(e.target.value)}
-                    className="reference-input text-xs"
+                    className="reference-input w-full font-mono !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100 text-xs"
                   />
                 </label>
                 <label className="block">
-                  <span className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  <span className="mb-1 block text-xs font-semibold text-zinc-800 dark:text-zinc-300">
                     {tr("Đến ngày (tùy chọn)", "ValidTo (optional)")}
                   </span>
                   <input
                     type="date"
                     value={bulkValidTo}
                     onChange={(e) => setBulkValidTo(e.target.value)}
-                    className="reference-input text-xs"
+                    className="reference-input w-full font-mono !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100 text-xs"
                   />
                 </label>
               </div>
 
-              <div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-xl">
-                <table className="reference-table text-xs">
-                  <thead>
-                    <tr>
+              <div className="overflow-x-auto border border-[#D4D7DF] dark:border-zinc-800 rounded-lg">
+                <table className="reference-table w-full text-xs">
+                  <thead className="bg-[#F4F5F8] dark:bg-[#18181B]">
+                    <tr className="border-b border-[#D4D7DF] dark:border-zinc-800 text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                       <th>{tr("Loại kho", "Unit Type")}</th>
                       <th className="whitespace-nowrap">{tr("Khung sàn–trần", "Price Range")}</th>
                       <th className="whitespace-nowrap">{tr("Giá tháng (VNĐ)", "Monthly Rate (VND)")}</th>
@@ -1649,18 +1671,18 @@ export default function OperationsPricingPage() {
                       <th className="whitespace-nowrap">{tr("Phí giữ chỗ", "Booking Fee")}</th>
                     </tr>
                   </thead>
-                  <tbody>
+                  <tbody className="divide-y divide-[#E4E6EC] dark:divide-zinc-800">
                     {bulkRows.map((row, idx) => {
                       const range = priceRangeByUt.get(row.unitTypeId);
                       return (
                         <tr key={row.unitTypeId}>
                           <td>
-                            <strong className="text-slate-900 dark:text-slate-100">{row.unitTypeName}</strong>
-                            <div className="font-mono text-[10px] text-slate-400 dark:text-slate-500">
+                            <strong className="text-zinc-950 dark:text-zinc-100">{row.unitTypeName}</strong>
+                            <div className="font-mono text-[10px] text-zinc-500 dark:text-zinc-400">
                               {row.unitTypeCode}
                             </div>
                           </td>
-                          <td className="text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                          <td className="font-mono tabular-nums text-zinc-500 dark:text-zinc-400 whitespace-nowrap">
                             {range
                               ? `${formatMoney(range.minMonthlyRate, isVi)} – ${formatMoney(range.maxMonthlyRate, isVi)}`
                               : "—"}
@@ -1675,7 +1697,7 @@ export default function OperationsPricingPage() {
                                 next[idx] = { ...next[idx], monthlyRate: e.target.value };
                                 setBulkRows(next);
                               }}
-                              className="reference-input !py-1 text-xs"
+                              className="reference-input !py-1 font-mono tabular-nums !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100 text-xs"
                               placeholder={tr("Bỏ trống = bỏ qua", "Blank = skip")}
                             />
                           </td>
@@ -1689,7 +1711,7 @@ export default function OperationsPricingPage() {
                                 next[idx] = { ...next[idx], depositAmount: e.target.value };
                                 setBulkRows(next);
                               }}
-                              className="reference-input !py-1 text-xs"
+                              className="reference-input !py-1 font-mono tabular-nums !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100 text-xs"
                               placeholder={tr("= Giá tháng", "= Monthly rate")}
                             />
                           </td>
@@ -1703,7 +1725,7 @@ export default function OperationsPricingPage() {
                                 next[idx] = { ...next[idx], bookingFee: e.target.value };
                                 setBulkRows(next);
                               }}
-                              className="reference-input !py-1 text-xs"
+                              className="reference-input !py-1 font-mono tabular-nums !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100 text-xs"
                             />
                           </td>
                         </tr>
@@ -1713,18 +1735,18 @@ export default function OperationsPricingPage() {
                 </table>
               </div>
 
-              <div className="flex justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+              <div className="flex justify-end gap-2 pt-3 border-t border-[#E4E6EC] dark:border-zinc-800">
                 <button
                   type="button"
                   onClick={() => setBulkModalOpen(false)}
-                  className="reference-button-secondary whitespace-nowrap"
+                  className="inline-flex items-center rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] px-4 py-2 text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:bg-[#F4F5F8] dark:hover:bg-zinc-800 transition-colors cursor-pointer whitespace-nowrap"
                 >
                   {tr("Hủy", "Cancel")}
                 </button>
                 <button
                   type="submit"
                   disabled={savingBulk}
-                  className="reference-button-primary whitespace-nowrap"
+                  className="inline-flex items-center rounded-md bg-[#18181B] px-4 py-2 text-xs font-semibold text-white hover:bg-[#2563EB] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] transition-colors cursor-pointer whitespace-nowrap disabled:opacity-50"
                 >
                   {savingBulk ? tr("Đang đồng bộ...", "Syncing...") : tr("Xác nhận đồng bộ", "Confirm Bulk Sync")}
                 </button>
@@ -1736,25 +1758,25 @@ export default function OperationsPricingPage() {
 
       {/* Modal: General Fee Rule */}
       {feeModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 backdrop-blur-xs p-4">
-          <div className="w-full max-w-xl rounded-2xl bg-white dark:bg-slate-900 p-6 shadow-2xl border border-slate-200 dark:border-slate-800">
-            <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3 mb-4">
-              <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+          <div className="w-full max-w-xl overflow-hidden rounded-lg bg-white dark:bg-[#121216] shadow-2xl border border-[#D4D7DF] dark:border-zinc-800">
+            <div className="flex items-center justify-between px-6 py-4 bg-[#18181B] text-white border-b border-zinc-800">
+              <h3 className="font-display text-base font-bold text-white">
                 {tr("Thêm / Cập nhật Biểu phí Hệ thống", "Add / Update System Fee Rule")}
               </h3>
               <button
                 type="button"
                 onClick={() => setFeeModal(null)}
                 aria-label={tr("Đóng", "Close")}
-                className="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
+                className="rounded-md p-1 text-zinc-400 hover:bg-zinc-800 hover:text-white transition-colors cursor-pointer"
               >
                 <X size={18} />
               </button>
             </div>
-            <form onSubmit={handleSaveGeneralFee} className="space-y-3.5">
+            <form onSubmit={handleSaveGeneralFee} className="p-6 space-y-3.5">
               <div className="grid grid-cols-2 gap-3">
                 <label className="block">
-                  <span className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  <span className="mb-1 block text-xs font-semibold text-zinc-800 dark:text-zinc-300">
                     {tr("Mã phí (Code)", "Fee Code")} *
                   </span>
                   <input
@@ -1762,18 +1784,18 @@ export default function OperationsPricingPage() {
                     required
                     value={feeModal.code}
                     onChange={(e) => setFeeModal({ ...feeModal, code: e.target.value })}
-                    className="reference-input font-mono uppercase"
+                    className="reference-input w-full font-mono uppercase !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100"
                     placeholder={tr("VD: LATE_FEE_STANDARD", "e.g. LATE_FEE_STANDARD")}
                   />
                 </label>
                 <label className="block">
-                  <span className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  <span className="mb-1 block text-xs font-semibold text-zinc-800 dark:text-zinc-300">
                     {tr("Loại phí", "Fee Type")} *
                   </span>
                   <select
                     value={feeModal.feeType}
                     onChange={(e) => setFeeModal({ ...feeModal, feeType: e.target.value })}
-                    className="reference-select"
+                    className="reference-select w-full !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100"
                   >
                     {feeTypes.map((ft) => (
                       <option key={ft.value} value={ft.value}>
@@ -1783,13 +1805,13 @@ export default function OperationsPricingPage() {
                   </select>
                 </label>
                 <label className="block">
-                  <span className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  <span className="mb-1 block text-xs font-semibold text-zinc-800 dark:text-zinc-300">
                     {tr("Cách tính", "Calculation Method")} *
                   </span>
                   <select
                     value={feeModal.calculationMethod}
                     onChange={(e) => setFeeModal({ ...feeModal, calculationMethod: e.target.value })}
-                    className="reference-select"
+                    className="reference-select w-full !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100"
                   >
                     {calcMethods.map((m) => (
                       <option key={m.value} value={m.value}>
@@ -1800,7 +1822,7 @@ export default function OperationsPricingPage() {
                 </label>
                 {feeModal.calculationMethod === "percentage" ? (
                   <label className="block">
-                    <span className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    <span className="mb-1 block text-xs font-semibold text-zinc-800 dark:text-zinc-300">
                       {tr("Tỷ lệ (%)", "Rate (%)")} *
                     </span>
                     <input
@@ -1810,12 +1832,12 @@ export default function OperationsPricingPage() {
                       required
                       value={feeModal.ratePercent}
                       onChange={(e) => setFeeModal({ ...feeModal, ratePercent: e.target.value })}
-                      className="reference-input"
+                      className="reference-input w-full font-mono tabular-nums !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100"
                     />
                   </label>
                 ) : (
                   <label className="block">
-                    <span className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    <span className="mb-1 block text-xs font-semibold text-zinc-800 dark:text-zinc-300">
                       {tr("Số tiền (VNĐ)", "Amount (VND)")} *
                     </span>
                     <input
@@ -1824,18 +1846,18 @@ export default function OperationsPricingPage() {
                       required
                       value={feeModal.amount}
                       onChange={(e) => setFeeModal({ ...feeModal, amount: e.target.value })}
-                      className="reference-input"
+                      className="reference-input w-full font-mono tabular-nums !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100"
                     />
                   </label>
                 )}
                 <label className="block">
-                  <span className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  <span className="mb-1 block text-xs font-semibold text-zinc-800 dark:text-zinc-300">
                     {tr("Cơ sở (để trống = toàn hệ thống)", "Facility (blank = system-wide)")}
                   </span>
                   <select
                     value={feeModal.facilityId}
                     onChange={(e) => setFeeModal({ ...feeModal, facilityId: e.target.value })}
-                    className="reference-select"
+                    className="reference-select w-full !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100"
                   >
                     <option value="">{tr("Toàn hệ thống (Global)", "System-wide (Global)")}</option>
                     {facilities.map((f) => (
@@ -1846,7 +1868,7 @@ export default function OperationsPricingPage() {
                   </select>
                 </label>
                 <label className="block">
-                  <span className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  <span className="mb-1 block text-xs font-semibold text-zinc-800 dark:text-zinc-300">
                     {tr("Số ngày ân hạn (Grace Days)", "Grace Days")}
                   </span>
                   <input
@@ -1854,11 +1876,11 @@ export default function OperationsPricingPage() {
                     min="0"
                     value={feeModal.graceDays}
                     onChange={(e) => setFeeModal({ ...feeModal, graceDays: e.target.value })}
-                    className="reference-input"
+                    className="reference-input w-full font-mono tabular-nums !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100"
                   />
                 </label>
                 <label className="block">
-                  <span className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  <span className="mb-1 block text-xs font-semibold text-zinc-800 dark:text-zinc-300">
                     {tr("Hiệu lực từ", "ValidFrom")} *
                   </span>
                   <input
@@ -1866,44 +1888,44 @@ export default function OperationsPricingPage() {
                     required
                     value={feeModal.validFrom}
                     onChange={(e) => setFeeModal({ ...feeModal, validFrom: e.target.value })}
-                    className="reference-input"
+                    className="reference-input w-full font-mono !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100"
                   />
                 </label>
                 <label className="block">
-                  <span className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  <span className="mb-1 block text-xs font-semibold text-zinc-800 dark:text-zinc-300">
                     {tr("Đến ngày (tùy chọn)", "ValidTo (optional)")}
                   </span>
                   <input
                     type="date"
                     value={feeModal.validTo}
                     onChange={(e) => setFeeModal({ ...feeModal, validTo: e.target.value })}
-                    className="reference-input"
+                    className="reference-input w-full font-mono !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100"
                   />
                 </label>
               </div>
               <label className="block">
-                <span className="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                <span className="mb-1 block text-xs font-semibold text-zinc-800 dark:text-zinc-300">
                   {tr("Lý do (tùy chọn)", "Reason (optional)")}
                 </span>
                 <input
                   type="text"
                   value={feeModal.reason}
                   onChange={(e) => setFeeModal({ ...feeModal, reason: e.target.value })}
-                  className="reference-input"
+                  className="reference-input w-full !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100"
                 />
               </label>
-              <div className="flex justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+              <div className="flex justify-end gap-2 pt-3 border-t border-[#E4E6EC] dark:border-zinc-800">
                 <button
                   type="button"
                   onClick={() => setFeeModal(null)}
-                  className="reference-button-secondary whitespace-nowrap"
+                  className="inline-flex items-center rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] px-4 py-2 text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:bg-[#F4F5F8] dark:hover:bg-zinc-800 transition-colors cursor-pointer whitespace-nowrap"
                 >
                   {tr("Hủy", "Cancel")}
                 </button>
                 <button
                   type="submit"
                   disabled={savingFee}
-                  className="reference-button-primary whitespace-nowrap"
+                  className="inline-flex items-center rounded-md bg-[#18181B] px-4 py-2 text-xs font-semibold text-white hover:bg-[#2563EB] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] transition-colors cursor-pointer whitespace-nowrap disabled:opacity-50"
                 >
                   {savingFee ? tr("Đang lưu...", "Saving...") : tr("Lưu biểu phí", "Save Fee Rule")}
                 </button>

@@ -45,13 +45,13 @@ export default function FloatingContactDock() {
       aria-label={isVi ? "Liên hệ nhanh Three Knight" : "Quick contact Three Knight"}
       className="fixed right-4 bottom-6 z-40"
     >
-      <div className="flex flex-col items-center gap-1.5 rounded-2xl border border-zinc-200/90 bg-white/92 p-1.5 shadow-[0_12px_32px_rgba(24,24,27,0.12)] backdrop-blur-md transition-colors dark:border-zinc-800 dark:bg-zinc-900/92 dark:shadow-[0_14px_36px_rgba(0,0,0,0.55)]">
+      <div className="flex flex-col items-center gap-1.5 rounded-lg border border-[#D4D7DF] bg-white p-1.5 shadow-[0_12px_28px_rgba(9,9,11,0.14)] transition-colors dark:border-zinc-800 dark:bg-[#18181B] dark:shadow-[0_14px_34px_rgba(0,0,0,0.6)]">
         {actions.map((item) => (
           <div key={item.key} className="group relative flex items-center">
             {/* Desktop hover/focus tooltip */}
             <span
               role="tooltip"
-              className="pointer-events-none absolute right-full mr-3 hidden whitespace-nowrap rounded-lg border border-zinc-200 bg-zinc-950 px-2.5 py-1.5 text-xs font-semibold text-white opacity-0 shadow-md transition-all duration-150 translate-x-1 group-hover:translate-x-0 group-hover:opacity-100 group-focus-within:translate-x-0 group-focus-within:opacity-100 dark:border-zinc-700 dark:bg-zinc-100 dark:text-zinc-950 lg:inline-flex"
+              className="pointer-events-none absolute right-full mr-3 hidden whitespace-nowrap rounded-md border border-zinc-800 bg-[#18181B] px-2.5 py-1.5 text-xs font-semibold text-white opacity-0 shadow-md transition-all duration-150 translate-x-1 group-hover:translate-x-0 group-hover:opacity-100 group-focus-within:translate-x-0 group-focus-within:opacity-100 dark:border-zinc-700 dark:bg-zinc-100 dark:text-zinc-950 lg:inline-flex"
             >
               {item.label}
             </span>
@@ -61,7 +61,7 @@ export default function FloatingContactDock() {
               target={item.external ? "_blank" : undefined}
               rel={item.external ? "noopener noreferrer" : undefined}
               aria-label={item.label}
-              className={`inline-flex h-11 w-11 items-center justify-center rounded-xl border border-zinc-200/80 bg-zinc-50/90 text-zinc-700 shadow-2xs transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 dark:border-zinc-800 dark:bg-zinc-950/80 dark:text-zinc-200 dark:focus-visible:ring-offset-zinc-900 ${item.hoverClass}`}
+              className={`inline-flex h-10 w-10 items-center justify-center rounded-md border border-[#E4E6EC] bg-[#F4F5F8] text-zinc-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 dark:border-zinc-800 dark:bg-[#121216] dark:text-zinc-200 dark:focus-visible:ring-offset-[#18181B] ${item.hoverClass}`}
             >
               {item.icon}
             </a>

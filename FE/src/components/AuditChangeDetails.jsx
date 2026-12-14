@@ -125,34 +125,34 @@ export default function AuditChangeDetails({ entry }) {
     const roleLabel = translateRole(role);
 
     return (
-      <div className="p-4 bg-slate-50 dark:bg-zinc-900/60 border-t border-slate-200 dark:border-zinc-800">
+      <div className="p-4 bg-[#F4F5F8] dark:bg-[#18181B] border-t border-[#D4D7DF] dark:border-zinc-800">
         <div className="flex items-center gap-2 mb-3">
-          <UserCheck size={18} className="text-emerald-600 dark:text-emerald-400" />
-          <h4 className="text-xs font-bold text-slate-800 dark:text-zinc-100 uppercase tracking-wide">
+          <UserCheck size={16} className="text-emerald-600 dark:text-emerald-400" />
+          <h4 className="font-display text-xs font-bold text-zinc-900 dark:text-zinc-100 uppercase tracking-wide">
             {tr("Chi tiết phân công nhân sự vào cơ sở", "Staff Facility Assignment Details")}
           </h4>
         </div>
-        <div className="grid gap-3 sm:grid-cols-3 bg-white dark:bg-zinc-900 p-3.5 rounded-xl border border-slate-200 dark:border-zinc-800 shadow-xs">
+        <div className="grid gap-3 sm:grid-cols-3 bg-white dark:bg-[#121216] p-3.5 rounded-lg border border-[#D4D7DF] dark:border-zinc-800">
           <div>
-            <div className="text-[11px] font-semibold text-slate-500 dark:text-zinc-400 uppercase">
+            <div className="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400 uppercase">
               {tr("Nhân viên được giao việc", "Assigned Staff")}
             </div>
-            <div className="text-sm font-bold text-slate-900 dark:text-zinc-100 mt-0.5">{name}</div>
-            <div className="text-xs text-slate-500 dark:text-zinc-400 font-mono mt-0.5">
+            <div className="text-sm font-bold text-zinc-950 dark:text-zinc-100 mt-0.5">{name}</div>
+            <div className="text-xs text-zinc-500 dark:text-zinc-400 font-mono tabular-nums mt-0.5">
               {tr("Mã NV:", "Staff ID:")} {empId}
             </div>
           </div>
           <div>
-            <div className="text-[11px] font-semibold text-slate-500 dark:text-zinc-400 uppercase">
+            <div className="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400 uppercase">
               {tr("Cơ sở tiếp nhận", "Assigned Facility")}
             </div>
-            <div className="text-sm font-bold text-slate-900 dark:text-zinc-100 mt-0.5">{facility}</div>
+            <div className="text-sm font-bold text-zinc-950 dark:text-zinc-100 mt-0.5">{facility}</div>
           </div>
           <div>
-            <div className="text-[11px] font-semibold text-slate-500 dark:text-zinc-400 uppercase">
+            <div className="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400 uppercase">
               {tr("Vai trò tại cơ sở", "Facility Role")}
             </div>
-            <div className="inline-block mt-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800/60 whitespace-nowrap">
+            <div className="inline-block mt-1 px-2 py-0.5 rounded-sm text-xs font-bold bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/60 whitespace-nowrap">
               {roleLabel}
             </div>
           </div>
@@ -164,22 +164,22 @@ export default function AuditChangeDetails({ entry }) {
   // 2. Revoke assignment: REVOKE_STAFF_ASSIGNMENT
   if (act.includes("REVOKE")) {
     return (
-      <div className="p-4 bg-slate-50 dark:bg-zinc-900/60 border-t border-slate-200 dark:border-zinc-800">
-        <div className="flex items-center gap-2 mb-2">
-          <ShieldAlert size={18} className="text-amber-600 dark:text-amber-400" />
-          <h4 className="text-xs font-bold text-slate-800 dark:text-zinc-100 uppercase tracking-wide">
+      <div className="p-4 bg-[#F4F5F8] dark:bg-[#18181B] border-t border-[#D4D7DF] dark:border-zinc-800">
+        <div className="flex items-center gap-2 mb-2.5">
+          <ShieldAlert size={16} className="text-amber-600 dark:text-amber-400" />
+          <h4 className="font-display text-xs font-bold text-zinc-900 dark:text-zinc-100 uppercase tracking-wide">
             {tr("Thu hồi phân công nhân sự", "Staff Assignment Revoked")}
           </h4>
         </div>
-        <div className="bg-white dark:bg-zinc-900 p-3.5 rounded-xl border border-slate-200 dark:border-zinc-800 shadow-xs">
-          <p className="text-xs text-slate-700 dark:text-zinc-300">
+        <div className="bg-white dark:bg-[#121216] p-3.5 rounded-lg border border-[#D4D7DF] dark:border-zinc-800">
+          <p className="text-xs text-zinc-700 dark:text-zinc-300">
             {tr(
               "Hệ thống đã thu hồi phân công làm việc và chấm dứt nhiệm vụ của nhân sự tại cơ sở tương ứng.",
               "The system revoked this staff assignment and ended duty at the corresponding facility."
             )}
           </p>
           {entry.oldValues && (
-            <div className="mt-2 text-xs text-slate-600 dark:text-zinc-300 bg-slate-50 dark:bg-zinc-800/80 p-2.5 rounded-lg border border-slate-200 dark:border-zinc-700 font-mono break-all">
+            <div className="mt-2.5 text-xs text-zinc-600 dark:text-zinc-300 bg-[#F4F5F8] dark:bg-[#18181B] p-2.5 rounded-md border border-[#E4E6EC] dark:border-zinc-700 font-mono break-all">
               {tr("Thông tin phân công trước đó:", "Previous assignment details:")} {entry.oldValues}
             </div>
           )}
@@ -191,22 +191,22 @@ export default function AuditChangeDetails({ entry }) {
   // 3. Role update: UPDATE_ROLES
   if (act.includes("ROLE")) {
     return (
-      <div className="p-4 bg-slate-50 dark:bg-zinc-900/60 border-t border-slate-200 dark:border-zinc-800">
-        <div className="flex items-center gap-2 mb-2">
-          <RefreshCw size={17} className="text-blue-600 dark:text-blue-400" />
-          <h4 className="text-xs font-bold text-slate-800 dark:text-zinc-100 uppercase tracking-wide">
+      <div className="p-4 bg-[#F4F5F8] dark:bg-[#18181B] border-t border-[#D4D7DF] dark:border-zinc-800">
+        <div className="flex items-center gap-2 mb-2.5">
+          <RefreshCw size={16} className="text-[#2563EB] dark:text-[#3B82F6]" />
+          <h4 className="font-display text-xs font-bold text-zinc-900 dark:text-zinc-100 uppercase tracking-wide">
             {tr(
               `Thay đổi vai trò người dùng (Mã người dùng: #${entry.entityId})`,
               `User Role Change (User ID: #${entry.entityId})`
             )}
           </h4>
         </div>
-        <div className="bg-white dark:bg-zinc-900 p-3.5 rounded-xl border border-slate-200 dark:border-zinc-800 shadow-xs flex flex-wrap items-center gap-3">
-          <span className="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 text-xs font-semibold">
+        <div className="bg-white dark:bg-[#121216] p-3.5 rounded-lg border border-[#D4D7DF] dark:border-zinc-800 flex flex-wrap items-center gap-3">
+          <span className="px-2.5 py-1 rounded-sm border border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-[#18181B] text-zinc-700 dark:text-zinc-300 text-xs font-semibold">
             {translateRole(entry.oldValues)}
           </span>
-          <ArrowRight size={16} className="text-blue-500 shrink-0" />
-          <span className="px-3 py-1.5 rounded-lg bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 text-xs font-bold border border-blue-200 dark:border-blue-800/60">
+          <ArrowRight size={15} className="text-[#2563EB] dark:text-[#3B82F6] shrink-0" />
+          <span className="px-2.5 py-1 rounded-sm bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 text-xs font-bold border border-indigo-200 dark:border-indigo-800/60">
             {translateRole(entry.newValues)}
           </span>
         </div>
@@ -217,22 +217,22 @@ export default function AuditChangeDetails({ entry }) {
   // 4. Status update: UPDATE_STATUS
   if (act.includes("STATUS")) {
     return (
-      <div className="p-4 bg-slate-50 dark:bg-zinc-900/60 border-t border-slate-200 dark:border-zinc-800">
-        <div className="flex items-center gap-2 mb-2">
-          <RefreshCw size={17} className="text-blue-600 dark:text-blue-400" />
-          <h4 className="text-xs font-bold text-slate-800 dark:text-zinc-100 uppercase tracking-wide">
+      <div className="p-4 bg-[#F4F5F8] dark:bg-[#18181B] border-t border-[#D4D7DF] dark:border-zinc-800">
+        <div className="flex items-center gap-2 mb-2.5">
+          <RefreshCw size={16} className="text-[#2563EB] dark:text-[#3B82F6]" />
+          <h4 className="font-display text-xs font-bold text-zinc-900 dark:text-zinc-100 uppercase tracking-wide">
             {tr(
               `Thay đổi trạng thái hoạt động (ID: #${entry.entityId})`,
               `Account Status Change (ID: #${entry.entityId})`
             )}
           </h4>
         </div>
-        <div className="bg-white dark:bg-zinc-900 p-3.5 rounded-xl border border-slate-200 dark:border-zinc-800 shadow-xs flex flex-wrap items-center gap-3">
-          <span className="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 text-xs font-semibold">
+        <div className="bg-white dark:bg-[#121216] p-3.5 rounded-lg border border-[#D4D7DF] dark:border-zinc-800 flex flex-wrap items-center gap-3">
+          <span className="px-2.5 py-1 rounded-sm border border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-[#18181B] text-zinc-700 dark:text-zinc-300 text-xs font-semibold">
             {translateStatus(entry.oldValues)}
           </span>
-          <ArrowRight size={16} className="text-blue-500 shrink-0" />
-          <span className="px-3 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 text-xs font-bold border border-emerald-200 dark:border-emerald-800/60">
+          <ArrowRight size={15} className="text-[#2563EB] dark:text-[#3B82F6] shrink-0" />
+          <span className="px-2.5 py-1 rounded-sm bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 text-xs font-bold border border-emerald-200 dark:border-emerald-800/60">
             {translateStatus(entry.newValues)}
           </span>
         </div>
@@ -244,19 +244,19 @@ export default function AuditChangeDetails({ entry }) {
   if (act.includes("LIQUIDAT")) {
     const details = after.value && typeof after.value === "object" ? after.value : {};
     return (
-      <div className="p-4 bg-slate-50 dark:bg-zinc-900/60 border-t border-slate-200 dark:border-zinc-800">
-        <div className="flex items-center gap-2 mb-2">
-          <ShieldAlert size={18} className="text-rose-600 dark:text-rose-400" />
-          <h4 className="text-xs font-bold text-slate-800 dark:text-zinc-100 uppercase tracking-wide">
+      <div className="p-4 bg-[#F4F5F8] dark:bg-[#18181B] border-t border-[#D4D7DF] dark:border-zinc-800">
+        <div className="flex items-center gap-2 mb-2.5">
+          <ShieldAlert size={16} className="text-rose-600 dark:text-rose-400" />
+          <h4 className="font-display text-xs font-bold text-zinc-900 dark:text-zinc-100 uppercase tracking-wide">
             {tr(
               `Chi tiết thanh lý hợp đồng thuê (#${entry.entityId})`,
               `Rental Agreement Liquidation Details (#${entry.entityId})`
             )}
           </h4>
         </div>
-        <div className="grid gap-3 sm:grid-cols-2 bg-white dark:bg-zinc-900 p-3.5 rounded-xl border border-slate-200 dark:border-zinc-800 shadow-xs">
+        <div className="grid gap-3 sm:grid-cols-2 bg-white dark:bg-[#121216] p-3.5 rounded-lg border border-[#D4D7DF] dark:border-zinc-800">
           {details.reason && (
-            <div className="sm:col-span-2 bg-amber-50/80 dark:bg-amber-950/40 p-2.5 rounded-lg border border-amber-200 dark:border-amber-800/60">
+            <div className="sm:col-span-2 bg-amber-50/80 dark:bg-amber-950/40 p-2.5 rounded-md border border-amber-200 dark:border-amber-800/60">
               <div className="text-[11px] font-semibold text-amber-800 dark:text-amber-300 uppercase">
                 {tr("Lý do thanh lý cưỡng chế", "Liquidation Reason")}
               </div>
@@ -264,7 +264,7 @@ export default function AuditChangeDetails({ entry }) {
             </div>
           )}
           <div>
-            <div className="text-[11px] font-semibold text-slate-500 dark:text-zinc-400 uppercase">
+            <div className="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400 uppercase">
               {tr("Trạng thái hợp đồng", "Agreement Status")}
             </div>
             <div className="text-xs font-bold text-rose-600 dark:text-rose-400 mt-0.5">
@@ -272,7 +272,7 @@ export default function AuditChangeDetails({ entry }) {
             </div>
           </div>
           <div>
-            <div className="text-[11px] font-semibold text-slate-500 dark:text-zinc-400 uppercase">
+            <div className="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400 uppercase">
               {tr("Trạng thái ô kho", "Storage Unit Status")}
             </div>
             <div className="text-xs font-bold text-amber-700 dark:text-amber-300 mt-0.5">
@@ -280,18 +280,18 @@ export default function AuditChangeDetails({ entry }) {
             </div>
           </div>
           <div>
-            <div className="text-[11px] font-semibold text-slate-500 dark:text-zinc-400 uppercase">
+            <div className="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400 uppercase">
               {tr("Tiền cọc khấu trừ vi phạm", "Deducted Deposit")}
             </div>
-            <div className="text-xs font-bold text-slate-900 dark:text-zinc-100 mt-0.5">
+            <div className="font-mono tabular-nums text-xs font-bold text-zinc-950 dark:text-zinc-100 mt-0.5">
               {formatCurrency(details.deductedDeposit || 0)}
             </div>
           </div>
           <div>
-            <div className="text-[11px] font-semibold text-slate-500 dark:text-zinc-400 uppercase">
+            <div className="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400 uppercase">
               {tr("Xử lý tài sản tồn lưu", "Remaining Property Handling")}
             </div>
-            <div className="text-xs font-medium text-slate-700 dark:text-zinc-300 mt-0.5">
+            <div className="text-xs font-medium text-zinc-700 dark:text-zinc-300 mt-0.5">
               {tr("Niêm phong & tiến hành nghiệm thu kho", "Sealed & scheduled for unit inspection")}
             </div>
           </div>
@@ -309,40 +309,40 @@ export default function AuditChangeDetails({ entry }) {
     const changedKeys = allKeys.filter((k) => oldObj[k] !== newObj[k]);
 
     return (
-      <div className="p-4 bg-slate-50 dark:bg-zinc-900/60 border-t border-slate-200 dark:border-zinc-800">
-        <div className="flex items-center gap-2 mb-2">
-          <Layers size={17} className="text-blue-600 dark:text-blue-400" />
-          <h4 className="text-xs font-bold text-slate-800 dark:text-zinc-100 uppercase tracking-wide">
+      <div className="p-4 bg-[#F4F5F8] dark:bg-[#18181B] border-t border-[#D4D7DF] dark:border-zinc-800">
+        <div className="flex items-center gap-2 mb-2.5">
+          <Layers size={16} className="text-[#2563EB] dark:text-[#3B82F6]" />
+          <h4 className="font-display text-xs font-bold text-zinc-900 dark:text-zinc-100 uppercase tracking-wide">
             {tr(
               `Chi tiết các trường thông tin thay đổi (${entityName} #${entry.entityId})`,
               `Changed Field Details (${entityName} #${entry.entityId})`
             )}
           </h4>
         </div>
-        <div className="bg-white dark:bg-zinc-900 rounded-xl border border-slate-200 dark:border-zinc-800 overflow-x-auto shadow-xs">
+        <div className="bg-white dark:bg-[#121216] rounded-lg border border-[#D4D7DF] dark:border-zinc-800 overflow-x-auto">
           <table className="w-full text-xs text-left">
-            <thead className="bg-slate-50 dark:bg-zinc-800/80 border-b border-slate-200 dark:border-zinc-700 text-slate-500 dark:text-zinc-400 font-semibold uppercase text-[10px]">
+            <thead className="bg-[#F4F5F8] dark:bg-[#18181B] border-b border-[#D4D7DF] dark:border-zinc-800 text-zinc-500 dark:text-zinc-400 font-semibold uppercase text-[11px] tracking-wider">
               <tr>
                 <th className="py-2.5 px-4 w-1/3 whitespace-nowrap">{tr("Trường thông tin", "Field")}</th>
                 <th className="py-2.5 px-4 w-1/3 whitespace-nowrap">{tr("Trước thay đổi", "Before")}</th>
                 <th className="py-2.5 px-4 w-1/3 whitespace-nowrap">{tr("Sau thay đổi", "After")}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-zinc-800">
+            <tbody className="divide-y divide-[#E4E6EC] dark:divide-zinc-800">
               {changedKeys.length === 0 ? (
                 <tr>
-                  <td colSpan={3} className="py-4 px-4 text-center text-slate-400 dark:text-zinc-500 italic">
+                  <td colSpan={3} className="py-4 px-4 text-center text-zinc-400 dark:text-zinc-500 italic">
                     {tr("Không có trường thay đổi.", "No field changes recorded.")}
                   </td>
                 </tr>
               ) : (
                 changedKeys.map((k) => (
-                  <tr key={k}>
-                    <td className="py-2 px-4 font-semibold text-slate-800 dark:text-zinc-200">{fieldLabel(k)}</td>
-                    <td className="py-2 px-4 text-slate-500 dark:text-zinc-400 break-all">
+                  <tr key={k} className="hover:bg-[#F4F5F8]/60 dark:hover:bg-[#18181B]/60">
+                    <td className="py-2 px-4 font-semibold text-zinc-900 dark:text-zinc-200">{fieldLabel(k)}</td>
+                    <td className="py-2 px-4 font-mono text-zinc-500 dark:text-zinc-400 break-all">
                       {String(oldObj[k] ?? "—")}
                     </td>
-                    <td className="py-2 px-4 font-bold text-slate-900 dark:text-zinc-100 break-all">
+                    <td className="py-2 px-4 font-mono font-bold text-zinc-950 dark:text-zinc-100 break-all">
                       {String(newObj[k] ?? "—")}
                     </td>
                   </tr>
@@ -357,21 +357,21 @@ export default function AuditChangeDetails({ entry }) {
 
   // 7. Generic Fallback
   return (
-    <div className="p-4 bg-slate-50 dark:bg-zinc-900/60 border-t border-slate-200 dark:border-zinc-800">
-      <div className="flex items-center gap-2 mb-2">
-        <CheckCircle2 size={17} className="text-slate-600 dark:text-zinc-400" />
-        <h4 className="text-xs font-bold text-slate-800 dark:text-zinc-100 uppercase tracking-wide">
+    <div className="p-4 bg-[#F4F5F8] dark:bg-[#18181B] border-t border-[#D4D7DF] dark:border-zinc-800">
+      <div className="flex items-center gap-2 mb-2.5">
+        <CheckCircle2 size={16} className="text-zinc-600 dark:text-zinc-400" />
+        <h4 className="font-display text-xs font-bold text-zinc-900 dark:text-zinc-100 uppercase tracking-wide">
           {tr(
             `Nội dung ghi nhận (${entityName} #${entry.entityId})`,
             `Recorded Details (${entityName} #${entry.entityId})`
           )}
         </h4>
       </div>
-      <div className="bg-white dark:bg-zinc-900 p-3.5 rounded-xl border border-slate-200 dark:border-zinc-800 shadow-xs text-xs text-slate-800 dark:text-zinc-200">
+      <div className="bg-white dark:bg-[#121216] p-3.5 rounded-lg border border-[#D4D7DF] dark:border-zinc-800 text-xs text-zinc-800 dark:text-zinc-200">
         {entry.newValues ? (
-          <div className="break-words">{entry.newValues}</div>
+          <div className="font-mono break-words">{entry.newValues}</div>
         ) : (
-          <div className="text-slate-400 dark:text-zinc-500 italic">
+          <div className="text-zinc-400 dark:text-zinc-500 italic">
             {tr("Không có thêm dữ liệu chi tiết cho sự kiện này.", "No additional details recorded for this event.")}
           </div>
         )}

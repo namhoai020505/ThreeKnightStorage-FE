@@ -1,5 +1,6 @@
 import { lazy, Suspense } from "react";
 import { Routes, Route, Navigate, useLocation } from "react-router-dom";
+import { Loader2 } from "lucide-react";
 import PageTransition from "../components/PageTransition";
 import ThreeKnightAiChatbot from "../components/ThreeKnightAiChatbot";
 import CustomerLayouts from "../layouts/CustomerLayouts";
@@ -27,6 +28,7 @@ const CustomerStorageDetail = lazy(() => import("../pages/CustomerStorageDetail"
 const CustomerBilling = lazy(() => import("../pages/CustomerBilling"));
 const Profile = lazy(() => import("../pages/Profile"));
 const CustomerPaymentCheckout = lazy(() => import("../pages/CustomerPaymentCheckout"));
+const NotFoundPage = lazy(() => import("../pages/NotFoundPage"));
 const CustomerReservationDetail = lazy(() => import("../pages/CustomerReservationDetail"));
 const CustomerAccessControl = lazy(() => import("../pages/CustomerAccessControl"));
 const CustomerStoragePass = lazy(() => import("../pages/CustomerStoragePass"));
@@ -75,10 +77,8 @@ function RouteSuspenseFallback() {
   return (
     <div className="flex min-h-[50vh] w-full items-center justify-center p-8">
       <div className="flex flex-col items-center gap-3">
-        <span className="material-symbols-outlined animate-spin text-[32px] text-[#1d5fe5]">
-          progress_activity
-        </span>
-        <span className="text-[12px] font-semibold text-[#8996a9]">{t("common.loading", "Đang tải dữ liệu...")}</span>
+        <Loader2 className="h-7 w-7 animate-spin text-[#2563EB] dark:text-[#3B82F6]" aria-hidden="true" />
+        <span className="text-xs font-semibold text-zinc-600 dark:text-zinc-400">{t("common.loading", "Đang tải dữ liệu...")}</span>
       </div>
     </div>
   );
@@ -221,8 +221,8 @@ function AppRoutes() {
             </Route>
           </Route>
 
-          {/* Catch-all fallback */}
-          <Route path="*" element={<Navigate to="/" replace />} />
+          {/* Catch-all 404 fallback */}
+          <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </Suspense>
       </PageTransition>

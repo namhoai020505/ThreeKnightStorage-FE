@@ -44,8 +44,13 @@ const NAV_DEFINITIONS = [
 ];
 
 const ACTIVE_CLASS = {
-  soft: "bg-zinc-100 text-zinc-950 font-semibold dark:bg-zinc-800 dark:text-white",
-  hard: "bg-zinc-950 text-white font-semibold dark:bg-zinc-100 dark:text-zinc-950",
+  soft: "text-zinc-950 font-semibold dark:text-white after:scale-x-100",
+  hard: "text-[#2563EB] font-semibold dark:text-[#60A5FA] after:scale-x-100",
+};
+
+const MOBILE_ACTIVE_CLASS = {
+  soft: "border border-[#D4D7DF] bg-[#F4F5F8] text-zinc-950 font-semibold dark:border-zinc-700 dark:bg-zinc-900 dark:text-white",
+  hard: "border border-[#2563EB]/30 bg-[#EFF6FF] text-[#1D4ED8] font-semibold dark:border-[#3B82F6]/40 dark:bg-[#2563EB]/15 dark:text-[#93C5FD]",
 };
 
 // Shared top navigation bar used by customer and staff portals.
@@ -152,10 +157,10 @@ function Header({ active, showUserBadge = true, hideCustomerNav = false }) {
   };
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-zinc-200/90 bg-white/92 backdrop-blur-md transition-colors dark:border-zinc-800/90 dark:bg-zinc-950/92">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:gap-3 sm:px-6">
+    <header className="sticky top-0 z-50 w-full border-b border-[#D4D7DF] bg-white transition-colors dark:border-zinc-800 dark:bg-[#09090B]">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6">
         {/* Left: Mobile drawer button + Three Knight Brand */}
-        <div className="flex min-w-0 items-center gap-2 sm:gap-3.5">
+        <div className="flex min-w-0 items-center gap-2.5 sm:gap-4">
           {!shouldHideCustomerNav && (
             <button
               type="button"
@@ -167,7 +172,7 @@ function Header({ active, showUserBadge = true, hideCustomerNav = false }) {
                   ? label("Đóng menu điều hướng", "Close navigation menu")
                   : label("Mở menu điều hướng", "Open navigation menu")
               }
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-900 transition-colors hover:bg-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800 dark:focus-visible:ring-offset-zinc-950 sm:h-10 sm:w-10 lg:hidden cursor-pointer"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-[#D4D7DF] bg-[#F4F5F8] text-zinc-950 transition-colors hover:border-[#B9BECB] hover:bg-zinc-200/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 dark:border-zinc-800 dark:bg-[#121216] dark:text-zinc-100 dark:hover:bg-zinc-800 dark:focus-visible:ring-offset-[#09090B] lg:hidden cursor-pointer"
             >
               {mobileMenuOpen ? (
                 <X className="h-5 w-5" aria-hidden="true" />
@@ -179,7 +184,7 @@ function Header({ active, showUserBadge = true, hideCustomerNav = false }) {
 
           <Link
             to={brandHomeRoute}
-            className="group flex min-w-0 items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-zinc-950"
+            className="group flex min-w-0 items-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#09090B]"
           >
             <span className="inline-flex sm:hidden">
               <BrandLogo
@@ -198,27 +203,37 @@ function Header({ active, showUserBadge = true, hideCustomerNav = false }) {
           </Link>
         </div>
 
-        {/* Center: Desktop Customer Navigation */}
+        {/* Center: Desktop Customer Navigation — Architectural Bottom-Rail Indicators */}
         {!shouldHideCustomerNav && (
           <nav
             aria-label={label("Điều hướng chính", "Primary navigation")}
-            className="hidden items-center gap-1 lg:flex"
+            className="hidden h-full items-stretch gap-1 lg:flex"
           >
             {NAV_DEFINITIONS.map((item) => {
               const navLabel = t(item.labelKey, isVi ? item.fallbackVi : item.fallbackEn);
               const isActive = item.key === resolvedActive;
+              const Icon = item.icon;
               return (
                 <Link
                   key={item.key}
                   to={item.to}
                   aria-current={isActive ? "page" : undefined}
                   onClick={(e) => handleProtectedNav(e, item)}
-                  className={`rounded-lg px-3.5 py-2 text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-zinc-950 ${isActive
-                    ? ACTIVE_CLASS[item.style]
-                    : "font-medium text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-white"
-                    }`}
+                  className={`relative inline-flex items-center gap-1.5 px-3.5 text-[13px] transition-colors after:absolute after:inset-x-2 after:bottom-0 after:h-[3px] after:origin-center after:bg-[#2563EB] after:transition-transform after:duration-200 dark:after:bg-[#3B82F6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#2563EB] ${
+                    isActive
+                      ? ACTIVE_CLASS[item.style]
+                      : "font-medium text-zinc-600 after:scale-x-0 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white"
+                  }`}
                 >
-                  {navLabel}
+                  {item.style === "hard" && (
+                    <Icon
+                      className={`h-3.5 w-3.5 ${
+                        isActive ? "text-[#2563EB] dark:text-[#60A5FA]" : "text-zinc-500 dark:text-zinc-400"
+                      }`}
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span>{navLabel}</span>
                 </Link>
               );
             })}
@@ -226,15 +241,16 @@ function Header({ active, showUserBadge = true, hideCustomerNav = false }) {
         )}
 
         {/* Right: Support + Theme + Language + High-Contrast Auth / Profile */}
-        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5 text-xs font-semibold">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2 text-xs font-semibold">
           {!shouldHideCustomerNav && (
             <Link
               to="/support"
               aria-current={resolvedActive === "support" ? "page" : undefined}
-              className={`hidden items-center gap-1.5 rounded-lg px-2.5 py-2 text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-zinc-950 lg:inline-flex ${resolvedActive === "support"
-                ? "bg-zinc-100 font-semibold text-zinc-950 dark:bg-zinc-800 dark:text-white"
-                : "font-medium text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-white"
-                }`}
+              className={`hidden h-9 items-center gap-1.5 rounded-md px-2.5 text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#09090B] lg:inline-flex ${
+                resolvedActive === "support"
+                  ? "border border-[#D4D7DF] bg-[#F4F5F8] font-semibold text-zinc-950 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white"
+                  : "font-medium text-zinc-600 hover:bg-[#F4F5F8] hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-white"
+              }`}
             >
               <Headphones className="h-4 w-4" aria-hidden="true" />
               <span>{t("nav.support", "Support")}</span>
@@ -255,9 +271,9 @@ function Header({ active, showUserBadge = true, hideCustomerNav = false }) {
                 aria-haspopup="menu"
                 aria-expanded={menuOpen}
                 aria-label={label("Mở menu tài khoản", "Open account menu")}
-                className="flex h-9 items-center gap-1 rounded-full border border-zinc-200 bg-white py-1 pl-1 pr-1.5 text-zinc-900 shadow-xs transition-colors hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800 dark:focus-visible:ring-offset-zinc-950 sm:gap-2 sm:pr-2.5 cursor-pointer"
+                className="flex h-9 items-center gap-1.5 rounded-md border border-[#D4D7DF] bg-white py-1 pl-1 pr-2 text-zinc-950 transition-colors hover:border-[#B9BECB] hover:bg-[#F4F5F8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 dark:border-zinc-800 dark:bg-[#121216] dark:text-zinc-100 dark:hover:border-zinc-700 dark:hover:bg-zinc-900 dark:focus-visible:ring-offset-[#09090B] sm:gap-2 sm:pr-2.5 cursor-pointer"
               >
-                <div className="flex h-7 w-7 items-center justify-center overflow-hidden rounded-full bg-zinc-950 text-xs font-bold text-white dark:bg-zinc-100 dark:text-zinc-950">
+                <div className="flex h-7 w-7 items-center justify-center overflow-hidden rounded-sm bg-[#18181B] font-display text-xs font-bold text-white dark:bg-[#2563EB] dark:text-white">
                   {user.avatarUrl ? (
                     <img src={user.avatarUrl} alt={user.fullName || "Avatar"} className="h-full w-full object-cover" />
                   ) : (
@@ -266,7 +282,7 @@ function Header({ active, showUserBadge = true, hideCustomerNav = false }) {
                 </div>
                 {showUserBadge && (
                   <div className="hidden text-left leading-tight lg:block">
-                    <div className="max-w-[130px] truncate text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+                    <div className="max-w-[130px] truncate text-xs font-semibold text-zinc-950 dark:text-zinc-100">
                       {user.fullName || user.email?.split("@")[0]}
                     </div>
                   </div>
@@ -277,9 +293,9 @@ function Header({ active, showUserBadge = true, hideCustomerNav = false }) {
               {menuOpen && (
                 <div
                   role="menu"
-                  className="absolute right-0 top-full z-50 mt-2 w-56 rounded-xl border border-zinc-200 bg-white p-1.5 shadow-[0_12px_28px_rgba(15,23,42,0.12)] dark:border-zinc-800 dark:bg-zinc-900 dark:shadow-[0_12px_28px_rgba(0,0,0,0.65)]"
+                  className="absolute right-0 top-full z-50 mt-2 w-60 rounded-lg border border-[#D4D7DF] bg-white p-1.5 shadow-[0_16px_36px_rgba(9,9,11,0.14)] dark:border-zinc-800 dark:bg-[#18181B] dark:shadow-[0_16px_36px_rgba(0,0,0,0.68)]"
                 >
-                  <div className="border-b border-zinc-100 px-3 py-2 dark:border-zinc-800">
+                  <div className="border-b border-[#E4E6EC] px-3 py-2.5 dark:border-zinc-800">
                     <div className="truncate text-xs font-bold text-zinc-950 dark:text-white">
                       {user.fullName || label("Tài khoản", "Account")}
                     </div>
@@ -289,19 +305,19 @@ function Header({ active, showUserBadge = true, hideCustomerNav = false }) {
                   </div>
 
                   {/* Mobile Language Switcher inside account menu (< 640px) */}
-                  <div className="flex items-center justify-between gap-2 border-b border-zinc-100 px-3 py-2 sm:hidden dark:border-zinc-800">
+                  <div className="flex items-center justify-between gap-2 border-b border-[#E4E6EC] px-3 py-2 sm:hidden dark:border-zinc-800">
                     <span className="text-xs font-medium text-zinc-600 dark:text-zinc-400">
                       {label("Ngôn ngữ", "Language")}
                     </span>
                     <LanguageSwitcher />
                   </div>
 
-                  <div className="border-b border-zinc-100 py-1 dark:border-zinc-800">
+                  <div className="border-b border-[#E4E6EC] py-1 dark:border-zinc-800">
                     <Link
                       role="menuitem"
                       to="/profile"
                       onClick={() => setMenuOpen(false)}
-                      className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white"
+                      className="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-left text-xs font-medium text-zinc-700 transition-colors hover:bg-[#F4F5F8] hover:text-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white"
                     >
                       <User className="h-4 w-4 text-zinc-500 dark:text-zinc-400" aria-hidden="true" />
                       <span>{t("nav.profile", label("Hồ sơ cá nhân", "Profile"))}</span>
@@ -313,7 +329,7 @@ function Header({ active, showUserBadge = true, hideCustomerNav = false }) {
                           role="menuitem"
                           to="/my-units"
                           onClick={() => setMenuOpen(false)}
-                          className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white"
+                          className="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-left text-xs font-medium text-zinc-700 transition-colors hover:bg-[#F4F5F8] hover:text-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white"
                         >
                           <Warehouse className="h-4 w-4 text-zinc-500 dark:text-zinc-400" aria-hidden="true" />
                           <span>{t("nav.my_units", "My Units")}</span>
@@ -322,7 +338,7 @@ function Header({ active, showUserBadge = true, hideCustomerNav = false }) {
                           role="menuitem"
                           to="/access-control"
                           onClick={() => setMenuOpen(false)}
-                          className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white"
+                          className="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-left text-xs font-medium text-zinc-700 transition-colors hover:bg-[#F4F5F8] hover:text-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white"
                         >
                           <KeyRound className="h-4 w-4 text-zinc-500 dark:text-zinc-400" aria-hidden="true" />
                           <span>{t("nav.pin_code", "PIN Code")}</span>
@@ -331,7 +347,7 @@ function Header({ active, showUserBadge = true, hideCustomerNav = false }) {
                           role="menuitem"
                           to="/billing"
                           onClick={() => setMenuOpen(false)}
-                          className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white"
+                          className="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-left text-xs font-medium text-zinc-700 transition-colors hover:bg-[#F4F5F8] hover:text-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white"
                         >
                           <ReceiptText className="h-4 w-4 text-zinc-500 dark:text-zinc-400" aria-hidden="true" />
                           <span>{t("nav.billing", "Invoices & Payments")}</span>
@@ -340,7 +356,7 @@ function Header({ active, showUserBadge = true, hideCustomerNav = false }) {
                           role="menuitem"
                           to="/support"
                           onClick={() => setMenuOpen(false)}
-                          className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white"
+                          className="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-left text-xs font-medium text-zinc-700 transition-colors hover:bg-[#F4F5F8] hover:text-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white"
                         >
                           <Headphones className="h-4 w-4 text-zinc-500 dark:text-zinc-400" aria-hidden="true" />
                           <span>{t("nav.support", "Support")}</span>
@@ -353,7 +369,7 @@ function Header({ active, showUserBadge = true, hideCustomerNav = false }) {
                         role="menuitem"
                         to="/admin-users"
                         onClick={() => setMenuOpen(false)}
-                        className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white"
+                        className="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-left text-xs font-medium text-zinc-700 transition-colors hover:bg-[#F4F5F8] hover:text-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white"
                       >
                         <LayoutDashboard className="h-4 w-4 text-zinc-500 dark:text-zinc-400" aria-hidden="true" />
                         <span>{t("nav.admin_console", "System Admin")}</span>
@@ -365,7 +381,7 @@ function Header({ active, showUserBadge = true, hideCustomerNav = false }) {
                         role="menuitem"
                         to="/ops-overview"
                         onClick={() => setMenuOpen(false)}
-                        className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white"
+                        className="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-left text-xs font-medium text-zinc-700 transition-colors hover:bg-[#F4F5F8] hover:text-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white"
                       >
                         <LayoutDashboard className="h-4 w-4 text-zinc-500 dark:text-zinc-400" aria-hidden="true" />
                         <span>{t("nav.business_operations", "Business Operations")}</span>
@@ -377,7 +393,7 @@ function Header({ active, showUserBadge = true, hideCustomerNav = false }) {
                         role="menuitem"
                         to="/manager-dashboard"
                         onClick={() => setMenuOpen(false)}
-                        className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white"
+                        className="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-left text-xs font-medium text-zinc-700 transition-colors hover:bg-[#F4F5F8] hover:text-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white"
                       >
                         <LayoutDashboard className="h-4 w-4 text-zinc-500 dark:text-zinc-400" aria-hidden="true" />
                         <span>{t("nav.manager_ops", "Facility Operations")}</span>
@@ -389,7 +405,7 @@ function Header({ active, showUserBadge = true, hideCustomerNav = false }) {
                         role="menuitem"
                         to="/staff-dashboard"
                         onClick={() => setMenuOpen(false)}
-                        className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white"
+                        className="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-left text-xs font-medium text-zinc-700 transition-colors hover:bg-[#F4F5F8] hover:text-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white"
                       >
                         <LayoutDashboard className="h-4 w-4 text-zinc-500 dark:text-zinc-400" aria-hidden="true" />
                         <span>{t("nav.staff_portal", label("Bàn làm việc nhân viên", "Staff Dashboard"))}</span>
@@ -401,7 +417,7 @@ function Header({ active, showUserBadge = true, hideCustomerNav = false }) {
                     role="menuitem"
                     type="button"
                     onClick={handleLogout}
-                    className="mt-1 flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-semibold text-red-600 transition-colors hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/50 cursor-pointer"
+                    className="mt-1 flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-left text-xs font-semibold text-red-600 transition-colors hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/50 cursor-pointer"
                   >
                     <LogOut className="h-4 w-4" aria-hidden="true" />
                     <span>{t("nav.sign_out", "Sign out")}</span>
@@ -413,13 +429,13 @@ function Header({ active, showUserBadge = true, hideCustomerNav = false }) {
             <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
               <Link
                 to="/login"
-                className="inline-flex h-9 items-center justify-center whitespace-nowrap rounded-lg border border-zinc-300 bg-white px-2.5 text-xs font-semibold text-zinc-950 shadow-xs transition-colors hover:border-zinc-400 hover:bg-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:border-zinc-600 dark:hover:bg-zinc-800 dark:focus-visible:ring-offset-zinc-950 sm:px-3.5"
+                className="inline-flex h-9 items-center justify-center whitespace-nowrap rounded-md border border-[#D4D7DF] bg-white px-3 text-xs font-semibold text-zinc-950 transition-colors hover:border-[#B9BECB] hover:bg-[#F4F5F8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 dark:border-zinc-700 dark:bg-[#121216] dark:text-zinc-100 dark:hover:border-zinc-600 dark:hover:bg-zinc-800 dark:focus-visible:ring-offset-[#09090B] sm:px-3.5"
               >
                 {t("nav.sign_in", "Sign in")}
               </Link>
               <Link
                 to="/register"
-                className="hidden h-9 items-center justify-center whitespace-nowrap rounded-lg bg-blue-600 px-3.5 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 dark:bg-blue-500 dark:text-white dark:hover:bg-blue-600 dark:focus-visible:ring-offset-zinc-950 sm:inline-flex"
+                className="hidden h-9 items-center justify-center whitespace-nowrap bastion-chamfer-sm bg-[#18181B] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#2563EB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 dark:bg-[#2563EB] dark:text-white dark:hover:bg-[#3B82F6] dark:focus-visible:ring-offset-[#09090B] sm:inline-flex"
               >
                 {t("nav.register", "Register")}
               </Link>
@@ -433,7 +449,7 @@ function Header({ active, showUserBadge = true, hideCustomerNav = false }) {
         <nav
           id="mobile-customer-nav"
           aria-label={label("Menu di động", "Mobile navigation")}
-          className="border-t border-zinc-200 bg-white px-4 py-3 shadow-lg dark:border-zinc-800 dark:bg-zinc-950 lg:hidden"
+          className="border-t border-[#D4D7DF] bg-white px-4 py-3 shadow-[0_16px_36px_rgba(9,9,11,0.12)] dark:border-zinc-800 dark:bg-[#09090B] lg:hidden"
         >
           <div className="mx-auto flex max-w-7xl flex-col gap-1">
             {NAV_DEFINITIONS.map((item) => {
@@ -445,10 +461,11 @@ function Header({ active, showUserBadge = true, hideCustomerNav = false }) {
                   to={item.to}
                   aria-current={isActive ? "page" : undefined}
                   onClick={(e) => handleProtectedNav(e, item)}
-                  className={`flex min-h-11 items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm transition-colors ${isActive
-                    ? ACTIVE_CLASS[item.style]
-                    : "font-medium text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-900 dark:hover:text-white"
-                    }`}
+                  className={`flex min-h-11 items-center gap-3 rounded-md px-3.5 py-2.5 text-sm transition-colors ${
+                    isActive
+                      ? MOBILE_ACTIVE_CLASS[item.style]
+                      : "font-medium text-zinc-700 hover:bg-[#F4F5F8] hover:text-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-900 dark:hover:text-white"
+                  }`}
                 >
                   <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>{t(item.labelKey, isVi ? item.fallbackVi : item.fallbackEn)}</span>
@@ -460,10 +477,11 @@ function Header({ active, showUserBadge = true, hideCustomerNav = false }) {
               to="/support"
               aria-current={resolvedActive === "support" ? "page" : undefined}
               onClick={() => setMobileMenuOpen(false)}
-              className={`flex min-h-11 items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm transition-colors ${resolvedActive === "support"
-                ? "bg-zinc-100 font-semibold text-zinc-950 dark:bg-zinc-800 dark:text-white"
-                : "font-medium text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-900 dark:hover:text-white"
-                }`}
+              className={`flex min-h-11 items-center gap-3 rounded-md px-3.5 py-2.5 text-sm transition-colors ${
+                resolvedActive === "support"
+                  ? MOBILE_ACTIVE_CLASS.soft
+                  : "font-medium text-zinc-700 hover:bg-[#F4F5F8] hover:text-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-900 dark:hover:text-white"
+              }`}
             >
               <Headphones className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>{t("nav.support", "Support")}</span>
@@ -473,7 +491,7 @@ function Header({ active, showUserBadge = true, hideCustomerNav = false }) {
               <Link
                 to="/billing"
                 onClick={() => setMobileMenuOpen(false)}
-                className="flex min-h-11 items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-900 dark:hover:text-white"
+                className="flex min-h-11 items-center gap-3 rounded-md px-3.5 py-2.5 text-sm font-medium text-zinc-700 transition-colors hover:bg-[#F4F5F8] hover:text-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-900 dark:hover:text-white"
               >
                 <ReceiptText className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>{t("nav.billing", "Invoices & Payments")}</span>
@@ -481,7 +499,7 @@ function Header({ active, showUserBadge = true, hideCustomerNav = false }) {
             )}
 
             {/* Mobile Language & Auth Controls (< 640px) */}
-            <div className="mt-2 flex flex-col gap-2 border-t border-zinc-100 pt-3 sm:hidden dark:border-zinc-800">
+            <div className="mt-2 flex flex-col gap-2.5 border-t border-[#E4E6EC] pt-3 sm:hidden dark:border-zinc-800">
               <div className="flex items-center justify-between px-1">
                 <span className="text-xs font-semibold text-zinc-600 dark:text-zinc-400">
                   {label("Ngôn ngữ", "Language")}
@@ -494,14 +512,14 @@ function Header({ active, showUserBadge = true, hideCustomerNav = false }) {
                   <Link
                     to="/login"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="inline-flex min-h-10 items-center justify-center rounded-xl border border-zinc-300 bg-white px-3 text-xs font-semibold text-zinc-950 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
+                    className="inline-flex min-h-10 items-center justify-center rounded-md border border-[#D4D7DF] bg-white px-3 text-xs font-semibold text-zinc-950 dark:border-zinc-700 dark:bg-[#121216] dark:text-zinc-100"
                   >
                     {t("nav.sign_in", "Sign in")}
                   </Link>
                   <Link
                     to="/register"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="inline-flex min-h-10 items-center justify-center rounded-xl bg-blue-600 px-3 text-xs font-semibold text-white dark:bg-blue-500"
+                    className="inline-flex min-h-10 items-center justify-center bastion-chamfer-sm bg-[#18181B] px-3 text-xs font-semibold text-white dark:bg-[#2563EB]"
                   >
                     {t("nav.register", "Register")}
                   </Link>

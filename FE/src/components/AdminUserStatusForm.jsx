@@ -75,8 +75,8 @@ export default function AdminUserStatusForm({
   const formBody = (
     <div>
       <div className="flex items-center gap-2 mb-3">
-        <ShieldAlert size={16} className="text-blue-600 dark:text-blue-400 shrink-0" />
-        <h3 className="text-sm font-bold text-slate-900 dark:text-zinc-100">
+        <ShieldAlert size={16} className="text-[#2563EB] dark:text-[#3B82F6] shrink-0" />
+        <h3 className="font-display text-sm font-bold text-zinc-950 dark:text-zinc-100">
           {tr("Truy cập & Trạng thái tài khoản", "Account Access & Status")}
         </h3>
       </div>
@@ -84,26 +84,26 @@ export default function AdminUserStatusForm({
       {notice && (
         <div
           role="status"
-          className="mb-3 flex items-center gap-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 px-3 py-2 text-xs font-semibold text-emerald-800 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800/60"
+          className="mb-3 flex items-center gap-2 rounded-md bg-emerald-50 dark:bg-emerald-950/40 px-3 py-2 text-xs font-semibold text-emerald-800 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800/60"
         >
-          <CheckCircle2 size={16} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
+          <CheckCircle2 size={15} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
           <span>{notice}</span>
         </div>
       )}
 
       {error && (
-        <div role="alert" className="reference-error mb-3 !p-3">
-          <AlertTriangle size={16} className="shrink-0" />
+        <div role="alert" className="mb-3 flex items-start gap-2 rounded-md border border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/40 p-3 text-xs text-red-700 dark:text-red-300">
+          <AlertTriangle size={16} className="shrink-0 mt-0.5" />
           <div>
-            <strong className="text-xs">{tr("Lỗi cập nhật trạng thái", "Status Update Error")}</strong>
-            <p className="text-xs">{error}</p>
+            <strong className="block text-xs font-bold">{tr("Lỗi cập nhật trạng thái", "Status Update Error")}</strong>
+            <p className="text-xs mt-0.5">{error}</p>
           </div>
         </div>
       )}
 
       <form onSubmit={submit} className="space-y-3">
         <div>
-          <label className="block text-xs font-semibold text-slate-700 dark:text-zinc-200 mb-1">
+          <label className="block text-xs font-semibold text-zinc-800 dark:text-zinc-200 mb-1.5">
             {tr("Trạng thái tài khoản", "Account Status")}
           </label>
           <div className="grid grid-cols-3 gap-2">
@@ -115,14 +115,14 @@ export default function AdminUserStatusForm({
                   type="button"
                   disabled={disabled || saving}
                   onClick={() => setStatus(value)}
-                  className={`rounded-lg border py-2 px-1 text-xs font-bold transition-all cursor-pointer truncate ${
+                  className={`rounded-md border py-2 px-1.5 text-xs font-bold transition-colors cursor-pointer truncate ${
                     isSelected
                       ? value === "active"
-                        ? "border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 ring-2 ring-emerald-200 dark:ring-emerald-900"
+                        ? "border-emerald-600 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300"
                         : value === "locked"
-                        ? "border-amber-500 bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 ring-2 ring-amber-200 dark:ring-amber-900"
-                        : "border-slate-500 dark:border-zinc-500 bg-slate-100 dark:bg-zinc-800 text-slate-800 dark:text-zinc-100 ring-2 ring-slate-300 dark:ring-zinc-700"
-                      : "border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-slate-600 dark:text-zinc-300 hover:bg-slate-50 dark:hover:bg-zinc-800"
+                        ? "border-red-600 bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300"
+                        : "border-zinc-900 dark:border-zinc-400 bg-zinc-900 dark:bg-zinc-700 text-white dark:text-zinc-100"
+                      : "border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] text-zinc-600 dark:text-zinc-300 hover:bg-[#F4F5F8] dark:hover:bg-zinc-800"
                   }`}
                 >
                   {label}
@@ -133,9 +133,9 @@ export default function AdminUserStatusForm({
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-slate-700 dark:text-zinc-200 mb-1">
+          <label className="block text-xs font-semibold text-zinc-800 dark:text-zinc-200 mb-1">
             {tr("Lý do / Ghi chú kiểm toán", "Reason / Audit Note")}{" "}
-            {isChanged && <span className="text-blue-600 dark:text-blue-400">*</span>}
+            {isChanged && <span className="text-[#2563EB] dark:text-[#3B82F6]">*</span>}
           </label>
           <input
             type="text"
@@ -146,7 +146,7 @@ export default function AdminUserStatusForm({
               "VD: Xác minh bảo mật, yêu cầu từ khách hàng...",
               "e.g. Security verification, customer request..."
             )}
-            className="reference-input"
+            className="reference-input w-full !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100 placeholder:!text-zinc-400 dark:placeholder:!text-zinc-500"
           />
         </div>
 
@@ -154,10 +154,10 @@ export default function AdminUserStatusForm({
           <button
             type="submit"
             disabled={disabled || saving || !isChanged}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold transition whitespace-nowrap ${
+            className={`inline-flex items-center gap-1.5 rounded-md px-4 py-2 text-xs font-semibold transition-colors whitespace-nowrap ${
               isChanged
-                ? "bg-blue-600 text-white shadow-sm hover:bg-blue-700 cursor-pointer"
-                : "bg-slate-100 dark:bg-zinc-800 text-slate-400 dark:text-zinc-500 cursor-not-allowed"
+                ? "bg-[#18181B] text-white hover:bg-[#2563EB] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] cursor-pointer"
+                : "bg-[#F4F5F8] dark:bg-zinc-800 text-zinc-400 dark:text-zinc-500 cursor-not-allowed"
             }`}
           >
             {saving ? tr("Đang lưu...", "Saving...") : tr("Lưu trạng thái", "Save Status")}
@@ -172,7 +172,7 @@ export default function AdminUserStatusForm({
   }
 
   return (
-    <section className="reference-card mb-5 p-5">
+    <section className="reference-card mb-5 !rounded-lg !border-[#D4D7DF] !bg-white !shadow-none dark:!border-zinc-800 dark:!bg-[#121216] p-5">
       {formBody}
     </section>
   );
