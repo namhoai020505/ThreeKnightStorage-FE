@@ -468,14 +468,6 @@ export default function CustomerStoragePass() {
                   <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
-                      onClick={handleOpenDeclareModal}
-                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] transition cursor-pointer"
-                    >
-                      <span className="material-symbols-outlined text-[16px]">add_box</span>
-                      {t("common.add", "Declare Items")}
-                    </button>
-                    <button
-                      type="button"
                       onClick={() => lockUnit(selectedRentalId)}
                       className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-emerald-300 bg-white px-3.5 py-2 text-xs font-bold text-emerald-800 hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-emerald-700 dark:bg-[#121216] dark:text-emerald-200 dark:hover:bg-emerald-950 transition cursor-pointer"
                     >
