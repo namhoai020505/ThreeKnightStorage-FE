@@ -45,12 +45,12 @@ export default function SmoothScroll({ children }) {
     };
   }, [nativeScroll]);
 
-  // Reset scroll to top on route navigation
+  // Reset scroll to top immediately on route navigation (bypass smooth scroll-behavior)
   useEffect(() => {
     if (lenisRef.current) {
       lenisRef.current.scrollTo(0, { immediate: true });
     } else {
-      window.scrollTo(0, 0);
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
     }
   }, [location.pathname]);
 
