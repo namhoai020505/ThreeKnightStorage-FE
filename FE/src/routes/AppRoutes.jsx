@@ -1,7 +1,6 @@
 import { lazy, Suspense } from "react";
 import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { Loader2 } from "lucide-react";
-import PageTransition from "../components/PageTransition";
 import ThreeKnightAiChatbot from "../components/ThreeKnightAiChatbot";
 import CustomerLayouts from "../layouts/CustomerLayouts";
 import StaffLayouts from "../layouts/StaffLayouts";
@@ -117,9 +116,8 @@ function AppRoutes() {
 
   return (
     <>
-      <PageTransition>
       <Suspense fallback={<RouteSuspenseFallback />}>
-        <Routes location={location} key={location.pathname}>
+        <Routes location={location}>
           <Route path="/login" element={<AuthScene />} />
           <Route path="/register" element={<AuthScene />} />
 
@@ -225,7 +223,6 @@ function AppRoutes() {
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </Suspense>
-      </PageTransition>
       {showCustomerAiChatbot && <ThreeKnightAiChatbot />}
     </>
   );
