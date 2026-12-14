@@ -1,5 +1,6 @@
-import { useCallback, useState } from "react";
+import { Suspense, useCallback, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
+import { Loader2 } from "lucide-react";
 import AdminSidebar from "../components/AdminSidebar";
 import AdminTopbar from "../components/AdminTopbar";
 import { useManagementShell } from "../hooks/useManagementShell";
@@ -65,7 +66,17 @@ function ManagementShell() {
         />
         {showFacilitySwitcher && <FacilitySwitcher />}
         <main id="admin-content" className="admin-content min-w-0 flex-1 w-full overflow-x-clip px-4 py-6 lg:px-8 lg:py-8">
-          <Outlet />
+          <Suspense
+            fallback={
+              <div className="flex min-h-[45vh] w-full items-center justify-center p-8">
+                <Loader2 className="h-6 w-6 animate-spin text-[#2563EB] dark:text-[#3B82F6]" aria-hidden="true" />
+              </div>
+            }
+          >
+            <div key={pathname} className="tk-page-enter">
+              <Outlet />
+            </div>
+          </Suspense>
         </main>
       </div>
     </div>
