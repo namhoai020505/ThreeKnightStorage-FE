@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import { useLanguage } from "../context/LanguageContext";
+import { isValidVietnamCccd } from "../utils/validation";
 import staffCheckInApi from "../services/api/staffCheckInApi";
 import StaffAssignUnit from "./StaffAssignUnit";
 import QrCameraScanner from "./QrCameraScanner";
@@ -155,8 +156,22 @@ export default function StaffReservationLookup({ facilityId: propFacilityId = nu
   async function submitCheckInConfirm(event) {
     event.preventDefault();
     if (!checkInTarget) return;
-    if (!documentNumber.trim()) {
+    if (checkInTarget.missingRegisteredCccd) {
+      setError(
+        tr(
+          "Khách hàng chưa đăng ký số CCCD trên hệ thống. Yêu cầu khách cập nhật CCCD (12 chữ số) tại Hồ sơ cá nhân trước khi xác nhận check-in.",
+          "Customer has no registered National ID (CCCD) on file. Ask the customer to update their 12-digit CCCD in Profile before completing check-in."
+        )
+      );
+      return;
+    }
+    const cleanDoc = documentNumber.trim();
+    if (!cleanDoc) {
       setError(tr("Vui lòng nhập số CCCD / Hộ chiếu của khách hàng.", "Please enter the customer's ID / Passport number."));
+      return;
+    }
+    if (kycMethod === "government_id" && !isValidVietnamCccd(cleanDoc)) {
+      setError(tr("Số CCCD phải gồm đúng 12 chữ số hợp lệ.", "National ID (CCCD) must be exactly 12 digits."));
       return;
     }
     if (!fullNameMatched) {
@@ -439,6 +454,7 @@ export default function StaffReservationLookup({ facilityId: propFacilityId = nu
                   reservationCode: qrData.reservation?.reservationCode,
                   customerName: qrData.customer?.fullName,
                   unitCode: qrData.unit?.unitCode,
+                  missingRegisteredCccd: !qrData.customer?.identityNumber && !qrData.customer?.identityNumberMasked,
                 })
               }
               className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap bastion-chamfer-sm bg-[#047857] px-4 text-xs font-bold text-white hover:bg-[#065f46] transition-colors cursor-pointer"
@@ -485,6 +501,18 @@ export default function StaffReservationLookup({ facilityId: propFacilityId = nu
               {t("common.cancel", tr("Hủy", "Cancel"))}
             </button>
           </div>
+
+          {checkInTarget.missingRegisteredCccd && (
+            <div
+              role="alert"
+              className="rounded-md border border-[#FECACA] bg-[#FEF2F2] p-3 text-xs font-semibold text-[#DC2626] dark:border-red-800 dark:bg-red-950/40 dark:text-[#FDA4AF]"
+            >
+              {tr(
+                "Cảnh báo KYC: Tài khoản khách hàng chưa có số CCCD đăng ký trên hệ thống. Không thể nhập số ngẫu nhiên để xác nhận — vui lòng yêu cầu khách cập nhật CCCD 12 số tại Hồ sơ cá nhân trước.",
+                "KYC Block: Customer has not registered a National ID (CCCD) on their profile. Random numbers cannot be accepted — ask the customer to update their 12-digit CCCD in Profile first."
+              )}
+            </div>
+          )}
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3 items-end text-xs">
             <label className="flex min-w-0 flex-col gap-1.5 font-semibold text-zinc-700 dark:text-zinc-300">

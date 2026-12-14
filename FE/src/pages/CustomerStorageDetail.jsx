@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { useStorageDetail } from "../hooks/useStorageDetail";
 import { useAuth } from "../hooks/useAuth";
+import { isValidVietnamCccd, isValidVietnamPhone } from "../utils/validation";
 import { useLanguage } from "../context/LanguageContext";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
@@ -72,10 +73,17 @@ export default function CustomerStorageDetail() {
   const { user } = useAuth();
   const [policyModalDoc, setPolicyModalDoc] = useState(null);
   const firstPaymentDueToday = pricing?.firstPaymentAmount ?? 0;
+  const isMissingKycIdentity = Boolean(
+    user && (!isValidVietnamCccd(user.identityNumber) || !isValidVietnamPhone(user.phoneNumber))
+  );
 
   const handleConfirmClick = () => {
     if (!user) {
       navigate("/login", { state: { from: location } });
+      return;
+    }
+    if (isMissingKycIdentity) {
+      navigate("/profile");
       return;
     }
     submitBooking().catch(() => {});
@@ -558,6 +566,33 @@ export default function CustomerStorageDetail() {
                 </label>
               </div>
 
+              {isMissingKycIdentity && (
+                <div
+                  role="alert"
+                  className="rounded-md border border-[#FDE68A] bg-[#FFFBEB] p-3.5 text-xs text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200 space-y-2"
+                >
+                  <div className="font-bold text-[#D97706] dark:text-[#FCD34D]">
+                    {label(
+                      "Yêu cầu cập nhật Số điện thoại & CCCD (12 chữ số) trước khi thuê kho",
+                      "Valid Phone & 12-digit National ID (CCCD) required before booking"
+                    )}
+                  </div>
+                  <p className="text-[11px] leading-relaxed text-amber-900 dark:text-amber-300">
+                    {label(
+                      "Nhân viên cơ sở cần đối chiếu đúng số CCCD đã đăng ký trên hồ sơ của bạn khi bàn giao kho (KYC). Vui lòng hoàn tất thông tin tại trang Hồ sơ cá nhân.",
+                      "Facility staff must verify your registered 12-digit CCCD during check-in handover (KYC). Please complete your profile first."
+                    )}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => navigate("/profile")}
+                    className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md bg-[#18181B] px-3 py-1.5 text-[11px] font-bold text-white hover:bg-[#27272A] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] transition cursor-pointer"
+                  >
+                    {label("Cập nhật CCCD & SĐT ngay", "Update Profile Now")}
+                  </button>
+                </div>
+              )}
+
               {bookingError && (
                 <div className="rounded-md border border-red-200 bg-red-50 p-3 text-xs text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300">
                   {bookingError}
@@ -566,12 +601,14 @@ export default function CustomerStorageDetail() {
 
               <button
                 type="button"
-                disabled={!canSubmit}
+                disabled={!canSubmit || isMissingKycIdentity}
                 onClick={handleConfirmClick}
                 className="flex h-11 w-full items-center justify-center gap-2 bastion-chamfer-sm bg-[#18181B] text-xs font-bold text-white transition-colors hover:bg-[#2563EB] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer dark:bg-[#2563EB] dark:text-white dark:hover:bg-[#3B82F6]"
               >
                 {bookingLoading
                   ? label("Đang xử lý đặt kho...", "Processing...")
+                  : isMissingKycIdentity
+                  ? label("Cần cập nhật CCCD 12 số để đặt kho", "12-digit CCCD Required to Book")
                   : label("Xác nhận thuê kho ngay", "Rent This Unit Now")}
               </button>
             </div>

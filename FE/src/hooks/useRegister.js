@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import { getDefaultRouteForUser } from "../constants/roles";
+import { isValidVietnamCccd, isValidVietnamPhone } from "../utils/validation";
 
 // Application layer: encapsulates Register page state, side effects and API data wiring.
 export function useRegister() {
@@ -70,8 +71,13 @@ export function useRegister() {
       return;
     }
 
-    if (!/^\d{9,12}$/.test(cleanCccd)) {
-      setErrorMessage(tr("Số CCCD phải gồm 9–12 chữ số.", "National ID (CCCD) must be 9–12 digits."));
+    if (!isValidVietnamPhone(cleanPhone)) {
+      setErrorMessage(tr("Số điện thoại Việt Nam không hợp lệ (10 chữ số, bắt đầu bằng 0 hoặc +84).", "Invalid Vietnam phone number (10 digits starting with 0 or +84)."));
+      return;
+    }
+
+    if (!isValidVietnamCccd(cleanCccd)) {
+      setErrorMessage(tr("Số CCCD phải gồm đúng 12 chữ số theo chuẩn Căn cước công dân Việt Nam.", "National ID (CCCD) must be exactly 12 digits."));
       return;
     }
 
