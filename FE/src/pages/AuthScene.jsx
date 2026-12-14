@@ -22,6 +22,7 @@ import { BrandLogo } from "../components/BrandLogo";
 import LegalPolicyModal, { LEGAL_DOC_IDS } from "../components/LegalPolicyModal";
 import { cn } from "@/lib/utils";
 import { getDefaultRouteForUser } from "../constants/roles";
+import { prefetchAuthPublicKey } from "../utils/authCrypto";
 
 const slideVariants = {
   enter: (direction) => ({
@@ -218,6 +219,10 @@ export default function AuthScene() {
   const [registerEmailTouched, setRegisterEmailTouched] = useState(false);
   const [forgotEmailTouched, setForgotEmailTouched] = useState(false);
   const [legalModalDoc, setLegalModalDoc] = useState(null);
+
+  useEffect(() => {
+    prefetchAuthPublicKey();
+  }, []);
 
   useEffect(() => {
     setGoogleError("");
