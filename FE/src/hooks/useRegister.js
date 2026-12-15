@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import { getDefaultRouteForUser } from "../constants/roles";
-import { isValidVietnamCccd, isValidVietnamPhone } from "../utils/validation";
+import { isValidVietnamPhone, validateVietnamCccd } from "../utils/validation";
 
 // Application layer: encapsulates Register page state, side effects and API data wiring.
 export function useRegister() {
@@ -76,8 +76,9 @@ export function useRegister() {
       return;
     }
 
-    if (!isValidVietnamCccd(cleanCccd)) {
-      setErrorMessage(tr("Số CCCD phải gồm đúng 12 chữ số theo chuẩn Căn cước công dân Việt Nam.", "National ID (CCCD) must be exactly 12 digits."));
+    const cccdCheck = validateVietnamCccd(cleanCccd, { isVi });
+    if (!cccdCheck.valid) {
+      setErrorMessage(cccdCheck.message);
       return;
     }
 

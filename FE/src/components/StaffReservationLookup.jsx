@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import { useLanguage } from "../context/LanguageContext";
-import { isValidVietnamCccd } from "../utils/validation";
+import { validateVietnamCccd } from "../utils/validation";
 import staffCheckInApi from "../services/api/staffCheckInApi";
 import StaffAssignUnit from "./StaffAssignUnit";
 import QrCameraScanner from "./QrCameraScanner";
@@ -170,9 +170,12 @@ export default function StaffReservationLookup({ facilityId: propFacilityId = nu
       setError(tr("Vui lòng nhập số CCCD / Hộ chiếu của khách hàng.", "Please enter the customer's ID / Passport number."));
       return;
     }
-    if (kycMethod === "government_id" && !isValidVietnamCccd(cleanDoc)) {
-      setError(tr("Số CCCD phải gồm đúng 12 chữ số hợp lệ.", "National ID (CCCD) must be exactly 12 digits."));
-      return;
+    if (kycMethod === "government_id") {
+      const cccdCheck = validateVietnamCccd(cleanDoc, { isVi });
+      if (!cccdCheck.valid) {
+        setError(cccdCheck.message);
+        return;
+      }
     }
     if (!fullNameMatched) {
       setError(tr("Cần xác nhận họ tên giấy tờ khớp với khách hàng đặt chỗ.", "Please confirm the ID document matches the reservation holder."));

@@ -28,6 +28,7 @@ import { useForgotPassword } from "../hooks/useForgotPassword";
 import { useLanguage } from "../context/LanguageContext";
 import ThemeSwitcher from "../components/ThemeSwitcher";
 import LanguageSwitcher from "../components/LanguageSwitcher";
+import { validateVietnamCccd } from "../utils/cccdValidator";
 import { BrandLogo } from "../components/BrandLogo";
 import LegalPolicyModal, { LEGAL_DOC_IDS } from "../components/LegalPolicyModal";
 import { cn } from "@/lib/utils";
@@ -1350,15 +1351,43 @@ export default function AuthScene() {
                                 required
                                 maxLength={12}
                                 value={identityNumber}
-                                onChange={(e) => setIdentityNumber(e.target.value.replace(/\D/g, ""))}
+                                onChange={(e) => setIdentityNumber(e.target.value.replace(/\D/g, "").slice(0, 12))}
                                 placeholder={
                                   isVi
-                                    ? "9–12 chữ số (không thể sửa sau khi đăng ký)"
-                                    : "9–12 digits (cannot be edited after registration)"
+                                    ? "CCCD gồm đúng 12 chữ số (VD: 079200123456)"
+                                    : "12-digit Citizen ID (e.g. 079200123456)"
                                 }
                                 className={INPUT_CLASS}
                               />
                             </div>
+                            {identityNumber.length === 12 && (() => {
+                              const check = validateVietnamCccd(identityNumber, { isVi });
+                              if (check.valid) {
+                                const genderLabel = isVi
+                                  ? check.gender === "male"
+                                    ? "Nam"
+                                    : "Nữ"
+                                  : check.gender === "male"
+                                  ? "Male"
+                                  : "Female";
+                                return (
+                                  <p className="mt-1.5 flex items-center gap-1.5 text-[11px] font-semibold text-[#059669] dark:text-[#6EE7B7]">
+                                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                                    <span>
+                                      {isVi
+                                        ? `Hợp lệ — ${check.provinceName} • ${genderLabel} • Năm sinh ${check.birthYear}`
+                                        : `Valid — ${check.provinceName} • ${genderLabel} • Born ${check.birthYear}`}
+                                    </span>
+                                  </p>
+                                );
+                              }
+                              return (
+                                <p className="mt-1.5 flex items-center gap-1.5 text-[11px] font-semibold text-[#DC2626] dark:text-[#FDA4AF]">
+                                  <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                                  <span>{check.message}</span>
+                                </p>
+                              );
+                            })()}
                           </div>
 
                           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">

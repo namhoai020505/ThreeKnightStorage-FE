@@ -1,9 +1,22 @@
 /**
  * Shared client-side validation utilities for Customer & Staff workflows.
  */
+import {
+  VIETNAM_CCCD_PROVINCE_CODES,
+  hasRegisteredIdentityNumber,
+  isMaskedIdentityNumber,
+  validateVietnamCccd,
+} from "./cccdValidator.js";
+
+export {
+  VIETNAM_CCCD_PROVINCE_CODES,
+  hasRegisteredIdentityNumber,
+  isMaskedIdentityNumber,
+  validateVietnamCccd,
+};
 
 export function isValidVietnamCccd(value) {
-  return /^\d{12}$/.test(String(value || "").trim());
+  return validateVietnamCccd(value).valid;
 }
 
 export function isValidVietnamPhone(value) {
