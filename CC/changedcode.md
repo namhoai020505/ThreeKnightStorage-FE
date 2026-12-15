@@ -252,3 +252,9 @@
       - `CustomerStorageDetail.jsx`: chuyển sang `hasRegisteredIdentityNumber(user.identityNumber)` để không chặn nhầm khách hàng đã có CCCD.
       - `CustomerAccessControl.jsx`: khi xác minh Quên mã PIN bằng CCCD, gọi `authApi.getProfile()` để đối chiếu số CCCD đầy đủ từ `/v1/profile`.
     - Bổ sung unit test cho toàn bộ ma trận QA CCCD 63 tỉnh/thành và masked CCCD tại `FE/tests/unit/validationAndExport.test.mjs` (**27/27 PASS**).
+
+12. **Bổ sung luồng Kiểm tra PCCC & An ninh định kỳ (Manager giao việc -> Staff kiểm tra checklist & nộp biên bản):**
+    - **`FE/src/constants/pcccInspection.js`:** Khai báo bộ 6 hạng mục kiểm tra PCCC & An ninh tiêu chuẩn (bình chữa cháy CO2/bột, đầu báo khói/báo cháy, lối thoát hiểm/EXIT, tủ điện tổng, camera/khóa cổng 24/7, khu vực ô kho không chứa chất cháy nổ), chu kỳ kiểm tra (`daily`, `weekly`, `monthly`, `adhoc`) và helper tạo payload `[INTERNAL] [PCCC]` (tận dụng bộ lọc `!Subject.StartsWith("[INTERNAL]")` của BE để ẩn tuyệt đối với khách hàng).
+    - **`FE/src/components/ManagerPcccInspectionModal.jsx` & `FE/src/pages/ManagerTicketsPage.jsx`:** Thêm nút **"Giao kiểm tra PCCC định kỳ"** + modal chọn chu kỳ, khu vực, nhân viên phụ trách và checklist 6 hạng mục gửi thẳng `POST /api/manager/tickets`, kèm tab lọc **"PCCC & An ninh định kỳ"** và badge nhận diện riêng.
+    - **`FE/src/components/StaffAssignedTicketModal.jsx` & `FE/src/pages/StaffDashboard.jsx`:** Tự động nhận diện nhiệm vụ PCCC định kỳ, hiển thị badge **`PCCC ĐỊNH KỲ`**, cung cấp bảng chấm điểm tương tác 6 tiêu chí (**`Đạt`** / **`Cần xử lý`**) + tải ảnh hiện trường và xuất biên bản chuẩn hóa gửi về cho Quản lý.
+    - Thêm unit test `FE/tests/unit/pcccInspection.test.mjs` (**29/29 PASS**).

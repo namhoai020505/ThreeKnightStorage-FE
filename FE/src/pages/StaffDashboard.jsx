@@ -19,6 +19,7 @@ import StaffFacilityUnits from "../components/StaffFacilityUnits";
 import StaffTaskStatus from "../components/StaffTaskStatus";
 
 import StaffAssignedTicketModal from "../components/StaffAssignedTicketModal";
+import { formatPcccDisplaySubject, isPcccInspectionTicket } from "../constants/pcccInspection";
 
 import StaffShiftSchedule from "../components/StaffShiftSchedule";
 
@@ -1010,13 +1011,23 @@ export default function StaffDashboard({ initialTab = "checkin" }) {
                             <div className="flex justify-between items-start gap-2">
                               <div>
                                 <div className="flex flex-wrap items-center gap-1.5">
+                                  {isPcccInspectionTicket(task) && (
+                                    <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-sm border border-[#FDE68A] bg-[#FFFBEB] px-2 py-0.5 text-[10px] font-extrabold text-[#D97706] dark:border-amber-800 dark:bg-amber-950/60 dark:text-[#FCD34D]">
+                                      <span className="material-symbols-outlined text-[12px]" aria-hidden="true">local_fire_department</span>
+                                      <span>{tr("PCCC ĐỊNH KỲ", "PCCC AUDIT")}</span>
+                                    </span>
+                                  )}
                                   {(linkedTicket?.priority === "urgent" || String(task.title || "").includes("[URGENT CHECK-IN]")) && (
                                     <span className="inline-flex items-center whitespace-nowrap rounded-md bg-rose-600 px-2 py-0.5 text-[10px] font-extrabold text-white">
-                                      {tr("KHẨN • CHECK-IN", "URGENT • CHECK-IN")}
+                                      {isPcccInspectionTicket(task)
+                                        ? tr("KHẨN • PCCC", "URGENT • PCCC")
+                                        : tr("KHẨN • CHECK-IN", "URGENT • CHECK-IN")}
                                     </span>
                                   )}
                                   <strong className="text-xs font-bold text-zinc-950 dark:text-zinc-100">
-                                    {task.title || tr(`Nhiệm vụ #${task.id}`, `Task #${task.id}`)}
+                                    {isPcccInspectionTicket(task)
+                                      ? formatPcccDisplaySubject(task.title)
+                                      : task.title || tr(`Nhiệm vụ #${task.id}`, `Task #${task.id}`)}
                                   </strong>
                                 </div>
                                 <div className="flex items-center gap-1.5 text-[11px] text-zinc-500 dark:text-zinc-400 mt-1">
@@ -1061,8 +1072,14 @@ export default function StaffDashboard({ initialTab = "checkin" }) {
                                     onClick={() => setSelectedTicket(linkedTicket)}
                                     className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-md bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 px-3 text-xs font-bold text-amber-800 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-950/70 transition-colors cursor-pointer"
                                   >
-                                    <span className="material-symbols-outlined text-[15px]">receipt_long</span>
-                                    <span>{tr("Xử lý Ticket & Đề xuất phụ phí", "Handle Ticket & Propose Charge")}</span>
+                                    <span className="material-symbols-outlined text-[15px]">
+                                      {isPcccInspectionTicket(linkedTicket) ? "fact_check" : "receipt_long"}
+                                    </span>
+                                    <span>
+                                      {isPcccInspectionTicket(linkedTicket)
+                                        ? tr("Kiểm tra PCCC & Nộp biên bản", "Complete PCCC Checklist")
+                                        : tr("Xử lý Ticket & Đề xuất phụ phí", "Handle Ticket & Propose Charge")}
+                                    </span>
                                   </button>
                                 </div>
                               )}
@@ -1083,12 +1100,19 @@ export default function StaffDashboard({ initialTab = "checkin" }) {
                             className="p-3 rounded-lg border border-[#D4D7DF] dark:border-zinc-800 bg-white dark:bg-[#121216] flex flex-wrap items-center justify-between gap-2"
                           >
                             <div className="space-y-0.5 min-w-0">
-                              <div className="text-xs font-bold text-zinc-950 dark:text-zinc-100">
-                                <span className="font-mono tabular-nums">#{tk.ticketNo}</span> · {tk.subject}
+                              <div className="flex flex-wrap items-center gap-1.5 text-xs font-bold text-zinc-950 dark:text-zinc-100">
+                                {isPcccInspectionTicket(tk) && (
+                                  <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-sm border border-[#FDE68A] bg-[#FFFBEB] px-1.5 py-0.5 text-[10px] font-extrabold text-[#D97706] dark:border-amber-800 dark:bg-amber-950/60 dark:text-[#FCD34D]">
+                                    <span className="material-symbols-outlined text-[12px]" aria-hidden="true">local_fire_department</span>
+                                    <span>{tr("PCCC ĐỊNH KỲ", "PCCC AUDIT")}</span>
+                                  </span>
+                                )}
+                                <span className="font-mono tabular-nums">#{tk.ticketNo}</span> ·{" "}
+                                <span>{isPcccInspectionTicket(tk) ? formatPcccDisplaySubject(tk.subject) : tk.subject}</span>
                               </div>
                               <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
                                 {tk.unitCode ? <><span className="font-sans">{tr("Ô kho", "Unit")}</span> <span className="font-mono tabular-nums">{tk.unitCode}</span> · </> : ""}
-                                {tk.customerName || tr("Khách hàng", "Customer")} · {tr("Trạng thái", "Status")}: {translateStatus ? translateStatus(tk.status) : tk.status}
+                                {isPcccInspectionTicket(tk) ? tr("Nội bộ cơ sở (PCCC)", "Internal PCCC Audit") : tk.customerName || tr("Khách hàng", "Customer")} · {tr("Trạng thái", "Status")}: {translateStatus ? translateStatus(tk.status) : tk.status}
                               </div>
                             </div>
                             <button
@@ -1096,8 +1120,14 @@ export default function StaffDashboard({ initialTab = "checkin" }) {
                               onClick={() => setSelectedTicket(tk)}
                               className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-md bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 px-3 text-xs font-bold text-amber-800 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-950/70 transition-colors cursor-pointer"
                             >
-                              <span className="material-symbols-outlined text-[15px]">receipt_long</span>
-                              <span>{tr("Xử lý Ticket & Đề xuất phụ phí", "Handle Ticket & Propose Charge")}</span>
+                              <span className="material-symbols-outlined text-[15px]">
+                                {isPcccInspectionTicket(tk) ? "fact_check" : "receipt_long"}
+                              </span>
+                              <span>
+                                {isPcccInspectionTicket(tk)
+                                  ? tr("Kiểm tra PCCC & Nộp biên bản", "Complete PCCC Checklist")
+                                  : tr("Xử lý Ticket & Đề xuất phụ phí", "Handle Ticket & Propose Charge")}
+                              </span>
                             </button>
                           </div>
                         ))}
