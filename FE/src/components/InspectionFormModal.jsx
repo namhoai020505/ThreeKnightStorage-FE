@@ -1,7 +1,9 @@
 import SelectDropdown from "@/components/ui/select-dropdown";
 import { useLanguage } from "../context/LanguageContext";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
+import { createPortal } from "react-dom";
 import staffInspectionService from "../api/staffInspectionService";
+import staffMoveOutService from "../api/staffMoveOutService";
 import MediaUpload from "./MediaUpload";
 
 function formatMoney(amount) {
@@ -72,7 +74,7 @@ function getDefaultDamageItems(isVi) {
       ];
 }
 
-export default function InspectionFormModal({ inspection, isOpen, onClose, onSuccess }) {
+export default function InspectionFormModal({ inspection, submitMode, isOpen, onClose, onSuccess }) {
   const { t, formatCurrency, lang } = useLanguage();
   const isVi = lang === "vi";
   const tr = (vi, en) => (isVi ? vi : en);
@@ -142,6 +144,27 @@ export default function InspectionFormModal({ inspection, isOpen, onClose, onSuc
     };
   }, [hasDamage, calculatedDamageCost, deposit]);
 
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape" && !submitting) {
+        onClose?.();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isOpen, submitting, onClose]);
+
   if (!isOpen || !inspection) return null;
 
   function handleAddPresetItem(preset) {
@@ -198,6 +221,31 @@ export default function InspectionFormModal({ inspection, isOpen, onClose, onSuc
 
     setSubmitting(true);
     try {
+      const hasManualOverride = manualDamageCost !== "" && !isNaN(Number(manualDamageCost));
+      const resolvedDamageItems = hasDamage
+        ? hasManualOverride
+          ? [
+              {
+                itemName:
+                  damageItems.map((it) => it.itemName?.trim()).filter(Boolean).join(", ") ||
+                  tr("Chi phí hư hại tổng hợp", "Combined damage charges"),
+                cost: Number(calculation.damageCost || 0),
+                chargeAmount: Number(calculation.damageCost || 0),
+                notes: notes.trim() || damageItems.map((it) => it.notes?.trim()).filter(Boolean).join("; "),
+                condition: "damaged",
+                photoUrl: evidenceUrls[0] || null,
+              },
+            ]
+          : damageItems.map((item) => ({
+              itemName: item.itemName.trim(),
+              cost: Number(item.cost || 0),
+              chargeAmount: Number(item.cost || 0),
+              notes: item.notes?.trim() || "",
+              condition: item.condition === "missing" ? "missing" : "damaged",
+              photoUrl: evidenceUrls[0] || null,
+            }))
+        : [];
+
       const payload = {
         hasDamage,
         overallCondition: hasDamage ? "Damaged" : "Good",
@@ -207,24 +255,37 @@ export default function InspectionFormModal({ inspection, isOpen, onClose, onSuc
         penaltyAmount: Number(calculation.penaltyAmount || 0),
         notes: notes.trim(),
         summary: notes.trim() || (hasDamage ? tr("Kho có hư hại / cần xử lý", "Unit has damage / requires attention") : tr("Kho sạch sẽ, không hư hại", "Unit is clean and undamaged")),
-        damageItems: hasDamage
-          ? damageItems.map((item) => ({
-              itemName: item.itemName.trim(),
-              cost: Number(item.cost || 0),
-              notes: item.notes?.trim() || "",
-              condition: item.condition === "missing" ? "missing" : "damaged",
-            }))
-          : [],
+        damageItems: resolvedDamageItems,
         damageItemNames: hasDamage
-          ? damageItems.map((item) => item.itemName.trim()).filter(Boolean)
+          ? resolvedDamageItems.map((item) => item.itemName).filter(Boolean)
           : [],
         evidenceUrls,
         photoUrls: evidenceUrls,
+        moveOutRequestId: inspection.moveOutRequestId ?? null,
+        agreementId: inspection.agreementId ?? null,
       };
 
-      const result = await staffInspectionService.submitInspection(inspection.id, payload);
+      const useMoveOutEndpoint =
+        submitMode === "moveout" ||
+        (Boolean(inspection.moveOutRequestId) && inspection.hasExistingInspection === false);
+
+      const result = useMoveOutEndpoint
+        ? await staffMoveOutService.inspect(inspection.moveOutRequestId ?? inspection.id, payload)
+        : await staffInspectionService.submitInspection(inspection.id, payload);
       if (onSuccess) {
-        onSuccess(result || payload);
+        const res = result || payload;
+        const normalizedDamage = Number(res.totalDamageCharges ?? res.damageCost ?? payload.damageCost ?? 0);
+        const normalizedPenalty = Number(res.extraPenalty ?? res.penaltyAmount ?? payload.penaltyAmount ?? 0);
+        const normalizedRefund = Number(res.refundAmount ?? payload.refundAmount ?? 0);
+        onSuccess({
+          ...res,
+          damageCost: normalizedDamage,
+          totalDamageCharges: normalizedDamage,
+          extraPenalty: normalizedPenalty,
+          penaltyAmount: normalizedPenalty,
+          refundAmount: normalizedRefund,
+          hasDamage: normalizedDamage > 0 || Boolean(payload.hasDamage),
+        });
       }
       onClose();
     } catch (err) {
@@ -234,54 +295,70 @@ export default function InspectionFormModal({ inspection, isOpen, onClose, onSuc
     }
   }
 
-  return (
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
       aria-labelledby="inspection-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55 backdrop-blur-xs"
+      data-lenis-prevent
+      onClick={(e) => {
+        if (e.target === e.currentTarget && !submitting) {
+          onClose?.();
+        }
+      }}
+      className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/55 backdrop-blur-xs overflow-hidden"
     >
-      <div className="relative w-full max-w-2xl rounded-lg bg-white dark:bg-[#18181B] p-6 shadow-2xl border border-[#D4D7DF] dark:border-zinc-800 max-h-[92vh] overflow-y-auto text-zinc-950 dark:text-zinc-100">
-        {/* Header */}
-        <div className="flex items-start justify-between border-b border-[#E4E6EC] dark:border-zinc-800 pb-3">
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="material-symbols-outlined text-[24px] text-zinc-950 dark:text-zinc-100">
-                fact_check
-              </span>
-              <h2 id="inspection-modal-title" className="font-display text-base font-bold text-zinc-950 dark:text-zinc-100">
-                {tr("Biên bản kiểm tra trả kho · Ô kho", "Move-out Inspection Report · Unit")}{" "}
-                <span className="font-mono tabular-nums">{cleanUnitCode(inspection.unitCode && inspection.unitCode !== "N/A" ? inspection.unitCode : (inspection.storageUnitCode || "—"))}</span>
-              </h2>
+      <div
+        data-lenis-prevent
+        className="relative flex w-full max-w-2xl max-h-[90dvh] flex-col overflow-hidden rounded-lg bg-white dark:bg-[#18181B] shadow-2xl border border-[#D4D7DF] dark:border-zinc-800 text-zinc-950 dark:text-zinc-100"
+      >
+        {/* Header (Pinned) */}
+        <div className="shrink-0 px-6 pt-5 pb-3 border-b border-[#E4E6EC] dark:border-zinc-800 bg-white dark:bg-[#18181B]">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="material-symbols-outlined text-[24px] text-zinc-950 dark:text-zinc-100">
+                  fact_check
+                </span>
+                <h2 id="inspection-modal-title" className="font-display text-base font-bold text-zinc-950 dark:text-zinc-100">
+                  {tr("Biên bản kiểm tra trả kho · Ô kho", "Move-out Inspection Report · Unit")}{" "}
+                  <span className="font-mono tabular-nums">{cleanUnitCode(inspection.unitCode && inspection.unitCode !== "N/A" ? inspection.unitCode : (inspection.storageUnitCode || "—"))}</span>
+                </h2>
+              </div>
+              <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+                {tr("Hợp đồng", "Agreement")}: <strong className="font-mono tabular-nums text-zinc-800 dark:text-zinc-200">{inspection.agreementNo || `#${inspection.id}`}</strong>
+                {inspection.customerName && ` · ${tr("Khách hàng", "Customer")}: ${inspection.customerName}`}
+                {inspection.customerPhone && <> (<span className="font-mono tabular-nums">{inspection.customerPhone}</span>)</>}
+              </p>
             </div>
-            <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
-              {tr("Hợp đồng", "Agreement")}: <strong className="font-mono tabular-nums text-zinc-800 dark:text-zinc-200">{inspection.agreementNo || `#${inspection.id}`}</strong>
-              {inspection.customerName && ` · ${tr("Khách hàng", "Customer")}: ${inspection.customerName}`}
-              {inspection.customerPhone && <> (<span className="font-mono tabular-nums">{inspection.customerPhone}</span>)</>}
-            </p>
+            <button
+              type="button"
+              onClick={onClose}
+              disabled={submitting}
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-[#121216] text-zinc-500 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-zinc-800 hover:text-zinc-950 dark:hover:text-white transition-colors cursor-pointer"
+            >
+              <span className="material-symbols-outlined text-[18px]">close</span>
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={submitting}
-            className="flex h-8 w-8 items-center justify-center rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-[#121216] text-zinc-500 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-zinc-800 hover:text-zinc-950 dark:hover:text-white transition-colors cursor-pointer"
+
+          {/* Thông tin tiền cọc ban đầu */}
+          <div className="mt-3 flex items-center justify-between rounded-md bg-[#F4F5F8] dark:bg-[#121216] p-3 text-xs border border-[#E4E6EC] dark:border-zinc-800">
+            <div className="flex items-center gap-2">
+              <span className="material-symbols-outlined text-[18px] text-zinc-500 dark:text-zinc-400">lock</span>
+              <span className="text-zinc-600 dark:text-zinc-400 font-medium">{tr("Tiền đặt cọc ban đầu:", "Initial security deposit:")}</span>
+            </div>
+            <span className="font-mono tabular-nums text-sm font-extrabold text-zinc-950 dark:text-zinc-100">
+              {formatMoney(deposit)}
+            </span>
+          </div>
+        </div>
+
+        <form onSubmit={handleSubmit} className="flex flex-1 min-h-0 flex-col">
+          {/* Scrollable Body */}
+          <div
+            data-lenis-prevent
+            className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-6 py-4 space-y-4"
           >
-            <span className="material-symbols-outlined text-[18px]">close</span>
-          </button>
-        </div>
-
-        {/* Thông tin tiền cọc ban đầu */}
-        <div className="mt-3 flex items-center justify-between rounded-md bg-[#F4F5F8] dark:bg-[#121216] p-3 text-xs border border-[#E4E6EC] dark:border-zinc-800">
-          <div className="flex items-center gap-2">
-            <span className="material-symbols-outlined text-[18px] text-zinc-500 dark:text-zinc-400">lock</span>
-            <span className="text-zinc-600 dark:text-zinc-400 font-medium">{tr("Tiền đặt cọc ban đầu:", "Initial security deposit:")}</span>
-          </div>
-          <span className="font-mono tabular-nums text-sm font-extrabold text-zinc-950 dark:text-zinc-100">
-            {formatMoney(deposit)}
-          </span>
-        </div>
-
-        <form onSubmit={handleSubmit} className="mt-4 space-y-4">
           {/* Toggle: Kho có bị hư hại / bẩn không? */}
           <div className="rounded-lg border border-[#D4D7DF] dark:border-zinc-800 bg-white dark:bg-[#121216] p-4 space-y-2">
             <label className="block font-display text-xs font-bold text-zinc-950 dark:text-zinc-100 uppercase tracking-wide">
@@ -594,14 +671,15 @@ export default function InspectionFormModal({ inspection, isOpen, onClose, onSuc
             />
           </div>
 
-          {error && (
-            <div role="alert" className="rounded-md border border-rose-200 dark:border-rose-900 bg-rose-50 dark:bg-rose-950/40 p-3 text-xs font-semibold text-rose-700 dark:text-rose-300">
-              {error}
-            </div>
-          )}
+            {error && (
+              <div role="alert" className="rounded-md border border-rose-200 dark:border-rose-900 bg-rose-50 dark:bg-rose-950/40 p-3 text-xs font-semibold text-rose-700 dark:text-rose-300">
+                {error}
+              </div>
+            )}
+          </div>
 
-          {/* Buttons */}
-          <div className="flex items-center justify-end gap-2.5 border-t border-[#E4E6EC] dark:border-zinc-800 pt-3">
+          {/* Footer Buttons (Pinned) */}
+          <div className="shrink-0 flex items-center justify-end gap-2.5 border-t border-[#E4E6EC] dark:border-zinc-800 bg-white dark:bg-[#18181B] px-6 py-3.5">
             <button
               type="button"
               disabled={submitting}
@@ -631,7 +709,8 @@ export default function InspectionFormModal({ inspection, isOpen, onClose, onSuc
           </div>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
 

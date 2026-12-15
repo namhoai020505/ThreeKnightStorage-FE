@@ -233,7 +233,11 @@ export default function ManagerRefundApprovals() {
         }
       }
 
-      const finalProofUrl = uploadedProofUrl || attached?.previewUrl || "";
+      const safeApiProofUrl =
+        uploadedProofUrl && !uploadedProofUrl.startsWith("data:")
+          ? uploadedProofUrl
+          : "";
+      const finalProofUrl = safeApiProofUrl || attached?.previewUrl || "";
       const txRef = (draft.txRef || "").trim() || `FT${Date.now()}`;
       const finalNote =
         (draft.reason || "").trim() ||
@@ -250,8 +254,8 @@ export default function ManagerRefundApprovals() {
         amount: refundAmount,
         transactionRef: txRef,
         transactionReference: txRef,
-        proofUrl: finalProofUrl,
-        proofImageUrl: finalProofUrl,
+        proofUrl: safeApiProofUrl,
+        proofImageUrl: safeApiProofUrl,
         notes: finalNote,
         note: finalNote,
         bankName,
