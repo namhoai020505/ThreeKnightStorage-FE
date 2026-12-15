@@ -773,7 +773,10 @@ export default function CustomerMyUnits() {
                             currentFacilityName={activeGalleryUnit.facilityName}
                           />
                         ) : (
-                          <MoveOutRequest agreementId={activeGalleryUnit.agreementId || activeGalleryUnit.id} />
+                          <MoveOutRequest
+                            agreementId={activeGalleryUnit.agreementId || activeGalleryUnit.id}
+                            endDate={activeGalleryUnit.endDate}
+                          />
                         )}
                       </div>
                     </article>

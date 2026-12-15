@@ -154,10 +154,16 @@ export default function StaffAgreementStoredItemsModal({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/55 backdrop-blur-xs p-4"
+      role="dialog"
+      aria-modal="true"
+      data-lenis-prevent
+      className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/55 backdrop-blur-xs p-4 overflow-hidden"
       onClick={(e) => e.target === e.currentTarget && onClose?.()}
     >
-      <div className="w-full max-w-3xl max-h-[88vh] flex flex-col rounded-lg border border-[#D4D7DF] bg-white p-6 text-zinc-950 shadow-2xl dark:border-zinc-800 dark:bg-[#18181B] dark:text-zinc-100">
+      <div
+        data-lenis-prevent
+        className="w-full max-w-3xl max-h-[88vh] flex flex-col rounded-lg border border-[#D4D7DF] bg-white p-6 text-zinc-950 shadow-2xl dark:border-zinc-800 dark:bg-[#18181B] dark:text-zinc-100"
+      >
         <div className="flex items-start justify-between gap-3 border-b border-[#E4E6EC] dark:border-zinc-800 pb-3">
           <div>
             <h3 className="font-display text-base font-bold text-zinc-950 dark:text-zinc-100">

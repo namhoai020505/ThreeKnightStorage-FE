@@ -325,33 +325,34 @@ export default function StaffMoveOutTab({ facilityId = "1" }) {
                   })()}
                 </div>
 
-                {/* Khối hành động hoặc trạng thái hoàn cọc duy nhất */}
-                <div className="pt-2 border-t border-[#E4E6EC] dark:border-zinc-800 space-y-2.5">
-                  <div className="flex justify-end">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setStoredItemsModal({
-                          agreementId: item.agreementId,
-                          agreementNo: item.agreementNo,
-                        })
-                      }
-                      className="inline-flex h-9 items-center gap-1.5 rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-[#18181B] px-3 text-xs font-bold text-zinc-800 dark:text-zinc-200 hover:bg-zinc-200/60 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
-                    >
-                      <span className="material-symbols-outlined text-[15px]">inventory_2</span>
-                      {t("staff.view_stored_items", "Hàng lưu kho & Xác minh")}
-                    </button>
-                  </div>
-                  <MoveOutInspection
-                    moveOut={item}
-                    onCompleted={(id, extra) =>
-                      setItems((current) =>
-                        current.map((entry) =>
-                          entry.id === id ? { ...entry, status: extra?.status || "completed", ...extra } : entry
+                {/* Khối hành động hoặc trạng thái hoàn cọc */}
+                <div className="pt-3 border-t border-[#E4E6EC] dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2.5">
+                  <div className="min-w-0 flex-1">
+                    <MoveOutInspection
+                      moveOut={item}
+                      inline
+                      onCompleted={(id, extra) =>
+                        setItems((current) =>
+                          current.map((entry) =>
+                            entry.id === id ? { ...entry, status: extra?.status || "completed", ...extra } : entry
+                          )
                         )
-                      )
+                      }
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setStoredItemsModal({
+                        agreementId: item.agreementId,
+                        agreementNo: item.agreementNo,
+                      })
                     }
-                  />
+                    className="inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-[#18181B] px-3.5 text-xs font-bold text-zinc-800 dark:text-zinc-200 hover:bg-zinc-200/60 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+                  >
+                    <span className="material-symbols-outlined text-[15px]">inventory_2</span>
+                    {t("staff.view_stored_items", "Hàng lưu kho & Xác minh")}
+                  </button>
                 </div>
               </article>
             );

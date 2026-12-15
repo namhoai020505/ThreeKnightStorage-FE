@@ -27,6 +27,10 @@ export default function SmoothScroll({ children }) {
       wheelMultiplier: 1.0,
       touchMultiplier: 1.5,
       infinite: false,
+      prevent: (node) =>
+        Boolean(
+          node?.closest?.('[role="dialog"], [aria-modal="true"], [data-lenis-prevent]')
+        ),
     });
 
     lenisRef.current = lenis;

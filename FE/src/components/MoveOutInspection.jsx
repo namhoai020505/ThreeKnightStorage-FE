@@ -5,7 +5,7 @@ import { useAuth } from "../context/AuthContext";
 import STORAGE_KEYS from "../constants/storageKeys";
 import staffRentalApi from "../services/api/staffRentalApi";
 
-export default function MoveOutInspection({ moveOut, onCompleted }) {
+export default function MoveOutInspection({ moveOut, onCompleted, inline = false }) {
   const { t, lang, formatCurrency } = useLanguage();
   const isVi = lang === "vi";
   const tr = (vi, en) => (isVi ? vi : en);
@@ -92,7 +92,7 @@ export default function MoveOutInspection({ moveOut, onCompleted }) {
     const extraPenaltyAmt = Number(result.extraPenalty || 0);
 
     return (
-      <div role="status" className="mt-3 rounded-md border border-emerald-200 dark:border-emerald-900 bg-emerald-50/70 dark:bg-emerald-950/30 p-3 text-xs text-emerald-950 dark:text-emerald-200 space-y-2">
+      <div role="status" className={`${inline ? "" : "mt-3 "}rounded-md border border-emerald-200 dark:border-emerald-900 bg-emerald-50/70 dark:bg-emerald-950/30 p-3 text-xs text-emerald-950 dark:text-emerald-200 space-y-2`}>
         <div className="flex items-center gap-1.5 font-bold text-emerald-800 dark:text-emerald-300 text-xs">
           <span className="material-symbols-outlined text-emerald-600 dark:text-emerald-400 text-[18px]">check_circle</span>
           <span>{t("staff_inspections.completed_notice", "Đã hoàn tất nghiệm thu trả kho")}</span>
@@ -153,7 +153,7 @@ export default function MoveOutInspection({ moveOut, onCompleted }) {
   if (moveOut.status === "checkout_pending") {
     const penaltyAmt = Number(moveOut.extraPenaltyAmount || 0);
     return (
-      <div className="mt-3">
+      <div className={inline ? "" : "mt-3"}>
         <div className="inline-flex items-center gap-1.5 rounded-md bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 px-3 py-1.5 text-xs font-semibold text-amber-800 dark:text-amber-300">
           <span className="material-symbols-outlined text-[16px] text-amber-600 dark:text-amber-400">receipt_long</span>
           <span>
@@ -173,7 +173,7 @@ export default function MoveOutInspection({ moveOut, onCompleted }) {
 
     if (refundAmt <= 0) {
       return (
-        <div className="mt-3">
+        <div className={inline ? "" : "mt-3"}>
           <span className="inline-flex items-center gap-1.5 rounded-md bg-[#F4F5F8] dark:bg-[#18181B] border border-[#D4D7DF] dark:border-zinc-800 px-3 py-1.5 text-xs font-medium text-zinc-600 dark:text-zinc-400">
             <span className="material-symbols-outlined text-[16px] text-zinc-400">task_alt</span>
             <span>{tr("Đã hoàn tất nghiệm thu (Không hoàn cọc)", "Inspection completed (No refund)")}</span>
@@ -183,7 +183,7 @@ export default function MoveOutInspection({ moveOut, onCompleted }) {
     }
 
     return (
-      <div className="mt-3">
+      <div className={inline ? "" : "mt-3"}>
         {isCash ? (
           isAlreadyPaid ? (
             <span className="inline-flex items-center gap-1.5 rounded-md bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-900 px-3 py-1.5 text-xs font-semibold text-emerald-800 dark:text-emerald-300">
@@ -224,7 +224,7 @@ export default function MoveOutInspection({ moveOut, onCompleted }) {
   if (moveOut.status === "cancelled") return null;
 
   return (
-    <div className="mt-3 space-y-2">
+    <div className={inline ? "space-y-2" : "mt-3 space-y-2"}>
       {isLockedByOther ? (
         <div className="rounded-md border border-amber-200 dark:border-amber-900 bg-amber-50 dark:bg-amber-950/35 p-2.5 text-xs text-amber-900 dark:text-amber-200">
           <div className="flex items-center gap-1.5 font-bold mb-0.5">
@@ -248,7 +248,8 @@ export default function MoveOutInspection({ moveOut, onCompleted }) {
 
       {modalOpen && (
         <InspectionFormModal
-          inspection={moveOut}
+          inspection={{ ...moveOut, moveOutRequestId: moveOut.id, hasExistingInspection: false }}
+          submitMode="moveout"
           isOpen={modalOpen}
           onClose={handleCloseModal}
           onSuccess={(data) => {
@@ -257,20 +258,23 @@ export default function MoveOutInspection({ moveOut, onCompleted }) {
             } catch {
               // Ignore
             }
+            const resolvedDamage = Number(data.totalDamageCharges ?? data.damageCost ?? 0);
+            const resolvedPenalty = Number(data.extraPenalty ?? data.penaltyAmount ?? 0);
+            const resolvedRefund = Number(data.refundAmount ?? 0);
             setResult({
-              inspectionId: data.id || "M-" + Date.now(),
-              totalDamageCharges: data.damageCost || 0,
-              refundAmount: data.refundAmount,
-              extraPenalty: data.extraPenalty || 0,
-              unitStatus: data.hasDamage ? "under_maintenance" : "available",
+              inspectionId: data.inspectionId || data.id || "M-" + Date.now(),
+              totalDamageCharges: resolvedDamage,
+              refundAmount: resolvedRefund,
+              extraPenalty: resolvedPenalty,
+              unitStatus: data.unitStatus || (resolvedDamage > 0 ? "maintenance" : "cleaning"),
             });
             if (onCompleted) {
-              const extraPen = Number(data.extraPenalty || 0);
               onCompleted(moveOut.id, {
-                status: extraPen > 0 ? "checkout_pending" : "completed",
-                payoutStatus: extraPen > 0 ? "pending_customer_payment" : "pending_manager_transfer",
-                refundAmount: data.refundAmount,
-                extraPenaltyAmount: extraPen,
+                status: resolvedPenalty > 0 ? "checkout_pending" : "completed",
+                payoutStatus: resolvedPenalty > 0 ? "pending_customer_payment" : "pending_manager_transfer",
+                refundAmount: resolvedRefund,
+                extraPenaltyAmount: resolvedPenalty,
+                refundId: data.refundId ?? moveOut.refundId,
               });
             }
           }}

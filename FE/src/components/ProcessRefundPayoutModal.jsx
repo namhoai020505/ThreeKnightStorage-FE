@@ -1,5 +1,6 @@
 import { useLanguage } from "../context/LanguageContext";
 import { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import {
   X,
   Building2,
@@ -86,6 +87,26 @@ export default function ProcessRefundPayoutModal({
   const [isUploading, setIsUploading] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape" && !isSubmitting && !isUploading) {
+        onClose?.();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isOpen, isSubmitting, isUploading, onClose]);
+
   const [copiedField, setCopiedField] = useState("");
 
   if (!isOpen || !refund) return null;
@@ -210,7 +231,11 @@ export default function ProcessRefundPayoutModal({
         }
       }
 
-      const finalProofUrl = uploadedProofUrl || filePreview || "";
+      const safeApiProofUrl =
+        uploadedProofUrl && !uploadedProofUrl.startsWith("data:")
+          ? uploadedProofUrl
+          : "";
+      const finalProofUrl = safeApiProofUrl || filePreview || "";
 
       const ref = transactionRef.trim() || `FT${Date.now()}`;
       const finalNote =
@@ -225,8 +250,8 @@ export default function ProcessRefundPayoutModal({
         amount: refundAmount,
         transactionRef: ref,
         transactionReference: ref,
-        proofUrl: finalProofUrl,
-        proofImageUrl: finalProofUrl,
+        proofUrl: safeApiProofUrl,
+        proofImageUrl: safeApiProofUrl,
         notes: finalNote,
         note: finalNote,
         bankName,
@@ -284,11 +309,24 @@ export default function ProcessRefundPayoutModal({
     }
   };
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/60 p-4 backdrop-blur-xs animate-in fade-in duration-200">
-      <div className="relative w-full max-w-2xl overflow-hidden rounded-lg border border-[#D4D7DF] dark:border-zinc-800 bg-white dark:bg-[#121216] shadow-2xl transition-all">
-        {/* Obsidian Header */}
-        <div className="flex items-center justify-between border-b border-zinc-800 bg-[#18181B] px-6 py-4 text-white">
+  return createPortal(
+    <div
+      role="dialog"
+      aria-modal="true"
+      data-lenis-prevent
+      onClick={(e) => {
+        if (e.target === e.currentTarget && !isSubmitting && !isUploading) {
+          onClose?.();
+        }
+      }}
+      className="fixed inset-0 z-[9999] flex items-center justify-center overflow-hidden bg-black/60 p-4 backdrop-blur-xs animate-in fade-in duration-200"
+    >
+      <div
+        data-lenis-prevent
+        className="relative flex w-full max-w-2xl max-h-[90dvh] flex-col overflow-hidden rounded-lg border border-[#D4D7DF] dark:border-zinc-800 bg-white dark:bg-[#121216] shadow-2xl transition-all"
+      >
+        {/* Obsidian Header (Pinned) */}
+        <div className="shrink-0 flex items-center justify-between border-b border-zinc-800 bg-[#18181B] px-6 py-4 text-white">
           <div className="flex items-center gap-3">
             <div className="flex h-9 w-9 items-center justify-center rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
               <CheckCircle2 size={20} />
@@ -311,8 +349,11 @@ export default function ProcessRefundPayoutModal({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit}>
-          <div className="max-h-[75vh] overflow-y-auto px-6 py-5 space-y-5 bg-white dark:bg-[#121216]">
+        <form onSubmit={handleSubmit} className="flex flex-1 min-h-0 flex-col">
+          <div
+            data-lenis-prevent
+            className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-6 py-5 space-y-5 bg-white dark:bg-[#121216]"
+          >
             {error && (
               <div className="flex items-center gap-2 rounded-md border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 px-3.5 py-2.5 text-xs font-semibold text-rose-700 dark:text-rose-300">
                 <AlertCircle size={16} className="shrink-0" />
@@ -511,8 +552,8 @@ export default function ProcessRefundPayoutModal({
             </div>
           </div>
 
-          {/* Footer */}
-          <div className="flex flex-wrap items-center justify-end gap-3 border-t border-[#E4E6EC] dark:border-zinc-800 bg-[#F4F5F8] dark:bg-[#18181B] px-6 py-3.5">
+          {/* Footer (Pinned) */}
+          <div className="shrink-0 flex flex-wrap items-center justify-end gap-3 border-t border-[#E4E6EC] dark:border-zinc-800 bg-[#F4F5F8] dark:bg-[#18181B] px-6 py-3.5">
             <button
               type="button"
               onClick={onClose}
@@ -541,6 +582,7 @@ export default function ProcessRefundPayoutModal({
           </div>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

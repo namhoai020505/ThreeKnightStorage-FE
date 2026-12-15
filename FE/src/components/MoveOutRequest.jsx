@@ -23,10 +23,35 @@ const POPULAR_BANKS = [
   "OCB",
 ];
 
-export default function MoveOutRequest({ agreementId }) {
+function getTodayVN() {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Ho_Chi_Minh",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date());
+  const val = (type) => parts.find((p) => p.type === type)?.value || "";
+  return `${val("year")}-${val("month")}-${val("day")}`;
+}
+
+function normalizeIsoDate(raw) {
+  if (!raw) return "";
+  const str = String(raw).trim();
+  const match = str.match(/^\d{4}-\d{2}-\d{2}/);
+  return match ? match[0] : "";
+}
+
+export default function MoveOutRequest({ agreementId, endDate }) {
   const id = useId();
   const lock = useRef(false);
-  const { t, formatCurrency, formatDate, translateStatus } = useLanguage();
+  const { t, lang, formatCurrency, formatDate, translateStatus } = useLanguage();
+  const isVi = lang === "vi";
+  const tr = (vi, en) => (isVi ? vi : en);
+
+  const todayStr = getTodayVN();
+  const endDateStr = normalizeIsoDate(endDate);
+  const maxDateStr = endDateStr ? (endDateStr >= todayStr ? endDateStr : todayStr) : undefined;
+  const isPastContractEnd = Boolean(endDateStr && endDateStr < todayStr);
 
   const [date, setDate] = useState("");
   const [reason, setReason] = useState("");
@@ -51,6 +76,7 @@ export default function MoveOutRequest({ agreementId }) {
       const bankRaw = localStorage.getItem(`refund_bank_info_${agreementId}`);
       if (bankRaw) {
         const parsed = JSON.parse(bankRaw);
+        if (parsed.requestedMoveOutDate) setDate(parsed.requestedMoveOutDate);
         if (parsed.bankName) setBankName(parsed.bankName);
         if (parsed.accountNumber) setAccountNumber(parsed.accountNumber);
         if (parsed.accountHolder) setAccountHolder(parsed.accountHolder);
@@ -84,6 +110,26 @@ export default function MoveOutRequest({ agreementId }) {
       return;
     }
 
+    if (date < todayStr) {
+      setError(tr("Ngày trả kho không được nhỏ hơn hôm nay.", "Move-out date cannot be earlier than today."));
+      return;
+    }
+
+    if (maxDateStr && date > maxDateStr) {
+      setError(
+        isPastContractEnd
+          ? tr(
+              `Hợp đồng đã quá hạn từ ngày ${formatDate(endDateStr)}. Vui lòng chọn ngày trả kho là hôm nay (${formatDate(todayStr)}) hoặc gia hạn hợp đồng.`,
+              `This agreement expired on ${formatDate(endDateStr)}. Please select today (${formatDate(todayStr)}) or renew the agreement.`
+            )
+          : tr(
+              `Ngày trả kho không được vượt quá ngày kết thúc hợp đồng (${formatDate(endDateStr)}). Vui lòng gia hạn hợp đồng nếu muốn thuê tiếp.`,
+              `Move-out date cannot exceed the agreement end date (${formatDate(endDateStr)}). Please renew if you wish to extend.`
+            )
+      );
+      return;
+    }
+
     if (!bankName.trim() || !accountNumber.trim() || !accountHolder.trim()) {
       setError(t("common.required", "Bank details required"));
       return;
@@ -94,6 +140,7 @@ export default function MoveOutRequest({ agreementId }) {
 
     try {
       const bankData = {
+        requestedMoveOutDate: date,
         bankName: bankName.trim(),
         bankAccountNo: accountNumber.trim(),
         bankAccountNumber: accountNumber.trim(),
@@ -103,25 +150,21 @@ export default function MoveOutRequest({ agreementId }) {
         submittedAt: new Date().toISOString(),
       };
 
-      localStorage.setItem(`refund_bank_info_${agreementId}`, JSON.stringify(bankData));
-      window.dispatchEvent(new Event("storage"));
-
       const resp = await rentalService.requestMoveOut(agreementId, {
         requestedMoveOutDate: date,
         reason: reason.trim(),
         ...bankData,
       });
 
+      localStorage.setItem(`refund_bank_info_${agreementId}`, JSON.stringify(bankData));
+      window.dispatchEvent(new Event("storage"));
+
       if (resp?.moveOutQrToken) {
         setMoveOutQrToken(resp.moveOutQrToken);
       }
       setBankSubmitted(true);
     } catch (err) {
-      if (err.message && (err.message.includes("already requested") || err.message.includes("409"))) {
-        setBankSubmitted(true);
-      } else {
-        setError(err.message || t("common.error", "Error requesting move-out"));
-      }
+      setError(err?.message || t("common.error", "Error requesting move-out"));
     } finally {
       lock.current = false;
       setSending(false);
@@ -200,6 +243,11 @@ export default function MoveOutRequest({ agreementId }) {
               <p className="font-bold text-zinc-950 dark:text-zinc-100 text-xs leading-snug">
                 {t("moveout.request_submitted", "Bank details submitted")}
               </p>
+              {date && (
+                <p className="text-[11px] text-zinc-600 dark:text-zinc-300 mt-0.5">
+                  {t("moveout.moveout_date", "Ngày trả kho")}: <strong className="font-mono">{formatDate(date)}</strong>
+                </p>
+              )}
             </div>
           </div>
 
@@ -247,7 +295,30 @@ export default function MoveOutRequest({ agreementId }) {
               <label htmlFor={`${id}-date`} className="mb-1 block font-semibold text-zinc-700 dark:text-zinc-300">
                 {t("moveout.expected_date", "Expected Move-out Date")} *
               </label>
-              <DatePicker id={`${id}-date`} required value={date} onChange={(event) => setDate(event.target.value)} />
+              <DatePicker
+                id={`${id}-date`}
+                required
+                min={todayStr}
+                max={maxDateStr}
+                value={date}
+                onChange={(event) => {
+                  setDate(event.target.value);
+                  setError("");
+                }}
+              />
+              {maxDateStr && (
+                <p className="mt-1 text-[11px] text-zinc-500 dark:text-zinc-400">
+                  {isPastContractEnd
+                    ? tr(
+                        `Hợp đồng đã quá hạn (${formatDate(endDateStr)}). Chỉ có thể chọn trả kho trong hôm nay (${formatDate(todayStr)}) hoặc gia hạn hợp đồng.`,
+                        `Agreement expired on ${formatDate(endDateStr)}. You can only move out today (${formatDate(todayStr)}) or renew first.`
+                      )
+                    : tr(
+                        `Ngày trả kho tối đa: ${formatDate(maxDateStr)} (theo hạn hợp đồng). Nếu cần ở thêm, vui lòng gia hạn hợp đồng.`,
+                        `Latest allowed move-out date: ${formatDate(maxDateStr)} (agreement end date). Renew if you need more time.`
+                      )}
+                </p>
+              )}
             </div>
 
             <div>
