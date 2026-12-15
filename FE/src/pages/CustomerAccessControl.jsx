@@ -5,7 +5,7 @@ import { useAccessControl } from "../hooks/useAccessControl";
 import { useAuth } from "../hooks/useAuth";
 import { useLanguage } from "../context/LanguageContext";
 import authApi from "../services/api/authApi";
-import { isValidVietnamCccd } from "../utils/validation";
+import { validateVietnamCccd } from "../utils/validation";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 import PageBackground from "../components/PageBackground";
@@ -244,29 +244,55 @@ export default function CustomerAccessControl() {
     }
 
     // CCCD verification path (for Google OAuth or users preferring CCCD)
+    // Fetch unmasked CCCD from /v1/profile because /v1/auth/me & /login now mask identityNumber (********8901).
     const cleanCccd = pinModal.cccdInput.trim();
-    const registeredCccd = String(user?.identityNumber || "").trim();
-    if (!registeredCccd) {
-      setPinModal((m) => ({
-        ...m,
-        error: label(
-          "Tài khoản chưa cập nhật số CCCD. Vui lòng cập nhật tại Hồ sơ cá nhân hoặc xác minh bằng mật khẩu.",
-          "No registered CCCD on profile. Please update your Profile or verify using your password."
-        ),
-      }));
+    const cccdCheck = validateVietnamCccd(cleanCccd, { isVi });
+    if (!cccdCheck.valid) {
+      setPinModal((m) => ({ ...m, error: cccdCheck.message }));
       return;
     }
-    if (!isValidVietnamCccd(cleanCccd) || cleanCccd !== registeredCccd) {
+
+    pinLock.current = true;
+    setPinModal((m) => ({ ...m, loading: true, error: "" }));
+    try {
+      const profileRes = await authApi.getProfile();
+      const profileData = profileRes?.data || profileRes;
+      const registeredCccd = String(profileData?.identityNumber || "").trim();
+      if (!registeredCccd) {
+        setPinModal((m) => ({
+          ...m,
+          loading: false,
+          error: label(
+            "Tài khoản chưa cập nhật số CCCD. Vui lòng cập nhật tại Hồ sơ cá nhân hoặc xác minh bằng mật khẩu.",
+            "No registered CCCD on profile. Please update your Profile or verify using your password."
+          ),
+        }));
+        return;
+      }
+      if (cleanCccd !== registeredCccd) {
+        setPinModal((m) => ({
+          ...m,
+          loading: false,
+          error: label(
+            "Số CCCD 12 chữ số không khớp với hồ sơ chủ hợp đồng.",
+            "12-digit National ID (CCCD) does not match the contract holder's profile."
+          ),
+        }));
+        return;
+      }
+      setPinModal((m) => ({ ...m, loading: false, identityVerified: true, error: "" }));
+    } catch {
       setPinModal((m) => ({
         ...m,
+        loading: false,
         error: label(
-          "Số CCCD 12 chữ số không khớp với hồ sơ chủ hợp đồng.",
-          "12-digit National ID (CCCD) does not match the contract holder's profile."
+          "Không thể đối chiếu hồ sơ CCCD lúc này. Vui lòng thử lại hoặc xác minh bằng mật khẩu.",
+          "Unable to verify CCCD profile right now. Please retry or verify with your password."
         ),
       }));
-      return;
+    } finally {
+      pinLock.current = false;
     }
-    setPinModal((m) => ({ ...m, identityVerified: true, error: "" }));
   };
 
   const submitForgotPinReset = async () => {

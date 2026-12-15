@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { useStorageDetail } from "../hooks/useStorageDetail";
 import { useAuth } from "../hooks/useAuth";
-import { isValidVietnamCccd, isValidVietnamPhone } from "../utils/validation";
+import { hasRegisteredIdentityNumber, isValidVietnamPhone } from "../utils/validation";
 import { useLanguage } from "../context/LanguageContext";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
@@ -74,7 +74,7 @@ export default function CustomerStorageDetail() {
   const [policyModalDoc, setPolicyModalDoc] = useState(null);
   const firstPaymentDueToday = pricing?.firstPaymentAmount ?? 0;
   const isMissingKycIdentity = Boolean(
-    user && (!isValidVietnamCccd(user.identityNumber) || !isValidVietnamPhone(user.phoneNumber))
+    user && (!hasRegisteredIdentityNumber(user.identityNumber) || !isValidVietnamPhone(user.phoneNumber))
   );
 
   const handleConfirmClick = () => {
