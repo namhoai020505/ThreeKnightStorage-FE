@@ -1,56 +1,160 @@
 import { createContext, useContext, useState, useEffect } from "react";
 import authService from "../api/authService";
 import STORAGE_KEYS from "../constants/storageKeys";
+import {
+  AUTH_EXPIRED_EVENT,
+  AUTH_REFRESHED_EVENT,
+  getStoredAccessToken,
+  getStoredRefreshToken,
+  getStoredUser,
+  isAccessTokenExpiringSoon,
+  persistUserSnapshot,
+  refreshAuthSessionSingleFlight,
+} from "../utils/authSession";
 
 const AuthContext = createContext(null);
 
+const PROACTIVE_REFRESH_BUFFER_MS = 5 * 60 * 1000;
+const SESSION_HEARTBEAT_INTERVAL_MS = 5 * 60 * 1000;
+
+function withLocalAvatar(rawUser) {
+  if (!rawUser) return null;
+  let avatar = null;
+  try {
+    avatar = localStorage.getItem(`storage_user_avatar_${rawUser.id}`);
+  } catch {
+    avatar = null;
+  }
+  return { ...rawUser, avatarUrl: avatar || rawUser.avatarUrl || null };
+}
+
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(() => authService.getStoredUser());
-  const [token, setToken] = useState(
-    () =>
-      sessionStorage.getItem(STORAGE_KEYS.ACCESS_TOKEN) ||
-      localStorage.getItem(STORAGE_KEYS.ACCESS_TOKEN)
-  );
+  const [user, setUser] = useState(() => withLocalAvatar(getStoredUser()));
+  const [token, setToken] = useState(() => getStoredAccessToken());
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    let active = true;
+
     async function loadUser() {
-      const storedToken =
-        sessionStorage.getItem(STORAGE_KEYS.ACCESS_TOKEN) ||
-        localStorage.getItem(STORAGE_KEYS.ACCESS_TOKEN);
-      if (storedToken) {
-        if (!sessionStorage.getItem(STORAGE_KEYS.ACCESS_TOKEN)) {
-          sessionStorage.setItem(STORAGE_KEYS.ACCESS_TOKEN, storedToken);
-        }
+      const hasSession = Boolean(getStoredAccessToken() || getStoredRefreshToken());
+      if (hasSession) {
         try {
           const res = await authService.getCurrentUser();
+          if (!active) return;
           if (res?.data) {
-            const avatar = localStorage.getItem(`storage_user_avatar_${res.data.id}`);
-            const userData = { ...res.data, avatarUrl: avatar || res.data.avatarUrl || null };
+            const userData = withLocalAvatar(res.data);
             setUser(userData);
-            const serialized = JSON.stringify(userData);
-            sessionStorage.setItem(STORAGE_KEYS.CURRENT_USER, serialized);
-            localStorage.setItem(STORAGE_KEYS.CURRENT_USER, serialized);
+            persistUserSnapshot(userData);
+          }
+          const latestToken = getStoredAccessToken();
+          if (latestToken) {
+            setToken(latestToken);
           }
         } catch (err) {
-          console.warn("Phiên đăng nhập không hợp lệ hoặc đã hết hạn:", err.message);
-          authService.logout();
+          if (!active) return;
+          const status = err?.status ?? err?.response?.status ?? 0;
+          if (status === 401 || status === 403) {
+            console.warn("Phiên đăng nhập không hợp lệ hoặc đã hết hạn:", err?.message);
+            authService.logout();
+            setUser(null);
+            setToken(null);
+          } else {
+            // Keep persisted session intact on transient network / Render cold-start errors
+            console.warn("Tạm thời không thể đồng bộ phiên đăng nhập với máy chủ:", err?.message);
+          }
+        }
+      }
+      if (active) {
+        setLoading(false);
+      }
+    }
+
+    loadUser();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    const handleRefreshed = (event) => {
+      const detail = event?.detail;
+      if (detail?.accessToken) {
+        setToken(detail.accessToken);
+      }
+      if (detail?.user) {
+        setUser((prev) => {
+          const merged = withLocalAvatar({ ...(prev || {}), ...detail.user });
+          persistUserSnapshot(merged);
+          return merged;
+        });
+      }
+    };
+
+    const handleExpired = () => {
+      setUser(null);
+      setToken(null);
+    };
+
+    const keepSessionFresh = () => {
+      if (getStoredRefreshToken() && isAccessTokenExpiringSoon(PROACTIVE_REFRESH_BUFFER_MS)) {
+        refreshAuthSessionSingleFlight().catch(() => {});
+      }
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible") {
+        keepSessionFresh();
+      }
+    };
+
+    const handleStorage = (e) => {
+      if (
+        e.key !== STORAGE_KEYS.ACCESS_TOKEN &&
+        e.key !== STORAGE_KEYS.REFRESH_TOKEN
+      ) {
+        return;
+      }
+      if (e.newValue === null && e.oldValue) {
+        // Synchronize explicit logout across tabs of the SAME account without affecting parallel different-role tabs
+        const tabAccess = sessionStorage.getItem(STORAGE_KEYS.ACCESS_TOKEN);
+        const tabRefresh = sessionStorage.getItem(STORAGE_KEYS.REFRESH_TOKEN);
+        if (
+          (e.key === STORAGE_KEYS.ACCESS_TOKEN && tabAccess === e.oldValue) ||
+          (e.key === STORAGE_KEYS.REFRESH_TOKEN && tabRefresh === e.oldValue)
+        ) {
+          sessionStorage.removeItem(STORAGE_KEYS.ACCESS_TOKEN);
+          sessionStorage.removeItem(STORAGE_KEYS.REFRESH_TOKEN);
+          sessionStorage.removeItem(STORAGE_KEYS.TOKEN_EXPIRES_AT);
+          sessionStorage.removeItem(STORAGE_KEYS.CURRENT_USER);
+          sessionStorage.removeItem(STORAGE_KEYS.REMEMBER_SESSION);
           setUser(null);
           setToken(null);
         }
       }
-      setLoading(false);
-    }
-    loadUser();
+    };
+
+    window.addEventListener(AUTH_REFRESHED_EVENT, handleRefreshed);
+    window.addEventListener(AUTH_EXPIRED_EVENT, handleExpired);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    window.addEventListener("storage", handleStorage);
+
+    const heartbeatTimer = window.setInterval(keepSessionFresh, SESSION_HEARTBEAT_INTERVAL_MS);
+
+    return () => {
+      window.removeEventListener(AUTH_REFRESHED_EVENT, handleRefreshed);
+      window.removeEventListener(AUTH_EXPIRED_EVENT, handleExpired);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      window.removeEventListener("storage", handleStorage);
+      window.clearInterval(heartbeatTimer);
+    };
   }, []);
 
   const updateUser = (partial) => {
     setUser((prev) => {
       if (!prev) return prev;
       const next = { ...prev, ...partial };
-      const serialized = JSON.stringify(next);
-      sessionStorage.setItem(STORAGE_KEYS.CURRENT_USER, serialized);
-      localStorage.setItem(STORAGE_KEYS.CURRENT_USER, serialized);
+      persistUserSnapshot(next);
       return next;
     });
   };
@@ -70,12 +174,13 @@ export function AuthProvider({ children }) {
     try {
       const res = await authService.getCurrentUser();
       if (res?.data) {
-        const avatar = localStorage.getItem(`storage_user_avatar_${res.data.id}`);
-        const userData = { ...res.data, avatarUrl: avatar || res.data.avatarUrl || null };
+        const userData = withLocalAvatar(res.data);
         setUser(userData);
-        const serialized = JSON.stringify(userData);
-        sessionStorage.setItem(STORAGE_KEYS.CURRENT_USER, serialized);
-        localStorage.setItem(STORAGE_KEYS.CURRENT_USER, serialized);
+        persistUserSnapshot(userData);
+        const latestToken = getStoredAccessToken();
+        if (latestToken) {
+          setToken(latestToken);
+        }
         return userData;
       }
     } catch (err) {
@@ -83,34 +188,31 @@ export function AuthProvider({ children }) {
     }
   };
 
-  const login = async (email, password) => {
-    const res = await authService.login({ email, password });
+  const login = async (email, password, rememberMe = true) => {
+    const res = await authService.login({ email, password, rememberMe });
     if (res?.data?.accessToken) {
       setToken(res.data.accessToken);
-      const avatar = localStorage.getItem(`storage_user_avatar_${res.data.user?.id}`);
-      const userData = { ...res.data.user, avatarUrl: avatar || res.data.user?.avatarUrl || null };
+      const userData = withLocalAvatar(res.data.user);
       setUser(userData);
     }
     return res;
   };
 
-  const verifyOtp = async (email, otpCode) => {
-    const res = await authService.verifyOtp({ email, otpCode });
+  const verifyOtp = async (email, otpCode, rememberMe = true) => {
+    const res = await authService.verifyOtp({ email, otpCode, rememberMe });
     if (res?.data?.accessToken) {
       setToken(res.data.accessToken);
-      const avatar = localStorage.getItem(`storage_user_avatar_${res.data.user?.id}`);
-      const userData = { ...res.data.user, avatarUrl: avatar || res.data.user?.avatarUrl || null };
+      const userData = withLocalAvatar(res.data.user);
       setUser(userData);
     }
     return res;
   };
 
-  const googleLogin = async (idToken) => {
-    const res = await authService.googleLogin(idToken);
+  const googleLogin = async (idToken, rememberMe = true) => {
+    const res = await authService.googleLogin(idToken, rememberMe);
     if (res?.data?.accessToken) {
       setToken(res.data.accessToken);
-      const avatar = localStorage.getItem(`storage_user_avatar_${res.data.user?.id}`);
-      const userData = { ...res.data.user, avatarUrl: avatar || res.data.user?.avatarUrl || null };
+      const userData = withLocalAvatar(res.data.user);
       setUser(userData);
     }
     return res;

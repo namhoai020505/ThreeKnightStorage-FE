@@ -1,22 +1,16 @@
 import authApi from "../services/api/authApi";
-import STORAGE_KEYS from "../constants/storageKeys";
-
-function persistAuthSession(res) {
-  if (res?.data?.accessToken) {
-    sessionStorage.setItem(STORAGE_KEYS.ACCESS_TOKEN, res.data.accessToken);
-    localStorage.setItem(STORAGE_KEYS.ACCESS_TOKEN, res.data.accessToken);
-    if (res.data.user) {
-      const serialized = JSON.stringify(res.data.user);
-      sessionStorage.setItem(STORAGE_KEYS.CURRENT_USER, serialized);
-      localStorage.setItem(STORAGE_KEYS.CURRENT_USER, serialized);
-    }
-  }
-}
+import {
+  clearAuthSession,
+  getStoredAccessToken,
+  getStoredRefreshToken,
+  getStoredUser as getStoredSessionUser,
+  persistAuthSession,
+} from "../utils/authSession";
 
 export const authService = {
-  async login({ email, password }) {
-    const res = await authApi.login({ email, password });
-    persistAuthSession(res);
+  async login({ email, password, rememberMe = true }) {
+    const res = await authApi.login({ email, password, rememberMe });
+    persistAuthSession(res?.data, rememberMe);
     return res;
   },
 
@@ -24,9 +18,9 @@ export const authService = {
     return await authApi.register(data);
   },
 
-  async verifyOtp({ email, otpCode }) {
-    const res = await authApi.verifyOtp({ email, otpCode });
-    persistAuthSession(res);
+  async verifyOtp({ email, otpCode, rememberMe = true }) {
+    const res = await authApi.verifyOtp({ email, otpCode, rememberMe });
+    persistAuthSession(res?.data, rememberMe);
     return res;
   },
 
@@ -48,9 +42,9 @@ export const authService = {
     return res?.data ?? null;
   },
 
-  async googleLogin(idToken) {
-    const res = await authApi.googleLogin(idToken);
-    persistAuthSession(res);
+  async googleLogin(idToken, rememberMe = true) {
+    const res = await authApi.googleLogin(idToken, rememberMe);
+    persistAuthSession(res?.data, rememberMe);
     return res;
   },
 
@@ -63,24 +57,20 @@ export const authService = {
   },
 
   logout() {
-    sessionStorage.removeItem(STORAGE_KEYS.ACCESS_TOKEN);
-    sessionStorage.removeItem(STORAGE_KEYS.CURRENT_USER);
-    localStorage.removeItem(STORAGE_KEYS.ACCESS_TOKEN);
-    localStorage.removeItem(STORAGE_KEYS.CURRENT_USER);
+    const refreshToken = getStoredRefreshToken();
+    clearAuthSession();
+    // Best-effort server-side revocation so the logged-out refresh token cannot be reused
+    if (refreshToken) {
+      authApi.logout(refreshToken).catch(() => {});
+    }
   },
 
   isAuthenticated() {
-    return !!(
-      sessionStorage.getItem(STORAGE_KEYS.ACCESS_TOKEN) ||
-      localStorage.getItem(STORAGE_KEYS.ACCESS_TOKEN)
-    );
+    return Boolean(getStoredAccessToken() || getStoredRefreshToken());
   },
 
   getStoredUser() {
-    const user =
-      sessionStorage.getItem(STORAGE_KEYS.CURRENT_USER) ||
-      localStorage.getItem(STORAGE_KEYS.CURRENT_USER);
-    return user ? JSON.parse(user) : null;
+    return getStoredSessionUser();
   },
 };
 

@@ -1,6 +1,6 @@
 import * as signalR from "@microsoft/signalr";
 import appConfig from "../config/appConfig";
-import STORAGE_KEYS from "../constants/storageKeys";
+import { getFreshAccessToken } from "../utils/authSession";
 
 class SignalRService {
   constructor() {
@@ -15,12 +15,8 @@ class SignalRService {
     return `${base}/hubs/notifications`;
   }
 
-  getToken() {
-    return (
-      sessionStorage.getItem(STORAGE_KEYS.ACCESS_TOKEN) ||
-      localStorage.getItem(STORAGE_KEYS.ACCESS_TOKEN) ||
-      ""
-    );
+  async getToken() {
+    return (await getFreshAccessToken()) || "";
   }
 
   getConnection() {
@@ -30,7 +26,7 @@ class SignalRService {
 
     this.connection = new signalR.HubConnectionBuilder()
       .withUrl(hubUrl, {
-        accessTokenFactory: () => this.getToken(),
+        accessTokenFactory: async () => await this.getToken(),
         transport: signalR.HttpTransportType.WebSockets | signalR.HttpTransportType.LongPolling,
       })
       .withAutomaticReconnect([0, 2000, 5000, 10000, 30000])

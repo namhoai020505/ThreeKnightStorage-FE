@@ -1,6 +1,30 @@
 import axios from "axios";
 import appConfig from "../config/appConfig";
-import STORAGE_KEYS from "../constants/storageKeys";
+import {
+  AUTH_EXPIRED_EVENT,
+  clearAuthSession,
+  getFreshAccessToken,
+  getStoredRefreshToken,
+  refreshAuthSessionSingleFlight,
+} from "../utils/authSession";
+
+const PUBLIC_AUTH_PATHS = [
+  "/v1/auth/login",
+  "/v1/auth/register",
+  "/v1/auth/verify-otp",
+  "/v1/auth/resend-otp",
+  "/v1/auth/google-login",
+  "/v1/auth/refresh",
+  "/v1/auth/logout",
+  "/v1/auth/forgot-password",
+  "/v1/auth/reset-password",
+  "/v1/auth/public-key",
+];
+
+function isPublicAuthRequest(url) {
+  const normalized = String(url || "").toLowerCase();
+  return PUBLIC_AUTH_PATHS.some((path) => normalized.includes(path));
+}
 
 export const apiClient = axios.create({
   baseURL: appConfig.api.baseUrl,
@@ -11,17 +35,14 @@ export const apiClient = axios.create({
   withCredentials: true,
 });
 
-// Request Interceptor: Tự động trích xuất Access Token (ưu tiên sessionStorage theo từng tab để hỗ trợ mở song song Customer & Staff)
+// Request Interceptor: Tự động trích xuất Access Token & âm thầm làm mới trước khi hết hạn
 apiClient.interceptors.request.use(
-  (config) => {
-    const token =
-      sessionStorage.getItem(STORAGE_KEYS.ACCESS_TOKEN) ||
-      localStorage.getItem(STORAGE_KEYS.ACCESS_TOKEN);
-    if (token) {
-      if (!sessionStorage.getItem(STORAGE_KEYS.ACCESS_TOKEN)) {
-        sessionStorage.setItem(STORAGE_KEYS.ACCESS_TOKEN, token);
+  async (config) => {
+    if (!isPublicAuthRequest(config?.url)) {
+      const token = await getFreshAccessToken();
+      if (token) {
+        config.headers.Authorization = `Bearer ${token}`;
       }
-      config.headers.Authorization = `Bearer ${token}`;
     }
     return config;
   },
@@ -120,8 +141,8 @@ apiClient.interceptors.response.use(
     // Trả về data (thường là ApiResponse schema: { success, message, data, errors })
     return response.data;
   },
-  (error) => {
-    const { response } = error;
+  async (error) => {
+    const { response, config: originalRequest } = error;
 
     if (response) {
       const status = response.status;
@@ -129,16 +150,44 @@ apiClient.interceptors.response.use(
       const errorMessage = extractApiErrorMessage(apiResponse, error);
 
       if (status === 401) {
-        // Hết phiên hoặc token không hợp lệ
-        sessionStorage.removeItem(STORAGE_KEYS.ACCESS_TOKEN);
-        sessionStorage.removeItem(STORAGE_KEYS.CURRENT_USER);
-        localStorage.removeItem(STORAGE_KEYS.ACCESS_TOKEN);
-        localStorage.removeItem(STORAGE_KEYS.CURRENT_USER);
+        // Attempt silent refresh & transparent replay when access token expired
         if (
-          !window.location.pathname.includes("/login") &&
-          !window.location.pathname.includes("/register")
+          originalRequest &&
+          !originalRequest._retriedWithRefresh &&
+          !isPublicAuthRequest(originalRequest.url) &&
+          getStoredRefreshToken()
         ) {
-          window.location.href = "/login?sessionExpired=true";
+          originalRequest._retriedWithRefresh = true;
+          const refreshResult = await refreshAuthSessionSingleFlight({ force: true });
+          if (refreshResult.ok && refreshResult.accessToken) {
+            originalRequest.headers = originalRequest.headers || {};
+            originalRequest.headers.Authorization = `Bearer ${refreshResult.accessToken}`;
+            return apiClient(originalRequest);
+          }
+
+          // Transient network/server wake-up error: keep saved refresh session intact
+          if (!refreshResult.fatal) {
+            return Promise.reject({
+              status,
+              message: errorMessage,
+              errors: apiResponse?.errors || null,
+              raw: response.data,
+            });
+          }
+        }
+
+        // Only clear session & redirect when not on a public auth call (like wrong login password)
+        if (!isPublicAuthRequest(originalRequest?.url)) {
+          clearAuthSession();
+          if (typeof window !== "undefined") {
+            window.dispatchEvent(new CustomEvent(AUTH_EXPIRED_EVENT));
+          }
+          if (
+            !window.location.pathname.includes("/login") &&
+            !window.location.pathname.includes("/register")
+          ) {
+            window.location.href = "/login?sessionExpired=true";
+          }
         }
       } else if (status === 403) {
         console.warn("Bạn không có quyền thực hiện thao tác này (403 Forbidden).");

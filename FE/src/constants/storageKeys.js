@@ -6,6 +6,9 @@
 export const STORAGE_KEYS = Object.freeze({
   // Authentication & Session
   ACCESS_TOKEN: "accessToken",
+  REFRESH_TOKEN: "refreshToken",
+  TOKEN_EXPIRES_AT: "accessTokenExpiresAt",
+  REMEMBER_SESSION: "rememberSession",
   CURRENT_USER: "currentUser",
   REMEMBERED_EMAIL: "rememberedEmail",
 

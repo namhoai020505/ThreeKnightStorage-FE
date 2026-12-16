@@ -39,7 +39,7 @@ export function useLogin() {
 
     setLoading(true);
     try {
-      const res = await login(cleanEmail, password);
+      const res = await login(cleanEmail, password, rememberMe);
       const rawMsg = res?.message || "";
       const isGenericSuccess = !rawMsg || /^login successful\.?$/i.test(rawMsg.trim());
       const msg = isGenericSuccess
