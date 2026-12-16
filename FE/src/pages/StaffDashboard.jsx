@@ -940,7 +940,11 @@ export default function StaffDashboard({ initialTab = "checkin" }) {
                 )}
 
                 {activeTab === "access" && (
-                  <StaffAccessEventsPanel facilityId={selectedFacilityId} />
+                  <StaffAccessEventsPanel
+                    facilityId={selectedFacilityId}
+                    facilityName={staffFacility?.facilityName || ""}
+                    units={units}
+                  />
                 )}
 
                 {activeTab === "shifts" && (
