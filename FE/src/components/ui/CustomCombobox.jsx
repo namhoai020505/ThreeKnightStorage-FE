@@ -10,6 +10,8 @@ export default function CustomCombobox({
   error = "",
   className = "",
   required = false,
+  disabled = false,
+  maxLength,
 }) {
   const { lang } = useLanguage();
   const isVi = lang === "vi";
@@ -66,27 +68,33 @@ export default function CustomCombobox({
           ref={inputRef}
           type="text"
           required={required}
+          disabled={disabled}
+          maxLength={maxLength}
           value={value}
           placeholder={effectivePlaceholder}
           onFocus={(e) => {
+            if (disabled) return;
             setIsOpen(true);
             e.target.select();
           }}
           onClick={() => {
+            if (disabled) return;
             if (!isOpen) setIsOpen(true);
           }}
           onChange={(e) => {
+            if (disabled) return;
             onChange(e.target.value);
             if (!isOpen) setIsOpen(true);
           }}
           onKeyDown={(e) => {
+            if (disabled) return;
             if (e.key === "Escape") setIsOpen(false);
             if (e.key === "Enter" && isOpen && filteredOptions.length > 0) {
               e.preventDefault();
               handleSelectOption(filteredOptions[0].name);
             }
           }}
-          className={`w-full rounded-xl border bg-white dark:bg-zinc-900 px-3.5 py-2.5 pr-14 text-xs text-slate-900 dark:text-zinc-100 placeholder-slate-400 outline-none transition-all ${
+          className={`w-full rounded-xl border bg-white dark:bg-zinc-900 px-3.5 py-2.5 pr-14 text-xs text-slate-900 dark:text-zinc-100 placeholder-slate-400 outline-none transition-all disabled:opacity-60 disabled:cursor-not-allowed ${
             error
               ? "border-rose-400 focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20"
               : isOpen
@@ -95,7 +103,7 @@ export default function CustomCombobox({
           }`}
         />
 
-        {value ? (
+        {value && !disabled ? (
           <button
             type="button"
             tabIndex={-1}
@@ -115,11 +123,13 @@ export default function CustomCombobox({
         <button
           type="button"
           tabIndex={-1}
+          disabled={disabled}
           onClick={() => {
+            if (disabled) return;
             setIsOpen((prev) => !prev);
             if (!isOpen) inputRef.current?.focus();
           }}
-          className="absolute right-2.5 p-1 text-slate-400 hover:text-slate-600 transition-colors cursor-pointer"
+          className="absolute right-2.5 p-1 text-slate-400 hover:text-slate-600 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
         >
           <ChevronDown
             size={16}
@@ -129,7 +139,7 @@ export default function CustomCombobox({
       </div>
 
       {/* Dropdown Menu */}
-      {isOpen && (
+      {isOpen && !disabled && (
         <div className="absolute left-0 right-0 top-full mt-1.5 max-h-56 overflow-y-auto rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-1.5 shadow-xl backdrop-blur-md z-[99999] animate-in fade-in-0 zoom-in-95">
           <div className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
             {isVi

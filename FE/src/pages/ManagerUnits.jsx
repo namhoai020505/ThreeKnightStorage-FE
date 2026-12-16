@@ -2,13 +2,23 @@ import SelectDropdown from "@/components/ui/select-dropdown";
 import CustomCombobox from "@/components/ui/CustomCombobox";
 import { useLanguage } from "../context/LanguageContext";
 import { formatVnd } from "../lib/utils";
-import { X, Trash2, GripVertical, Check, Image as ImageIcon, Upload } from "lucide-react";
+import { X, Trash2, GripVertical, Check, Upload, Lock, AlertTriangle } from "lucide-react";
 import { useEffect, useMemo, useState, useRef } from "react";
 import managerService from "../api/managerCoreService";
+import mediaService from "../api/mediaService";
 import apiClient from "../api/apiClient";
 import facilityService from "../api/facilityService";
 import { useManagerFacility } from "../context/ManagerFacilityContext";
-import { UNIT_PHYSICAL_STATUS_OPTIONS as STATUS_OPTIONS } from "../constants/managerConstants";
+import {
+  UNIT_PHYSICAL_STATUS_OPTIONS as STATUS_OPTIONS,
+  STORAGE_UNIT_POLICY,
+  isSystemManagedUnitStatus,
+  requiresUnlistedUnitStatus,
+  getAllowedManagerStatuses,
+  isValidUnitCodeFormat,
+  isValidUnitImageUrl,
+  doMapRectanglesOverlap,
+} from "../constants/managerConstants";
 import PAGINATION from "../constants/pagination";
 
 const STATUS_VI_MAP = {
@@ -105,8 +115,13 @@ const DEFAULT_SYSTEM_CATEGORIES = [
   { id: 3, name: "Kho lạnh / Thủy hải sản", surchargeAmount: 1000, isActive: true },
   { id: 4, name: "Kho hóa chất", surchargeAmount: 2000, isActive: true },
   { id: 5, name: "Kho sưởi ấm", surchargeAmount: 800, isActive: true },
-  { id: 6, name: "Kho núi lửa", surchargeAmount: 200, isActive: true },
+  { id: 6, name: "Kho tài liệu / Hồ sơ", surchargeAmount: 300, isActive: true },
 ];
+
+function getScopedStatusOptions(allOptions, currentStatus, isCreating = false) {
+  const allowed = getAllowedManagerStatuses(currentStatus, isCreating);
+  return allOptions.filter((opt) => allowed.has(opt.value));
+}
 
 const emptyUnitForm = {
   unitCode: "",
@@ -348,17 +363,24 @@ export default function ManagerUnits() {
   const [unitForm, setUnitForm] = useState(emptyUnitForm);
   const [categoryError, setCategoryError] = useState("");
   const [editingUnitId, setEditingUnitId] = useState(null);
+  const [editingUnitOriginalStatus, setEditingUnitOriginalStatus] = useState(null);
   const [savingUnit, setSavingUnit] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState(false);
 
   // --- Map layout tab state ---
   const [layout, setLayout] = useState(null);
   const [loadingLayout, setLoadingLayout] = useState(true);
   const [savingLayout, setSavingLayout] = useState(false);
+  const [hasUnsavedLayout, setHasUnsavedLayout] = useState(false);
   const [selectedMapUnitId, setSelectedMapUnitId] = useState(null);
   const [activeDropZone, setActiveDropZone] = useState(null);
   const [hoveredSlot, setHoveredSlot] = useState(null);
   const [pendingDrop, setPendingDrop] = useState(null);
   const [isDeletingUnit, setIsDeletingUnit] = useState(false);
+
+  const isEditingOccupancyLocked = Boolean(
+    editingUnitId && isSystemManagedUnitStatus(editingUnitOriginalStatus)
+  );
 
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
@@ -398,11 +420,26 @@ export default function ManagerUnits() {
     setError("");
     try {
       setLayout(await managerService.getMapLayout(facilityId));
+      setHasUnsavedLayout(false);
     } catch (err) {
       setError(err?.message || (isVi ? "Không thể tải sơ đồ mặt bằng." : "Unable to load floor plan."));
     } finally {
       setLoadingLayout(false);
     }
+  }
+
+  function handleTabChange(nextTab) {
+    if (nextTab === tab) return;
+    if (tab === "layout" && hasUnsavedLayout) {
+      const ok = window.confirm(
+        isVi
+          ? "Sơ đồ mặt bằng có thay đổi chưa lưu. Bạn có chắc muốn chuyển tab và hủy thay đổi chưa lưu không?"
+          : "You have unsaved floor plan changes. Switch tabs and discard unsaved changes?"
+      );
+      if (!ok) return;
+      loadLayout();
+    }
+    setTab(nextTab);
   }
 
   useEffect(() => {
@@ -417,32 +454,74 @@ export default function ManagerUnits() {
 
   async function handleQuickStatusChange(unit, nextStatus) {
     if (unit.physicalStatus === nextStatus) return;
+
+    if (isSystemManagedUnitStatus(unit.physicalStatus)) {
+      setError(
+        isVi
+          ? `Ô kho ${unit.unitCode} đang có khách thuê hoặc đã đặt trước, không thể đổi trạng thái trực tiếp.`
+          : `Unit ${unit.unitCode} is occupied or reserved and cannot have its status changed manually.`
+      );
+      return;
+    }
+
+    const allowed = getAllowedManagerStatuses(unit.physicalStatus, false);
+    if (!allowed.has(nextStatus)) {
+      setError(
+        isVi
+          ? `Không thể chuyển ô kho ${unit.unitCode} sang trạng thái "${STATUS_VI_MAP[nextStatus] || nextStatus}".`
+          : `Cannot transition unit ${unit.unitCode} to "${STATUS_EN_MAP[nextStatus] || nextStatus}".`
+      );
+      return;
+    }
+
     const prevStatus = unit.physicalStatus;
+    const prevListed = unit.isListed;
+    const nextIsListed = requiresUnlistedUnitStatus(nextStatus) ? false : unit.isListed;
+
+    setError("");
     setUnits((prev) =>
-      prev.map((u) => (u.id === unit.id ? { ...u, physicalStatus: nextStatus } : u))
+      prev.map((u) =>
+        u.id === unit.id ? { ...u, physicalStatus: nextStatus, isListed: nextIsListed } : u
+      )
     );
+    setLayout((prev) =>
+      prev
+        ? {
+            ...prev,
+            unitPositions: (prev.unitPositions || []).map((p) =>
+              p.unitId === unit.id ? { ...p, physicalStatus: nextStatus } : p
+            ),
+          }
+        : prev
+    );
+
     try {
       await managerService.updateUnit(unit.id, {
-        unitCode: unit.unitCode,
-        unitTypeId: unit.unitTypeId,
-        areaId: unit.areaId || undefined,
-        floorLabel: unit.floorLabel || "",
-        zoneLabel: unit.zoneLabel || "",
         physicalStatus: nextStatus,
-        isListed: unit.isListed,
-        notes: unit.notes ?? "",
-        imageUrl: unit.imageUrl ?? "",
+        isListed: nextIsListed,
       });
       const statusName = isVi ? (STATUS_VI_MAP[nextStatus] || nextStatus) : (STATUS_EN_MAP[nextStatus] || nextStatus);
       setNotice(
         isVi
-          ? `Đã đổi trạng thái kho ${unit.unitCode} sang ${statusName}.`
-          : `Changed status of unit ${unit.unitCode} to ${statusName}.`
+          ? `Đã đổi trạng thái kho ${unit.unitCode} sang ${statusName}${nextIsListed !== prevListed ? " (đã tự động ẩn niêm yết)" : ""}.`
+          : `Changed status of unit ${unit.unitCode} to ${statusName}${nextIsListed !== prevListed ? " (automatically unlisted)" : ""}.`
       );
       setTimeout(() => setNotice(""), 3500);
     } catch (err) {
       setUnits((prev) =>
-        prev.map((u) => (u.id === unit.id ? { ...u, physicalStatus: prevStatus } : u))
+        prev.map((u) =>
+          u.id === unit.id ? { ...u, physicalStatus: prevStatus, isListed: prevListed } : u
+        )
+      );
+      setLayout((prev) =>
+        prev
+          ? {
+              ...prev,
+              unitPositions: (prev.unitPositions || []).map((p) =>
+                p.unitId === unit.id ? { ...p, physicalStatus: prevStatus } : p
+              ),
+            }
+          : prev
       );
       setError(
         err?.message ||
@@ -453,20 +532,22 @@ export default function ManagerUnits() {
 
   async function handleToggleListed(unit) {
     const nextVal = !unit.isListed;
+    if (nextVal && requiresUnlistedUnitStatus(unit.physicalStatus)) {
+      setError(
+        isVi
+          ? `Ô kho ${unit.unitCode} đang ở trạng thái Tạm ngưng / Hư hại nên không thể bật hiển thị cho khách thuê.`
+          : `Unit ${unit.unitCode} is out of service or damaged and cannot be listed for rent.`
+      );
+      return;
+    }
+
+    setError("");
     setUnits((prev) =>
       prev.map((u) => (u.id === unit.id ? { ...u, isListed: nextVal } : u))
     );
     try {
       await managerService.updateUnit(unit.id, {
-        unitCode: unit.unitCode,
-        unitTypeId: unit.unitTypeId,
-        areaId: unit.areaId || undefined,
-        floorLabel: unit.floorLabel || "",
-        zoneLabel: unit.zoneLabel || "",
-        physicalStatus: unit.physicalStatus,
         isListed: nextVal,
-        notes: unit.notes ?? "",
-        imageUrl: unit.imageUrl ?? "",
       });
       setNotice(
         isVi
@@ -487,6 +568,7 @@ export default function ManagerUnits() {
 
   function openEditUnit(unit) {
     setEditingUnitId(unit.id);
+    setEditingUnitOriginalStatus(unit.physicalStatus || "available");
     setPendingDrop(null);
     const { notes, imageUrl } = parseNotesAndImage(unit.notes, unit.imageUrl);
     const cat = getCanonicalCategoryName(unit);
@@ -517,6 +599,69 @@ export default function ManagerUnits() {
 
   async function submitUnit(event) {
     event.preventDefault();
+    setError("");
+
+    const trimmedNotes = (unitForm.notes ?? "").trim();
+    const trimmedImageUrl = (unitForm.imageUrl ?? "").trim();
+
+    if (trimmedNotes.length > STORAGE_UNIT_POLICY.MAX_NOTES_LENGTH) {
+      setError(
+        isVi
+          ? `Ghi chú không được vượt quá ${STORAGE_UNIT_POLICY.MAX_NOTES_LENGTH} ký tự.`
+          : `Notes cannot exceed ${STORAGE_UNIT_POLICY.MAX_NOTES_LENGTH} characters.`
+      );
+      return;
+    }
+
+    if (!isValidUnitImageUrl(trimmedImageUrl)) {
+      setError(
+        isVi
+          ? "Đường dẫn ảnh không hợp lệ (chỉ hỗ trợ link http(s):// hoặc tải ảnh qua nút Tải ảnh, tối đa 1000 ký tự)."
+          : "Invalid image URL (use http(s):// or the Upload button, max 1000 chars)."
+      );
+      return;
+    }
+
+    // When unit is occupied / reserved, only non-structural metadata can be updated
+    if (isEditingOccupancyLocked) {
+      setSavingUnit(true);
+      try {
+        await managerService.updateUnit(editingUnitId, {
+          isListed: Boolean(unitForm.isListed),
+          notes: trimmedNotes,
+          imageUrl: trimmedImageUrl,
+        });
+        setNotice(
+          isVi
+            ? `Đã cập nhật ghi chú / hình ảnh cho ô kho ${unitForm.unitCode}.`
+            : `Updated notes / image for storage unit ${unitForm.unitCode}.`
+        );
+        setShowUnitForm(false);
+        setPendingDrop(null);
+        await loadUnits();
+        await loadLayout();
+        setTimeout(() => setNotice(""), 4000);
+      } catch (err) {
+        setError(
+          err?.message ||
+            (isVi ? "Không thể lưu thông tin ô kho." : "Unable to save storage unit.")
+        );
+      } finally {
+        setSavingUnit(false);
+      }
+      return;
+    }
+
+    const normalizedCode = (unitForm.unitCode || "").trim().toUpperCase();
+    if (!isValidUnitCodeFormat(normalizedCode)) {
+      setError(
+        isVi
+          ? "Mã kho chỉ được chứa chữ cái, chữ số, dấu '-' hoặc '_', không chứa khoảng trắng (tối đa 50 ký tự)."
+          : "Unit code may only contain letters, digits, '-' or '_' with no spaces (max 50 chars)."
+      );
+      return;
+    }
+
     const trimmedCat = (unitForm.categoryName || "").trim();
     if (!trimmedCat) {
       setCategoryError(
@@ -536,12 +681,53 @@ export default function ManagerUnits() {
       return;
     }
     setCategoryError("");
+
+    const len = Number(unitForm.lengthM);
+    const wid = Number(unitForm.widthM);
+    const hei = Number(unitForm.heightM);
+    if (
+      !Number.isFinite(len) ||
+      len < STORAGE_UNIT_POLICY.MIN_DIMENSION_M ||
+      len > STORAGE_UNIT_POLICY.MAX_DIMENSION_M ||
+      !Number.isFinite(wid) ||
+      wid < STORAGE_UNIT_POLICY.MIN_DIMENSION_M ||
+      wid > STORAGE_UNIT_POLICY.MAX_DIMENSION_M ||
+      !Number.isFinite(hei) ||
+      hei < STORAGE_UNIT_POLICY.MIN_HEIGHT_M ||
+      hei > STORAGE_UNIT_POLICY.MAX_HEIGHT_M
+    ) {
+      setError(
+        isVi
+          ? `Kích thước không hợp lệ: Dài/Rộng từ ${STORAGE_UNIT_POLICY.MIN_DIMENSION_M}m đến ${STORAGE_UNIT_POLICY.MAX_DIMENSION_M}m; Chiều cao từ ${STORAGE_UNIT_POLICY.MIN_HEIGHT_M}m đến ${STORAGE_UNIT_POLICY.MAX_HEIGHT_M}m.`
+          : `Invalid dimensions: Length/Width must be ${STORAGE_UNIT_POLICY.MIN_DIMENSION_M}m–${STORAGE_UNIT_POLICY.MAX_DIMENSION_M}m; Height must be ${STORAGE_UNIT_POLICY.MIN_HEIGHT_M}m–${STORAGE_UNIT_POLICY.MAX_HEIGHT_M}m.`
+      );
+      return;
+    }
+
+    const normalizedStatus =
+      unitForm.physicalStatus === "under_inspection"
+        ? "pending_inspection"
+        : unitForm.physicalStatus;
+
+    const allowedStatuses = getAllowedManagerStatuses(
+      editingUnitId ? editingUnitOriginalStatus : "available",
+      !editingUnitId
+    );
+    if (!allowedStatuses.has(normalizedStatus)) {
+      setError(
+        isVi
+          ? "Trạng thái đã chọn không hợp lệ cho thao tác này."
+          : "Selected status is not allowed for this operation."
+      );
+      return;
+    }
+
+    const effectiveIsListed = requiresUnlistedUnitStatus(normalizedStatus)
+      ? false
+      : Boolean(unitForm.isListed);
+
     setSavingUnit(true);
-    setError("");
     try {
-      const len = Number(unitForm.lengthM) || 2;
-      const wid = Number(unitForm.widthM) || 1.5;
-      const hei = Number(unitForm.heightM) || 2.5;
       const areaM2 = Number((len * wid).toFixed(2));
       const chosenCat = trimmedCat || "Kho hàng khô";
       const matchedCat = (pricingConfig.categories || []).find(
@@ -555,15 +741,12 @@ export default function ManagerUnits() {
       const basePayload = {
         unitTypeId: Number(matchedTypeId) || (unitTypes[0]?.id ? Number(unitTypes[0].id) : 1),
         areaId: unitForm.areaId ? Number(unitForm.areaId) : undefined,
-        floorLabel: unitForm.floorLabel || "1",
-        zoneLabel: unitForm.zoneLabel || "A",
-        physicalStatus:
-          unitForm.physicalStatus === "under_inspection"
-            ? "pending_inspection"
-            : unitForm.physicalStatus,
-        isListed: Boolean(unitForm.isListed),
-        notes: (unitForm.notes ?? "").trim(),
-        imageUrl: (unitForm.imageUrl ?? "").trim(),
+        floorLabel: (unitForm.floorLabel || "1").trim(),
+        zoneLabel: (unitForm.zoneLabel || "A").trim(),
+        physicalStatus: normalizedStatus,
+        isListed: effectiveIsListed,
+        notes: trimmedNotes,
+        imageUrl: trimmedImageUrl,
       };
 
       const customDimensions = {
@@ -583,19 +766,18 @@ export default function ManagerUnits() {
         await managerService.updateUnit(editingUnitId, {
           ...basePayload,
           ...customDimensions,
-          unitCode: unitForm.unitCode,
+          unitCode: normalizedCode,
         });
         setNotice(
           isVi
-            ? `Đã cập nhật ô kho ${unitForm.unitCode} thành công.`
-            : `Successfully updated storage unit ${unitForm.unitCode}.`
+            ? `Đã cập nhật ô kho ${normalizedCode} thành công.`
+            : `Successfully updated storage unit ${normalizedCode}.`
         );
       } else {
-        // Create unit from drop
         const created = await managerService.createUnit(facilityId, {
           ...basePayload,
           ...customDimensions,
-          unitCode: unitForm.unitCode,
+          unitCode: normalizedCode,
         });
 
         createdUnitId = created?.id;
@@ -607,11 +789,10 @@ export default function ManagerUnits() {
           );
         }
 
-        const width = pendingDrop?.width || 22;
-        const height = pendingDrop?.height || 16;
+        const width = pendingDrop?.width || STORAGE_UNIT_POLICY.DEFAULT_MAP_SLOT_WIDTH;
+        const height = pendingDrop?.height || STORAGE_UNIT_POLICY.DEFAULT_MAP_SLOT_HEIGHT;
         const targetAreaId = pendingDrop?.area?.areaId || (basePayload.areaId ? Number(basePayload.areaId) : undefined);
 
-        // Lưu ngay vị trí tọa độ ô kho mới vào sơ đồ mặt bằng trên backend
         if (targetAreaId) {
           const newPos = {
             unitId: Number(createdUnitId),
@@ -624,35 +805,16 @@ export default function ManagerUnits() {
             metadata: "{}",
           };
 
-          const currentPositions = (layout?.unitPositions || [])
-            .filter((p) => p.unitId !== createdUnitId)
-            .map((pos) => {
-              const matchedUnit = units.find((u) => u.id === pos.unitId);
-              const effectiveAreaId = pos.areaId
-                ? Number(pos.areaId)
-                : (matchedUnit?.areaId ? Number(matchedUnit.areaId) : undefined);
-              return {
-                unitId: Number(pos.unitId),
-                areaId: effectiveAreaId,
-                x: Math.round(Number(pos.x) || 0),
-                y: Math.round(Number(pos.y) || 0),
-                width: Number(pos.width) > 0 ? Number(pos.width) : 22,
-                height: Number(pos.height) > 0 ? Number(pos.height) : 16,
-                rotationDegrees: Number(pos.rotationDegrees) || 0,
-                metadata: pos.metadata || "{}",
-              };
-            });
-
           await managerService.updateMapLayout(facilityId, {
-            positions: [...currentPositions, newPos],
+            positions: [newPos],
           });
         }
 
         setSelectedMapUnitId(createdUnitId);
         setNotice(
           isVi
-            ? `Đã thêm ô kho mới [${unitForm.unitCode}] vào mặt bằng thành công.`
-            : `Successfully added new unit [${unitForm.unitCode}] to floor plan.`
+            ? `Đã thêm ô kho mới [${normalizedCode}] vào mặt bằng thành công.`
+            : `Successfully added new unit [${normalizedCode}] to floor plan.`
         );
       }
 
@@ -674,14 +836,44 @@ export default function ManagerUnits() {
     }
   }
 
-  function handleImageFileChange(e) {
+  async function handleImageFileChange(e) {
     const file = e.target.files?.[0];
+    e.target.value = "";
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      setUnitForm((prev) => ({ ...prev, imageUrl: reader.result }));
-    };
-    reader.readAsDataURL(file);
+
+    if (!file.type?.startsWith("image/")) {
+      setError(
+        isVi
+          ? "Chỉ chấp nhận tệp hình ảnh (JPG, PNG, WEBP, GIF)."
+          : "Only image files (JPG, PNG, WEBP, GIF) are allowed."
+      );
+      return;
+    }
+
+    if (file.size > STORAGE_UNIT_POLICY.MAX_IMAGE_UPLOAD_BYTES) {
+      setError(
+        isVi
+          ? "Ảnh vượt quá dung lượng tối đa 10MB. Vui lòng chọn ảnh nhỏ hơn."
+          : "Image exceeds the 10MB maximum size limit."
+      );
+      return;
+    }
+
+    setUploadingImage(true);
+    setError("");
+    try {
+      const uploaded = await mediaService.uploadImage(file);
+      if (uploaded?.url) {
+        setUnitForm((prev) => ({ ...prev, imageUrl: uploaded.url }));
+      }
+    } catch (err) {
+      setError(
+        err?.message ||
+          (isVi ? "Không thể tải ảnh lên máy chủ." : "Failed to upload image to server.")
+      );
+    } finally {
+      setUploadingImage(false);
+    }
   }
 
   async function handleDeleteUnit(unitId) {
@@ -754,11 +946,12 @@ export default function ManagerUnits() {
       };
 
       await managerService.updateMapLayout(facilityId, payload);
+      setHasUnsavedLayout(false);
       setNotice(
         isVi ? "Đã lưu sơ đồ mặt bằng thành công." : "Floor plan saved successfully."
       );
       setTimeout(() => setNotice(""), 3500);
-      await loadLayout();
+      await Promise.all([loadLayout(), loadUnits()]);
     } catch (err) {
       setError(
         err?.message || (isVi ? "Không thể lưu mặt bằng." : "Unable to save floor plan.")
@@ -792,11 +985,12 @@ export default function ManagerUnits() {
       area,
       unitX,
       unitY,
-      width: 22,
-      height: 16,
+      width: STORAGE_UNIT_POLICY.DEFAULT_MAP_SLOT_WIDTH,
+      height: STORAGE_UNIT_POLICY.DEFAULT_MAP_SLOT_HEIGHT,
     });
 
     setEditingUnitId(null);
+    setEditingUnitOriginalStatus(null);
     setUnitForm({
       ...emptyUnitForm,
       unitCode: nextCode,
@@ -830,17 +1024,60 @@ export default function ManagerUnits() {
 
     if (data.type === "move-unit") {
       const unitId = data.unitId;
+      const currentPositions = layout?.unitPositions || [];
+      const movingPos = currentPositions.find((p) => p.unitId === unitId);
+      const unitRecord = units.find((u) => u.id === unitId);
+      const effectiveStatus = unitRecord?.physicalStatus || movingPos?.physicalStatus;
+      const targetAreaId = area.areaId || movingPos?.areaId;
+
+      if (
+        isSystemManagedUnitStatus(effectiveStatus) &&
+        movingPos?.areaId &&
+        targetAreaId &&
+        Number(movingPos.areaId) !== Number(targetAreaId)
+      ) {
+        setError(
+          isVi
+            ? `Không thể di chuyển ô kho ${movingPos.unitCode || ""} sang khu vực/tầng khác khi kho đang có khách thuê hoặc đã đặt trước.`
+            : `Cannot move occupied/reserved unit ${movingPos.unitCode || ""} to another zone or floor.`
+        );
+        return;
+      }
+
+      const candidateRect = {
+        x: unitX,
+        y: unitY,
+        width: Number(movingPos?.width) > 0 ? Number(movingPos.width) : STORAGE_UNIT_POLICY.DEFAULT_MAP_SLOT_WIDTH,
+        height: Number(movingPos?.height) > 0 ? Number(movingPos.height) : STORAGE_UNIT_POLICY.DEFAULT_MAP_SLOT_HEIGHT,
+      };
+      const collidingPos = currentPositions.find(
+        (other) =>
+          other.unitId !== unitId &&
+          Number(other.areaId) === Number(targetAreaId) &&
+          doMapRectanglesOverlap(candidateRect, other)
+      );
+      if (collidingPos) {
+        setError(
+          isVi
+            ? `Vị trí này bị chồng đè với ô kho ${collidingPos.unitCode}. Vui lòng chọn ô lưới trống khác.`
+            : `This slot overlaps with unit ${collidingPos.unitCode}. Please pick an empty slot.`
+        );
+        return;
+      }
+
+      setError("");
       setLayout((prev) => {
         if (!prev) return prev;
         return {
           ...prev,
           unitPositions: (prev.unitPositions || []).map((pos) =>
             pos.unitId === unitId
-              ? { ...pos, x: unitX, y: unitY, areaId: area.areaId || pos.areaId }
+              ? { ...pos, x: unitX, y: unitY, areaId: targetAreaId }
               : pos
           ),
         };
       });
+      setHasUnsavedLayout(true);
       setSelectedMapUnitId(unitId);
       setNotice(
         isVi
@@ -859,15 +1096,8 @@ export default function ManagerUnits() {
   const mapPositions = layout?.unitPositions || [];
 
   const zoneAreas = useMemo(() => {
-    if (!layout?.areas?.length) {
-      return [
-        { code: "F1-ZA", name: isVi ? "Tầng 1 - Khu A" : "Floor 1 - Zone A", areaId: 1 },
-        { code: "F1-ZB", name: isVi ? "Tầng 1 - Khu B" : "Floor 1 - Zone B", areaId: 2 },
-        { code: "F2-ZA", name: isVi ? "Tầng 2 - Khu A" : "Floor 2 - Zone A", areaId: 3 },
-      ];
-    }
-    return layout.areas;
-  }, [layout, isVi]);
+    return Array.isArray(layout?.areas) ? layout.areas : [];
+  }, [layout]);
 
   const selectedUnit = useMemo(() => {
     if (!selectedMapUnitId) return null;
@@ -881,7 +1111,7 @@ export default function ManagerUnits() {
         <div className="flex items-center bg-[#F4F5F8] dark:bg-[#18181B] p-1 rounded-md gap-1 border border-[#D4D7DF] dark:border-zinc-800">
           <button
             type="button"
-            onClick={() => setTab("units")}
+            onClick={() => handleTabChange("units")}
             className={`rounded-sm px-3.5 py-1.5 text-xs font-bold transition cursor-pointer ${
               tab === "units"
                 ? "bg-[#18181B] dark:bg-[#2563EB] text-white"
@@ -892,7 +1122,7 @@ export default function ManagerUnits() {
           </button>
           <button
             type="button"
-            onClick={() => setTab("layout")}
+            onClick={() => handleTabChange("layout")}
             className={`rounded-sm px-3.5 py-1.5 text-xs font-bold transition cursor-pointer ${
               tab === "layout"
                 ? "bg-[#18181B] dark:bg-[#2563EB] text-white"
@@ -900,6 +1130,7 @@ export default function ManagerUnits() {
             }`}
           >
             {t("manager.floor_plan", "Bản đồ mặt bằng")}
+            {hasUnsavedLayout ? " •" : ""}
           </button>
         </div>
       </div>
@@ -987,6 +1218,10 @@ export default function ManagerUnits() {
                     const basePerSqm = Number(unit.basePricePerSqm ?? pricingConfig.pricePerSquareMeter ?? 100);
                     const calculatedPrice = Number(unit.customMonthlyRate || (area * basePerSqm + surcharge));
 
+                    const isOccupancyLocked = isSystemManagedUnitStatus(unit.physicalStatus);
+                    const isUnlistedLocked = requiresUnlistedUnitStatus(unit.physicalStatus);
+                    const rowStatusOptions = getScopedStatusOptions(unitStatusOptions, unit.physicalStatus, false);
+
                     return (
                     <tr key={unit.id} className="hover:bg-[#F4F5F8]/70 dark:hover:bg-zinc-900/60 transition-colors">
                       <td className="px-3.5 py-2.5 font-mono tabular-nums font-bold text-zinc-950 dark:text-zinc-100 whitespace-nowrap">{unit.unitCode}</td>
@@ -1002,21 +1237,43 @@ export default function ManagerUnits() {
                       <td className="px-3.5 py-2.5 text-zinc-600 dark:text-zinc-400 whitespace-nowrap">
                         <span className="font-semibold text-zinc-900 dark:text-zinc-200">{unit.zoneLabel || "A"}</span> / {isVi ? "Tầng" : "Floor"} {unit.floorLabel || "1"}
                       </td>
-                      <td className="px-3.5 py-2.5">
+                      <td
+                        className="px-3.5 py-2.5"
+                        title={
+                          isOccupancyLocked
+                            ? (isVi
+                              ? "Trạng thái do hệ thống quản lý tự động khi kho đang có khách thuê / đặt trước."
+                              : "System-managed status while unit is occupied or reserved.")
+                            : undefined
+                        }
+                      >
                         <SelectDropdown
                           value={unit.physicalStatus}
-                          options={unitStatusOptions}
+                          options={rowStatusOptions}
+                          disabled={isOccupancyLocked}
                           onChange={(e) => handleQuickStatusChange(unit, e.target?.value ?? e)}
                           className="w-40"
                         />
                       </td>
                       <td className="px-3.5 py-2.5 whitespace-nowrap">
-                        <label className="inline-flex items-center gap-1.5 cursor-pointer text-xs">
+                        <label
+                          className={`inline-flex items-center gap-1.5 text-xs ${
+                            isUnlistedLocked ? "cursor-not-allowed opacity-55" : "cursor-pointer"
+                          }`}
+                          title={
+                            isUnlistedLocked
+                              ? (isVi
+                                ? "Ô kho Tạm ngưng / Hư hại không thể bật hiển thị cho khách thuê."
+                                : "Out-of-service / damaged units cannot be listed.")
+                              : undefined
+                          }
+                        >
                           <input
                             type="checkbox"
                             checked={Boolean(unit.isListed)}
+                            disabled={isUnlistedLocked}
                             onChange={() => handleToggleListed(unit)}
-                            className="h-4 w-4 rounded border-[#D4D7DF] text-[#2563EB] focus:ring-[#2563EB]"
+                            className="h-4 w-4 rounded border-[#D4D7DF] text-[#2563EB] focus:ring-[#2563EB] disabled:cursor-not-allowed"
                           />
                           <span className={unit.isListed ? "font-semibold text-emerald-700 dark:text-emerald-400" : "text-zinc-400 dark:text-zinc-500"}>
                             {unit.isListed ? (isVi ? "Hiển thị" : "Listed") : (isVi ? "Ẩn" : "Hidden")}
@@ -1033,9 +1290,16 @@ export default function ManagerUnits() {
                         </button>
                         <button
                           type="button"
-                          disabled={isDeletingUnit}
+                          disabled={isDeletingUnit || isOccupancyLocked}
                           onClick={() => handleDeleteUnit(unit.id)}
-                          className="inline-flex items-center gap-1 whitespace-nowrap rounded-md border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 px-2.5 py-1 text-xs font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-950/70 transition cursor-pointer disabled:opacity-40"
+                          title={
+                            isOccupancyLocked
+                              ? (isVi
+                                ? "Không thể xóa ô kho đang có khách thuê hoặc đã đặt trước."
+                                : "Cannot delete occupied or reserved unit.")
+                              : undefined
+                          }
+                          className="inline-flex items-center gap-1 whitespace-nowrap rounded-md border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 px-2.5 py-1 text-xs font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-950/70 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                         >
                           <Trash2 size={12} />
                           <span>{t("common.delete", isVi ? "Xóa" : "Delete")}</span>
@@ -1063,7 +1327,13 @@ export default function ManagerUnits() {
                   : `Storage Floor Plan (${layout?.facilityName || "Facility"})`}
               </span>
             </div>
-            <div>
+            <div className="flex items-center gap-2">
+              {hasUnsavedLayout && (
+                <span className="inline-flex items-center gap-1 rounded-md border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/50 px-2.5 py-1 text-[11px] font-semibold text-amber-800 dark:text-amber-300">
+                  <AlertTriangle size={12} />
+                  {isVi ? "Có thay đổi chưa lưu" : "Unsaved changes"}
+                </span>
+              )}
               <button
                 type="button"
                 disabled={savingLayout || !layout}
@@ -1110,6 +1380,12 @@ export default function ManagerUnits() {
           {loadingLayout ? (
             <div className="mt-4 rounded-lg border border-dashed border-[#D4D7DF] dark:border-zinc-800 p-10 text-center text-xs text-zinc-500 dark:text-zinc-400">
               {t("manager.rendering_floor_plan", isVi ? "Đang kết xuất mặt bằng..." : "Rendering floor plan...")}
+            </div>
+          ) : zoneAreas.length === 0 ? (
+            <div className="mt-4 rounded-lg border border-dashed border-[#D4D7DF] dark:border-zinc-800 p-10 text-center text-xs text-zinc-500 dark:text-zinc-400">
+              {isVi
+                ? "Cơ sở này chưa được cấu hình khu vực (Zone/Tầng) trên bản đồ mặt bằng."
+                : "No floor plan zones are configured for this facility yet."}
             </div>
           ) : (
             <>
@@ -1303,9 +1579,16 @@ export default function ManagerUnits() {
                     </button>
                     <button
                       type="button"
-                      disabled={isDeletingUnit}
+                      disabled={isDeletingUnit || isSystemManagedUnitStatus(selectedUnit.physicalStatus)}
                       onClick={() => handleDeleteUnit(selectedUnit.unitId)}
-                      className="rounded-md border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 px-3 py-1.5 text-xs font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-950/70 transition cursor-pointer"
+                      title={
+                        isSystemManagedUnitStatus(selectedUnit.physicalStatus)
+                          ? (isVi
+                            ? "Không thể xóa ô kho đang có khách thuê hoặc đã đặt trước."
+                            : "Cannot delete occupied or reserved unit.")
+                          : undefined
+                      }
+                      className="rounded-md border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 px-3 py-1.5 text-xs font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-950/70 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                     >
                       {isVi ? "Xóa kho này" : "Delete This Unit"}
                     </button>
@@ -1338,6 +1621,17 @@ export default function ManagerUnits() {
               </div>
 
               <div className="p-6 space-y-3.5 text-xs max-h-[75vh] overflow-y-auto">
+                {isEditingOccupancyLocked && (
+                  <div className="flex items-start gap-2 rounded-md border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 px-3 py-2.5 text-[11px] text-amber-900 dark:text-amber-200">
+                    <Lock size={14} className="shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
+                    <span>
+                      {isVi
+                        ? "Ô kho đang có khách thuê hoặc đã đặt trước. Mã kho, trạng thái, loại kho, kích thước và giá thuê đã được khóa — bạn chỉ có thể cập nhật Ghi chú, Hình ảnh hoặc Niêm yết."
+                        : "This unit is currently occupied or reserved. Unit code, status, category, dimensions, and pricing are locked — you can only update Notes, Image, or Listing visibility."}
+                    </span>
+                  </div>
+                )}
+
                 {/* Row 1: Unit Code & Status */}
                 <div className="grid grid-cols-2 gap-3">
                   <div>
@@ -1346,9 +1640,16 @@ export default function ManagerUnits() {
                     </label>
                     <input
                       required
+                      disabled={isEditingOccupancyLocked}
+                      maxLength={STORAGE_UNIT_POLICY.MAX_UNIT_CODE_LENGTH}
                       value={unitForm.unitCode}
-                      onChange={(e) => setUnitForm((p) => ({ ...p, unitCode: e.target.value.toUpperCase() }))}
-                      className="w-full rounded-md border border-[#D4D7DF] dark:border-zinc-700 px-3 py-2 text-xs font-mono font-bold text-zinc-900 dark:text-zinc-100 outline-none focus:border-[#2563EB] dark:focus:border-[#3B82F6] bg-white dark:bg-[#18181B]"
+                      onChange={(e) =>
+                        setUnitForm((p) => ({
+                          ...p,
+                          unitCode: e.target.value.toUpperCase().replace(/\s+/g, ""),
+                        }))
+                      }
+                      className="w-full rounded-md border border-[#D4D7DF] dark:border-zinc-700 px-3 py-2 text-xs font-mono font-bold text-zinc-900 dark:text-zinc-100 outline-none focus:border-[#2563EB] dark:focus:border-[#3B82F6] bg-white dark:bg-[#18181B] disabled:opacity-60 disabled:cursor-not-allowed"
                       placeholder={isVi ? "VD: A-101" : "e.g. A-101"}
                     />
                   </div>
@@ -1359,8 +1660,20 @@ export default function ManagerUnits() {
                     </label>
                     <SelectDropdown
                       value={unitForm.physicalStatus}
-                      options={unitStatusOptions}
-                      onChange={(e) => setUnitForm((p) => ({ ...p, physicalStatus: e.target?.value ?? e }))}
+                      disabled={isEditingOccupancyLocked}
+                      options={getScopedStatusOptions(
+                        unitStatusOptions,
+                        editingUnitId ? editingUnitOriginalStatus : "available",
+                        !editingUnitId
+                      )}
+                      onChange={(e) => {
+                        const next = e.target?.value ?? e;
+                        setUnitForm((p) => ({
+                          ...p,
+                          physicalStatus: next,
+                          isListed: requiresUnlistedUnitStatus(next) ? false : p.isListed,
+                        }));
+                      }}
                       className="w-full"
                     />
                   </div>
@@ -1373,6 +1686,8 @@ export default function ManagerUnits() {
                   </label>
                   <CustomCombobox
                     value={unitForm.categoryName}
+                    disabled={isEditingOccupancyLocked}
+                    maxLength={STORAGE_UNIT_POLICY.MAX_CATEGORY_LENGTH}
                     onChange={(val) => {
                       setUnitForm((p) => ({ ...p, categoryName: val }));
                       if (categoryError) setCategoryError("");
@@ -1393,12 +1708,14 @@ export default function ManagerUnits() {
                       <input
                         type="number"
                         step="0.1"
-                        min="0.5"
+                        min={STORAGE_UNIT_POLICY.MIN_DIMENSION_M}
+                        max={STORAGE_UNIT_POLICY.MAX_DIMENSION_M}
+                        disabled={isEditingOccupancyLocked}
                         required
                         placeholder={isVi ? "VD: 10" : "e.g. 10"}
                         value={unitForm.lengthM}
                         onChange={(e) => setUnitForm((p) => ({ ...p, lengthM: e.target.value === "" ? "" : Number(e.target.value) }))}
-                        className="w-full rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] px-3 py-2 font-mono tabular-nums text-xs font-semibold text-zinc-900 dark:text-zinc-100 outline-none focus:border-[#2563EB] dark:focus:border-[#3B82F6]"
+                        className="w-full rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] px-3 py-2 font-mono tabular-nums text-xs font-semibold text-zinc-900 dark:text-zinc-100 outline-none focus:border-[#2563EB] dark:focus:border-[#3B82F6] disabled:opacity-60 disabled:cursor-not-allowed"
                       />
                     </div>
                     <div>
@@ -1408,12 +1725,14 @@ export default function ManagerUnits() {
                       <input
                         type="number"
                         step="0.1"
-                        min="0.5"
+                        min={STORAGE_UNIT_POLICY.MIN_DIMENSION_M}
+                        max={STORAGE_UNIT_POLICY.MAX_DIMENSION_M}
+                        disabled={isEditingOccupancyLocked}
                         required
                         placeholder={isVi ? "VD: 2" : "e.g. 2"}
                         value={unitForm.widthM}
                         onChange={(e) => setUnitForm((p) => ({ ...p, widthM: e.target.value === "" ? "" : Number(e.target.value) }))}
-                        className="w-full rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] px-3 py-2 font-mono tabular-nums text-xs font-semibold text-zinc-900 dark:text-zinc-100 outline-none focus:border-[#2563EB] dark:focus:border-[#3B82F6]"
+                        className="w-full rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] px-3 py-2 font-mono tabular-nums text-xs font-semibold text-zinc-900 dark:text-zinc-100 outline-none focus:border-[#2563EB] dark:focus:border-[#3B82F6] disabled:opacity-60 disabled:cursor-not-allowed"
                       />
                     </div>
                     <div>
@@ -1423,18 +1742,20 @@ export default function ManagerUnits() {
                       <input
                         type="number"
                         step="0.1"
-                        min="0.5"
+                        min={STORAGE_UNIT_POLICY.MIN_HEIGHT_M}
+                        max={STORAGE_UNIT_POLICY.MAX_HEIGHT_M}
+                        disabled={isEditingOccupancyLocked}
                         placeholder={isVi ? "VD: 2.5" : "e.g. 2.5"}
                         value={unitForm.heightM}
                         onChange={(e) => setUnitForm((p) => ({ ...p, heightM: e.target.value === "" ? "" : Number(e.target.value) }))}
-                        className="w-full rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] px-3 py-2 font-mono tabular-nums text-xs font-semibold text-zinc-900 dark:text-zinc-100 outline-none focus:border-[#2563EB] dark:focus:border-[#3B82F6]"
+                        className="w-full rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] px-3 py-2 font-mono tabular-nums text-xs font-semibold text-zinc-900 dark:text-zinc-100 outline-none focus:border-[#2563EB] dark:focus:border-[#3B82F6] disabled:opacity-60 disabled:cursor-not-allowed"
                       />
                     </div>
                   </div>
                   <p className="mt-1 text-[11px] text-zinc-500 dark:text-zinc-400">
                     {isVi
-                      ? "Diện tích sàn tính bằng Dài × Rộng (m²). Chiều cao trần để tính thể tích chứa đồ (m³)."
-                      : "Floor area = Length × Width (m²). Ceiling height is used for volume (m³)."}
+                      ? `Diện tích = Dài × Rộng (${STORAGE_UNIT_POLICY.MIN_DIMENSION_M}–${STORAGE_UNIT_POLICY.MAX_DIMENSION_M}m). Trần cao ${STORAGE_UNIT_POLICY.MIN_HEIGHT_M}–${STORAGE_UNIT_POLICY.MAX_HEIGHT_M}m.`
+                      : `Floor area = Length × Width (${STORAGE_UNIT_POLICY.MIN_DIMENSION_M}–${STORAGE_UNIT_POLICY.MAX_DIMENSION_M}m). Height ${STORAGE_UNIT_POLICY.MIN_HEIGHT_M}–${STORAGE_UNIT_POLICY.MAX_HEIGHT_M}m.`}
                   </p>
                 </div>
 
@@ -1478,17 +1799,26 @@ export default function ManagerUnits() {
                 })()}
 
                 {/* Listing checkbox */}
-                <div>
-                  <label className="flex items-center gap-2 cursor-pointer font-semibold text-zinc-700 dark:text-zinc-300">
-                    <input
-                      type="checkbox"
-                      checked={unitForm.isListed}
-                      onChange={(e) => setUnitForm((p) => ({ ...p, isListed: e.target.checked }))}
-                      className="h-4 w-4 rounded border-[#D4D7DF] text-[#2563EB] focus:ring-[#2563EB]"
-                    />
-                    <span>{isVi ? "Hiển thị cho khách thuê" : "Listed for rent"}</span>
-                  </label>
-                </div>
+                {(() => {
+                  const unlistedForced = requiresUnlistedUnitStatus(unitForm.physicalStatus);
+                  return (
+                    <div>
+                      <label className={`flex items-center gap-2 font-semibold text-zinc-700 dark:text-zinc-300 ${unlistedForced ? "cursor-not-allowed opacity-60" : "cursor-pointer"}`}>
+                        <input
+                          type="checkbox"
+                          checked={unlistedForced ? false : unitForm.isListed}
+                          disabled={unlistedForced}
+                          onChange={(e) => setUnitForm((p) => ({ ...p, isListed: e.target.checked }))}
+                          className="h-4 w-4 rounded border-[#D4D7DF] text-[#2563EB] focus:ring-[#2563EB] disabled:cursor-not-allowed"
+                        />
+                        <span>
+                          {isVi ? "Hiển thị cho khách thuê" : "Listed for rent"}
+                          {unlistedForced ? (isVi ? " (Tự ẩn khi Tạm ngưng / Hư hại)" : " (Auto-hidden while Out of Service / Damaged)") : ""}
+                        </span>
+                      </label>
+                    </div>
+                  );
+                })()}
 
                 {/* Image Upload & URL */}
                 <div>
@@ -1497,19 +1827,21 @@ export default function ManagerUnits() {
                   </label>
                   <div className="flex items-center gap-2">
                     <input
-                      type="url"
+                      type="text"
+                      maxLength={STORAGE_UNIT_POLICY.MAX_IMAGE_URL_LENGTH}
                       value={unitForm.imageUrl}
                       onChange={(e) => setUnitForm((p) => ({ ...p, imageUrl: e.target.value }))}
-                      placeholder={isVi ? "Dán link ảnh (https://...)" : "Paste image link (https://...)"}
+                      placeholder={isVi ? "Dán link ảnh (https://...) hoặc bấm Tải ảnh" : "Paste image link (https://...) or click Upload"}
                       className="flex-1 rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] px-3 py-2 text-xs text-zinc-900 dark:text-zinc-100 outline-none focus:border-[#2563EB] dark:focus:border-[#3B82F6]"
                     />
                     <button
                       type="button"
+                      disabled={uploadingImage}
                       onClick={() => fileInputRef.current?.click()}
-                      className="inline-flex items-center gap-1 rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-[#18181B] px-3 py-2 text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:bg-zinc-200 dark:hover:bg-zinc-800 transition cursor-pointer shrink-0"
+                      className="inline-flex items-center gap-1 rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-[#18181B] px-3 py-2 text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:bg-zinc-200 dark:hover:bg-zinc-800 transition cursor-pointer shrink-0 disabled:opacity-50"
                     >
                       <Upload size={13} />
-                      <span>{isVi ? "Tải ảnh" : "Upload"}</span>
+                      <span>{uploadingImage ? (isVi ? "Đang tải..." : "Uploading...") : (isVi ? "Tải ảnh" : "Upload")}</span>
                     </button>
                     <input
                       ref={fileInputRef}
@@ -1546,10 +1878,16 @@ export default function ManagerUnits() {
 
                 {/* Notes */}
                 <div>
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300 mb-1">
-                    {isVi ? "Ghi chú" : "Notes"}
-                  </label>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="block text-[11px] font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300">
+                      {isVi ? "Ghi chú" : "Notes"}
+                    </label>
+                    <span className="font-mono text-[10px] text-zinc-400">
+                      {(unitForm.notes || "").length}/{STORAGE_UNIT_POLICY.MAX_NOTES_LENGTH}
+                    </span>
+                  </div>
                   <input
+                    maxLength={STORAGE_UNIT_POLICY.MAX_NOTES_LENGTH}
                     value={unitForm.notes}
                     onChange={(e) => setUnitForm((p) => ({ ...p, notes: e.target.value }))}
                     placeholder={isVi ? "Ghi chú vị trí, gần thang máy / cửa ra vào..." : "Location notes, near elevator / door..."}
@@ -1568,7 +1906,7 @@ export default function ManagerUnits() {
                 </button>
                 <button
                   type="submit"
-                  disabled={savingUnit}
+                  disabled={savingUnit || uploadingImage}
                   className="rounded-md bg-[#18181B] text-white hover:bg-[#2563EB] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] px-5 py-2 text-xs font-bold transition disabled:opacity-50 cursor-pointer"
                 >
                   {savingUnit ? (isVi ? "Đang lưu..." : "Saving...") : editingUnitId ? (isVi ? "Cập nhật kho" : "Update Unit") : (isVi ? "Tạo ô kho" : "Create Unit")}

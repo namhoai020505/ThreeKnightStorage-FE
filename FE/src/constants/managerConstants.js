@@ -59,3 +59,88 @@ export const DECISION_STATUS = {
   REJECTED: "rejected",
   PENDING: "pending",
 };
+
+/**
+ * Storage-unit & floor-plan validation policy aligned 1-to-1 with BE StorageUnitPolicy & StorageUnitPolicySettings.
+ */
+export const STORAGE_UNIT_POLICY = {
+  MIN_DIMENSION_M: 0.5,
+  MAX_DIMENSION_M: 50,
+  MIN_HEIGHT_M: 0.5,
+  MAX_HEIGHT_M: 15,
+  MAX_MONTHLY_RATE: 500_000_000,
+  MAX_UNIT_CODE_LENGTH: 50,
+  MAX_LABEL_LENGTH: 50,
+  MAX_CATEGORY_LENGTH: 100,
+  MAX_NOTES_LENGTH: 255,
+  MAX_IMAGE_URL_LENGTH: 1000,
+  MAX_IMAGE_UPLOAD_BYTES: 10 * 1024 * 1024,
+  UNIT_CODE_REGEX: /^[A-Z0-9][A-Z0-9\-_]{0,49}$/,
+  DEFAULT_MAP_SLOT_WIDTH: 22,
+  DEFAULT_MAP_SLOT_HEIGHT: 16,
+};
+
+export const SYSTEM_MANAGED_UNIT_STATUSES = new Set(["occupied", "reserved"]);
+
+export const UNLISTED_REQUIRED_UNIT_STATUSES = new Set(["out_of_service", "damaged"]);
+
+export const MANAGER_CREATE_UNIT_STATUSES = [
+  "available",
+  "cleaning",
+  "maintenance",
+  "out_of_service",
+];
+
+export const MANAGER_ALLOWED_STATUS_TRANSITIONS = {
+  available: ["cleaning", "maintenance", "damaged", "pending_inspection", "out_of_service"],
+  cleaning: ["available", "maintenance", "damaged", "pending_inspection", "out_of_service"],
+  pending_inspection: ["available", "cleaning", "maintenance", "damaged", "out_of_service"],
+  maintenance: ["available", "cleaning", "damaged", "pending_inspection", "out_of_service"],
+  damaged: ["available", "cleaning", "maintenance", "pending_inspection", "out_of_service"],
+  out_of_service: ["available", "cleaning", "maintenance", "damaged"],
+};
+
+export function isSystemManagedUnitStatus(status) {
+  return SYSTEM_MANAGED_UNIT_STATUSES.has(String(status || "").trim().toLowerCase());
+}
+
+export function requiresUnlistedUnitStatus(status) {
+  return UNLISTED_REQUIRED_UNIT_STATUSES.has(String(status || "").trim().toLowerCase());
+}
+
+export function getAllowedManagerStatuses(currentStatus, isCreating = false) {
+  if (isCreating) return new Set(MANAGER_CREATE_UNIT_STATUSES);
+  const key = String(currentStatus || "").trim().toLowerCase();
+  if (isSystemManagedUnitStatus(key)) return new Set([key]);
+  return new Set([key, ...(MANAGER_ALLOWED_STATUS_TRANSITIONS[key] || [])]);
+}
+
+export function isValidUnitCodeFormat(code) {
+  const normalized = String(code || "").trim().toUpperCase();
+  return (
+    normalized.length > 0 &&
+    normalized.length <= STORAGE_UNIT_POLICY.MAX_UNIT_CODE_LENGTH &&
+    STORAGE_UNIT_POLICY.UNIT_CODE_REGEX.test(normalized)
+  );
+}
+
+export function isValidUnitImageUrl(url) {
+  const trimmed = String(url || "").trim();
+  if (!trimmed) return true;
+  if (trimmed.length > STORAGE_UNIT_POLICY.MAX_IMAGE_URL_LENGTH) return false;
+  if (/^data:/i.test(trimmed)) return false;
+  if (/^\/uploads\//i.test(trimmed)) return true;
+  return /^https?:\/\/.+/i.test(trimmed);
+}
+
+export function doMapRectanglesOverlap(a, b) {
+  const ax = Number(a.x) || 0;
+  const ay = Number(a.y) || 0;
+  const aw = Number(a.width) || STORAGE_UNIT_POLICY.DEFAULT_MAP_SLOT_WIDTH;
+  const ah = Number(a.height) || STORAGE_UNIT_POLICY.DEFAULT_MAP_SLOT_HEIGHT;
+  const bx = Number(b.x) || 0;
+  const by = Number(b.y) || 0;
+  const bw = Number(b.width) || STORAGE_UNIT_POLICY.DEFAULT_MAP_SLOT_WIDTH;
+  const bh = Number(b.height) || STORAGE_UNIT_POLICY.DEFAULT_MAP_SLOT_HEIGHT;
+  return ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by;
+}
