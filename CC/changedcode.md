@@ -220,3 +220,35 @@
    - Tạo `FE/src/utils/i18n.js` (`interpolate`, `translateKey`) và nâng cấp `LanguageContext.jsx` hỗ trợ truyền biến `t("validation.too_many_files", { maxFiles: 8 })` song song với fallback cũ.
    - Thay thế các chuỗi ternary inline (`isVi ? ... : ...` / `tr(...)`) bằng key `t(...)` chuẩn trong `NotFoundPage.jsx`, `NetworkStatusBanner.jsx`, `Profile.jsx`, `CustomerCompensationClaims.jsx`, `StaffCompensationClaimsPanel.jsx`, `AdminAuditLog.jsx`, `ManagerAgreements.jsx`, và `CustomerReservationDetail.jsx`.
    - Thêm bộ unit test `FE/tests/unit/i18n.test.mjs` kiểm tra tự động độ khớp 100% giữa `vi.json` và `en.json`, interpolation `{{param}}`, và fallback (nâng tổng số unit test lên **26/26 PASS**).
+
+7. **Xóa lại nút `+ Thêm` màu xanh lá cây trùng chức năng sau khi merge giao diện (`FE/src/pages/CustomerStoragePass.jsx`):**
+   - Loại bỏ nút `+ Thêm` (`bg-emerald-600`) bị khôi phục lại trong khung `Đang mở cửa` sau khi merge nhánh redesign, giữ duy nhất nút `Khóa cửa` ở khung trạng thái và nút `+ Thêm` chính ở bảng vật phẩm bên dưới.
+
+8. **Thiết kế lại toàn diện 2 trang Customer chuẩn `Bastion Monolith` (`FE/DESIGN.md`, `FE/PRODUCT.md`):**
+   - **`FE/src/pages/CustomerMyUnits.jsx` (`/my-units`):**
+     - Thay `CoverflowCarousel` lọt thỏm trong khung trắng bằng **khung ảnh ô kho bung full tràn viền 100%** (`h-[250px] sm:h-[320px] w-full object-cover`, `fetchPriority="high"`), gắn liền thanh điều khiển đơn sắc (`Thẻ ra vào QR`, `Mã PIN mở kho`, `Biên bản bàn giao`, `Báo cáo sự cố`, cùng nút ngữ cảnh `Gia hạn` / `Thanh toán hóa đơn tháng`).
+     - Bố cục lại thành 2 cột `7 / 5`: cột trái hiển thị `UnitInformation` + các cảnh báo tài chính/hoàn cọc; cột phải gom `UnitTransferRequest` và `MoveOutRequest` vào bảng **Vòng đời hợp đồng** 2 tab gọn gàng (`Chuyển ô kho` | `Trả ô kho`).
+     - Tuân thủ tuyệt đối `Status-Only Chroma Rule` (Occupied Indigo, Reserved Amber, Overdue Crimson, Available Emerald) và WCAG AA trên Dark Mode (`dark_contrast_audit.e2e.mjs`: **0 total issue(s)**).
+   - **`FE/src/pages/CustomerAccessControl.jsx` (`/access-control`):**
+     - Thay khung `AccessUnitGallery` cũ bằng dải **chuyển ô kho 1 chạm** tích hợp ngay trong Obsidian Header Band (tuân thủ `Atmosphere Boundary Rule`).
+     - Thiết kế lại cột trái thành **Module bàn phím 6 ô tách biệt** + dải ảnh ô kho gọn, cột phải thành **Bảng điều khiển 2 tab** (`Thành viên ủy quyền` kèm badge đếm số người | `Thông tin ô kho`).
+     - Chuyển modal Đổi PIN sang phần tử `<dialog>` native (`showModal()`, `overscroll-behavior: contain`, hỗ trợ `Esc` & click ngoài).
+
+9. **Siết chặt quy tắc CCCD 12 số & chặn lỗ hổng KYC trên Frontend:**
+   - **`FE/src/pages/CustomerStorageDetail.jsx`:** Chặn nút đặt thuê kho khi tài khoản khách chưa có SĐT hợp lệ hoặc chưa cập nhật CCCD đủ 12 chữ số (`isValidVietnamCccd` & `isValidVietnamPhone`), hiển thị cảnh báo **Reserved Amber** kèm nút dẫn thẳng sang `/profile`.
+   - **`FE/src/hooks/useRegister.js`:** Đồng bộ validate đăng ký sang đúng 12 chữ số (`isValidVietnamCccd`) và chuẩn SĐT Việt Nam (`isValidVietnamPhone`) thay vì regex cũ `9–12` số.
+   - **`FE/src/components/StaffReservationLookup.jsx`:** Hiển thị cảnh báo đỏ **KYC Block** và chặn submit check-in nếu đơn quét QR có tài khoản khách chưa đăng ký CCCD trên hệ thống (ngăn nhập 12 số ngẫu nhiên), đồng thời bắt buộc đúng 12 chữ số khi chọn giấy tờ `CCCD / CMND`.
+
+10. **Luồng Quên mã PIN bảo mật 2 bước & Ẩn vĩnh viễn mã PIN thuần (`FE/src/hooks/useAccessControl.js`, `FE/src/pages/CustomerAccessControl.jsx`):**
+    - Bổ sung `handleResetPin(newPin)` gọi `PUT /v1/rentals/{agreementId}/pin` với `{ newPin }` sau khi hoàn tất xác minh danh tính.
+    - Thêm hộp thoại **Quên mã PIN (2 bước)**: Bước 1 xác minh chủ hợp đồng qua **Mật khẩu tài khoản** (`authApi.login`) hoặc **Số CCCD 12 chữ số đã đăng ký** (cho tài khoản Google OAuth); Bước 2 đặt mã PIN 6 số mới + xác nhận (chặn mã yếu `123456`, `111111`...).
+    - **Ẩn vĩnh viễn 6 ô mã PIN (`• • • • • •`)**, xóa bỏ hoàn toàn nút `Hiện PIN` và `Sao chép` dạng văn bản thuần, giữ 2 nút bảo mật chuẩn **Đổi mã PIN** và **Quên mã PIN?**.
+
+11. **Đồng bộ bảo mật Auth (`enc:v2:` ECDH-P256 / JWE / Masked CCCD) & Chuẩn hóa Validation CCCD 63 tỉnh/thành theo BE PR #18–#21:**
+    - Merge sạch `origin/main` (`039c68b`) vào nhánh hiện tại, tích hợp `FE/src/utils/authCrypto.js` (mã hóa mật khẩu đầu cuối `enc:v2:` ECDH-P256 + HKDF-SHA256 + AES-256-GCM) và các bản vá move-out/refund mới nhất.
+    - Tạo `FE/src/utils/cccdValidator.js` (63 mã tỉnh/thành theo Nghị định 137/2015/NĐ-CP & Thông tư 07/2016/TT-BCA: `[XXX][Y][ZZ][NNNNNN]`, kiểm tra mã tỉnh, thế kỷ/giới tính, năm sinh `1900..hiện tại`, cấm `000000`, kèm helper `isMaskedIdentityNumber` & `hasRegisteredIdentityNumber`) và re-export qua `FE/src/utils/validation.js`.
+    - Áp dụng `validateVietnamCccd` kèm gợi ý nhận diện trực tiếp (`✓ Hợp lệ — Tỉnh/TP • Giới tính • Năm sinh`) tại `AuthScene.jsx` (Đăng ký), `useRegister.js`, `Profile.jsx` và `StaffReservationLookup.jsx`.
+    - Khắc phục 2 điểm tương thích với response `identityNumber` đã bị BE che (`********8901`) trong `AuthUserDto`:
+      - `CustomerStorageDetail.jsx`: chuyển sang `hasRegisteredIdentityNumber(user.identityNumber)` để không chặn nhầm khách hàng đã có CCCD.
+      - `CustomerAccessControl.jsx`: khi xác minh Quên mã PIN bằng CCCD, gọi `authApi.getProfile()` để đối chiếu số CCCD đầy đủ từ `/v1/profile`.
+    - Bổ sung unit test cho toàn bộ ma trận QA CCCD 63 tỉnh/thành và masked CCCD tại `FE/tests/unit/validationAndExport.test.mjs` (**27/27 PASS**).

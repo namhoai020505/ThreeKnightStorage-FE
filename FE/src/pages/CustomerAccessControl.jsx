@@ -2,7 +2,10 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAccessControl } from "../hooks/useAccessControl";
+import { useAuth } from "../hooks/useAuth";
 import { useLanguage } from "../context/LanguageContext";
+import authApi from "../services/api/authApi";
+import { validateVietnamCccd } from "../utils/validation";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 import PageBackground from "../components/PageBackground";
@@ -13,6 +16,7 @@ import AuthorizedMembersPanel from "../components/AuthorizedMembersPanel";
 
 export default function CustomerAccessControl() {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const { lang } = useLanguage();
   const isVi = lang === "vi";
   const label = (vi, en) => (isVi ? vi : en);
@@ -25,13 +29,12 @@ export default function CustomerAccessControl() {
     setSelectedRentalId,
     currentUnitCode,
     currentFacilityCheckIn,
-    showPin,
-    setShowPin,
     credentials,
     credentialsLoading,
     credentialsError,
     handleCheckIn,
     handleChangePin,
+    handleResetPin,
     authorizedMembers,
     membersLoading,
     membersError,
@@ -52,7 +55,6 @@ export default function CustomerAccessControl() {
       (!selectedRental.checkedInAt && selectedRental.status?.toLowerCase() !== "active"));
 
   const [rightTab, setRightTab] = useState("members");
-  const [copiedPin, setCopiedPin] = useState(false);
   const [pinModal, setPinModal] = useState(null);
   const pinLock = useRef(false);
   const pinDialogRef = useRef(null);
@@ -60,9 +62,51 @@ export default function CustomerAccessControl() {
   const [pinResult, setPinResult] = useState(null);
   const [navigatingOut, setNavigatingOut] = useState(false);
 
+  const WEAK_PINS = [
+    "012345",
+    "123456",
+    "234567",
+    "345678",
+    "456789",
+    "567890",
+    "987654",
+    "876543",
+    "765432",
+    "654321",
+    "543210",
+    "098765",
+  ];
+
   const openPinModal = () => {
     setPinResult(null);
-    setPinModal({ currentPin: "", newPin: "", error: "", loading: false });
+    setPinModal({
+      mode: "change",
+      currentPin: "",
+      newPin: "",
+      confirmPin: "",
+      verifyMethod: "password",
+      accountPassword: "",
+      cccdInput: "",
+      identityVerified: false,
+      error: "",
+      loading: false,
+    });
+  };
+
+  const openForgotPinModal = () => {
+    setPinResult(null);
+    setPinModal({
+      mode: "forgot",
+      currentPin: "",
+      newPin: "",
+      confirmPin: "",
+      verifyMethod: user?.email ? "password" : "cccd",
+      accountPassword: "",
+      cccdInput: "",
+      identityVerified: false,
+      error: "",
+      loading: false,
+    });
   };
 
   const closePinModal = () => {
@@ -124,17 +168,6 @@ export default function CustomerAccessControl() {
     }, 280);
   };
 
-  const handleCopyPin = async () => {
-    if (!displayPin || isSuspended || isAwaitingCheckIn) return;
-    try {
-      await navigator.clipboard.writeText(displayPin);
-      setCopiedPin(true);
-      setTimeout(() => setCopiedPin(false), 2000);
-    } catch {
-      // Clipboard API unavailable
-    }
-  };
-
   const submitPinChange = async () => {
     if (!pinModal || pinLock.current) return;
     const trimmed = pinModal.newPin.trim();
@@ -146,21 +179,7 @@ export default function CustomerAccessControl() {
       setPinModal((m) => ({ ...m, error: label("Vui lòng nhập mã PIN hiện tại (6 số)", "Enter current 6 digits") }));
       return;
     }
-    const weakPins = [
-      "012345",
-      "123456",
-      "234567",
-      "345678",
-      "456789",
-      "567890",
-      "987654",
-      "876543",
-      "765432",
-      "654321",
-      "543210",
-      "098765",
-    ];
-    if (/^(\d)\1{5}$/.test(trimmed) || weakPins.includes(trimmed) || trimmed === pinModal.currentPin) {
+    if (/^(\d)\1{5}$/.test(trimmed) || WEAK_PINS.includes(trimmed) || trimmed === pinModal.currentPin) {
       setPinModal((m) => ({
         ...m,
         error: label("Mã PIN quá đơn giản hoặc trùng mã cũ", "Invalid PIN pattern or matches current"),
@@ -185,6 +204,137 @@ export default function CustomerAccessControl() {
     }
   };
 
+  const verifyIdentityForPinReset = async () => {
+    if (!pinModal || pinLock.current) return;
+    setPinModal((m) => ({ ...m, error: "" }));
+
+    if (pinModal.verifyMethod === "password") {
+      if (!user?.email) {
+        setPinModal((m) => ({
+          ...m,
+          error: label("Không tìm thấy email tài khoản để xác minh.", "Account email unavailable for verification."),
+        }));
+        return;
+      }
+      if (!pinModal.accountPassword) {
+        setPinModal((m) => ({
+          ...m,
+          error: label("Vui lòng nhập mật khẩu đăng nhập tài khoản.", "Please enter your account password."),
+        }));
+        return;
+      }
+      pinLock.current = true;
+      setPinModal((m) => ({ ...m, loading: true, error: "" }));
+      try {
+        await authApi.login({ email: user.email, password: pinModal.accountPassword });
+        setPinModal((m) => ({ ...m, loading: false, identityVerified: true, error: "" }));
+      } catch {
+        setPinModal((m) => ({
+          ...m,
+          loading: false,
+          error: label(
+            "Mật khẩu tài khoản không chính xác. Nếu đăng nhập bằng Google, hãy chuyển sang xác minh bằng CCCD.",
+            "Incorrect account password. If you signed in with Google, switch to National ID (CCCD) verification."
+          ),
+        }));
+      } finally {
+        pinLock.current = false;
+      }
+      return;
+    }
+
+    // CCCD verification path (for Google OAuth or users preferring CCCD)
+    // Fetch unmasked CCCD from /v1/profile because /v1/auth/me & /login now mask identityNumber (********8901).
+    const cleanCccd = pinModal.cccdInput.trim();
+    const cccdCheck = validateVietnamCccd(cleanCccd, { isVi });
+    if (!cccdCheck.valid) {
+      setPinModal((m) => ({ ...m, error: cccdCheck.message }));
+      return;
+    }
+
+    pinLock.current = true;
+    setPinModal((m) => ({ ...m, loading: true, error: "" }));
+    try {
+      const profileRes = await authApi.getProfile();
+      const profileData = profileRes?.data || profileRes;
+      const registeredCccd = String(profileData?.identityNumber || "").trim();
+      if (!registeredCccd) {
+        setPinModal((m) => ({
+          ...m,
+          loading: false,
+          error: label(
+            "Tài khoản chưa cập nhật số CCCD. Vui lòng cập nhật tại Hồ sơ cá nhân hoặc xác minh bằng mật khẩu.",
+            "No registered CCCD on profile. Please update your Profile or verify using your password."
+          ),
+        }));
+        return;
+      }
+      if (cleanCccd !== registeredCccd) {
+        setPinModal((m) => ({
+          ...m,
+          loading: false,
+          error: label(
+            "Số CCCD 12 chữ số không khớp với hồ sơ chủ hợp đồng.",
+            "12-digit National ID (CCCD) does not match the contract holder's profile."
+          ),
+        }));
+        return;
+      }
+      setPinModal((m) => ({ ...m, loading: false, identityVerified: true, error: "" }));
+    } catch {
+      setPinModal((m) => ({
+        ...m,
+        loading: false,
+        error: label(
+          "Không thể đối chiếu hồ sơ CCCD lúc này. Vui lòng thử lại hoặc xác minh bằng mật khẩu.",
+          "Unable to verify CCCD profile right now. Please retry or verify with your password."
+        ),
+      }));
+    } finally {
+      pinLock.current = false;
+    }
+  };
+
+  const submitForgotPinReset = async () => {
+    if (!pinModal || pinLock.current || !pinModal.identityVerified) return;
+    const trimmed = pinModal.newPin.trim();
+    if (!/^\d{6}$/.test(trimmed)) {
+      setPinModal((m) => ({ ...m, error: label("Vui lòng nhập mã PIN mới gồm đúng 6 chữ số.", "Enter a valid 6-digit new PIN.") }));
+      return;
+    }
+    if (trimmed !== pinModal.confirmPin.trim()) {
+      setPinModal((m) => ({ ...m, error: label("Mã PIN xác nhận không khớp.", "Confirmation PIN does not match.") }));
+      return;
+    }
+    if (/^(\d)\1{5}$/.test(trimmed) || WEAK_PINS.includes(trimmed)) {
+      setPinModal((m) => ({
+        ...m,
+        error: label("Mã PIN quá đơn giản (tránh 111111, 123456...).", "PIN is too simple (avoid 111111, 123456...)."),
+      }));
+      return;
+    }
+    pinLock.current = true;
+    setPinModal((m) => ({ ...m, loading: true, error: "" }));
+    try {
+      const result = await handleResetPin(trimmed);
+      setPinResult({
+        ...result,
+        unitCode: activeUnitCode,
+        message: label("Đã xác minh danh tính và đặt lại mã PIN mới thành công.", "Identity verified and new keypad PIN set successfully."),
+      });
+      if (pinDialogRef.current?.open) pinDialogRef.current.close();
+      setPinModal(null);
+    } catch (err) {
+      setPinModal((m) => ({
+        ...m,
+        loading: false,
+        error: err?.message || label("Không thể đặt lại mã PIN. Vui lòng thử lại.", "Failed to reset PIN. Please try again."),
+      }));
+    } finally {
+      pinLock.current = false;
+    }
+  };
+
   const hasLiveRentals = Boolean(activeRentals && activeRentals.length > 0);
   const effectiveRentals = activeRentals;
   const activeRentalId = selectedRentalId || effectiveRentals[0]?.agreementId || null;
@@ -201,12 +351,6 @@ export default function CustomerAccessControl() {
 
   const unitPhoto =
     currentUnit?.imageUrl || currentUnit?.image || UNIT_PHOTOS[selectedSlideIndex % UNIT_PHOTOS.length];
-
-  const displayPin = credentials?.keypadPin || "";
-  const pinDigits = useMemo(() => {
-    const raw = displayPin ? displayPin.slice(0, 6).padEnd(6, "•") : "••••••";
-    return raw.split("");
-  }, [displayPin]);
 
   // Status-Only Chroma Rule (DESIGN.md)
   const accessStatusBadge = isSuspended
@@ -505,12 +649,12 @@ export default function CustomerAccessControl() {
                     </div>
                   ) : (
                     <div className="space-y-4">
-                      {/* 6-Digit Segmented Hardware Vault Panel */}
+                      {/* 6-Digit Always-Masked Hardware Vault Panel (Zero Plaintext Exposure) */}
                       <div className="rounded-md border border-[#D4D7DF] bg-[#F4F5F8] p-4 dark:border-zinc-800 dark:bg-[#09090B]">
                         <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-[0.06em] text-[#71717A] dark:text-[#A1A1AA]">
                           <span>{label("Mã PIN bàn phím (6 số)", "6-Digit Keypad PIN")}</span>
                           <span className="font-mono text-[10px] text-[#059669] dark:text-[#6EE7B7]">
-                            {label("ĐANG HOẠT ĐỘNG", "ACTIVE")}
+                            {label("ĐANG BẢO MẬT", "PROTECTED")}
                           </span>
                         </div>
 
@@ -524,59 +668,51 @@ export default function CustomerAccessControl() {
                             ))}
                           </div>
                         ) : (
-                          <motion.div
-                            key={showPin ? "pin-visible" : "pin-masked"}
-                            initial={{ opacity: 0.4, filter: "blur(3px)" }}
-                            animate={{ opacity: 1, filter: "blur(0px)" }}
-                            transition={{ duration: 0.16 }}
-                            className="mt-3 grid grid-cols-6 gap-2"
-                          >
-                            {pinDigits.map((digit, idx) => (
+                          <div className="mt-3 grid grid-cols-6 gap-2" aria-label={label("Mã PIN 6 chữ số được ẩn bảo mật", "6-digit PIN masked for security")}>
+                            {Array.from({ length: 6 }).map((_, idx) => (
                               <div
                                 key={idx}
                                 className="flex h-12 items-center justify-center rounded-md border border-[#D4D7DF] bg-white font-mono text-xl font-black text-[#09090B] tabular-nums dark:border-zinc-700 dark:bg-[#18181B] dark:text-[#F4F4F5]"
                               >
-                                {showPin ? digit : "•"}
+                                •
                               </div>
                             ))}
-                          </motion.div>
+                          </div>
                         )}
+
+                        <p className="mt-2.5 flex items-center gap-1.5 text-[11px] text-[#71717A] dark:text-[#A1A1AA]">
+                          <span className="material-symbols-outlined text-[14px] text-[#2563EB] dark:text-[#3B82F6]" aria-hidden="true">
+                            shield_lock
+                          </span>
+                          <span>
+                            {label(
+                              "Mã PIN luôn được ẩn để bảo mật. Nếu quên, hãy xác minh danh tính để đặt mã mới.",
+                              "PIN is permanently masked for security. If forgotten, verify your identity to set a new PIN."
+                            )}
+                          </span>
+                        </p>
                       </div>
 
-                      {/* 3 Machined Controls (Show/Hide, Copy, Change PIN) */}
-                      <div className="grid grid-cols-3 gap-2">
-                        <button
-                          type="button"
-                          onClick={() => setShowPin((v) => !v)}
-                          disabled={!displayPin}
-                          className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-md border border-[#D4D7DF] bg-white px-2.5 py-2 text-xs font-bold text-[#09090B] hover:bg-[#F4F5F8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-zinc-700 dark:bg-[#18181B] dark:text-[#F4F4F5] dark:hover:bg-[#27272A] disabled:opacity-40 transition cursor-pointer"
-                        >
-                          <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
-                            {showPin ? "visibility_off" : "visibility"}
-                          </span>
-                          <span>{showPin ? label("Ẩn PIN", "Hide") : label("Hiện PIN", "Show")}</span>
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={handleCopyPin}
-                          disabled={!displayPin}
-                          className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-md border border-[#D4D7DF] bg-white px-2.5 py-2 text-xs font-bold text-[#09090B] hover:bg-[#F4F5F8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-zinc-700 dark:bg-[#18181B] dark:text-[#F4F4F5] dark:hover:bg-[#27272A] disabled:opacity-40 transition cursor-pointer"
-                        >
-                          <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
-                            {copiedPin ? "check" : "content_copy"}
-                          </span>
-                          <span>{copiedPin ? label("Đã chép", "Copied") : label("Sao chép", "Copy")}</span>
-                        </button>
-
+                      {/* 2 Balanced Security Controls: Change PIN & Forgot/Reset PIN */}
+                      <div className="grid grid-cols-2 gap-2.5">
                         <button
                           type="button"
                           onClick={openPinModal}
                           disabled={!credentials}
-                          className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-md border border-[#D4D7DF] bg-white px-2.5 py-2 text-xs font-bold text-[#2563EB] hover:border-[#2563EB] hover:bg-[#EFF6FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-zinc-700 dark:bg-[#18181B] dark:text-[#3B82F6] dark:hover:border-[#3B82F6] dark:hover:bg-[#27272A] disabled:opacity-40 transition cursor-pointer"
+                          className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-md border border-[#D4D7DF] bg-white px-3 py-2 text-xs font-bold text-[#09090B] hover:bg-[#F4F5F8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-zinc-700 dark:bg-[#18181B] dark:text-[#F4F4F5] dark:hover:bg-[#27272A] disabled:opacity-40 transition cursor-pointer"
                         >
                           <span className="material-symbols-outlined text-[16px]" aria-hidden="true">edit</span>
-                          <span>{label("Đổi PIN", "Change")}</span>
+                          <span>{label("Đổi mã PIN", "Change PIN")}</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={openForgotPinModal}
+                          disabled={!credentials}
+                          className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-md border border-[#D4D7DF] bg-white px-3 py-2 text-xs font-bold text-[#2563EB] hover:border-[#2563EB] hover:bg-[#EFF6FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-zinc-700 dark:bg-[#18181B] dark:text-[#3B82F6] dark:hover:border-[#3B82F6] dark:hover:bg-[#27272A] disabled:opacity-40 transition cursor-pointer"
+                        >
+                          <span className="material-symbols-outlined text-[16px]" aria-hidden="true">lock_reset</span>
+                          <span>{label("Quên mã PIN?", "Forgot PIN?")}</span>
                         </button>
                       </div>
                     </div>
@@ -678,7 +814,7 @@ export default function CustomerAccessControl() {
 
       <Footer />
 
-      {/* Native <dialog> Modal for PIN Change */}
+      {/* Native <dialog> Modal for Change PIN & Forgot PIN Security Recovery */}
       <dialog
         ref={pinDialogRef}
         aria-labelledby={pinDialogTitleId}
@@ -690,7 +826,9 @@ export default function CustomerAccessControl() {
             <div className="flex items-center justify-between border-b border-[#E4E6EC] pb-3 dark:border-zinc-800">
               <div>
                 <h1 id={pinDialogTitleId} className="font-display text-sm font-extrabold tracking-tight text-[#09090B] dark:text-[#F4F4F5]">
-                  {label("Đổi mã PIN mở khóa", "Change Keypad PIN")}
+                  {pinModal.mode === "forgot"
+                    ? label("Quên mã PIN — Đặt lại bảo mật", "Forgot PIN — Secure Reset")
+                    : label("Đổi mã PIN mở khóa", "Change Keypad PIN")}
                 </h1>
                 <p className="font-mono text-[11px] text-[#71717A] tabular-nums dark:text-[#A1A1AA]">
                   {label("Ô kho", "Unit")} {activeUnitCode}
@@ -706,79 +844,295 @@ export default function CustomerAccessControl() {
               </button>
             </div>
 
-            <div className="space-y-3 text-xs">
-              <div>
-                <label htmlFor="current-keypad-pin" className="mb-1 block font-semibold text-[#3F3F46] dark:text-zinc-300">
-                  {label("Mã PIN hiện tại", "Current PIN")} <span className="text-[#DC2626]">*</span>
-                </label>
-                <input
-                  id="current-keypad-pin"
-                  type="password"
-                  inputMode="numeric"
-                  maxLength={6}
-                  autoFocus
-                  disabled={pinModal.loading}
-                  value={pinModal.currentPin}
-                  onChange={(e) =>
-                    setPinModal((m) => ({
-                      ...m,
-                      currentPin: e.target.value.replace(/\D/g, "").slice(0, 6),
-                    }))
-                  }
-                  placeholder="••••••"
-                  className="w-full rounded-md border border-[#D4D7DF] bg-white px-3 py-2.5 text-center font-mono text-base font-bold tracking-[0.25em] text-[#09090B] tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-zinc-700 dark:bg-[#18181B] dark:text-[#F4F4F5]"
-                />
-              </div>
+            {pinModal.mode === "change" ? (
+              <>
+                <div className="space-y-3 text-xs">
+                  <div>
+                    <div className="mb-1 flex items-center justify-between">
+                      <label htmlFor="current-keypad-pin" className="font-semibold text-[#3F3F46] dark:text-zinc-300">
+                        {label("Mã PIN hiện tại", "Current PIN")} <span className="text-[#DC2626]">*</span>
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setPinModal((m) => ({
+                            ...m,
+                            mode: "forgot",
+                            error: "",
+                            identityVerified: false,
+                          }))
+                        }
+                        className="text-[11px] font-bold text-[#2563EB] hover:underline dark:text-[#3B82F6] cursor-pointer"
+                      >
+                        {label("Quên mã PIN?", "Forgot PIN?")}
+                      </button>
+                    </div>
+                    <input
+                      id="current-keypad-pin"
+                      type="password"
+                      inputMode="numeric"
+                      maxLength={6}
+                      autoFocus
+                      disabled={pinModal.loading}
+                      value={pinModal.currentPin}
+                      onChange={(e) =>
+                        setPinModal((m) => ({
+                          ...m,
+                          currentPin: e.target.value.replace(/\D/g, "").slice(0, 6),
+                        }))
+                      }
+                      placeholder="••••••"
+                      className="w-full rounded-md border border-[#D4D7DF] bg-white px-3 py-2.5 text-center font-mono text-base font-bold tracking-[0.25em] text-[#09090B] tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-zinc-700 dark:bg-[#18181B] dark:text-[#F4F4F5]"
+                    />
+                  </div>
 
-              <div>
-                <label htmlFor="new-keypad-pin" className="mb-1 block font-semibold text-[#3F3F46] dark:text-zinc-300">
-                  {label("Mã PIN mới (6 chữ số)", "New PIN (6 digits)")} <span className="text-[#DC2626]">*</span>
-                </label>
-                <input
-                  id="new-keypad-pin"
-                  disabled={pinModal.loading}
-                  type="password"
-                  inputMode="numeric"
-                  maxLength={6}
-                  value={pinModal.newPin}
-                  onChange={(e) =>
-                    setPinModal((m) => ({
-                      ...m,
-                      newPin: e.target.value.replace(/\D/g, "").slice(0, 6),
-                    }))
-                  }
-                  onKeyDown={(e) => e.key === "Enter" && submitPinChange()}
-                  placeholder={label("Nhập 6 số mới", "Enter 6 digits")}
-                  className="w-full rounded-md border border-[#D4D7DF] bg-white px-3 py-2.5 text-center font-mono text-base font-bold tracking-[0.25em] text-[#09090B] tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-zinc-700 dark:bg-[#18181B] dark:text-[#F4F4F5]"
-                />
-              </div>
+                  <div>
+                    <label htmlFor="new-keypad-pin" className="mb-1 block font-semibold text-[#3F3F46] dark:text-zinc-300">
+                      {label("Mã PIN mới (6 chữ số)", "New PIN (6 digits)")} <span className="text-[#DC2626]">*</span>
+                    </label>
+                    <input
+                      id="new-keypad-pin"
+                      disabled={pinModal.loading}
+                      type="password"
+                      inputMode="numeric"
+                      maxLength={6}
+                      value={pinModal.newPin}
+                      onChange={(e) =>
+                        setPinModal((m) => ({
+                          ...m,
+                          newPin: e.target.value.replace(/\D/g, "").slice(0, 6),
+                        }))
+                      }
+                      onKeyDown={(e) => e.key === "Enter" && submitPinChange()}
+                      placeholder={label("Nhập 6 số mới", "Enter 6 digits")}
+                      className="w-full rounded-md border border-[#D4D7DF] bg-white px-3 py-2.5 text-center font-mono text-base font-bold tracking-[0.25em] text-[#09090B] tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-zinc-700 dark:bg-[#18181B] dark:text-[#F4F4F5]"
+                    />
+                  </div>
 
-              {pinModal.error && (
-                <div className="rounded-md border border-[#FECACA] bg-[#FEF2F2] p-2.5 text-[11px] font-semibold text-[#DC2626] dark:border-red-900/60 dark:bg-red-950/40 dark:text-[#FDA4AF]">
-                  {pinModal.error}
+                  {pinModal.error && (
+                    <div className="rounded-md border border-[#FECACA] bg-[#FEF2F2] p-2.5 text-[11px] font-semibold text-[#DC2626] dark:border-red-900/60 dark:bg-red-950/40 dark:text-[#FDA4AF]">
+                      {pinModal.error}
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
 
-            <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#E4E6EC] dark:border-zinc-800">
-              <button
-                type="button"
-                onClick={closePinModal}
-                className="min-h-[40px] rounded-md border border-[#D4D7DF] bg-white px-3.5 py-2 text-xs font-semibold text-[#3F3F46] hover:bg-[#F4F5F8] dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-300 dark:hover:bg-[#27272A] cursor-pointer"
-              >
-                {label("Hủy bỏ", "Cancel")}
-              </button>
-              <button
-                type="button"
-                onClick={submitPinChange}
-                disabled={pinModal.loading || pinModal.newPin.length !== 6 || pinModal.currentPin.length !== 6}
-                className="min-h-[40px] bastion-chamfer-sm bg-[#18181B] px-4 py-2 text-xs font-bold text-white hover:bg-[#27272A] disabled:opacity-50 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] cursor-pointer dark:bg-[#2563EB] dark:hover:bg-[#3B82F6]"
-              >
-                {pinModal.loading
-                  ? label("Đang lưu...", "Saving...")
-                  : label("Xác nhận đổi PIN", "Confirm PIN")}
-              </button>
-            </div>
+                <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#E4E6EC] dark:border-zinc-800">
+                  <button
+                    type="button"
+                    onClick={closePinModal}
+                    className="min-h-[40px] rounded-md border border-[#D4D7DF] bg-white px-3.5 py-2 text-xs font-semibold text-[#3F3F46] hover:bg-[#F4F5F8] dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-300 dark:hover:bg-[#27272A] cursor-pointer"
+                  >
+                    {label("Hủy bỏ", "Cancel")}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={submitPinChange}
+                    disabled={pinModal.loading || pinModal.newPin.length !== 6 || pinModal.currentPin.length !== 6}
+                    className="min-h-[40px] bastion-chamfer-sm bg-[#18181B] px-4 py-2 text-xs font-bold text-white hover:bg-[#27272A] disabled:opacity-50 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] cursor-pointer dark:bg-[#2563EB] dark:hover:bg-[#3B82F6]"
+                  >
+                    {pinModal.loading
+                      ? label("Đang lưu...", "Saving...")
+                      : label("Xác nhận đổi PIN", "Confirm PIN")}
+                  </button>
+                </div>
+              </>
+            ) : !pinModal.identityVerified ? (
+              /* Forgot PIN Step 1: Owner Identity Re-verification */
+              <>
+                <div className="space-y-3 text-xs">
+                  <p className="text-[11px] leading-relaxed text-[#71717A] dark:text-[#A1A1AA]">
+                    {label(
+                      "Để bảo vệ tài sản trong ô kho, vui lòng xác minh lại danh tính chủ hợp đồng trước khi đặt mã PIN 6 số mới.",
+                      "To protect your stored belongings, please re-verify your account identity before setting a new 6-digit PIN."
+                    )}
+                  </p>
+
+                  <div className="grid grid-cols-2 gap-1 rounded-md border border-[#D4D7DF] bg-[#F4F5F8] p-1 dark:border-zinc-700 dark:bg-[#18181B]">
+                    <button
+                      type="button"
+                      onClick={() => setPinModal((m) => ({ ...m, verifyMethod: "password", error: "" }))}
+                      className={`min-h-[34px] rounded px-2 py-1 text-[11px] font-bold transition cursor-pointer ${
+                        pinModal.verifyMethod === "password"
+                          ? "bg-[#18181B] text-white dark:bg-[#2563EB]"
+                          : "text-[#3F3F46] dark:text-[#A1A1AA]"
+                      }`}
+                    >
+                      {label("Mật khẩu tài khoản", "Account Password")}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setPinModal((m) => ({ ...m, verifyMethod: "cccd", error: "" }))}
+                      className={`min-h-[34px] rounded px-2 py-1 text-[11px] font-bold transition cursor-pointer ${
+                        pinModal.verifyMethod === "cccd"
+                          ? "bg-[#18181B] text-white dark:bg-[#2563EB]"
+                          : "text-[#3F3F46] dark:text-[#A1A1AA]"
+                      }`}
+                    >
+                      {label("Số CCCD (12 số)", "National ID (CCCD)")}
+                    </button>
+                  </div>
+
+                  {pinModal.verifyMethod === "password" ? (
+                    <div>
+                      <label htmlFor="verify-account-pw" className="mb-1 block font-semibold text-[#3F3F46] dark:text-zinc-300">
+                        {label("Mật khẩu đăng nhập", "Account Password")} <span className="text-[#DC2626]">*</span>
+                      </label>
+                      <input
+                        id="verify-account-pw"
+                        type="password"
+                        autoFocus
+                        disabled={pinModal.loading}
+                        value={pinModal.accountPassword}
+                        onChange={(e) => setPinModal((m) => ({ ...m, accountPassword: e.target.value }))}
+                        onKeyDown={(e) => e.key === "Enter" && verifyIdentityForPinReset()}
+                        placeholder={label("Nhập mật khẩu tài khoản", "Enter your login password")}
+                        className="w-full rounded-md border border-[#D4D7DF] bg-white px-3 py-2.5 text-xs text-[#09090B] outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-zinc-700 dark:bg-[#18181B] dark:text-[#F4F4F5]"
+                      />
+                    </div>
+                  ) : (
+                    <div>
+                      <label htmlFor="verify-cccd-number" className="mb-1 block font-semibold text-[#3F3F46] dark:text-zinc-300">
+                        {label("Số CCCD đã đăng ký (12 chữ số)", "Registered 12-digit CCCD")} <span className="text-[#DC2626]">*</span>
+                      </label>
+                      <input
+                        id="verify-cccd-number"
+                        type="text"
+                        inputMode="numeric"
+                        maxLength={12}
+                        autoFocus
+                        disabled={pinModal.loading}
+                        value={pinModal.cccdInput}
+                        onChange={(e) =>
+                          setPinModal((m) => ({
+                            ...m,
+                            cccdInput: e.target.value.replace(/\D/g, "").slice(0, 12),
+                          }))
+                        }
+                        onKeyDown={(e) => e.key === "Enter" && verifyIdentityForPinReset()}
+                        placeholder="079200008901"
+                        className="w-full rounded-md border border-[#D4D7DF] bg-white px-3 py-2.5 text-center font-mono text-sm font-bold tracking-widest text-[#09090B] tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-zinc-700 dark:bg-[#18181B] dark:text-[#F4F4F5]"
+                      />
+                    </div>
+                  )}
+
+                  {pinModal.error && (
+                    <div className="rounded-md border border-[#FECACA] bg-[#FEF2F2] p-2.5 text-[11px] font-semibold text-[#DC2626] dark:border-red-900/60 dark:bg-red-950/40 dark:text-[#FDA4AF]">
+                      {pinModal.error}
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex items-center justify-between gap-2 pt-3 border-t border-[#E4E6EC] dark:border-zinc-800">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      closePinModal();
+                      navigate("/support");
+                    }}
+                    className="text-[11px] font-semibold text-[#71717A] hover:text-[#09090B] dark:text-[#A1A1AA] dark:hover:text-white cursor-pointer"
+                  >
+                    {label("Hỗ trợ tại quầy?", "Need counter help?")}
+                  </button>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={closePinModal}
+                      className="min-h-[40px] rounded-md border border-[#D4D7DF] bg-white px-3 py-2 text-xs font-semibold text-[#3F3F46] hover:bg-[#F4F5F8] dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-300 cursor-pointer"
+                    >
+                      {label("Hủy", "Cancel")}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={verifyIdentityForPinReset}
+                      disabled={pinModal.loading}
+                      className="min-h-[40px] bastion-chamfer-sm bg-[#18181B] px-4 py-2 text-xs font-bold text-white hover:bg-[#27272A] disabled:opacity-50 transition cursor-pointer dark:bg-[#2563EB] dark:hover:bg-[#3B82F6]"
+                    >
+                      {pinModal.loading ? label("Đang xác minh...", "Verifying...") : label("Tiếp tục", "Continue")}
+                    </button>
+                  </div>
+                </div>
+              </>
+            ) : (
+              /* Forgot PIN Step 2: Set New 6-Digit PIN */
+              <>
+                <div className="space-y-3 text-xs">
+                  <div className="flex items-center gap-2 rounded-md border border-[#A7F3D0] bg-[#ECFDF5] p-2.5 text-[11px] font-bold text-[#059669] dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-[#6EE7B7]">
+                    <span className="material-symbols-outlined text-[16px]">verified_user</span>
+                    <span>{label("Đã xác minh danh tính chủ hợp đồng", "Account identity verified")}</span>
+                  </div>
+
+                  <div>
+                    <label htmlFor="reset-new-pin" className="mb-1 block font-semibold text-[#3F3F46] dark:text-zinc-300">
+                      {label("Mã PIN mới (6 chữ số)", "New PIN (6 digits)")} <span className="text-[#DC2626]">*</span>
+                    </label>
+                    <input
+                      id="reset-new-pin"
+                      type="password"
+                      inputMode="numeric"
+                      maxLength={6}
+                      autoFocus
+                      disabled={pinModal.loading}
+                      value={pinModal.newPin}
+                      onChange={(e) =>
+                        setPinModal((m) => ({
+                          ...m,
+                          newPin: e.target.value.replace(/\D/g, "").slice(0, 6),
+                        }))
+                      }
+                      placeholder={label("Nhập 6 số mới", "Enter 6 new digits")}
+                      className="w-full rounded-md border border-[#D4D7DF] bg-white px-3 py-2.5 text-center font-mono text-base font-bold tracking-[0.25em] text-[#09090B] tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-zinc-700 dark:bg-[#18181B] dark:text-[#F4F4F5]"
+                    />
+                  </div>
+
+                  <div>
+                    <label htmlFor="reset-confirm-pin" className="mb-1 block font-semibold text-[#3F3F46] dark:text-zinc-300">
+                      {label("Nhập lại mã PIN mới", "Confirm New PIN")} <span className="text-[#DC2626]">*</span>
+                    </label>
+                    <input
+                      id="reset-confirm-pin"
+                      type="password"
+                      inputMode="numeric"
+                      maxLength={6}
+                      disabled={pinModal.loading}
+                      value={pinModal.confirmPin}
+                      onChange={(e) =>
+                        setPinModal((m) => ({
+                          ...m,
+                          confirmPin: e.target.value.replace(/\D/g, "").slice(0, 6),
+                        }))
+                      }
+                      onKeyDown={(e) => e.key === "Enter" && submitForgotPinReset()}
+                      placeholder="••••••"
+                      className="w-full rounded-md border border-[#D4D7DF] bg-white px-3 py-2.5 text-center font-mono text-base font-bold tracking-[0.25em] text-[#09090B] tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-zinc-700 dark:bg-[#18181B] dark:text-[#F4F4F5]"
+                    />
+                  </div>
+
+                  {pinModal.error && (
+                    <div className="rounded-md border border-[#FECACA] bg-[#FEF2F2] p-2.5 text-[11px] font-semibold text-[#DC2626] dark:border-red-900/60 dark:bg-red-950/40 dark:text-[#FDA4AF]">
+                      {pinModal.error}
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#E4E6EC] dark:border-zinc-800">
+                  <button
+                    type="button"
+                    onClick={closePinModal}
+                    className="min-h-[40px] rounded-md border border-[#D4D7DF] bg-white px-3.5 py-2 text-xs font-semibold text-[#3F3F46] hover:bg-[#F4F5F8] dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-300 cursor-pointer"
+                  >
+                    {label("Hủy bỏ", "Cancel")}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={submitForgotPinReset}
+                    disabled={pinModal.loading || pinModal.newPin.length !== 6 || pinModal.confirmPin.length !== 6}
+                    className="min-h-[40px] bastion-chamfer-sm bg-[#18181B] px-4 py-2 text-xs font-bold text-white hover:bg-[#27272A] disabled:opacity-50 transition cursor-pointer dark:bg-[#2563EB] dark:hover:bg-[#3B82F6]"
+                  >
+                    {pinModal.loading ? label("Đang đặt lại...", "Resetting...") : label("Đặt lại mã PIN", "Reset PIN")}
+                  </button>
+                </div>
+              </>
+            )}
           </div>
         )}
       </dialog>

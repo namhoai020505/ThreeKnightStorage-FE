@@ -5,7 +5,7 @@ import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import authApi from "../services/api/authApi";
 import mediaService from "../api/mediaService";
-import { isValidVietnamCccd, isValidVietnamPhone } from "../utils/validation";
+import { isValidVietnamPhone, validateVietnamCccd } from "../utils/validation";
 import { DEFAULT_STAFF_AVATARS } from "../constants/assets";
 import { ADMIN_ROLES, MANAGER_ROLES, OPERATIONS_ROLES, STAFF_ROLES, hasAnyRole } from "../constants/roles";
 import {
@@ -216,10 +216,11 @@ export default function Profile() {
   const submitProfile = async (e) => {
     e.preventDefault();
 
-    // CCCD & Phone Validation using shared validation utilities
+    // CCCD & Phone Validation using official 63-province Vietnam CCCD structural validator
     if (!isEmployee && !profile?.identityNumberLocked && form.identityNumber) {
-      if (!isValidVietnamCccd(form.identityNumber)) {
-        setMsg({ type: "error", text: t("validation.cccd_12_digits") });
+      const cccdCheck = validateVietnamCccd(form.identityNumber, { isVi });
+      if (!cccdCheck.valid) {
+        setMsg({ type: "error", text: cccdCheck.message });
         return;
       }
     }
@@ -590,11 +591,37 @@ export default function Profile() {
                       className={`${inputStyle} font-mono tabular-nums`}
                       required={!isEmployee && !profile.identityNumberLocked}
                       disabled={isEmployee || profile.identityNumberLocked}
+                      inputMode="numeric"
                       maxLength={12}
                       value={isEmployee ? (profile.identityNumber || "079198007777") : form.identityNumber}
-                      onChange={(e) => setForm({ ...form, identityNumber: e.target.value.replace(/\D/g, "") })}
-                      placeholder={isVi ? "12 chữ số theo thẻ CCCD gắn chip (VD: 079198007777)" : "12-digit Vietnam Citizen ID"}
+                      onChange={(e) => setForm({ ...form, identityNumber: e.target.value.replace(/\D/g, "").slice(0, 12) })}
+                      placeholder={isVi ? "CCCD gồm đúng 12 chữ số (VD: 079200123456)" : "12-digit Citizen ID (e.g. 079200123456)"}
                     />
+                    {!isEmployee && !profile.identityNumberLocked && form.identityNumber.length === 12 && (() => {
+                      const check = validateVietnamCccd(form.identityNumber, { isVi });
+                      if (check.valid) {
+                        const genderLabel = isVi
+                          ? check.gender === "male"
+                            ? "Nam"
+                            : "Nữ"
+                          : check.gender === "male"
+                          ? "Male"
+                          : "Female";
+                        return (
+                          <span className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-semibold text-[#059669] dark:text-[#6EE7B7]">
+                            <BadgeCheck size={13} />
+                            {isVi
+                              ? `Hợp lệ — ${check.provinceName} • ${genderLabel} • Năm sinh ${check.birthYear}`
+                              : `Valid — ${check.provinceName} • ${genderLabel} • Born ${check.birthYear}`}
+                          </span>
+                        );
+                      }
+                      return (
+                        <span className="mt-1.5 block text-[11px] font-semibold text-[#DC2626] dark:text-[#FDA4AF]">
+                          {check.message}
+                        </span>
+                      );
+                    })()}
                   </label>
                 )}
 
