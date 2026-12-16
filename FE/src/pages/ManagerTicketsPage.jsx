@@ -8,6 +8,8 @@ import EmergencyReassignModal from "../components/EmergencyReassignModal";
 import StaffTicketReply from "../components/StaffTicketReply";
 import ManagerTicketChargeSection from "../components/ManagerTicketChargeSection";
 import ManagerCreateTicketModal from "../components/ManagerCreateTicketModal";
+import ManagerPcccInspectionModal from "../components/ManagerPcccInspectionModal";
+import { formatPcccDisplaySubject, isPcccInspectionTicket } from "../constants/pcccInspection";
 
 // Helper: Tách mã ô kho và hậu tố trạng thái (vd: "A-901-OCCUPIED" -> "A-901" kèm badge "Đang thuê")
 function formatUnitCodeDisplay(rawCode, isVi = true) {
@@ -117,19 +119,21 @@ export default function ManagerTicketsPage() {
   const [assigningTicket, setAssigningTicket] = useState(null);
   const [emergencyTicket, setEmergencyTicket] = useState(null);
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const [showPcccModal, setShowPcccModal] = useState(false);
 
   const requestId = useRef(0);
 
   const statusFilters = useMemo(
     () => [
       { key: "", label: t("tickets.tab_all", "Tất cả") },
+      { key: "pccc", label: tr("PCCC & An ninh định kỳ", "Periodic PCCC & Safety") },
       { key: "pending_manager_review", label: t("tickets.tab_pending", "Chờ Manager duyệt") },
       { key: "in_progress", label: t("tickets.tab_assigned", "Đang xử lý / Đã giao Staff") },
       { key: "severe_need_relocation", label: t("tickets.tab_severe", "Hư hỏng nặng (Đổi kho)") },
       { key: "resolved", label: t("tickets.tab_resolved", "Đã xử lý xong") },
       { key: "closed", label: t("tickets.tab_closed", "Đã đóng") },
     ],
-    [t]
+    [t, isVi]
   );
 
   useEffect(() => {
@@ -148,7 +152,7 @@ export default function ManagerTicketsPage() {
     try {
       const data = await managerTicketService.getTickets({
         facilityId,
-        status: statusFilter || undefined,
+        status: statusFilter && statusFilter !== "pccc" ? statusFilter : undefined,
         search: debouncedSearch.trim() || undefined,
       });
 
@@ -207,6 +211,7 @@ export default function ManagerTicketsPage() {
 
     if (statusFilter) {
       list = list.filter((t) => {
+        if (statusFilter === "pccc") return isPcccInspectionTicket(t);
         const stage = getTicketStage(t);
         if (statusFilter === "pending_manager_review") return stage.isPendingReview;
         if (statusFilter === "in_progress") return stage.isAssigned;
@@ -239,6 +244,10 @@ export default function ManagerTicketsPage() {
 
   const severeRelocationCount = useMemo(() => {
     return tickets.filter((t) => getTicketStage(t).isSevere).length;
+  }, [tickets]);
+
+  const pcccCount = useMemo(() => {
+    return tickets.filter((t) => isPcccInspectionTicket(t)).length;
   }, [tickets]);
 
   function handleAssignSuccess(assignedStaff) {
@@ -306,12 +315,21 @@ export default function ManagerTicketsPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShowPcccModal(true)}
+            disabled={!facilityId}
+            className="inline-flex min-h-[38px] items-center gap-1.5 whitespace-nowrap bastion-chamfer-sm bg-[#18181B] px-3.5 py-2 text-xs font-bold text-white transition hover:bg-[#27272A] disabled:opacity-50 dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] cursor-pointer"
+          >
+            <span className="material-symbols-outlined text-[16px]" aria-hidden="true">local_fire_department</span>
+            <span>{tr("Giao kiểm tra PCCC định kỳ", "Assign PCCC Inspection")}</span>
+          </button>
           <button
             type="button"
             onClick={loadTickets}
             disabled={loading}
-            className="whitespace-nowrap rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] px-3.5 py-1.5 text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:bg-[#F4F5F8] dark:hover:bg-zinc-800 transition cursor-pointer"
+            className="min-h-[38px] whitespace-nowrap rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] px-3.5 py-1.5 text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:bg-[#F4F5F8] dark:hover:bg-zinc-800 transition cursor-pointer"
           >
             {loading ? t("common.loading", tr("Đang tải...", "Loading...")) : t("common.refresh", tr("Làm mới", "Refresh"))}
           </button>
@@ -369,6 +387,11 @@ export default function ManagerTicketsPage() {
                   {isSevere && severeRelocationCount > 0 && (
                     <span className="ml-1.5 rounded-sm bg-rose-600 text-white px-1.5 py-0.2 font-mono tabular-nums text-[10px] font-bold">
                       {severeRelocationCount}
+                    </span>
+                  )}
+                  {pill.key === "pccc" && pcccCount > 0 && (
+                    <span className="ml-1.5 rounded-sm bg-amber-600 text-white px-1.5 py-0.2 font-mono tabular-nums text-[10px] font-bold">
+                      {pcccCount}
                     </span>
                   )}
                 </button>
@@ -475,13 +498,23 @@ export default function ManagerTicketsPage() {
                     {/* Subject & Description */}
                     <div className="mt-3">
                       <div className="flex flex-wrap items-center gap-2">
+                        {isPcccInspectionTicket(ticket) && (
+                          <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-sm border border-[#FDE68A] bg-[#FFFBEB] px-2 py-0.5 text-[10px] font-extrabold text-[#D97706] dark:border-amber-800 dark:bg-amber-950/60 dark:text-[#FCD34D]">
+                            <span className="material-symbols-outlined text-[12px]" aria-hidden="true">local_fire_department</span>
+                            <span>{tr("PCCC & AN NINH ĐỊNH KỲ", "PERIODIC PCCC & SAFETY")}</span>
+                          </span>
+                        )}
                         {(ticket.priority === "urgent" || String(ticket.subject || "").startsWith("[URGENT CHECK-IN]")) && (
                           <span className="inline-flex items-center whitespace-nowrap rounded-sm bg-rose-600 px-2 py-0.5 text-[10px] font-extrabold text-white">
-                            {tr("KHẨN • CHECK-IN", "URGENT • CHECK-IN")}
+                            {isPcccInspectionTicket(ticket)
+                              ? tr("KHẨN • PCCC", "URGENT • PCCC")
+                              : tr("KHẨN • CHECK-IN", "URGENT • CHECK-IN")}
                           </span>
                         )}
                         <h2 className="font-display text-sm font-bold text-zinc-950 dark:text-zinc-100">
-                          {ticket.subject || t("tickets.subject_default", tr("Sự cố phản ánh từ khách hàng", "Customer Incident Report"))}
+                          {isPcccInspectionTicket(ticket)
+                            ? formatPcccDisplaySubject(ticket.subject)
+                            : ticket.subject || t("tickets.subject_default", tr("Sự cố phản ánh từ khách hàng", "Customer Incident Report"))}
                         </h2>
                       </div>
                       <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed whitespace-pre-wrap">
@@ -492,12 +525,28 @@ export default function ManagerTicketsPage() {
                     {/* Meta info */}
                     <dl className="mt-3 grid grid-cols-2 gap-2 text-xs border-t border-[#E4E6EC] dark:border-zinc-800 pt-2.5">
                       <div>
-                        <dt className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">{t("common.customer", tr("Khách hàng", "Customer"))}</dt>
-                        <dd className="font-semibold text-zinc-900 dark:text-zinc-100 truncate">{ticket.customerName || "—"}</dd>
+                        <dt className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                          {isPcccInspectionTicket(ticket)
+                            ? tr("Phạm vi kiểm tra", "Audit Scope")
+                            : t("common.customer", tr("Khách hàng", "Customer"))}
+                        </dt>
+                        <dd className="font-semibold text-zinc-900 dark:text-zinc-100 truncate">
+                          {isPcccInspectionTicket(ticket)
+                            ? tr("Nội bộ điểm kho (PCCC)", "Internal Facility Audit")
+                            : ticket.customerName || "—"}
+                        </dd>
                       </div>
                       <div>
-                        <dt className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">{t("common.phone", tr("Số điện thoại", "Phone"))}</dt>
-                        <dd className="font-mono tabular-nums font-semibold text-zinc-900 dark:text-zinc-100 truncate">{ticket.customerPhone || "—"}</dd>
+                        <dt className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                          {isPcccInspectionTicket(ticket)
+                            ? tr("Đối tượng nhận báo cáo", "Report Recipient")
+                            : t("common.phone", tr("Số điện thoại", "Phone"))}
+                        </dt>
+                        <dd className="font-mono tabular-nums font-semibold text-zinc-900 dark:text-zinc-100 truncate">
+                          {isPcccInspectionTicket(ticket)
+                            ? tr("Quản lý cơ sở", "Facility Manager")
+                            : ticket.customerPhone || "—"}
+                        </dd>
                       </div>
                       <div>
                         <dt className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">{t("tickets.current_unit", tr("Ô kho hiện tại", "Current Unit"))}</dt>
@@ -727,6 +776,27 @@ export default function ManagerTicketsPage() {
             loadTickets();
             setToastMsg(tr("Tạo sự cố / ticket mới thành công!", "Created new incident ticket successfully!"));
             setTimeout(() => setToastMsg(""), 4000);
+          }}
+        />
+      )}
+
+      {/* MODAL 4: GIAO KIỂM TRA PCCC & AN NINH ĐỊNH KỲ */}
+      {showPcccModal && (
+        <ManagerPcccInspectionModal
+          isOpen={showPcccModal}
+          facilityId={facilityId}
+          facilityName={activeFacility?.name}
+          onClose={() => setShowPcccModal(false)}
+          onSuccess={() => {
+            setStatusFilter("pccc");
+            loadTickets();
+            setToastMsg(
+              tr(
+                "Đã giao nhiệm vụ kiểm tra PCCC & An ninh định kỳ cho nhân viên!",
+                "Assigned periodic Fire Safety & Security inspection to staff!"
+              )
+            );
+            setTimeout(() => setToastMsg(""), 4500);
           }}
         />
       )}

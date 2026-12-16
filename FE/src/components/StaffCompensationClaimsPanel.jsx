@@ -123,12 +123,12 @@ export default function StaffCompensationClaimsPanel() {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 className="font-display text-sm font-bold text-zinc-950 dark:text-zinc-100">
-            {tr("Hồ sơ bồi thường hàng hóa (Biên bản hiện trường)", "Goods Compensation Claims (Incident Reports)")}
+            {tr("Hồ sơ bồi thường sự cố cơ sở (Biên bản hiện trường)", "Facility Incident Compensation Claims (Field Reports)")}
           </h3>
           <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
             {tr(
-              "Nhân viên chỉ ghi nhận biên bản hiện trường và đính kèm chứng cứ, không thực hiện định giá hay duyệt bồi thường.",
-              "Staff only record on-site incident reports and attach evidence; valuation and claim approval are handled by management."
+              "Nhân viên ghi nhận biên bản kiểm tra hiện trạng cơ sở vật chất (dột mái, rò rỉ nước, điện/điều hòa, PCCC...) và đính kèm chứng cứ; không định giá hay duyệt bồi thường.",
+              "Staff record on-site facility infrastructure inspection reports (roof leaks, plumbing, electrical/HVAC, fire safety) and attach evidence; valuation and approval are handled by management."
             )}
           </p>
         </div>

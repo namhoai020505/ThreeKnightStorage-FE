@@ -182,8 +182,8 @@ export default function AdminCompensationAudit() {
           </div>
           <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
             {tr(
-              "Tra cứu toàn bộ hồ sơ bồi thường, 4 khoản tiền tách bạch, chứng từ và lịch sử kiểm toán phục vụ đối soát hệ thống.",
-              "Review all compensation claims, 4 separate financial figures, supporting documents, and full audit trails for system auditing."
+              "Tra cứu toàn bộ hồ sơ khiếu nại sự cố cơ sở vật chất, 4 khoản tiền tách bạch, chứng từ hiện trường và lịch sử kiểm toán phục vụ đối soát hệ thống.",
+              "Review all facility incident compensation claims, 4 separate financial figures, on-site evidence, and full audit trails for system auditing."
             )}
           </p>
         </div>

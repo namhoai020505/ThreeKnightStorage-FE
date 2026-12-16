@@ -7,6 +7,8 @@ import Header from "../components/Header";
 import Footer from "../components/Footer";
 import PageBackground from "../components/PageBackground";
 import ShiftCoverageNotice from "../components/ShiftCoverageNotice";
+import RentalTimelineCard from "../components/RentalTimelineCard";
+import { formatCalendarDuration, formatPlainDate } from "../utils/rentalTimelineUtils";
 
 function parseTypeAndSize(unitTypeName, isVi = true) {
   const name = String(unitTypeName || "").toLowerCase();
@@ -160,19 +162,28 @@ export default function CustomerReservationDetail() {
                 {translateStatus(detail.displayStatus || detail.status)}
               </span>
             </div>
+            <RentalTimelineCard
+              source={detail}
+              mode="reservation"
+              variant="full"
+              embedded
+              className="border-b border-[#E4E6EC] pb-5 dark:border-zinc-800"
+            />
             <dl className="grid gap-4 text-sm sm:grid-cols-2">
               {(() => {
                 const { typeLabel, sizeLabel } = parseTypeAndSize(detail.unitTypeName, isVi);
+                const durationText = formatCalendarDuration(detail.startDate, detail.endDate, isVi);
                 return [
                   [t("common.facility", tr("Cơ sở", "Facility")), detail.facilityName, false],
                   [t("common.unit", tr("Ô kho", "Unit")), detail.unitCode, true],
                   [t("home.unit_type", tr("Loại ô kho", "Unit Type")), typeLabel, false],
                   [t("common.size", tr("Phân loại kích thước", "Size Category")), sizeLabel, false],
-                  [t("common.start_date", "Start Date"), detail.startDate ? formatDate(detail.startDate) : "—", true],
-                  [t("common.end_date", "End Date"), detail.endDate ? formatDate(detail.endDate) : "—", true],
-                  [t("common.price", "Monthly Rate"), detail.monthlyRateSnapshot == null ? null : formatCurrency(detail.monthlyRateSnapshot), true],
-                  [t("common.deposit", "Deposit"), detail.depositSnapshot == null ? null : formatCurrency(detail.depositSnapshot), true],
-                  [t("common.total", "Total"), detail.quotedTotal == null ? null : formatCurrency(detail.quotedTotal), true],
+                  [t("common.start_date", tr("Ngày bắt đầu thuê", "Start Date")), formatPlainDate(detail.startDate, isVi), true],
+                  [t("common.end_date", tr("Ngày kết thúc dự kiến", "End Date")), formatPlainDate(detail.endDate, isVi), true],
+                  [t("timeline.duration", tr("Thời hạn hợp đồng", "Contract Duration")), durationText, true],
+                  [t("common.price", tr("Đơn giá / tháng", "Monthly Rate")), detail.monthlyRateSnapshot == null ? null : formatCurrency(detail.monthlyRateSnapshot), true],
+                  [t("common.deposit", tr("Tiền đặt cọc", "Deposit")), detail.depositSnapshot == null ? null : formatCurrency(detail.depositSnapshot), true],
+                  [t("common.total", tr("Tổng giá trị hợp đồng", "Total")), detail.quotedTotal == null ? null : formatCurrency(detail.quotedTotal), true],
                 ];
               })().map(([label, value, isMono]) => (
                 <div key={label} className="rounded-md border border-[#E4E6EC] bg-[#F4F5F8] p-3 dark:border-zinc-800 dark:bg-[#18181B]">
@@ -228,7 +239,16 @@ export default function CustomerReservationDetail() {
                 <ul className="mt-2.5 divide-y divide-[#E4E6EC] rounded-md border border-[#D4D7DF] bg-[#F4F5F8] text-xs dark:divide-zinc-800 dark:border-zinc-800 dark:bg-[#18181B]">
                   {detail.invoices.map((invoice) => (
                     <li key={invoice.id} className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5">
-                      <span className="font-mono font-bold text-zinc-950 tabular-nums dark:text-zinc-100">{invoice.invoiceNo}</span>
+                      <div className="min-w-0">
+                        <span className="font-mono font-bold text-zinc-950 tabular-nums dark:text-zinc-100">{invoice.invoiceNo}</span>
+                        {(invoice.issueDate || invoice.dueDate) && (
+                          <p className="mt-0.5 font-mono text-[11px] text-zinc-500 tabular-nums dark:text-zinc-400">
+                            {invoice.issueDate ? `${t("timeline.issue_date", tr("Phát hành", "Issued"))}: ${formatPlainDate(invoice.issueDate, isVi)}` : ""}
+                            {invoice.issueDate && invoice.dueDate ? " · " : ""}
+                            {invoice.dueDate ? `${t("timeline.due_date", tr("Hạn nộp", "Due"))}: ${formatPlainDate(invoice.dueDate, isVi)}` : ""}
+                          </p>
+                        )}
+                      </div>
                       <span className="font-mono font-semibold text-zinc-700 tabular-nums dark:text-zinc-300">
                         {formatCurrency(invoice.totalAmount)} · {translateStatus(invoice.status)}
                       </span>

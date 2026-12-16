@@ -203,7 +203,7 @@ function CustomerSupport() {
                   className="inline-flex min-h-[34px] items-center gap-1 whitespace-nowrap rounded-md border border-amber-300 bg-amber-50 px-2.5 py-1 text-[11px] font-bold text-amber-800 hover:bg-amber-100 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-300 dark:hover:bg-amber-950 cursor-pointer"
                 >
                   <span className="material-symbols-outlined text-[14px]">gavel</span>
-                  {isVi ? "Yêu cầu bồi thường hàng hóa" : "Goods Compensation Claims"}
+                  {isVi ? "Khiếu nại & Bồi thường sự cố" : "Incident Compensation Claims"}
                 </button>
               )}
             </div>

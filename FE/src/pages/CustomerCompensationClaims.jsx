@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import SelectDropdown from "@/components/ui/select-dropdown";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 import PageBackground from "../components/PageBackground";
+import FileUploadDropzone from "../components/FileUploadDropzone";
 import customerRentalService from "../api/customerRentalService";
 import customerSupportService from "../api/customerSupportService";
 import { parseNonNegativeAmount, validateUploadFiles } from "../utils/validation";
@@ -105,6 +106,8 @@ export default function CustomerCompensationClaims() {
   const [extraEvidenceSaving, setExtraEvidenceSaving] = useState(false);
 
   const [withdrawing, setWithdrawing] = useState(false);
+  const createDialogRef = useRef(null);
+  const createTitleId = useId();
 
   const loadClaims = useCallback(async () => {
     setLoading(true);
@@ -123,16 +126,42 @@ export default function CustomerCompensationClaims() {
     loadClaims();
   }, [loadClaims]);
 
+  // Native <dialog> sync for Create Claim Modal (modern-web-guidance: dialog)
   useEffect(() => {
-    if (!createOpen && !consentModal) return;
+    const dialog = createDialogRef.current;
+    if (!dialog) return undefined;
+
+    if (createOpen && !dialog.open) {
+      dialog.showModal();
+    } else if (!createOpen && dialog.open) {
+      dialog.close();
+    }
+
+    const handleClose = () => {
+      dialog.returnValue = "";
+      setCreateOpen(false);
+    };
+
+    const handleCancel = (e) => {
+      if (submitting) e.preventDefault();
+    };
+
+    dialog.addEventListener("close", handleClose);
+    dialog.addEventListener("cancel", handleCancel);
+    return () => {
+      dialog.removeEventListener("close", handleClose);
+      dialog.removeEventListener("cancel", handleCancel);
+    };
+  }, [createOpen, submitting]);
+
+  useEffect(() => {
+    if (!consentModal) return;
     const handleKeyDown = (e) => {
-      if (e.key !== "Escape") return;
-      if (consentModal && !consentSaving) setConsentModal(null);
-      else if (createOpen && !submitting) setCreateOpen(false);
+      if (e.key === "Escape" && !consentSaving) setConsentModal(null);
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [createOpen, submitting, consentModal, consentSaving]);
+  }, [consentModal, consentSaving]);
 
   const openClaimDetail = async (id) => {
     setDetailLoading(true);
@@ -337,12 +366,12 @@ export default function CustomerCompensationClaims() {
         <div className="mx-auto flex max-w-6xl flex-wrap items-end justify-between gap-4 px-4 py-6 sm:px-6">
           <div>
             <h1 className="font-display text-2xl font-black tracking-tight text-white sm:text-3xl">
-              {tr("Yêu cầu bồi thường hàng hóa", "Goods Compensation Claims")}
+              {tr("Khiếu nại & Bồi thường sự cố", "Incident Compensation Claims")}
             </h1>
             <p className="mt-1.5 text-xs sm:text-sm text-zinc-300">
               {tr(
-                "Luồng bồi thường độc lập với Hoàn tiền/Cọc. Hỗ trợ chọn đồ đã khai báo (kể cả chưa xác minh) hoặc bổ sung đồ mới.",
-                "Separate workflow from deposit refunds. Select declared items (including unverified items) or add undeclared items."
+                "Áp dụng cho thiệt hại phát sinh do lỗi cơ sở vật chất, hạ tầng kỹ thuật hoặc hệ thống an ninh của điểm kho (theo Điều 6.1 Hợp đồng). Tách biệt hoàn toàn với Hoàn tiền/Cọc.",
+                "Applies to damages caused by facility infrastructure, utilities, or security malfunctions under Clause 6.1 of the Rental Agreement. Strictly separated from deposit refunds."
               )}
             </p>
           </div>
@@ -599,9 +628,9 @@ export default function CustomerCompensationClaims() {
                 )}
 
                 {/* Add extra evidence */}
-                <form onSubmit={handleUploadExtraEvidence} className="rounded-md border border-[#D4D7DF] bg-[#F4F5F8] p-3.5 space-y-2.5 dark:border-zinc-800 dark:bg-[#18181B]">
-                  <p className="font-bold text-zinc-950 dark:text-zinc-100">{tr("Bổ sung chứng cứ", "Add Supporting Evidence")}</p>
-                  <div className="flex flex-wrap items-center gap-2">
+                <form onSubmit={handleUploadExtraEvidence} className="rounded-md border border-[#D4D7DF] bg-[#F4F5F8] p-4 space-y-3 dark:border-zinc-800 dark:bg-[#18181B]">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="font-bold text-zinc-950 dark:text-zinc-100">{tr("Bổ sung chứng cứ", "Add Supporting Evidence")}</p>
                     <SelectDropdown
                       value={extraEvidenceType}
                       onChange={(e) => setExtraEvidenceType(e.target.value)}
@@ -611,18 +640,26 @@ export default function CustomerCompensationClaims() {
                         <option key={dt.value} value={dt.value}>{getEvidenceTypeLabel(dt)}</option>
                       ))}
                     </SelectDropdown>
-                    <input
-                      type="file"
-                      multiple
-                      onChange={(e) => setExtraEvidenceFiles(Array.from(e.target.files || []))}
-                      className="text-xs text-zinc-700 dark:text-zinc-300"
-                    />
+                  </div>
+
+                  <FileUploadDropzone
+                    compact
+                    multiple
+                    maxFiles={8}
+                    files={extraEvidenceFiles}
+                    onChange={setExtraEvidenceFiles}
+                    disabled={extraEvidenceSaving}
+                    buttonLabel={tr("Chọn tệp bổ sung", "Choose Evidence Files")}
+                  />
+
+                  <div className="flex justify-end">
                     <button
                       type="submit"
                       disabled={extraEvidenceSaving || extraEvidenceFiles.length === 0}
-                      className="min-h-[36px] whitespace-nowrap rounded-md bg-[#18181B] px-3.5 py-1.5 font-bold text-white hover:bg-[#2563EB] disabled:opacity-40 dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] transition cursor-pointer"
+                      className="inline-flex min-h-[38px] items-center gap-1.5 whitespace-nowrap rounded-md bg-[#18181B] px-4 py-1.5 font-bold text-white hover:bg-[#2563EB] disabled:opacity-40 dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] transition cursor-pointer"
                     >
-                      {extraEvidenceSaving ? tr("Đang tải lên...", "Uploading...") : tr("Tải lên", "Upload")}
+                      <span className="material-symbols-outlined text-[16px]" aria-hidden="true">cloud_upload</span>
+                      {extraEvidenceSaving ? tr("Đang tải lên...", "Uploading...") : tr("Tải lên chứng cứ", "Upload Evidence")}
                     </button>
                   </div>
                 </form>
@@ -634,302 +671,407 @@ export default function CustomerCompensationClaims() {
 
       <Footer />
 
-      {/* Create Claim Modal */}
-      {createOpen &&
-        createPortal(
-          <div
-            className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 backdrop-blur-xs p-4"
-            onClick={(e) => e.target === e.currentTarget && !submitting && setCreateOpen(false)}
-          >
-            <div className="w-full max-w-2xl max-h-[90vh] flex flex-col rounded-lg border border-[#D4D7DF] bg-white p-6 text-zinc-950 shadow-2xl dark:border-zinc-800 dark:bg-[#121216] dark:text-zinc-100">
-              <div className="flex items-start justify-between gap-3 border-b border-[#E4E6EC] dark:border-zinc-800 pb-3.5">
-                <h2 className="font-display text-lg font-extrabold tracking-tight">{tr("Gửi yêu cầu bồi thường hàng hóa", "Submit Goods Compensation Claim")}</h2>
-                <button
-                  type="button"
-                  onClick={() => !submitting && setCreateOpen(false)}
-                  className="flex h-9 w-9 items-center justify-center rounded-md text-zinc-500 hover:bg-[#F4F5F8] hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-[#18181B] dark:hover:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] cursor-pointer"
-                >
-                  <span className="material-symbols-outlined text-[18px]">close</span>
-                </button>
+      {/* Expanded Spacious Native <dialog>: Create Claim Modal */}
+      <dialog
+        ref={createDialogRef}
+        aria-labelledby={createTitleId}
+        {...{ closedby: "closerequest" }}
+        className="tk-modal-dialog open:flex open:flex-col m-auto w-[calc(100%-1.5rem)] max-w-5xl max-h-[92vh] overflow-hidden rounded-lg border border-[#D4D7DF] bg-white p-0 text-zinc-950 shadow-2xl dark:border-zinc-800 dark:bg-[#121216] dark:text-zinc-100"
+      >
+        {createOpen && (
+          <>
+            {/* Sticky Header */}
+            <div className="flex items-start justify-between gap-3 border-b border-[#E4E6EC] bg-[#F4F5F8] px-6 py-4 dark:border-zinc-800 dark:bg-[#18181B] shrink-0">
+              <div>
+                <h1 id={createTitleId} className="font-display text-lg sm:text-xl font-extrabold tracking-tight text-zinc-950 dark:text-white">
+                  {tr("Gửi khiếu nại & Yêu cầu bồi thường sự cố", "Submit Facility Incident Compensation Claim")}
+                </h1>
+                <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+                  {tr(
+                    "Điền thông tin sự cố hạ tầng và đính kèm chứng cứ hiện trường để Ban quản lý cơ sở kiểm tra và xử lý.",
+                    "Provide facility incident details and attach on-site evidence for inspection and assessment."
+                  )}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => !submitting && setCreateOpen(false)}
+                aria-label={tr("Đóng hộp thoại", "Close dialog")}
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-transparent text-zinc-500 hover:border-[#D4D7DF] hover:bg-white hover:text-zinc-900 dark:text-zinc-400 dark:hover:border-zinc-700 dark:hover:bg-[#121216] dark:hover:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] cursor-pointer"
+              >
+                <span className="material-symbols-outlined text-[20px]">close</span>
+              </button>
+            </div>
+
+            {/* Scrollable 2-Column Body */}
+            <form
+              id="create-compensation-claim-form"
+              onSubmit={handleCreateSubmit}
+              className="flex-1 overflow-y-auto px-6 py-5 space-y-5 text-xs"
+            >
+              {/* Liability Scope Callout */}
+              <div className="flex items-start gap-2.5 rounded-md border border-[#BFDBFE] bg-[#EFF6FF] p-3.5 text-[11px] leading-relaxed text-[#1E3A8A] dark:border-[#3B82F6]/35 dark:bg-[#2563EB]/15 dark:text-[#BFDBFE]">
+                <span className="material-symbols-outlined text-[18px] text-[#2563EB] dark:text-[#60A5FA] shrink-0 mt-0.5" aria-hidden="true">
+                  policy
+                </span>
+                <div>
+                  <p className="font-bold text-[#1D4ED8] dark:text-[#93C5FD]">
+                    {tr("Phạm vi áp dụng (Điều 6.1 Hợp đồng thuê kho)", "Liability Scope (Clause 6.1 — Rental Agreement)")}
+                  </p>
+                  <p className="mt-0.5">
+                    {tr(
+                      "Áp dụng cho thiệt hại phát sinh do lỗi cơ sở vật chất, hạ tầng kỹ thuật (dột mái, rò rỉ nước, sự cố điện/điều hòa, PCCC) hoặc hệ thống an ninh của điểm kho. Cơ sở không kiểm đếm tồn kho cá nhân; vui lòng gắn Ticket sự cố liên quan và đính kèm bằng chứng thực tế để đối chiếu hiện trường.",
+                      "Applies to damages resulting from facility infrastructure defects (roof/pipe leaks, electrical or HVAC failure, fire safety) or facility security malfunctions. Self-storage facilities do not inventory personal belongings; please link the related incident ticket and attach supporting evidence for on-site verification."
+                    )}
+                  </p>
+                </div>
               </div>
 
-              <form onSubmit={handleCreateSubmit} className="mt-4 flex-1 overflow-y-auto space-y-3.5 pr-1 text-xs">
-                {createError && (
-                  <div className="rounded-md border border-red-200 bg-red-50 p-3 font-semibold text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300">
-                    {createError}
-                  </div>
-                )}
+              {createError && (
+                <div role="alert" className="rounded-md border border-red-200 bg-red-50 p-3 font-semibold text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300">
+                  {createError}
+                </div>
+              )}
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 items-start">
+                {/* Left Column (7 cols): Core Incident Details */}
+                <div className="lg:col-span-7 space-y-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <label className="block">
+                      <span className="font-bold block mb-1.5 text-zinc-800 dark:text-zinc-200">{tr("Hợp đồng *", "Agreement *")}</span>
+                      <SelectDropdown
+                        required
+                        value={agreementId}
+                        onChange={(e) => setAgreementId(e.target.value)}
+                        className="w-full"
+                      >
+                        <option value="">{tr("-- Chọn hợp đồng --", "-- Select agreement --")}</option>
+                        {rentals.map((r) => (
+                          <option key={r.agreementId} value={r.agreementId}>
+                            {r.agreementNo || `#${r.agreementId}`} • {r.unitCode}
+                          </option>
+                        ))}
+                      </SelectDropdown>
+                    </label>
+
+                    <label className="block">
+                      <span className="font-bold block mb-1.5 text-zinc-800 dark:text-zinc-200">{tr("Ticket sự cố liên quan (tùy chọn)", "Related Support Ticket (optional)")}</span>
+                      <SelectDropdown
+                        value={ticketId}
+                        onChange={(e) => setTicketId(e.target.value)}
+                        className="w-full"
+                      >
+                        <option value="">{tr("-- Không gắn ticket --", "-- No linked ticket --")}</option>
+                        {matchingTickets.map((tk) => (
+                          <option key={tk.id} value={tk.id}>
+                            {tk.ticketNo} • {tk.subject}
+                          </option>
+                        ))}
+                      </SelectDropdown>
+                    </label>
+                  </div>
+
                   <label className="block">
-                    <span className="font-bold block mb-1">{tr("Hợp đồng *", "Agreement *")}</span>
-                    <SelectDropdown
+                    <span className="font-bold block mb-1.5 text-zinc-800 dark:text-zinc-200">{tr("Tiêu đề sự cố *", "Incident Title *")}</span>
+                    <input
+                      type="text"
                       required
-                      value={agreementId}
-                      onChange={(e) => setAgreementId(e.target.value)}
-                      className="w-full"
-                    >
-                      <option value="">{tr("-- Chọn hợp đồng --", "-- Select agreement --")}</option>
-                      {rentals.map((r) => (
-                        <option key={r.agreementId} value={r.agreementId}>
-                          {r.agreementNo || `#${r.agreementId}`} • {r.unitCode}
-                        </option>
-                      ))}
-                    </SelectDropdown>
-                  </label>
-
-                  <label className="block">
-                    <span className="font-bold block mb-1">{tr("Ticket sự cố liên quan (tùy chọn)", "Related Support Ticket (optional)")}</span>
-                    <SelectDropdown
-                      value={ticketId}
-                      onChange={(e) => setTicketId(e.target.value)}
-                      className="w-full"
-                    >
-                      <option value="">{tr("-- Không gắn ticket --", "-- No linked ticket --")}</option>
-                      {matchingTickets.map((tk) => (
-                        <option key={tk.id} value={tk.id}>
-                          {tk.ticketNo} • {tk.subject}
-                        </option>
-                      ))}
-                    </SelectDropdown>
-                  </label>
-                </div>
-
-                <label className="block">
-                  <span className="font-bold">{tr("Tiêu đề sự cố *", "Incident Title *")}</span>
-                  <input
-                    type="text"
-                    required
-                    value={title}
-                    onChange={(e) => setTitle(e.target.value)}
-                    placeholder={tr("VD: Hư hỏng hàng hóa do dột mái kho", "e.g., Damaged goods due to roof leak")}
-                    className="mt-1 w-full rounded-md border border-[#D4D7DF] bg-white px-3 py-2 text-zinc-950 outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-100"
-                  />
-                </label>
-
-                <label className="block">
-                  <span className="font-bold">{tr("Mô tả chi tiết *", "Detailed Description *")}</span>
-                  <textarea
-                    required
-                    rows="3"
-                    value={incidentDescription}
-                    onChange={(e) => setIncidentDescription(e.target.value)}
-                    className="mt-1 w-full rounded-md border border-[#D4D7DF] bg-white px-3 py-2 text-zinc-950 outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-100"
-                  />
-                </label>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <label className="block">
-                    <span className="font-bold">{tr("Thời điểm phát hiện (tùy chọn)", "Date/Time Discovered (optional)")}</span>
-                    <input
-                      type="datetime-local"
-                      value={incidentOccurredAt}
-                      onChange={(e) => setIncidentOccurredAt(e.target.value)}
-                      className="mt-1 w-full rounded-md border border-[#D4D7DF] bg-white px-3 py-2 font-mono text-zinc-950 outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-100"
+                      autoFocus
+                      value={title}
+                      onChange={(e) => setTitle(e.target.value)}
+                      placeholder={tr("VD: Thiệt hại do dột mái / rò rỉ nước tại ô kho", "e.g., Damage caused by roof leak / water pipe incident")}
+                      className="w-full rounded-md border border-[#D4D7DF] bg-white px-3.5 py-2.5 text-zinc-950 outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-100"
                     />
                   </label>
+
                   <label className="block">
-                    <span className="font-bold">{tr("Số tiền đề xuất thủ công (VNĐ, tùy chọn)", "Requested Amount (VND, optional)")}</span>
-                    <input
-                      type="number"
-                      min="0"
-                      value={requestedAmount}
-                      onChange={(e) => setRequestedAmount(e.target.value)}
-                      placeholder={tr("Để trống nếu chưa tự định giá", "Leave blank if not yet valued")}
-                      className="mt-1 w-full rounded-md border border-[#D4D7DF] bg-white px-3 py-2 font-mono tabular-nums text-zinc-950 outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-100"
+                    <span className="font-bold block mb-1.5 text-zinc-800 dark:text-zinc-200">{tr("Mô tả chi tiết *", "Detailed Description *")}</span>
+                    <textarea
+                      required
+                      rows="5"
+                      value={incidentDescription}
+                      onChange={(e) => setIncidentDescription(e.target.value)}
+                      placeholder={tr(
+                        "Mô tả vị trí xảy ra sự cố, nguyên nhân nghi ngờ từ hạ tầng kho (dột nước, điều hòa, khóa...) và mức độ ảnh hưởng thực tế...",
+                        "Describe the location, suspected facility infrastructure cause (leak, HVAC, lock, etc.), and observed impact..."
+                      )}
+                      className="w-full resize-y rounded-md border border-[#D4D7DF] bg-white px-3.5 py-2.5 text-zinc-950 outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-100"
                     />
                   </label>
-                </div>
 
-                {/* Stored items selection (allows unverified) */}
-                {storedItems.length > 0 && (
-                  <div className="rounded-md border border-[#D4D7DF] bg-[#F4F5F8] dark:border-zinc-800 dark:bg-[#18181B] p-3 space-y-2">
-                    <p className="font-bold">{tr("Chọn hàng đã khai báo bị ảnh hưởng (cho phép chọn cả món chưa xác minh)", "Select affected declared items (unverified items allowed)")}</p>
-                    <div className="max-h-40 overflow-y-auto space-y-1.5">
-                      {storedItems.map((it) => {
-                        const checked = Boolean(selectedItemIds[it.id]);
-                        return (
-                          <div key={it.id} className="rounded-md border border-[#D4D7DF] bg-white dark:border-zinc-800 dark:bg-[#121216] p-2.5 space-y-1.5">
-                            <label className="flex items-center justify-between gap-2 cursor-pointer">
-                              <span className="flex items-center gap-2">
-                                <input
-                                  type="checkbox"
-                                  checked={checked}
-                                  onChange={(e) =>
-                                    setSelectedItemIds((prev) => ({ ...prev, [it.id]: e.target.checked }))
-                                  }
-                                />
-                                <span className="font-semibold">{it.itemName} ({tr("SL:", "Qty:")} {it.quantity})</span>
-                              </span>
-                              <span className={`whitespace-nowrap rounded-sm border px-2 py-0.5 text-[10px] font-bold ${
-                                it.verificationStatus === "verified"
-                                  ? "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
-                                  : "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300"
-                              }`}>
-                                {it.verificationStatus === "verified" ? tr("Đã xác minh", "Verified") : tr("Chưa xác minh", "Unverified")}
-                              </span>
-                            </label>
-                            {checked && (
-                              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pl-5">
-                                <input
-                                  type="number"
-                                  min="1"
-                                  placeholder={tr("SL hư hỏng", "Damaged qty")}
-                                  value={itemMetaMap[it.id]?.quantityClaimed ?? it.quantity}
-                                  onChange={(e) =>
-                                    setItemMetaMap((prev) => ({
-                                      ...prev,
-                                      [it.id]: { ...prev[it.id], quantityClaimed: e.target.value },
-                                    }))
-                                  }
-                                  className="rounded-md border border-[#D4D7DF] bg-white px-2 py-1 font-mono tabular-nums text-zinc-950 dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-100"
-                                />
-                                <input
-                                  type="text"
-                                  placeholder={tr("Mô tả hư hỏng", "Damage description")}
-                                  value={itemMetaMap[it.id]?.damageDescription ?? ""}
-                                  onChange={(e) =>
-                                    setItemMetaMap((prev) => ({
-                                      ...prev,
-                                      [it.id]: { ...prev[it.id], damageDescription: e.target.value },
-                                    }))
-                                  }
-                                  className="rounded-md border border-[#D4D7DF] bg-white px-2 py-1 text-zinc-950 dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-100"
-                                />
-                                <input
-                                  type="number"
-                                  min="0"
-                                  placeholder={tr("Giá trị đề xuất", "Requested amount")}
-                                  value={itemMetaMap[it.id]?.requestedItemAmount ?? ""}
-                                  onChange={(e) =>
-                                    setItemMetaMap((prev) => ({
-                                      ...prev,
-                                      [it.id]: { ...prev[it.id], requestedItemAmount: e.target.value },
-                                    }))
-                                  }
-                                  className="rounded-md border border-[#D4D7DF] bg-white px-2 py-1 font-mono tabular-nums text-zinc-950 dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-100"
-                                />
-                              </div>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
-
-                {/* Custom undeclared items */}
-                <div className="rounded-md border border-[#D4D7DF] bg-[#F4F5F8] dark:border-zinc-800 dark:bg-[#18181B] p-3 space-y-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="font-bold">{tr("Đồ vật chưa khai báo trước (tùy chọn)", "Undeclared Items (optional)")}</p>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setCustomItems((prev) => [
-                          ...prev,
-                          { itemName: "", quantityClaimed: 1, damageDescription: "", requestedItemAmount: "" },
-                        ])
-                      }
-                      className="text-[#2563EB] dark:text-[#60A5FA] font-bold hover:underline cursor-pointer whitespace-nowrap"
-                    >
-                      {tr("+ Thêm dòng", "+ Add item")}
-                    </button>
-                  </div>
-                  {customItems.map((ci, idx) => (
-                    <div key={idx} className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <label className="block">
+                      <span className="font-bold block mb-1.5 text-zinc-800 dark:text-zinc-200">{tr("Thời điểm phát hiện (tùy chọn)", "Date/Time Discovered (optional)")}</span>
                       <input
-                        type="text"
-                        placeholder={tr("Tên đồ vật", "Item name")}
-                        value={ci.itemName}
-                        onChange={(e) =>
-                          setCustomItems((prev) =>
-                            prev.map((row, i) => (i === idx ? { ...row, itemName: e.target.value } : row))
-                          )
-                        }
-                        className="rounded-md border border-[#D4D7DF] bg-white px-2 py-1.5 text-zinc-950 dark:border-zinc-700 dark:bg-[#121216] dark:text-zinc-100"
+                        type="datetime-local"
+                        value={incidentOccurredAt}
+                        onChange={(e) => setIncidentOccurredAt(e.target.value)}
+                        className="w-full rounded-md border border-[#D4D7DF] bg-white px-3 py-2 font-mono text-zinc-950 outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-100"
                       />
-                      <input
-                        type="number"
-                        min="1"
-                        placeholder={tr("SL", "Qty")}
-                        value={ci.quantityClaimed}
-                        onChange={(e) =>
-                          setCustomItems((prev) =>
-                            prev.map((row, i) => (i === idx ? { ...row, quantityClaimed: e.target.value } : row))
-                          )
-                        }
-                        className="rounded-md border border-[#D4D7DF] bg-white px-2 py-1.5 font-mono tabular-nums text-zinc-950 dark:border-zinc-700 dark:bg-[#121216] dark:text-zinc-100"
-                      />
-                      <input
-                        type="text"
-                        placeholder={tr("Mô tả hư hỏng", "Damage description")}
-                        value={ci.damageDescription}
-                        onChange={(e) =>
-                          setCustomItems((prev) =>
-                            prev.map((row, i) => (i === idx ? { ...row, damageDescription: e.target.value } : row))
-                          )
-                        }
-                        className="rounded-md border border-[#D4D7DF] bg-white px-2 py-1.5 text-zinc-950 dark:border-zinc-700 dark:bg-[#121216] dark:text-zinc-100"
-                      />
+                    </label>
+                    <label className="block">
+                      <span className="font-bold block mb-1.5 text-zinc-800 dark:text-zinc-200">{tr("Số tiền đề xuất thủ công (VNĐ, tùy chọn)", "Requested Amount (VND, optional)")}</span>
                       <input
                         type="number"
                         min="0"
-                        placeholder={tr("Giá trị (VNĐ)", "Value (VND)")}
-                        value={ci.requestedItemAmount}
-                        onChange={(e) =>
-                          setCustomItems((prev) =>
-                            prev.map((row, i) => (i === idx ? { ...row, requestedItemAmount: e.target.value } : row))
-                          )
-                        }
-                        className="rounded-md border border-[#D4D7DF] bg-white px-2 py-1.5 font-mono tabular-nums text-zinc-950 dark:border-zinc-700 dark:bg-[#121216] dark:text-zinc-100"
+                        value={requestedAmount}
+                        onChange={(e) => setRequestedAmount(e.target.value)}
+                        placeholder={tr("Để trống nếu chưa tự định giá", "Leave blank if not yet valued")}
+                        className="w-full rounded-md border border-[#D4D7DF] bg-white px-3 py-2 font-mono tabular-nums text-zinc-950 outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-100"
                       />
-                    </div>
-                  ))}
-                </div>
+                    </label>
+                  </div>
 
-                {/* Initial evidence */}
-                <div className="rounded-md border border-[#D4D7DF] bg-[#F4F5F8] dark:border-zinc-800 dark:bg-[#18181B] p-3 space-y-2">
-                  <p className="font-bold">{tr("Chứng cứ đính kèm (Ảnh / Video / Hóa đơn)", "Supporting Evidence (Photos / Videos / Receipts)")}</p>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <SelectDropdown
-                      value={evidenceType}
-                      onChange={(e) => setEvidenceType(e.target.value)}
-                      className="min-w-[200px]"
-                    >
-                      {EVIDENCE_DOCUMENT_TYPES.map((dt) => (
-                        <option key={dt.value} value={dt.value}>{getEvidenceTypeLabel(dt)}</option>
-                      ))}
-                    </SelectDropdown>
-                    <input
-                      type="file"
-                      multiple
-                      onChange={(e) => setEvidenceFiles(Array.from(e.target.files || []))}
-                      className="text-zinc-700 dark:text-zinc-300"
-                    />
+                  {/* Stored items selection (optional reference, allows unverified) */}
+                  {storedItems.length > 0 && (
+                    <div className="rounded-md border border-[#D4D7DF] bg-[#F4F5F8] dark:border-zinc-800 dark:bg-[#18181B] p-3.5 space-y-2.5">
+                      <p className="font-bold text-zinc-900 dark:text-zinc-100">
+                        {tr("Tài sản đã khai báo bị ảnh hưởng (tùy chọn tham chiếu)", "Affected Declared Items (optional reference)")}
+                      </p>
+                      <div className="max-h-44 overflow-y-auto space-y-2 pr-0.5">
+                        {storedItems.map((it) => {
+                          const checked = Boolean(selectedItemIds[it.id]);
+                          return (
+                            <div key={it.id} className="rounded-md border border-[#D4D7DF] bg-white dark:border-zinc-800 dark:bg-[#121216] p-2.5 space-y-2">
+                              <label className="flex items-center justify-between gap-2 cursor-pointer">
+                                <span className="flex items-center gap-2">
+                                  <input
+                                    type="checkbox"
+                                    checked={checked}
+                                    onChange={(e) =>
+                                      setSelectedItemIds((prev) => ({ ...prev, [it.id]: e.target.checked }))
+                                    }
+                                    className="h-4 w-4 rounded-xs accent-[#2563EB]"
+                                  />
+                                  <span className="font-semibold">{it.itemName} ({tr("SL:", "Qty:")} {it.quantity})</span>
+                                </span>
+                                <span className={`whitespace-nowrap rounded-sm border px-2 py-0.5 text-[10px] font-bold ${
+                                  it.verificationStatus === "verified"
+                                    ? "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
+                                    : "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300"
+                                }`}>
+                                  {it.verificationStatus === "verified" ? tr("Đã xác minh", "Verified") : tr("Chưa xác minh", "Unverified")}
+                                </span>
+                              </label>
+                              {checked && (
+                                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pl-6">
+                                  <input
+                                    type="number"
+                                    min="1"
+                                    placeholder={tr("SL hư hỏng", "Damaged qty")}
+                                    value={itemMetaMap[it.id]?.quantityClaimed ?? it.quantity}
+                                    onChange={(e) =>
+                                      setItemMetaMap((prev) => ({
+                                        ...prev,
+                                        [it.id]: { ...prev[it.id], quantityClaimed: e.target.value },
+                                      }))
+                                    }
+                                    className="rounded-md border border-[#D4D7DF] bg-white px-2.5 py-1.5 font-mono tabular-nums text-zinc-950 dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-100"
+                                  />
+                                  <input
+                                    type="text"
+                                    placeholder={tr("Mô tả hư hỏng", "Damage description")}
+                                    value={itemMetaMap[it.id]?.damageDescription ?? ""}
+                                    onChange={(e) =>
+                                      setItemMetaMap((prev) => ({
+                                        ...prev,
+                                        [it.id]: { ...prev[it.id], damageDescription: e.target.value },
+                                      }))
+                                    }
+                                    className="rounded-md border border-[#D4D7DF] bg-white px-2.5 py-1.5 text-zinc-950 dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-100"
+                                  />
+                                  <input
+                                    type="number"
+                                    min="0"
+                                    placeholder={tr("Giá trị đề xuất", "Requested amount")}
+                                    value={itemMetaMap[it.id]?.requestedItemAmount ?? ""}
+                                    onChange={(e) =>
+                                      setItemMetaMap((prev) => ({
+                                        ...prev,
+                                        [it.id]: { ...prev[it.id], requestedItemAmount: e.target.value },
+                                      }))
+                                    }
+                                    className="rounded-md border border-[#D4D7DF] bg-white px-2.5 py-1.5 font-mono tabular-nums text-zinc-950 dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-100"
+                                  />
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Custom undeclared items */}
+                  <div className="rounded-md border border-[#D4D7DF] bg-[#F4F5F8] dark:border-zinc-800 dark:bg-[#18181B] p-3.5 space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="font-bold text-zinc-900 dark:text-zinc-100">
+                        {tr("Tài sản bị ảnh hưởng khác chưa khai báo (tùy chọn)", "Other Affected Items Not Pre-Declared (optional)")}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setCustomItems((prev) => [
+                            ...prev,
+                            { itemName: "", quantityClaimed: 1, damageDescription: "", requestedItemAmount: "" },
+                          ])
+                        }
+                        className="inline-flex items-center gap-1 rounded-md border border-[#BFDBFE] bg-[#EFF6FF] px-2.5 py-1 text-[11px] font-bold text-[#1D4ED8] hover:bg-blue-100 dark:border-[#3B82F6]/35 dark:bg-[#2563EB]/15 dark:text-[#93C5FD] cursor-pointer whitespace-nowrap"
+                      >
+                        <span className="material-symbols-outlined text-[14px]" aria-hidden="true">add</span>
+                        {tr("Thêm dòng", "Add row")}
+                      </button>
+                    </div>
+                    {customItems.length === 0 ? (
+                      <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                        {tr("Bấm \"Thêm dòng\" nếu cần liệt kê chi tiết tài sản bị thiệt hại để đối chiếu hiện trường.", "Click \"Add row\" if you want to itemize damaged property for inspection reference.")}
+                      </p>
+                    ) : (
+                      <div className="space-y-2">
+                        {customItems.map((ci, idx) => (
+                          <div key={idx} className="grid grid-cols-12 gap-2 items-center">
+                            <input
+                              type="text"
+                              placeholder={tr("Tên tài sản", "Item name")}
+                              value={ci.itemName}
+                              onChange={(e) =>
+                                setCustomItems((prev) =>
+                                  prev.map((row, i) => (i === idx ? { ...row, itemName: e.target.value } : row))
+                                )
+                              }
+                              className="col-span-4 rounded-md border border-[#D4D7DF] bg-white px-2.5 py-1.5 text-zinc-950 dark:border-zinc-700 dark:bg-[#121216] dark:text-zinc-100"
+                            />
+                            <input
+                              type="number"
+                              min="1"
+                              placeholder={tr("SL", "Qty")}
+                              value={ci.quantityClaimed}
+                              onChange={(e) =>
+                                setCustomItems((prev) =>
+                                  prev.map((row, i) => (i === idx ? { ...row, quantityClaimed: e.target.value } : row))
+                                )
+                              }
+                              className="col-span-2 rounded-md border border-[#D4D7DF] bg-white px-2 py-1.5 font-mono tabular-nums text-zinc-950 dark:border-zinc-700 dark:bg-[#121216] dark:text-zinc-100"
+                            />
+                            <input
+                              type="text"
+                              placeholder={tr("Mô tả hư hỏng", "Damage note")}
+                              value={ci.damageDescription}
+                              onChange={(e) =>
+                                setCustomItems((prev) =>
+                                  prev.map((row, i) => (i === idx ? { ...row, damageDescription: e.target.value } : row))
+                                )
+                              }
+                              className="col-span-3 rounded-md border border-[#D4D7DF] bg-white px-2.5 py-1.5 text-zinc-950 dark:border-zinc-700 dark:bg-[#121216] dark:text-zinc-100"
+                            />
+                            <input
+                              type="number"
+                              min="0"
+                              placeholder={tr("Giá trị (VNĐ)", "Value")}
+                              value={ci.requestedItemAmount}
+                              onChange={(e) =>
+                                setCustomItems((prev) =>
+                                  prev.map((row, i) => (i === idx ? { ...row, requestedItemAmount: e.target.value } : row))
+                                )
+                              }
+                              className="col-span-2 rounded-md border border-[#D4D7DF] bg-white px-2 py-1.5 font-mono tabular-nums text-zinc-950 dark:border-zinc-700 dark:bg-[#121216] dark:text-zinc-100"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => setCustomItems((prev) => prev.filter((_, i) => i !== idx))}
+                              aria-label={tr("Xóa dòng", "Remove row")}
+                              className="col-span-1 inline-flex h-8 w-8 items-center justify-center rounded-md text-zinc-400 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/50 dark:hover:text-rose-400 cursor-pointer"
+                            >
+                              <span className="material-symbols-outlined text-[16px]">delete</span>
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 </div>
 
-                <div className="flex justify-end gap-2 pt-3 border-t border-[#E4E6EC] dark:border-zinc-800">
-                  <button
-                    type="button"
-                    onClick={() => setCreateOpen(false)}
-                    className="min-h-[40px] whitespace-nowrap rounded-md border border-[#D4D7DF] bg-white px-4 py-2 font-bold text-zinc-700 hover:bg-[#F4F5F8] dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-300 dark:hover:bg-zinc-800 cursor-pointer"
-                  >
-                    {tr("Hủy", "Cancel")}
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={submitting}
-                    className="min-h-[40px] whitespace-nowrap bastion-chamfer-sm bg-[#18181B] px-5 py-2 font-bold text-white hover:bg-[#2563EB] disabled:opacity-50 dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] transition cursor-pointer"
-                  >
-                    {submitting ? tr("Đang gửi...", "Submitting...") : tr("Gửi yêu cầu", "Submit Claim")}
-                  </button>
+                {/* Right Column (5 cols): Prominent Evidence Uploader */}
+                <div className="lg:col-span-5 space-y-4">
+                  <div className="rounded-lg border border-[#D4D7DF] bg-[#F4F5F8] dark:border-zinc-800 dark:bg-[#18181B] p-4 space-y-3.5">
+                    <div className="flex items-center gap-2 border-b border-[#E4E6EC] pb-2.5 dark:border-zinc-800">
+                      <span className="material-symbols-outlined text-[18px] text-[#2563EB] dark:text-[#60A5FA]" aria-hidden="true">
+                        attach_file
+                      </span>
+                      <div>
+                        <h2 className="font-display text-sm font-extrabold text-zinc-950 dark:text-white">
+                          {tr("Chứng cứ đính kèm", "Supporting Evidence")}
+                        </h2>
+                        <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                          {tr("Ảnh hiện trường, video, biên lai hoặc hóa đơn mua hàng", "Incident photos, videos, receipts, or invoices")}
+                        </p>
+                      </div>
+                    </div>
+
+                    <label className="block">
+                      <span className="font-bold block mb-1.5 text-zinc-700 dark:text-zinc-300">
+                        {tr("Loại tài liệu đính kèm", "Document Type")}
+                      </span>
+                      <SelectDropdown
+                        value={evidenceType}
+                        onChange={(e) => setEvidenceType(e.target.value)}
+                        className="w-full"
+                      >
+                        {EVIDENCE_DOCUMENT_TYPES.map((dt) => (
+                          <option key={dt.value} value={dt.value}>{getEvidenceTypeLabel(dt)}</option>
+                        ))}
+                      </SelectDropdown>
+                    </label>
+
+                    <FileUploadDropzone
+                      multiple
+                      maxFiles={8}
+                      files={evidenceFiles}
+                      onChange={setEvidenceFiles}
+                      disabled={submitting}
+                      buttonLabel={tr("Chọn tệp từ máy", "Choose Files")}
+                    />
+                  </div>
                 </div>
-              </form>
+              </div>
+            </form>
+
+            {/* Sticky Action Footer */}
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E4E6EC] bg-[#F4F5F8] px-6 py-3.5 dark:border-zinc-800 dark:bg-[#18181B] shrink-0 text-xs">
+              <div className="flex items-center gap-1.5 text-zinc-600 dark:text-zinc-400">
+                <span className="material-symbols-outlined text-[16px] text-[#2563EB] dark:text-[#60A5FA]" aria-hidden="true">
+                  attach_file
+                </span>
+                <span className="font-mono tabular-nums font-semibold">
+                  {evidenceFiles.length > 0
+                    ? tr(`Đã đính kèm ${evidenceFiles.length} tệp chứng cứ`, `${evidenceFiles.length} evidence file(s) attached`)
+                    : tr("Chưa đính kèm tệp chứng cứ", "No evidence files attached yet")}
+                </span>
+              </div>
+
+              <div className="flex items-center gap-2.5">
+                <button
+                  type="button"
+                  disabled={submitting}
+                  onClick={() => setCreateOpen(false)}
+                  className="min-h-[40px] whitespace-nowrap rounded-md border border-[#D4D7DF] bg-white px-4 py-2 font-bold text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-[#121216] dark:text-zinc-300 dark:hover:bg-zinc-800 cursor-pointer disabled:opacity-50"
+                >
+                  {tr("Hủy", "Cancel")}
+                </button>
+                <button
+                  type="submit"
+                  form="create-compensation-claim-form"
+                  disabled={submitting}
+                  className="inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap bastion-chamfer-sm bg-[#18181B] px-5 py-2 font-bold text-white hover:bg-[#2563EB] disabled:opacity-50 dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] transition cursor-pointer"
+                >
+                  <span className="material-symbols-outlined text-[16px]" aria-hidden="true">send</span>
+                  {submitting ? tr("Đang gửi...", "Submitting...") : tr("Gửi yêu cầu bồi thường", "Submit Claim")}
+                </button>
+              </div>
             </div>
-          </div>,
-          document.body
+          </>
         )}
+      </dialog>
 
       {/* Offset Consent Modal */}
       {consentModal &&
@@ -938,7 +1080,7 @@ export default function CustomerCompensationClaims() {
             className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 backdrop-blur-xs p-4"
             onClick={(e) => e.target === e.currentTarget && !consentSaving && setConsentModal(null)}
           >
-            <div className="w-full max-w-md rounded-lg border border-[#D4D7DF] bg-white p-6 text-zinc-950 shadow-2xl dark:border-zinc-800 dark:bg-[#121216] dark:text-zinc-100 space-y-4 text-xs">
+            <div className="w-full max-w-lg rounded-lg border border-[#D4D7DF] bg-white p-6 text-zinc-950 shadow-2xl dark:border-zinc-800 dark:bg-[#121216] dark:text-zinc-100 space-y-4 text-xs">
               <h3 className="font-display text-base font-extrabold tracking-tight">
                 {consentModal.consent
                   ? tr("Xác nhận đồng ý cấn trừ", "Confirm Balance Offset Agreement")
@@ -949,7 +1091,7 @@ export default function CustomerCompensationClaims() {
                   {consentError}
                 </div>
               )}
-              <form onSubmit={handleSubmitConsent} className="space-y-3">
+              <form onSubmit={handleSubmitConsent} className="space-y-3.5">
                 <label className="block">
                   <span className="font-bold">{tr("Ghi chú phản hồi (tùy chọn)", "Response Note (optional)")}</span>
                   <textarea
@@ -957,17 +1099,21 @@ export default function CustomerCompensationClaims() {
                     value={consentNote}
                     onChange={(e) => setConsentNote(e.target.value)}
                     placeholder={tr("Nhập ghi chú xác nhận...", "Enter your confirmation note...")}
-                    className="mt-1 w-full rounded-md border border-[#D4D7DF] bg-white px-3 py-2 text-zinc-950 outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-100"
+                    className="mt-1 w-full resize-y rounded-md border border-[#D4D7DF] bg-white px-3 py-2 text-zinc-950 outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-100"
                   />
                 </label>
-                <label className="block">
-                  <span className="font-bold">{tr("Biên bản đồng thuận đính kèm (tùy chọn)", "Attach Signed Consent Document (optional)")}</span>
-                  <input
-                    type="file"
-                    onChange={(e) => setConsentFiles(Array.from(e.target.files || []))}
-                    className="mt-1 block text-zinc-700 dark:text-zinc-300"
+                <div className="space-y-1.5">
+                  <span className="font-bold block">{tr("Biên bản đồng thuận đính kèm (tùy chọn)", "Attach Signed Consent Document (optional)")}</span>
+                  <FileUploadDropzone
+                    compact
+                    multiple={false}
+                    maxFiles={1}
+                    files={consentFiles}
+                    onChange={setConsentFiles}
+                    disabled={consentSaving}
+                    buttonLabel={tr("Chọn biên bản đính kèm", "Choose Consent File")}
                   />
-                </label>
+                </div>
                 <div className="flex justify-end gap-2 pt-2">
                   <button
                     type="button"

@@ -4,6 +4,12 @@ import staffSupportService from "../api/staffSupportService";
 import StaffTicketReply from "./StaffTicketReply";
 import StaffTicketCharge from "./StaffTicketCharge";
 import MediaUpload from "./MediaUpload";
+import {
+  PCCC_CHECKLIST_ITEMS,
+  formatPcccChecklistReport,
+  formatPcccDisplaySubject,
+  isPcccInspectionTicket,
+} from "../constants/pcccInspection";
 
 function formatDate(val, isVi) {
   if (!val) return "—";
@@ -37,12 +43,19 @@ export default function StaffAssignedTicketModal({ ticket, isOpen, onClose, onSu
   };
   const [activeAction, setActiveAction] = useState("resolve"); // 'resolve' | 'severe' | 'charge'
   const [resolveNote, setResolveNote] = useState("");
+  const [pcccStatuses, setPcccStatuses] = useState(() =>
+    Object.fromEntries(PCCC_CHECKLIST_ITEMS.map((item) => [item.id, "pass"]))
+  );
   const [severeNote, setSevereNote] = useState("");
   const [evidenceUrls, setEvidenceUrls] = useState([]);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
   if (!isOpen || !ticket) return null;
+
+  const isPccc = isPcccInspectionTicket(ticket);
+  const pcccIssueCount = Object.values(pcccStatuses).filter((s) => s === "issue").length;
+  const pcccPassCount = PCCC_CHECKLIST_ITEMS.length - pcccIssueCount;
 
   const isResolvedOrClosed =
     ticket.status === "resolved" ||
@@ -63,20 +76,33 @@ export default function StaffAssignedTicketModal({ ticket, isOpen, onClose, onSu
 
   async function handleResolveSubmit(e) {
     e.preventDefault();
-    if (!resolveNote.trim()) {
+    if (isPccc && pcccIssueCount > 0 && !resolveNote.trim()) {
+      setError(
+        tr(
+          "Có hạng mục PCCC được đánh dấu 'Cần xử lý' — vui lòng ghi rõ chi tiết để Quản lý nắm thông tin.",
+          "One or more PCCC items are marked 'Issue' — please describe the details for the Manager."
+        )
+      );
+      return;
+    }
+    if (!isPccc && !resolveNote.trim()) {
       setError(tr("Vui lòng nhập ghi chú kết quả xử lý công việc.", "Please enter resolution notes."));
       return;
     }
+
+    const finalNote = isPccc
+      ? formatPcccChecklistReport(pcccStatuses, resolveNote, isVi)
+      : resolveNote.trim();
 
     setSubmitting(true);
     setError("");
     try {
       const res = await staffSupportService.reportTicket(ticket.id, {
         result: "Resolved",
-        note: resolveNote.trim(),
+        note: finalNote,
         evidenceUrls,
       });
-      if (onSuccess) onSuccess(res || { ...ticket, status: "resolved", resolution: resolveNote });
+      if (onSuccess) onSuccess(res || { ...ticket, status: "resolved", resolution: finalNote });
       onClose();
     } catch (err) {
       setError(err.message || tr("Không thể báo cáo hoàn thành. Vui lòng thử lại.", "Unable to submit resolution report. Please try again."));
@@ -120,12 +146,18 @@ export default function StaffAssignedTicketModal({ ticket, isOpen, onClose, onSu
         <div className="flex items-start justify-between border-b border-zinc-800 p-4 sm:p-5 bg-[#18181B] text-zinc-100 shrink-0">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="material-symbols-outlined text-[22px] text-zinc-200">
-                assignment_turned_in
+              <span className={`material-symbols-outlined text-[22px] ${isPccc ? "text-amber-400" : "text-zinc-200"}`}>
+                {isPccc ? "local_fire_department" : "assignment_turned_in"}
               </span>
               <h2 className="font-display text-base sm:text-lg font-bold text-white">
-                {tr("Ticket công việc:", "Work Ticket:")} <span className="font-mono tabular-nums">#{ticket.ticketNo || ticket.id}</span>
+                {isPccc ? tr("Kiểm tra PCCC định kỳ:", "Periodic PCCC Audit:") : tr("Ticket công việc:", "Work Ticket:")}{" "}
+                <span className="font-mono tabular-nums">#{ticket.ticketNo || ticket.id}</span>
               </h2>
+              {isPccc && (
+                <span className="whitespace-nowrap rounded-sm border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 text-[10px] font-extrabold text-amber-300">
+                  {tr("PCCC & AN NINH", "FIRE SAFETY")}
+                </span>
+              )}
               {ticket.priority && (
                 <span
                   className={`whitespace-nowrap rounded-md px-2 py-0.5 text-[11px] font-bold border ${
@@ -175,7 +207,9 @@ export default function StaffAssignedTicketModal({ ticket, isOpen, onClose, onSu
               {tr("Nội dung yêu cầu / Sự cố:", "Request / Issue Details:")}
             </span>
             <p className="font-display font-bold text-zinc-950 dark:text-zinc-100 text-sm">
-              {ticket.subject || tr("Yêu cầu kiểm tra & dọn dẹp kho", "Unit inspection & cleaning request")}
+              {isPccc
+                ? formatPcccDisplaySubject(ticket.subject)
+                : ticket.subject || tr("Yêu cầu kiểm tra & dọn dẹp kho", "Unit inspection & cleaning request")}
             </p>
             {ticket.description && (
               <p className="text-zinc-600 dark:text-zinc-400 whitespace-pre-line leading-relaxed">
@@ -288,20 +322,92 @@ export default function StaffAssignedTicketModal({ ticket, isOpen, onClose, onSu
                 </div>
               )}
 
-              {/* Form 1: Báo cáo hoàn thành */}
+              {/* Form 1: Báo cáo hoàn thành (có Interactive Checklist PCCC nếu là nhiệm vụ PCCC) */}
               {activeAction === "resolve" && (
                 <form onSubmit={handleResolveSubmit} className="space-y-3">
+                  {isPccc && (
+                    <div className="rounded-md border border-[#D4D7DF] bg-[#F4F5F8] p-3 dark:border-zinc-800 dark:bg-[#121216] space-y-2.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-[11px] font-bold uppercase tracking-[0.06em] text-[#09090B] dark:text-[#F4F4F5]">
+                          {tr("Bảng kiểm tra PCCC & An ninh tại hiện trường", "On-Site Fire Safety & Security Checklist")}
+                        </span>
+                        <div className="flex items-center gap-1.5 font-mono text-[11px] font-bold tabular-nums">
+                          <span className="rounded-sm border border-[#A7F3D0] bg-[#ECFDF5] px-1.5 py-0.5 text-[#059669] dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-[#6EE7B7]">
+                            {tr("Đạt", "Pass")}: {pcccPassCount}/{PCCC_CHECKLIST_ITEMS.length}
+                          </span>
+                          {pcccIssueCount > 0 && (
+                            <span className="rounded-sm border border-[#FECACA] bg-[#FEF2F2] px-1.5 py-0.5 text-[#DC2626] dark:border-red-800 dark:bg-red-950/60 dark:text-[#FDA4AF]">
+                              {tr("Cần xử lý", "Issue")}: {pcccIssueCount}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="space-y-1.5">
+                        {PCCC_CHECKLIST_ITEMS.map((item, idx) => {
+                          const state = pcccStatuses[item.id] || "pass";
+                          return (
+                            <div
+                              key={item.id}
+                              className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[#E4E6EC] bg-white px-3 py-2 dark:border-zinc-800 dark:bg-[#18181B]"
+                            >
+                              <span className="flex-1 min-w-[200px] text-xs text-[#09090B] dark:text-[#F4F4F5] leading-snug">
+                                <span className="font-mono font-bold text-[#71717A] mr-1.5">{idx + 1}.</span>
+                                {isVi ? item.vi : item.en}
+                              </span>
+                              <div className="inline-flex rounded-md border border-[#D4D7DF] bg-[#F4F5F8] p-0.5 dark:border-zinc-700 dark:bg-[#121216]">
+                                <button
+                                  type="button"
+                                  onClick={() => setPcccStatuses((prev) => ({ ...prev, [item.id]: "pass" }))}
+                                  className={`rounded px-2.5 py-1 text-[11px] font-bold transition cursor-pointer ${
+                                    state === "pass"
+                                      ? "bg-[#059669] text-white"
+                                      : "text-[#71717A] hover:text-[#09090B] dark:text-[#A1A1AA] dark:hover:text-white"
+                                  }`}
+                                >
+                                  {tr("Đạt", "Pass")}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setPcccStatuses((prev) => ({ ...prev, [item.id]: "issue" }))}
+                                  className={`rounded px-2.5 py-1 text-[11px] font-bold transition cursor-pointer ${
+                                    state === "issue"
+                                      ? "bg-[#DC2626] text-white"
+                                      : "text-[#71717A] hover:text-[#09090B] dark:text-[#A1A1AA] dark:hover:text-white"
+                                  }`}
+                                >
+                                  {tr("Cần xử lý", "Issue")}
+                                </button>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
                   <label className="block text-zinc-700 dark:text-zinc-300 font-semibold">
-                    {tr("Ghi chú nghiệm thu hoàn thành: *", "Resolution inspection notes: *")}
+                    {isPccc
+                      ? pcccIssueCount > 0
+                        ? tr("Ghi chú hạng mục PCCC cần xử lý: *", "Details of PCCC issues found: *")
+                        : tr("Ghi chú kiểm tra PCCC thực tế (tùy chọn):", "Field PCCC inspection notes (optional):")
+                      : tr("Ghi chú nghiệm thu hoàn thành: *", "Resolution inspection notes: *")}
                     <textarea
                       rows={2}
-                      required
+                      required={!isPccc || pcccIssueCount > 0}
                       value={resolveNote}
                       onChange={(e) => {
                         setResolveNote(e.target.value);
                         setError("");
                       }}
-                      placeholder={tr("VD: Đã lau chùi kho sạch sẽ, kiểm tra khóa và đèn chiếu sáng hoạt động tốt...", "e.g., Unit cleaned thoroughly, lock and lighting verified working...")}
+                      placeholder={
+                        isPccc
+                          ? tr(
+                              "VD: Đã kiểm tra toàn bộ bình CO2 tầng 1–2 còn áp suất tốt, lối thoát hiểm và camera hoạt động ổn định...",
+                              "e.g., All Floor 1-2 CO2 extinguishers pressurized, emergency exits clear, CCTV operational..."
+                            )
+                          : tr("VD: Đã lau chùi kho sạch sẽ, kiểm tra khóa và đèn chiếu sáng hoạt động tốt...", "e.g., Unit cleaned thoroughly, lock and lighting verified working...")
+                      }
                       className="mt-1 w-full rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] p-2.5 text-xs text-zinc-950 dark:text-zinc-100 placeholder-zinc-400 focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 focus:outline-none"
                     />
                   </label>
@@ -309,7 +415,9 @@ export default function StaffAssignedTicketModal({ ticket, isOpen, onClose, onSu
                   {/* Ảnh bằng chứng */}
                   <div>
                     <span className="block font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
-                      {tr("Ảnh chụp sau khi sửa / dọn dẹp (tùy chọn):", "After-service photos (optional):")}
+                      {isPccc
+                        ? tr("Ảnh chụp kiểm tra thiết bị PCCC / hiện trường (tùy chọn):", "Fire safety / facility audit photos (optional):")
+                        : tr("Ảnh chụp sau khi sửa / dọn dẹp (tùy chọn):", "After-service photos (optional):")}
                     </span>
                     <MediaUpload
                       onUploaded={handleAddPhoto}
@@ -341,14 +449,18 @@ export default function StaffAssignedTicketModal({ ticket, isOpen, onClose, onSu
                   <div className="flex justify-end pt-1">
                     <button
                       type="submit"
-                      disabled={submitting || !resolveNote.trim()}
+                      disabled={submitting || (!isPccc && !resolveNote.trim()) || (isPccc && pcccIssueCount > 0 && !resolveNote.trim())}
                       className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap bastion-chamfer-sm bg-[#047857] hover:bg-[#065f46] px-4 font-bold text-white transition-colors disabled:opacity-50 cursor-pointer"
                     >
                       <span className="material-symbols-outlined text-[16px]">
                         task_alt
                       </span>
                       <span>
-                        {submitting ? tr("Đang gửi báo cáo...", "Submitting report...") : tr("Xác nhận báo cáo hoàn thành", "Confirm Resolution Report")}
+                        {submitting
+                          ? tr("Đang gửi báo cáo...", "Submitting report...")
+                          : isPccc
+                          ? tr("Gửi biên bản kiểm tra PCCC", "Submit PCCC Audit Report")
+                          : tr("Xác nhận báo cáo hoàn thành", "Confirm Resolution Report")}
                       </span>
                     </button>
                   </div>

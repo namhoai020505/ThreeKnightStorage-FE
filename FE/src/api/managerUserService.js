@@ -1,20 +1,24 @@
 import apiClient from "./apiClient";
+import PAGINATION from "../constants/pagination";
+import { resolveStaffIsActive } from "../utils/facilityUsersUtils";
 
 function normalizeStaff(s) {
   if (!s) return null;
-  const id = s.employeeId ?? s.userId ?? s.id ?? s.employeeUserId;
+  const id = s.userId ?? s.employeeId ?? s.id ?? s.employeeUserId;
   return {
     ...s,
     id,
+    userId: s.userId ?? id,
     employeeId: s.employeeId ?? id,
+    employeeCode: s.employeeCode || "",
     name: s.fullName || s.name || s.employeeName || (id ? `Staff #${id}` : "Nhân viên"),
     fullName: s.fullName || s.name || s.employeeName || (id ? `Staff #${id}` : "Nhân viên"),
     email: s.email || s.userEmail || "",
     phone: s.phoneNumber || s.phone || "",
     phoneNumber: s.phoneNumber || s.phone || "",
-    role: s.assignmentRole || s.role || "Staff",
-    position: s.assignmentRole || s.position || s.role || "Nhân viên cơ sở",
-    isActive: s.isActive ?? (s.employmentStatus ? s.employmentStatus.toLowerCase() === "active" : true),
+    role: s.assignmentRole || s.role || "facility_staff",
+    position: s.assignmentRole || s.position || s.role || "facility_staff",
+    isActive: resolveStaffIsActive(s),
   };
 }
 
@@ -24,7 +28,7 @@ export const managerUserService = {
    * Danh sách nhân viên thuộc cơ sở
    */
   async getStaffs(facilityId, params = {}) {
-    const query = { ...params };
+    const query = { pageSize: PAGINATION.MAX_PAGE_SIZE, ...params };
     if (facilityId) query.facilityId = facilityId;
 
     try {
@@ -119,7 +123,7 @@ export const managerUserService = {
    * Danh sách read-only Customer có Reservation / Agreement tại cơ sở
    */
   async getFacilityCustomers(facilityId, params = {}) {
-    const query = { ...params };
+    const query = { pageSize: PAGINATION.MAX_PAGE_SIZE, ...params };
     if (facilityId) query.facilityId = facilityId;
 
     try {

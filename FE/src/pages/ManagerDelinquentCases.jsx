@@ -258,12 +258,15 @@ function ManagerDelinquentCases() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="font-display text-xl font-extrabold tracking-tight text-zinc-950 dark:text-white">
-            {t("manager.delinquent", tr("Xử lý nợ quá hạn & Khóa kho", "Delinquent Cases & Lockout"))}
+            {t("manager.delinquent", tr("Quản lý gia hạn & Xử lý quá hạn", "Renewal & Overdue Management"))}
           </h1>
           <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
-            {tr(
-              "Quản lý thu hồi công nợ, ghi nhận biên bản liên hệ, tạm khóa mã PIN mở kho hoặc đơn phương thanh lý hợp đồng.",
-              "Manage overdue debt collection, log customer outreach, suspend unit access PINs, or execute contract liquidation."
+            {t(
+              "manager_delinquent.desc",
+              tr(
+                "Theo dõi hợp đồng chậm gia hạn, thời gian ân hạn, thỏa thuận lịch thanh toán, tạm khóa mã PIN hoặc thanh lý hợp đồng.",
+                "Monitor overdue renewals, manage grace periods and payment plans, suspend unit PINs, or execute contract liquidation."
+              )
             )}
           </p>
         </div>
