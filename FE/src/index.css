@@ -926,4 +926,32 @@ html.lenis body {
   background-color: rgba(9, 9, 11, 0.62);
   backdrop-filter: blur(4px);
 }
+
+/* Native <dialog> scroll containment & backdrop rules (modern-web-guidance: dialog) */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.tk-modal-dialog::backdrop {
+  background-color: rgba(9, 9, 11, 0.58);
+  backdrop-filter: blur(4px);
+}
+
+/* Accessible tab non-color-only border underline (WCAG 1.4.1 / Forced Colors safe) */
+.tk-tab {
+  position: relative;
+}
+
+.tk-tab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0.5rem 0;
+  border-block-end: 2px solid currentColor;
+  pointer-events: none;
+}
 

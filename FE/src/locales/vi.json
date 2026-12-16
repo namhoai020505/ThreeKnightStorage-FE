@@ -1195,5 +1195,11 @@
   "timeline.due_date": "Hạn nộp",
   "timeline.projected_schedule": "Lịch trình hợp đồng dự kiến",
   "timeline.order_created_date": "Ngày lập đơn",
-  "timeline.hold_window": "Hạn giữ chỗ thanh toán"
+  "timeline.hold_window": "Hạn giữ chỗ thanh toán",
+  "manager.directory_tabs_aria": "Chuyển danh mục nhân sự và khách hàng",
+  "manager.facility_staff_tab": "Nhân viên cơ sở",
+  "manager.kpi_facility_staff": "Nhân viên cơ sở",
+  "manager.kpi_total_customers": "Tổng khách hàng",
+  "manager.kpi_active_renters": "Đang thuê kho",
+  "manager.kpi_overdue_customers": "Quá hạn thanh toán"
 }

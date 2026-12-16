@@ -1195,5 +1195,11 @@
   "timeline.due_date": "Due",
   "timeline.projected_schedule": "Projected Rental Schedule",
   "timeline.order_created_date": "Order Date",
-  "timeline.hold_window": "Payment Hold"
+  "timeline.hold_window": "Payment Hold",
+  "manager.directory_tabs_aria": "Switch staff and customer directory",
+  "manager.facility_staff_tab": "Facility Staff",
+  "manager.kpi_facility_staff": "Facility Staff",
+  "manager.kpi_total_customers": "Total Customers",
+  "manager.kpi_active_renters": "Active Renters",
+  "manager.kpi_overdue_customers": "Overdue Renters"
 }
