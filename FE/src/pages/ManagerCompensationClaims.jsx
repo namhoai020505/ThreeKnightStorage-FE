@@ -253,7 +253,7 @@ export default function ManagerCompensationClaims() {
       <div className="reference-toolbar flex-wrap gap-3">
         <div>
           <div className="flex flex-wrap items-center gap-3">
-            <h1>{tr("Hồ sơ Bồi thường Hàng hóa", "Goods Compensation Claims")}</h1>
+            <h1>{tr("Khiếu nại & Bồi thường sự cố cơ sở", "Facility Incident Compensation Claims")}</h1>
             {activeFacility && (
               <span className="reference-pill whitespace-nowrap">
                 {activeFacility.code} — {activeFacility.name}
@@ -262,8 +262,8 @@ export default function ManagerCompensationClaims() {
           </div>
           <p className="reference-muted mt-0.5">
             {tr(
-              "Tách biệt hoàn toàn khỏi Hoàn tiền cọc. Manager xác minh nguyên nhân & đề xuất đánh giá thủ công; Business Operations Manager duyệt cuối & chi trả độc lập.",
-              "Strictly separated from Deposit Refunds. Facility Manager investigates root cause & submits manual assessment; Business Operations Manager handles independent final approval & settlement."
+              "Xác minh nguyên nhân sự cố cơ sở vật chất (Điều 6.1) & đề xuất thẩm định thủ công; Business Operations Manager duyệt cuối & chi trả độc lập (tách biệt với Hoàn tiền cọc).",
+              "Verify facility infrastructure incident root cause (Clause 6.1) & submit manual assessment; Business Operations Manager handles independent final approval & settlement (separated from deposit refunds)."
             )}
           </p>
         </div>

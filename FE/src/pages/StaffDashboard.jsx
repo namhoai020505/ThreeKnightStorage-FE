@@ -918,7 +918,7 @@ export default function StaffDashboard({ initialTab = "checkin" }) {
                       : "text-zinc-600 hover:bg-white hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-[#18181B] dark:hover:text-zinc-100"
                   }`}
                 >
-                  {t("staff.compensation_tab", "Bồi thường hàng hóa")}
+                  {t("staff.compensation_tab", "Bồi thường sự cố")}
                 </button>
               </div>
 

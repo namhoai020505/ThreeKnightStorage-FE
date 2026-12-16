@@ -334,8 +334,8 @@ export default function OperationsCompensationClaims() {
           <div className="flex flex-wrap items-center gap-3">
             <h1 className="font-display text-2xl font-extrabold tracking-tight text-zinc-950 dark:text-zinc-100">
               {tr(
-                "Duyệt cuối & Chi trả Bồi thường (Vận hành)",
-                "Final Approval & Compensation Payouts"
+                "Duyệt cuối & Chi trả Bồi thường sự cố",
+                "Final Approval & Incident Compensation Payouts"
               )}
             </h1>
             <span className="inline-flex items-center rounded-sm border border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-[#18181B] px-2.5 py-0.5 font-mono text-[11px] font-bold text-zinc-700 dark:text-zinc-300 whitespace-nowrap">
@@ -344,8 +344,8 @@ export default function OperationsCompensationClaims() {
           </div>
           <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
             {tr(
-              "Phê duyệt tài chính độc lập toàn chuỗi và ghi nhận chi trả bồi thường kèm chứng từ UNC (tách biệt hoàn toàn khỏi Hoàn tiền).",
-              "Independent network-wide financial approval and compensation payout recording with payment proof (strictly separated from Refunds)."
+              "Phê duyệt tài chính độc lập toàn chuỗi cho các hồ sơ bồi thường sự cố cơ sở vật chất (Điều 6.1) và ghi nhận chi trả kèm chứng từ UNC (tách biệt với Hoàn tiền).",
+              "Independent network-wide financial approval for facility incident compensation claims (Clause 6.1) and payout recording with payment proof (strictly separated from Refunds)."
             )}
           </p>
         </div>
