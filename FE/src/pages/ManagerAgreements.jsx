@@ -10,31 +10,21 @@ import { useManagerFacility } from "../context/ManagerFacilityContext";
 import { formatStatusToEnglish, formatVnd } from "../lib/utils";
 import PAGINATION from "../constants/pagination";
 import { downloadCsvFile } from "../utils/csvExport";
+import RentalTimelineCard from "../components/RentalTimelineCard";
+import {
+  formatCalendarDuration,
+  formatPlainDate,
+  formatTermBadgeText,
+  formatTimestamp,
+  getRentalTermStatus,
+} from "../utils/rentalTimelineUtils";
 
 function formatDate(value, isVi = true) {
-  if (!value) return "—";
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString(isVi ? "vi-VN" : "en-US");
+  return formatPlainDate(value, isVi);
 }
 
 function formatDateTime(value, isVi = true) {
-  if (!value) return "—";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return value;
-  const locale = isVi ? "vi-VN" : "en-US";
-  const time = date.toLocaleTimeString(locale, {
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-    timeZone: "Asia/Ho_Chi_Minh",
-  });
-  const d = date.toLocaleDateString(locale, {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-    timeZone: "Asia/Ho_Chi_Minh",
-  });
-  return `${time} · ${d}`;
+  return formatTimestamp(value, isVi);
 }
 
 function getAgreementStatusLabel(status, isVi = true) {
@@ -159,14 +149,16 @@ function ManagerAgreements() {
             disabled={loading || agreements.length === 0}
             onClick={() => {
               const headers = isVi
-                ? ["Mã hợp đồng", "Khách hàng", "Ô kho", "Ngày bắt đầu", "Ngày kết thúc", "Giá thuê/tháng", "Công nợ", "Trạng thái"]
-                : ["Agreement #", "Customer", "Unit", "Start Date", "End Date", "Monthly Rent", "Balance", "Status"];
+                ? ["Mã hợp đồng", "Khách hàng", "Ô kho", "Ngày tạo HĐ", "Ngày bắt đầu", "Ngày kết thúc", "Thời hạn", "Giá thuê/tháng", "Công nợ", "Trạng thái"]
+                : ["Agreement #", "Customer", "Unit", "Created At", "Start Date", "End Date", "Duration", "Monthly Rent", "Balance", "Status"];
               const rows = agreements.map((ag) => [
                 ag.agreementNo,
                 ag.customerName,
                 ag.unitCode || "",
+                formatDateTime(ag.createdAt, isVi),
                 formatDate(ag.startDate, isVi),
                 formatDate(ag.endDate, isVi),
+                formatCalendarDuration(ag.startDate, ag.endDate, isVi),
                 ag.monthlyRent ?? 0,
                 ag.outstandingBalance ?? 0,
                 getAgreementStatusLabel(ag.status, isVi),
@@ -181,13 +173,14 @@ function ManagerAgreements() {
         </div>
 
         <div className="w-full overflow-x-auto">
-          <table className="w-full min-w-[760px] text-left text-xs">
+          <table className="w-full min-w-[920px] text-left text-xs">
             <thead>
               <tr className="border-b border-[#E4E6EC] dark:border-zinc-800 bg-[#F4F5F8] dark:bg-[#18181B] text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                 <th className="px-4 py-3 whitespace-nowrap">{tr("Mã hợp đồng", "Agreement #")}</th>
                 <th className="px-4 py-3 whitespace-nowrap">{t("common.customer", tr("Khách hàng", "Customer"))}</th>
                 <th className="px-4 py-3 whitespace-nowrap">{t("common.unit", tr("Ô kho", "Unit"))}</th>
-                <th className="px-4 py-3 whitespace-nowrap">{tr("Thời hạn", "Term")}</th>
+                <th className="px-4 py-3 whitespace-nowrap">{t("timeline.created_at", tr("Ngày tạo HĐ", "Created At"))}</th>
+                <th className="px-4 py-3 whitespace-nowrap">{t("timeline.duration", tr("Thời hạn hợp đồng", "Lease Term"))}</th>
                 <th className="px-4 py-3 text-right whitespace-nowrap">{tr("Giá thuê / tháng", "Rent / Mo")}</th>
                 <th className="px-4 py-3 text-right whitespace-nowrap">{tr("Công nợ", "Balance")}</th>
                 <th className="px-4 py-3 text-center whitespace-nowrap">{tr("Trạng thái", "Status")}</th>
@@ -197,13 +190,13 @@ function ManagerAgreements() {
             <tbody className="divide-y divide-[#E4E6EC] dark:divide-zinc-800">
                 {loading ? (
                   <tr>
-                    <td colSpan={8} className="p-0">
-                      <TableSkeleton rows={5} columns={8} />
+                    <td colSpan={9} className="p-0">
+                      <TableSkeleton rows={5} columns={9} />
                     </td>
                   </tr>
                 ) : agreements.length === 0 ? (
                   <tr>
-                    <td colSpan={8} className="p-4">
+                    <td colSpan={9} className="p-4">
                       <EmptyState
                         icon="description"
                         title={tr("Không có hợp đồng nào", "No agreements found")}
@@ -215,13 +208,35 @@ function ManagerAgreements() {
                     </td>
                   </tr>
               ) : (
-                agreements.map((agreement) => (
+                agreements.map((agreement) => {
+                  const durationText = formatCalendarDuration(agreement.startDate, agreement.endDate, isVi, {
+                    includeTotalDays: false,
+                  });
+                  const termStatus = getRentalTermStatus({
+                    startDate: agreement.startDate,
+                    endDate: agreement.endDate,
+                    status: agreement.status,
+                  });
+                  const termNote = formatTermBadgeText(termStatus, isVi);
+                  return (
                   <tr key={agreement.id} className="text-zinc-700 dark:text-zinc-300 transition hover:bg-[#F4F5F8]/70 dark:hover:bg-zinc-900/60">
                     <td className="px-4 py-3 font-mono tabular-nums font-bold text-zinc-950 dark:text-zinc-100 whitespace-nowrap">{agreement.agreementNo}</td>
                     <td className="px-4 py-3 font-medium text-zinc-900 dark:text-zinc-100">{agreement.customerName}</td>
                     <td className="px-4 py-3 font-mono tabular-nums font-semibold text-zinc-800 dark:text-zinc-200 whitespace-nowrap">{agreement.unitCode || "—"}</td>
-                    <td className="px-4 py-3 font-mono tabular-nums text-zinc-500 dark:text-zinc-400 whitespace-nowrap">
-                      {formatDate(agreement.startDate, isVi)} → {formatDate(agreement.endDate, isVi)}
+                    <td className="px-4 py-3 font-mono tabular-nums text-[11px] text-zinc-600 dark:text-zinc-400 whitespace-nowrap">
+                      {agreement.createdAt ? <time dateTime={agreement.createdAt}>{formatDateTime(agreement.createdAt, isVi)}</time> : "—"}
+                    </td>
+                    <td className="px-4 py-3 font-mono tabular-nums whitespace-nowrap">
+                      <div className="font-semibold text-zinc-900 dark:text-zinc-100">
+                        {formatDate(agreement.startDate, isVi)} → {formatDate(agreement.endDate, isVi)}
+                      </div>
+                      {(durationText !== "—" || termNote) && (
+                        <div className="mt-0.5 text-[10px] text-zinc-500 dark:text-zinc-400">
+                          {durationText !== "—" ? durationText : ""}
+                          {durationText !== "—" && termNote ? " · " : ""}
+                          {termNote}
+                        </div>
+                      )}
                     </td>
                     <td className="px-4 py-3 text-right font-mono tabular-nums font-semibold text-zinc-900 dark:text-zinc-100 whitespace-nowrap">{formatVnd(agreement.monthlyRent)}</td>
                     <td className={`px-4 py-3 text-right font-mono tabular-nums whitespace-nowrap ${agreement.outstandingBalance > 0 ? "text-rose-600 dark:text-rose-400 font-bold" : "text-zinc-500 dark:text-zinc-400 font-normal"}`}>
@@ -251,7 +266,8 @@ function ManagerAgreements() {
                       </div>
                     </td>
                   </tr>
-                ))
+                  );
+                })
               )}
             </tbody>
           </table>
@@ -305,21 +321,13 @@ function ManagerAgreements() {
                 </div>
               ) : detail ? (
                 <div className="space-y-4 text-xs">
-                  {/* Milestone Bar */}
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 bg-[#F4F5F8] dark:bg-[#18181B] p-3 rounded-lg border border-[#E4E6EC] dark:border-zinc-800 text-[11px]">
-                    <div>
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 block">{tr("Thời điểm tạo", "Created At")}</span>
-                      <strong className="font-mono tabular-nums text-zinc-900 dark:text-zinc-100">{formatDateTime(detail.createdAt, isVi)}</strong>
-                    </div>
-                    <div>
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 block">{tr("Ký kết", "Signed At")}</span>
-                      <strong className="font-mono tabular-nums text-zinc-900 dark:text-zinc-100">{formatDateTime(detail.signedAt || detail.createdAt, isVi)}</strong>
-                    </div>
-                    <div>
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 block">{tr("Thời hạn thuê", "Lease Term")}</span>
-                      <strong className="font-mono tabular-nums text-zinc-900 dark:text-zinc-100">{formatDate(detail.startDate, isVi)} → {formatDate(detail.endDate, isVi)}</strong>
-                    </div>
-                  </div>
+                  {/* Full Agreement Timeline */}
+                  <RentalTimelineCard
+                    source={detail}
+                    mode="agreement"
+                    variant="compact"
+                    embedded
+                  />
 
                   {/* Details Grid */}
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">

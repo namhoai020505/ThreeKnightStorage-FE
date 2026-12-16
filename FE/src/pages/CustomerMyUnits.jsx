@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 import { useLanguage } from "../context/LanguageContext";
 import rentalService from "../api/customerRentalService";
+import reservationService from "../api/customerReservationService";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 import PageBackground from "../components/PageBackground";
@@ -12,9 +13,16 @@ import MoveOutRequest from "../components/MoveOutRequest";
 import PendingRefundBankInfo from "../components/PendingRefundBankInfo";
 import UnitTransferRequest from "../components/UnitTransferRequest";
 import UnitInformation from "../components/UnitInformation";
+import RentalTimelineCard from "../components/RentalTimelineCard";
 import { CardSkeleton } from "../components/SkeletonLoader";
 import EmptyState from "../components/EmptyState";
 import HandoverReportModal from "../components/HandoverReportModal";
+import {
+  formatCalendarDuration,
+  formatPlainDate,
+  formatTermBadgeText,
+  getRentalTermStatus,
+} from "../utils/rentalTimelineUtils";
 
 const UNIT_CARD_IMAGES = [
   "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR6vQvGRB6gtHfaCHV6HGkSMY2MX6yms6f0fIWviNxwV-VPGg3qifeMjHvx&s=10",
@@ -84,6 +92,9 @@ export default function CustomerMyUnits() {
   const [handoverError, setHandoverError] = useState("");
   const [isHandoverModalOpen, setIsHandoverModalOpen] = useState(false);
   const handoverRequest = useRef(0);
+
+  const [rentalDetailsById, setRentalDetailsById] = useState({});
+  const [detailLoadingId, setDetailLoadingId] = useState(null);
 
   const handleCloseHandover = () => {
     handoverRequest.current += 1;
@@ -158,9 +169,13 @@ export default function CustomerMyUnits() {
         !isTerminated &&
         !isMoveOut &&
         (rawStatus === "overdue" || rawStatus === "defaulted" || Boolean(r.hasOverdueDebt));
-      const daysLeft = r.endDate
-        ? Math.ceil((new Date(r.endDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24))
-        : null;
+      const termStatus = getRentalTermStatus({
+        startDate: r.startDate,
+        endDate: r.endDate,
+        actualEndDate: r.actualEndDate,
+        status: r.status,
+      });
+      const daysLeft = termStatus.remainingDays;
       const isExpiringSoon = !isTerminated && !isMoveOut && !isOverdue && daysLeft !== null && daysLeft <= 7;
 
       let status = "active";
@@ -181,6 +196,15 @@ export default function CustomerMyUnits() {
       }
 
       const displayUnitCode = r.unitCode || (r.agreementNo ? `#${r.agreementNo}` : "");
+      const startLabel = formatPlainDate(r.startDate, isVi);
+      const endLabel = formatPlainDate(r.endDate, isVi);
+      const durationLabel = formatCalendarDuration(r.startDate, r.endDate, isVi, { includeTotalDays: false });
+      const termWindow =
+        r.startDate && r.endDate
+          ? `${startLabel} → ${endLabel}${durationLabel !== "—" ? ` (${durationLabel})` : ""}`
+          : r.endDate
+            ? `${t("timeline.end_date", label("Hết hạn", "Ends"))}: ${endLabel}`
+            : t("status.active", "Hoạt động");
 
       return {
         id: String(r.agreementId),
@@ -195,12 +219,16 @@ export default function CustomerMyUnits() {
         status,
         statusLabel,
         daysLeft,
+        termStatus,
+        termBadgeLabel: formatTermBadgeText(termStatus, isVi),
         contractDate: `#${r.agreementNo || "AGR-2026"}`,
         contractLeft: isTerminated
-          ? t("status.terminated", "Đã thanh lý & trả kho")
-          : r.endDate
-          ? `${t("common.due_date", "Hạn thanh toán")}: ${formatDate(r.endDate)}`
-          : t("status.active", "Hoạt động"),
+          ? r.actualEndDate
+            ? `${t("timeline.actual_end_date", label("Kết thúc thực tế", "Ended"))}: ${formatPlainDate(r.actualEndDate, isVi)}`
+            : t("status.terminated", "Đã thanh lý & trả kho")
+          : termWindow,
+        termRangeCompact: r.startDate && r.endDate ? `${startLabel} → ${endLabel}` : "",
+        startDate: r.startDate,
         endDate: r.endDate,
         rawRental: r,
         penaltyInvoiceId: r.penaltyInvoiceId,
@@ -210,7 +238,7 @@ export default function CustomerMyUnits() {
         rawStatus,
       };
     });
-  }, [activeRentals, t, formatDate]);
+  }, [activeRentals, t, isVi]);
 
   const summaryCounts = useMemo(() => {
     const activeCount = units.filter((u) => u.status === "active" || u.status === "renew" || u.status === "overdue").length;
@@ -247,6 +275,75 @@ export default function CustomerMyUnits() {
   }, [filteredUnits, selectedGalleryUnitId]);
 
   const activeGalleryUnit = filteredUnits[activeUnitIndex] || null;
+  const activeAgreementId = activeGalleryUnit?.agreementId || null;
+
+  useEffect(() => {
+    if (!user || !activeAgreementId) return undefined;
+    if (rentalDetailsById[activeAgreementId]) return undefined;
+
+    let active = true;
+    setDetailLoadingId(activeAgreementId);
+
+    (async () => {
+      try {
+        const detail = await rentalService.getRentalDetail(activeAgreementId);
+        let reservationMeta = null;
+        if (detail?.reservationId) {
+          try {
+            const resDetail = await reservationService.getReservationDetail(detail.reservationId);
+            if (resDetail) {
+              reservationMeta = {
+                reservationCreatedAt: resDetail.createdAt || null,
+                confirmedAt: resDetail.confirmedAt || null,
+              };
+            }
+          } catch {
+            // Optional enrichment — reservation metadata unavailable is non-fatal
+          }
+        }
+        if (active && detail) {
+          setRentalDetailsById((prev) => ({
+            ...prev,
+            [activeAgreementId]: {
+              ...detail,
+              ...(reservationMeta || {}),
+            },
+          }));
+        }
+      } catch {
+        // Fallback smoothly to RentalSummaryDto timestamps already present
+      } finally {
+        if (active) {
+          setDetailLoadingId((curr) => (curr === activeAgreementId ? null : curr));
+        }
+      }
+    })();
+
+    return () => {
+      active = false;
+    };
+  }, [user, activeAgreementId, rentalDetailsById]);
+
+  const activeRentalEnriched = useMemo(() => {
+    if (!activeGalleryUnit) return null;
+    const detail = rentalDetailsById[activeGalleryUnit.agreementId];
+    if (!detail) return activeGalleryUnit.rawRental;
+    return {
+      ...activeGalleryUnit.rawRental,
+      ...detail,
+      facilityName: activeGalleryUnit.rawRental?.facilityName || detail.facility?.name,
+      facilityAddress: activeGalleryUnit.rawRental?.facilityAddress || detail.facility?.addressLine,
+      facilityCity: activeGalleryUnit.rawRental?.facilityCity || detail.facility?.city,
+      unitCode: activeGalleryUnit.rawRental?.unitCode || detail.unit?.unitCode,
+      floorLabel: activeGalleryUnit.rawRental?.floorLabel || detail.unit?.floorLabel,
+      zoneLabel: activeGalleryUnit.rawRental?.zoneLabel || detail.unit?.zoneLabel,
+      unitTypeName: activeGalleryUnit.rawRental?.unitTypeName || detail.unit?.unitTypeName,
+      dimensions: activeGalleryUnit.rawRental?.dimensions || detail.unit?.dimensions,
+      areaM2: activeGalleryUnit.rawRental?.areaM2 ?? detail.unit?.areaM2,
+      volumeM3: activeGalleryUnit.rawRental?.volumeM3 ?? detail.unit?.volumeM3,
+    };
+  }, [activeGalleryUnit, rentalDetailsById]);
+
   const facilityTitle = facilityNameState || activeRentals[0]?.facilityName || BRAND_NAME;
   const activeStatusStyle = activeGalleryUnit ? getBastionStatusBadge(activeGalleryUnit.status) : getBastionStatusBadge("active");
 
@@ -449,16 +546,14 @@ export default function CustomerMyUnits() {
                       </div>
                     </div>
 
-                    {activeGalleryUnit.daysLeft !== null &&
+                    {activeGalleryUnit.termBadgeLabel &&
                       activeGalleryUnit.status !== "terminated" &&
                       activeGalleryUnit.status !== "move_out" && (
                         <span className="inline-flex items-center gap-1.5 rounded-sm border border-white/20 bg-[#09090B]/80 px-2.5 py-1 font-mono text-xs font-bold text-zinc-100 tabular-nums backdrop-blur-sm">
                           <span className="material-symbols-outlined text-[15px] text-[#3B82F6]" aria-hidden="true">
                             schedule
                           </span>
-                          {activeGalleryUnit.daysLeft > 0
-                            ? label(`Còn ${activeGalleryUnit.daysLeft} ngày`, `${activeGalleryUnit.daysLeft} days left`)
-                            : label("Đã đến hạn", "Due now")}
+                          {activeGalleryUnit.termBadgeLabel}
                         </span>
                       )}
                   </div>
@@ -580,6 +675,7 @@ export default function CustomerMyUnits() {
                           <p className="mt-0.5 truncate text-[11px] text-[#71717A] dark:text-[#A1A1AA]">{unit.facilityName}</p>
                           <p className="mt-0.5 truncate font-mono text-[10px] text-[#71717A] dark:text-zinc-500 tabular-nums">
                             {unit.contractDate}
+                            {unit.termRangeCompact ? ` · ${unit.termRangeCompact}` : ""}
                           </p>
                         </div>
                       </button>
@@ -588,9 +684,16 @@ export default function CustomerMyUnits() {
                 </div>
               )}
 
-              {/* Split 12-Column Operations Workspace (7 cols Specs/Status + 5 cols Lifecycle Panel) */}
+              {/* Split 12-Column Operations Workspace (7 cols Timeline + Specs + 5 cols Lifecycle Panel) */}
               <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
                 <div className="lg:col-span-7 space-y-5">
+                  <RentalTimelineCard
+                    source={activeRentalEnriched}
+                    mode="agreement"
+                    variant="full"
+                    loading={detailLoadingId === activeGalleryUnit.agreementId}
+                  />
+
                   <article className="rounded-lg border border-[#D4D7DF] bg-white p-5 dark:border-zinc-800 dark:bg-[#121216] space-y-4">
                     <header className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E4E6EC] pb-3.5 dark:border-zinc-800">
                       <div>
@@ -610,7 +713,11 @@ export default function CustomerMyUnits() {
                       </span>
                     </header>
 
-                    <UnitInformation rental={activeGalleryUnit.rawRental} />
+                    <UnitInformation
+                      rental={activeRentalEnriched}
+                      embedded
+                      showTimelineSummary={false}
+                    />
                   </article>
 
                   {/* Contextual Financial / Liquidation Notices (Status-Only Chroma) */}

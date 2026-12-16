@@ -21,6 +21,13 @@ import Footer from "../components/Footer";
 import PageBackground from "../components/PageBackground";
 import ShiftCoverageNotice from "../components/ShiftCoverageNotice";
 import LegalPolicyModal, { LEGAL_DOC_IDS } from "../components/LegalPolicyModal";
+import {
+  addCalendarMonths,
+  formatCalendarDuration,
+  formatPlainDate,
+  getTodayPlainDate,
+  parsePlainDateParts,
+} from "../utils/rentalTimelineUtils";
 
 export default function CustomerStorageDetail() {
   const { t, lang, formatCurrency } = useLanguage();
@@ -76,6 +83,26 @@ export default function CustomerStorageDetail() {
   const isMissingKycIdentity = Boolean(
     user && (!hasRegisteredIdentityNumber(user.identityNumber) || !isValidVietnamPhone(user.phoneNumber))
   );
+
+  const projectedSchedule = useMemo(() => {
+    const createdToday = getTodayPlainDate();
+    const startParts = resolvedStartDate
+      ? parsePlainDateParts(
+          `${resolvedStartDate.getFullYear()}-${String(resolvedStartDate.getMonth() + 1).padStart(2, "0")}-${String(resolvedStartDate.getDate()).padStart(2, "0")}`
+        )
+      : createdToday;
+    const startIso = startParts?.iso || null;
+    const endIso = startIso ? addCalendarMonths(startIso, durationMonths) : null;
+    return {
+      createdIso: createdToday?.iso || null,
+      createdLabel: formatPlainDate(createdToday?.iso, isVi),
+      startIso,
+      startLabel: formatPlainDate(startIso, isVi),
+      endIso,
+      endLabel: formatPlainDate(endIso, isVi),
+      durationLabel: formatCalendarDuration(startIso, endIso, isVi),
+    };
+  }, [resolvedStartDate, durationMonths, isVi]);
 
   const handleConfirmClick = () => {
     if (!user) {
@@ -444,6 +471,65 @@ export default function CustomerStorageDetail() {
                     </button>
                   ))}
                 </div>
+              </div>
+
+              {/* Projected Contract Schedule Box */}
+              <div className="rounded-md border border-[#E4E6EC] bg-[#F4F5F8] p-3.5 text-xs dark:border-zinc-800 dark:bg-[#18181B] space-y-2">
+                <div className="flex items-center justify-between gap-2 border-b border-[#E4E6EC] pb-2 dark:border-zinc-800">
+                  <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-400">
+                    <Clock className="h-3.5 w-3.5 text-[#2563EB] dark:text-[#60A5FA]" aria-hidden="true" />
+                    {t("timeline.projected_schedule", label("Lịch trình hợp đồng dự kiến", "Projected Rental Schedule"))}
+                  </span>
+                  <span className="font-mono text-[10px] font-bold text-[#1D4ED8] dark:text-[#93C5FD] tabular-nums">
+                    {projectedSchedule.durationLabel}
+                  </span>
+                </div>
+                <dl className="grid grid-cols-2 gap-x-3 gap-y-2 text-[11px]">
+                  <div>
+                    <dt className="text-zinc-500 dark:text-zinc-400">
+                      {t("timeline.order_created_date", label("Ngày lập đơn", "Order Date"))}
+                    </dt>
+                    <dd className="mt-0.5 font-mono font-bold text-zinc-900 dark:text-zinc-100 tabular-nums">
+                      {projectedSchedule.createdIso ? (
+                        <time dateTime={projectedSchedule.createdIso}>{projectedSchedule.createdLabel}</time>
+                      ) : (
+                        "—"
+                      )}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-zinc-500 dark:text-zinc-400">
+                      {t("timeline.hold_window", label("Hạn giữ chỗ thanh toán", "Payment Hold"))}
+                    </dt>
+                    <dd className="mt-0.5 font-mono font-bold text-amber-700 dark:text-amber-300 tabular-nums">
+                      {holdCountdownStr}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-zinc-500 dark:text-zinc-400">
+                      {t("timeline.start_date", label("Ngày bắt đầu thuê", "Start Date"))}
+                    </dt>
+                    <dd className="mt-0.5 font-mono font-bold text-[#1D4ED8] dark:text-[#93C5FD] tabular-nums">
+                      {projectedSchedule.startIso ? (
+                        <time dateTime={projectedSchedule.startIso}>{projectedSchedule.startLabel}</time>
+                      ) : (
+                        "—"
+                      )}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-zinc-500 dark:text-zinc-400">
+                      {t("timeline.end_date", label("Ngày hết hạn dự kiến", "Scheduled End"))}
+                    </dt>
+                    <dd className="mt-0.5 font-mono font-bold text-zinc-900 dark:text-zinc-100 tabular-nums">
+                      {projectedSchedule.endIso ? (
+                        <time dateTime={projectedSchedule.endIso}>{projectedSchedule.endLabel}</time>
+                      ) : (
+                        "—"
+                      )}
+                    </dd>
+                  </div>
+                </dl>
               </div>
 
               {/* Pricing Error Banner */}

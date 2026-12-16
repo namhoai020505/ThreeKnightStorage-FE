@@ -803,7 +803,7 @@ export default function CustomerAccessControl() {
                   />
                 ) : (
                   <div className="rounded-lg border border-[#D4D7DF] bg-white p-5 dark:border-zinc-800 dark:bg-[#121216]">
-                    <UnitInformation rental={currentUnit} />
+                    <UnitInformation rental={currentUnit} embedded />
                   </div>
                 )}
               </div>

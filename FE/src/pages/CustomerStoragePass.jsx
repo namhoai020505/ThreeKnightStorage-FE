@@ -11,6 +11,7 @@ import Header from "../components/Header";
 import Footer from "../components/Footer";
 import PageBackground from "../components/PageBackground";
 import ShiftCoverageNotice from "../components/ShiftCoverageNotice";
+import RentalTimelineCard from "../components/RentalTimelineCard";
 
 export default function CustomerStoragePass() {
   const navigate = useNavigate();
@@ -60,6 +61,44 @@ export default function CustomerStoragePass() {
 
   const [qrCopied, setQrCopied] = useState(false);
   const [navigatingBack, setNavigatingBack] = useState(false);
+  const [rentalDetailsById, setRentalDetailsById] = useState({});
+  const [detailLoadingId, setDetailLoadingId] = useState(null);
+
+  useEffect(() => {
+    if (!selectedRentalId || selectedRental?.isReservationFallback) return undefined;
+    if (rentalDetailsById[selectedRentalId]) return undefined;
+
+    let active = true;
+    setDetailLoadingId(selectedRentalId);
+    customerRentalService
+      .getRentalDetail(selectedRentalId)
+      .then((detail) => {
+        if (active && detail) {
+          setRentalDetailsById((prev) => ({ ...prev, [selectedRentalId]: detail }));
+        }
+      })
+      .catch(() => {
+        // Non-fatal: summary fields still render cleanly
+      })
+      .finally(() => {
+        if (active) setDetailLoadingId((curr) => (curr === selectedRentalId ? null : curr));
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [selectedRentalId, selectedRental?.isReservationFallback, rentalDetailsById]);
+
+  const timelineSource = useMemo(() => {
+    if (!selectedRental) return null;
+    const detail = selectedRentalId ? rentalDetailsById[selectedRentalId] : null;
+    return {
+      ...selectedRental,
+      ...(detail || {}),
+      reservationCreatedAt: matchingReservation?.createdAt || detail?.reservationCreatedAt || null,
+      confirmedAt: matchingReservation?.confirmedAt || detail?.confirmedAt || null,
+    };
+  }, [selectedRental, selectedRentalId, rentalDetailsById, matchingReservation]);
 
   const handleBackToAccess = () => {
     if (navigatingBack) return;
@@ -523,7 +562,7 @@ export default function CustomerStoragePass() {
                   <span className="text-zinc-500 dark:text-zinc-400">{t("common.status", "Status")}</span>
                   <span className="inline-flex items-center gap-1.5 rounded-sm border border-emerald-200 bg-emerald-50 px-2 py-0.5 font-bold text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
                     <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                    {t("status.active", "Active")}
+                    {selectedRental?.status ? translateStatus(selectedRental.status) : t("status.active", "Active")}
                   </span>
                 </div>
                 <div className="flex items-center justify-between py-3">
@@ -542,6 +581,17 @@ export default function CustomerStoragePass() {
                   </span>
                 </div>
               </div>
+
+              {timelineSource && (
+                <RentalTimelineCard
+                  source={timelineSource}
+                  mode="agreement"
+                  variant="compact"
+                  embedded
+                  loading={Boolean(selectedRentalId && detailLoadingId === selectedRentalId)}
+                  className="mt-5 border-t border-[#E4E6EC] pt-4 dark:border-zinc-800"
+                />
+              )}
             </div>
           </div>
         </div>

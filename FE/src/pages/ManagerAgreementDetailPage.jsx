@@ -27,53 +27,16 @@ import {
 } from "lucide-react";
 import managerService from "../api/managerCoreService";
 import StaffAgreementStoredItemsModal from "../components/StaffAgreementStoredItemsModal";
+import RentalTimelineCard from "../components/RentalTimelineCard";
 import { formatStatusToEnglish, formatVnd } from "../lib/utils";
+import { formatPlainDate, formatTimestamp } from "../utils/rentalTimelineUtils";
 
 function formatDateTime(value, isVi = true) {
-  if (!value) return "—";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return value;
-  const locale = isVi ? "vi-VN" : "en-US";
-  const time = date.toLocaleTimeString(locale, {
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-    hour12: false,
-    timeZone: "Asia/Ho_Chi_Minh",
-  });
-  const d = date.toLocaleDateString(locale, {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-    timeZone: "Asia/Ho_Chi_Minh",
-  });
-  return `${time} · ${d}`;
+  return formatTimestamp(value, isVi, { includeSeconds: true });
 }
 
 function formatDateOnly(value, isVi = true) {
-  if (!value) return "—";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return value;
-  return date.toLocaleDateString(isVi ? "vi-VN" : "en-US", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-    timeZone: "Asia/Ho_Chi_Minh",
-  });
-}
-
-function calculateDuration(start, end, isVi = true) {
-  if (!start || !end) return "";
-  const s = new Date(start);
-  const e = new Date(end);
-  if (Number.isNaN(s.getTime()) || Number.isNaN(e.getTime())) return "";
-  const diffTime = e.getTime() - s.getTime();
-  const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-  const months = (e.getFullYear() - s.getFullYear()) * 12 + (e.getMonth() - s.getMonth());
-  if (months > 0) {
-    return isVi ? `${months} tháng (~${diffDays} ngày)` : `${months} mo (~${diffDays} days)`;
-  }
-  return isVi ? `${diffDays} ngày` : `${diffDays} days`;
+  return formatPlainDate(value, isVi);
 }
 
 function getAgreementStatusLabel(status, isVi = true) {
@@ -286,56 +249,14 @@ export default function ManagerAgreementDetailPage() {
         </header>
 
         {/* 1. Mốc thời gian & Ngày giờ chi tiết (Milestones & Timestamps) */}
-        <section className="page-break-inside-avoid">
-          <h3 className="mb-3 flex items-center gap-2 font-display text-xs font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-400">
-            <Clock size={16} className="text-[#2563EB] dark:text-[#3B82F6]" />
-            <span>{tr("Mốc thời gian & Lịch trình hiệu lực hợp đồng", "Agreement Timeline & Effective Dates")}</span>
-          </h3>
-
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 bg-[#F4F5F8] dark:bg-[#18181B] p-3.5 rounded-lg border border-[#E4E6EC] dark:border-zinc-800 text-xs">
-            <div className="space-y-1">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 block">
-                {tr("Thời điểm khởi tạo", "Created At")}
-              </span>
-              <div className="font-mono tabular-nums font-semibold text-zinc-900 dark:text-zinc-100">
-                {formatDateTime(agreement.createdAt, isVi)}
-              </div>
-            </div>
-
-            <div className="space-y-1">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 block">
-                {tr("Thời điểm ký kết", "Signed At")}
-              </span>
-              <div className="font-mono tabular-nums font-semibold text-zinc-900 dark:text-zinc-100">
-                {formatDateTime(agreement.signedAt || agreement.createdAt, isVi)}
-              </div>
-            </div>
-
-            <div className="space-y-1">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 block">
-                {tr("Ngày bắt đầu thuê", "Start Date")}
-              </span>
-              <div className="font-mono tabular-nums font-bold text-[#2563EB] dark:text-[#3B82F6]">
-                {formatDateOnly(agreement.startDate, isVi)}
-              </div>
-              <div className="font-mono tabular-nums text-[10px] text-zinc-500 dark:text-zinc-400">
-                {tr("Nhận kho:", "Check-in:")} {agreement.checkedInAt ? formatDateTime(agreement.checkedInAt, isVi) : "00:00"}
-              </div>
-            </div>
-
-            <div className="space-y-1">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 block">
-                {tr("Ngày kết thúc thời hạn", "End Date")}
-              </span>
-              <div className="font-mono tabular-nums font-bold text-zinc-950 dark:text-zinc-100">
-                {formatDateOnly(agreement.endDate, isVi)}
-              </div>
-              <div className="font-mono tabular-nums text-[10px] text-zinc-500 dark:text-zinc-400">
-                {tr("Thời hạn:", "Duration:")} {calculateDuration(agreement.startDate, agreement.endDate, isVi)}
-              </div>
-            </div>
-          </div>
-        </section>
+        <RentalTimelineCard
+          source={agreement}
+          mode="agreement"
+          variant="full"
+          includeSeconds
+          embedded
+          title={tr("Mốc thời gian & Lịch trình hiệu lực hợp đồng", "Agreement Timeline & Effective Dates")}
+        />
 
         {/* 2. Điều I: Thông tin các bên ký kết (Hai bên tham gia hợp đồng) */}
         <section className="page-break-inside-avoid space-y-3">
