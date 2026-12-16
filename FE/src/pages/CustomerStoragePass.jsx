@@ -1,6 +1,5 @@
 import QRCode from "qrcode";
-import SelectDropdown from "@/components/ui/select-dropdown";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -12,6 +11,8 @@ import Footer from "../components/Footer";
 import PageBackground from "../components/PageBackground";
 import ShiftCoverageNotice from "../components/ShiftCoverageNotice";
 import RentalTimelineCard from "../components/RentalTimelineCard";
+import HandoverReportModal from "../components/HandoverReportModal";
+import { collectUniqueMediaUrls, resolveMediaUrl } from "../utils/mediaUrl";
 
 export default function CustomerStoragePass() {
   const navigate = useNavigate();
@@ -20,23 +21,6 @@ export default function CustomerStoragePass() {
   const tr = (vi, en) => (isVi ? vi : en);
   const [searchParams, setSearchParams] = useSearchParams();
   const urlAgreementId = Number(searchParams.get("agreementId"));
-
-  const ITEM_CATEGORIES = useMemo(() => [
-    { value: "household", label: t("storage_pass.cat_household", tr("Đồ gia dụng / Nội thất", "Household / Furniture")) },
-    { value: "documents", label: t("storage_pass.cat_documents", tr("Hồ sơ / Giấy tờ", "Documents / Files")) },
-    { value: "commercial", label: t("storage_pass.cat_business", tr("Hàng hóa kinh doanh", "Commercial Goods")) },
-    { value: "electronics", label: t("storage_pass.cat_fragile", tr("Thiết bị điện tử / Dễ vỡ", "Electronics / Fragile")) },
-    { value: "personal", label: t("storage_pass.cat_seasonal", tr("Đồ mùa vụ / Thể thao", "Seasonal / Sports")) },
-    { value: "other", label: t("storage_pass.cat_other", tr("Khác", "Other")) },
-  ], [t, isVi]);
-
-  const CATEGORY_LABELS = useMemo(() => Object.fromEntries(ITEM_CATEGORIES.map((c) => [c.value, c.label])), [ITEM_CATEGORIES]);
-
-  const createEmptyItemRow = () => ({
-    itemName: "",
-    quantity: 1,
-    category: "household",
-  });
 
   const {
     activeRentals,
@@ -50,11 +34,6 @@ export default function CustomerStoragePass() {
     isUnitUnlocked,
     verifyUnlockPin,
     lockUnit,
-    storedItems,
-    itemsLoading,
-    handleDeclareItems,
-    handleUpdateStoredItem,
-    handleDeleteStoredItem,
     credentials,
     credentialsLoading,
   } = useAccessControl();
@@ -63,6 +42,10 @@ export default function CustomerStoragePass() {
   const [navigatingBack, setNavigatingBack] = useState(false);
   const [rentalDetailsById, setRentalDetailsById] = useState({});
   const [detailLoadingId, setDetailLoadingId] = useState(null);
+  const [handoverRecord, setHandoverRecord] = useState(null);
+  const [handoverLoading, setHandoverLoading] = useState(false);
+  const [handoverError, setHandoverError] = useState("");
+  const [handoverModalOpen, setHandoverModalOpen] = useState(false);
 
   useEffect(() => {
     if (!selectedRentalId || selectedRental?.isReservationFallback) return undefined;
@@ -114,58 +97,45 @@ export default function CustomerStoragePass() {
   const [unlockError, setUnlockError] = useState("");
   const [unlockLoading, setUnlockLoading] = useState(false);
 
-  const [declareModalOpen, setDeclareModalOpen] = useState(false);
-  const [declareRows, setDeclareRows] = useState([createEmptyItemRow()]);
-  const [declareSaving, setDeclareSaving] = useState(false);
-  const [declareError, setDeclareError] = useState("");
-
-  const [editItemModal, setEditItemModal] = useState(null);
-  const [editSaving, setEditSaving] = useState(false);
-  const [editError, setEditError] = useState("");
-
-  const [historyModalOpen, setHistoryModalOpen] = useState(false);
-  const [historyItems, setHistoryItems] = useState([]);
-  const [historyLoading, setHistoryLoading] = useState(false);
-  const [historyError, setHistoryError] = useState("");
-
-  const formatStoredItemAuditJson = (rawJson) => {
-    if (!rawJson) return "";
-    try {
-      const parsed = typeof rawJson === "string" ? JSON.parse(rawJson) : rawJson;
-      if (!parsed || typeof parsed !== "object") return String(rawJson);
-      const parts = [];
-      const name = parsed.itemName ?? parsed.ItemName;
-      const qty = parsed.quantity ?? parsed.Quantity;
-      const cat = parsed.category ?? parsed.Category;
-      const status = parsed.verificationStatus ?? parsed.VerificationStatus;
-      const note = parsed.verificationNote ?? parsed.VerificationNote;
-      if (name != null) parts.push(`${isVi ? "Tên" : "Item"}: ${name}`);
-      if (qty != null) parts.push(`${isVi ? "SL" : "Qty"}: ${qty}`);
-      if (cat) parts.push(`${isVi ? "Phân loại" : "Category"}: ${CATEGORY_LABELS[cat] || cat}`);
-      if (status) {
-        const statusText =
-          status === "verified"
-            ? (isVi ? "Đã xác minh" : "Verified")
-            : (isVi ? "Chưa xác minh" : "Unverified");
-        parts.push(`${isVi ? "Trạng thái" : "Status"}: ${statusText}`);
-      }
-      if (note) parts.push(`${isVi ? "Ghi chú" : "Note"}: ${note}`);
-      return parts.length > 0 ? parts.join(" · ") : String(rawJson);
-    } catch {
-      return String(rawJson);
-    }
-  };
-
   useEffect(() => {
-    if (!editItemModal && !historyModalOpen) return;
-    const handleKeyDown = (e) => {
-      if (e.key !== "Escape") return;
-      if (editItemModal && !editSaving) setEditItemModal(null);
-      else if (historyModalOpen) setHistoryModalOpen(false);
+    if (!selectedRentalId || selectedRental?.isReservationFallback || !selectedRental?.checkedInAt) {
+      setHandoverRecord(null);
+      setHandoverLoading(false);
+      setHandoverError("");
+      return undefined;
+    }
+
+    let active = true;
+    setHandoverLoading(true);
+    setHandoverError("");
+    customerRentalService
+      .getHandoverRecord(selectedRentalId)
+      .then((rec) => {
+        if (active) setHandoverRecord(rec || null);
+      })
+      .catch((err) => {
+        if (active) {
+          setHandoverRecord(null);
+          setHandoverError(err?.message || "");
+        }
+      })
+      .finally(() => {
+        if (active) setHandoverLoading(false);
+      });
+
+    return () => {
+      active = false;
     };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [editItemModal, editSaving, historyModalOpen]);
+  }, [selectedRentalId, selectedRental?.isReservationFallback, selectedRental?.checkedInAt]);
+
+  const handoverConditionPhotos = useMemo(
+    () =>
+      collectUniqueMediaUrls(
+        handoverRecord?.inspection?.conditionPhotoUrls,
+        (handoverRecord?.inspection?.items || []).map((it) => it?.photoUrl)
+      ),
+    [handoverRecord]
+  );
 
   useEffect(() => {
     if (urlAgreementId && activeRentals?.length > 0) {
@@ -257,89 +227,6 @@ export default function CustomerStoragePass() {
       setUnlockError(err?.message || t("common.error", "Incorrect PIN"));
     } finally {
       setUnlockLoading(false);
-    }
-  };
-
-  const handleOpenDeclareModal = () => {
-    setDeclareRows([createEmptyItemRow()]);
-    setDeclareError("");
-    setDeclareSaving(false);
-    setDeclareModalOpen(true);
-  };
-
-  const handleSaveDeclaredItemsSubmit = async (e) => {
-    e.preventDefault();
-    const validItems = declareRows.filter((it) => it.itemName && it.itemName.trim().length > 0);
-    if (validItems.length === 0) {
-      setDeclareError(t("common.required", "Please enter at least 1 item"));
-      return;
-    }
-    setDeclareSaving(true);
-    setDeclareError("");
-    try {
-      await handleDeclareItems(validItems);
-      setDeclareModalOpen(false);
-      setDeclareRows([createEmptyItemRow()]);
-    } catch (err) {
-      setDeclareError(err?.message || t("common.error", "Failed to save items"));
-    } finally {
-      setDeclareSaving(false);
-    }
-  };
-
-  const handleOpenEditItemModal = (item) => {
-    setEditError("");
-    setEditSaving(false);
-    setEditItemModal({
-      id: item.id,
-      itemName: item.itemName || "",
-      category: item.category || "household",
-      quantity: item.quantity || 1,
-      estimatedValue: item.estimatedValue ?? "",
-      description: item.description || "",
-      locationNote: item.locationNote || "",
-      verificationStatus: item.verificationStatus || "unverified",
-    });
-  };
-
-  const handleSaveEditItemSubmit = async (e) => {
-    e.preventDefault();
-    if (!editItemModal?.id) return;
-    if (!editItemModal.itemName.trim()) {
-      setEditError(t("common.required", tr("Vui lòng nhập tên vật phẩm", "Please enter item name")));
-      return;
-    }
-    setEditSaving(true);
-    setEditError("");
-    try {
-      await handleUpdateStoredItem(editItemModal.id, {
-        itemName: editItemModal.itemName.trim(),
-        category: editItemModal.category,
-        quantity: Math.max(1, Number(editItemModal.quantity) || 1),
-        estimatedValue: editItemModal.estimatedValue === "" ? null : Number(editItemModal.estimatedValue),
-        description: editItemModal.description || null,
-        locationNote: editItemModal.locationNote || null,
-      });
-      setEditItemModal(null);
-    } catch (err) {
-      setEditError(err?.message || t("common.error", tr("Không thể cập nhật vật phẩm", "Unable to update item")));
-    } finally {
-      setEditSaving(false);
-    }
-  };
-
-  const handleOpenHistoryModal = async () => {
-    if (!selectedRentalId) return;
-    setHistoryModalOpen(true);
-    setHistoryLoading(true);
-    setHistoryError("");
-    try {
-      const list = await customerRentalService.getStoredItemHistory(selectedRentalId);
-      setHistoryItems(Array.isArray(list) ? list : []);
-    } catch (err) {
-      setHistoryError(err?.message || t("common.error", tr("Không thể tải lịch sử khai báo", "Unable to load declaration history")));
-    } finally {
-      setHistoryLoading(false);
     }
   };
 
@@ -602,100 +489,92 @@ export default function CustomerStoragePass() {
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E4E6EC] pb-4 dark:border-zinc-800">
                 <div>
                   <h3 className="font-display text-lg font-extrabold tracking-tight text-zinc-950 dark:text-white">
-                    {t("common.unit", "Unit")} <span className="font-mono tabular-nums">{activeUnitCode}</span>
+                    {tr("Hiện trạng bàn giao ô kho", "Unit Handover Condition")} ·{" "}
+                    <span className="font-mono tabular-nums">{activeUnitCode}</span>
                   </h3>
-                  <p className="text-xs text-zinc-500 dark:text-zinc-400">{t("common.details", "Inventory")}</p>
+                  <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                    {tr(
+                      "Ảnh đối chiếu tình trạng ô kho trước khi bàn giao & quy định tự quản tài sản",
+                      "Pre-handover unit baseline photos & post-handover self-custody policy"
+                    )}
+                  </p>
                 </div>
-                <div className="flex flex-wrap items-center gap-2">
+                {handoverRecord && (
                   <button
                     type="button"
-                    onClick={handleOpenHistoryModal}
+                    onClick={() => setHandoverModalOpen(true)}
                     className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md border border-[#D4D7DF] bg-[#F4F5F8] px-3.5 py-2 text-xs font-bold text-zinc-900 hover:border-[#18181B] hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-100 dark:hover:border-zinc-500 transition cursor-pointer"
                   >
-                    <span className="material-symbols-outlined text-[16px]">history</span>
-                    {t("storage_pass.item_history", tr("Lịch sử khai báo", "Declaration History"))}
+                    <span className="material-symbols-outlined text-[16px]">description</span>
+                    {tr("Xem biên bản bàn giao", "View Handover Report")}
                   </button>
-                  <button
-                    type="button"
-                    onClick={handleOpenDeclareModal}
-                    className="inline-flex min-h-[40px] items-center gap-1.5 bastion-chamfer-sm bg-[#18181B] px-4 py-2 text-xs font-bold text-white hover:bg-[#2563EB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] transition cursor-pointer"
-                  >
-                    <span className="material-symbols-outlined text-[16px]">add</span>
-                    {t("common.add", "Declare Items")}
-                  </button>
-                </div>
+                )}
               </div>
 
-              <div className="mt-4">
-                {itemsLoading ? (
-                  <div className="py-8 text-center text-xs text-zinc-500 dark:text-zinc-400">{t("common.loading", "Loading...")}</div>
-                ) : storedItems && storedItems.length > 0 ? (
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left text-xs">
-                      <thead>
-                        <tr className="border-b border-[#D4D7DF] text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
-                          <th className="py-2.5 font-bold">{t("table.name", "Item Name")}</th>
-                          <th className="py-2.5 font-bold">{t("common.type", "Category")}</th>
-                          <th className="py-2.5 font-bold text-center">{t("common.size", "Quantity")}</th>
-                          <th className="py-2.5 font-bold">{t("storage_pass.verification", tr("Xác minh", "Verification"))}</th>
-                          <th className="py-2.5 font-bold text-right">{t("common.actions", "Actions")}</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-[#E4E6EC] dark:divide-zinc-800">
-                        {storedItems.map((item) => {
-                          const isVerified = item.verificationStatus === "verified";
-                          return (
-                            <tr key={item.id} className="hover:bg-[#F4F5F8] dark:hover:bg-[#18181B] transition">
-                              <td className="py-3 font-semibold text-zinc-950 dark:text-zinc-100">{item.itemName}</td>
-                              <td className="py-3 text-zinc-600 dark:text-zinc-400">
-                                {CATEGORY_LABELS[item.category] || item.category || t("common.optional", "General")}
-                              </td>
-                              <td className="py-3 text-center font-mono font-bold text-zinc-950 tabular-nums dark:text-zinc-100">{item.quantity}</td>
-                              <td className="py-3">
-                                {isVerified ? (
-                                  <div className="space-y-0.5">
-                                    <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-sm border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
-                                      <span className="material-symbols-outlined text-[13px]">verified</span>
-                                      {t("storage_pass.verified_by", tr("Đã xác minh bởi", "Verified by"))} {item.verifiedByName || tr("Nhân viên", "Staff")}
-                                      {item.verifiedAt ? ` • ${new Date(item.verifiedAt).toLocaleString(isVi ? "vi-VN" : "en-US")}` : ""}
-                                    </span>
-                                    {item.verificationNote && (
-                                      <p className="text-[11px] text-zinc-500 dark:text-zinc-400 italic">{item.verificationNote}</p>
-                                    )}
-                                  </div>
-                                ) : (
-                                  <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-sm border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-700 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
-                                    <span className="material-symbols-outlined text-[13px]">pending</span>
-                                    {t("storage_pass.unverified_badge", tr("Khách tự khai • Chưa xác minh", "Self-declared • Unverified"))}
-                                  </span>
-                                )}
-                              </td>
-                              <td className="py-3 text-right space-x-3 whitespace-nowrap">
-                                <button
-                                  type="button"
-                                  onClick={() => handleOpenEditItemModal(item)}
-                                  className="text-[#2563EB] dark:text-[#60A5FA] hover:underline font-semibold cursor-pointer"
-                                >
-                                  {t("common.edit", tr("Sửa", "Edit"))}
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => handleDeleteStoredItem(item.id)}
-                                  className="text-red-600 dark:text-red-400 hover:underline font-semibold cursor-pointer"
-                                >
-                                  {t("common.delete", "Remove")}
-                                </button>
-                              </td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
+              <div className="mt-4 space-y-4">
+                <div className="rounded-md border border-indigo-200 bg-indigo-50/70 p-4 text-xs leading-relaxed text-indigo-950 dark:border-indigo-900 dark:bg-indigo-950/30 dark:text-indigo-200">
+                  <p className="font-bold text-indigo-900 dark:text-indigo-200 flex items-center gap-1.5">
+                    <span className="material-symbols-outlined text-[16px]">verified_user</span>
+                    {tr("Quy định tự quản tài sản sau khi bàn giao kho", "Post-Handover Self-Custody Policy")}
+                  </p>
+                  <p className="mt-1.5">
+                    {tr(
+                      "Theo điều khoản hợp đồng thuê kho, sau khi hoàn tất bàn giao ô kho (handover), hệ thống Three Knight không quản lý, kiểm đếm hay xác minh đồ đạc khách hàng cất giữ bên trong. Bộ ảnh tình trạng ô kho chụp trước bàn giao dưới đây được lưu làm căn cứ đối chiếu khi nhận lại kho; mọi hư hại ghi nhận lúc trả kho đều phải kèm hình ảnh hiện trường làm bằng chứng.",
+                      "Under the Rental Agreement, once handover is completed Three Knight does not manage, inventory, or verify items stored inside the unit. The pre-handover condition photos below serve as the visual baseline for move-out comparison; any damage reported upon return must be supported by photographic evidence."
+                    )}
+                  </p>
+                </div>
+
+                {handoverLoading ? (
+                  <div className="py-6 text-center text-xs text-zinc-500 dark:text-zinc-400">
+                    {t("common.loading", tr("Đang tải ảnh hiện trạng bàn giao...", "Loading handover photos..."))}
+                  </div>
+                ) : handoverConditionPhotos.length > 0 ? (
+                  <div>
+                    <p className="mb-2.5 text-xs font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-400">
+                      {tr(
+                        `Ảnh hiện trạng ô kho trước khi bàn giao (${handoverConditionPhotos.length} ảnh)`,
+                        `Pre-handover unit condition photos (${handoverConditionPhotos.length})`
+                      )}
+                    </p>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                      {handoverConditionPhotos.map((rawUrl, idx) => {
+                        const href = resolveMediaUrl(rawUrl) || rawUrl;
+                        return (
+                          <a
+                            key={rawUrl}
+                            href={href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="group overflow-hidden rounded-md border border-[#D4D7DF] bg-[#F4F5F8] dark:border-zinc-800 dark:bg-[#18181B] hover:border-[#2563EB] transition"
+                          >
+                            <div className="aspect-[4/3] overflow-hidden bg-zinc-100 dark:bg-zinc-900">
+                              <img
+                                src={href}
+                                alt={tr(`Ảnh bàn giao kho #${idx + 1}`, `Handover baseline #${idx + 1}`)}
+                                className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
+                              />
+                            </div>
+                            <p className="px-2.5 py-1.5 text-[11px] font-semibold text-zinc-700 dark:text-zinc-300 truncate">
+                              {tr(`Ảnh hiện trạng #${idx + 1}`, `Baseline #${idx + 1}`)}
+                            </p>
+                          </a>
+                        );
+                      })}
+                    </div>
                   </div>
                 ) : (
-                  <div className="py-8 text-center text-xs text-zinc-500 dark:text-zinc-400">
-                    {t("common.no_data", "No items declared")}
-                  </div>
+                  <p className="rounded-md border border-dashed border-[#D4D7DF] bg-[#F4F5F8] p-5 text-center text-xs text-zinc-500 dark:border-zinc-800 dark:bg-[#18181B] dark:text-zinc-400">
+                    {selectedRental?.checkedInAt
+                      ? tr(
+                          "Chưa ghi nhận ảnh hiện trạng bàn giao cho ô kho này.",
+                          "No pre-handover condition photos recorded for this unit."
+                        )
+                      : tr(
+                          "Ảnh hiện trạng ô kho sẽ được nhân viên chụp và lưu lại ngay khi bạn làm thủ tục check-in nhận kho tại cơ sở.",
+                          "Pre-handover condition photos will be captured and saved by staff when you check in at the facility."
+                        )}
+                  </p>
                 )}
               </div>
             </div>
@@ -704,6 +583,15 @@ export default function CustomerStoragePass() {
       </motion.main>
 
       <Footer />
+
+      {handoverModalOpen && (
+        <HandoverReportModal
+          record={handoverRecord}
+          loading={handoverLoading}
+          error={handoverError}
+          onClose={() => setHandoverModalOpen(false)}
+        />
+      )}
 
       {unlockModalOpen &&
         createPortal(
@@ -782,294 +670,6 @@ export default function CustomerStoragePass() {
           </div>,
           document.body
         )}
-
-      {declareModalOpen &&
-        createPortal(
-          <div
-            className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 backdrop-blur-xs p-4"
-            onClick={(e) => e.target === e.currentTarget && !declareSaving && setDeclareModalOpen(false)}
-          >
-            <div className="w-full max-w-[480px] rounded-lg border border-[#D4D7DF] bg-white p-6 text-zinc-950 shadow-2xl dark:border-zinc-800 dark:bg-[#121216] dark:text-zinc-100 animate-in fade-in zoom-in-95 duration-200">
-              <div className="flex items-start justify-between gap-3 border-b border-[#E4E6EC] pb-3.5 dark:border-zinc-800">
-                <div>
-                  <h3 className="font-display text-lg font-extrabold tracking-tight text-zinc-950 dark:text-white">
-                    {t("storage_pass.add_items", tr("Khai báo đồ đạc", "Declare Items"))} • {t("common.unit", tr("Ô kho", "Unit"))} <span className="font-mono tabular-nums">{activeUnitCode}</span>
-                  </h3>
-                  <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">{t("storage_pass.add_items_desc", tr("Thêm danh sách đồ đạc để quản lý và theo dõi tài sản", "Add your stored items to manage and track your inventory"))}</p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => !declareSaving && setDeclareModalOpen(false)}
-                  className="flex h-9 w-9 items-center justify-center rounded-md text-zinc-500 hover:bg-[#F4F5F8] hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-[#18181B] dark:hover:text-zinc-100 cursor-pointer"
-                >
-                  <span className="material-symbols-outlined text-[20px]">close</span>
-                </button>
-              </div>
-
-              {declareError && (
-                <div className="mt-3.5 rounded-md border border-red-200 bg-red-50 p-3 text-xs font-semibold text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300">
-                  {declareError}
-                </div>
-              )}
-
-              <form onSubmit={handleSaveDeclaredItemsSubmit} className="mt-5 space-y-4">
-                <div className={`space-y-3 pr-1 ${declareRows.length > 2 ? "max-h-[380px] overflow-y-auto pb-36 overscroll-contain" : "overflow-visible pb-4"}`}>
-                  {declareRows.map((item, idx) => (
-                    <div key={idx} className="rounded-md border border-[#D4D7DF] dark:border-zinc-800 bg-[#F4F5F8] dark:bg-[#18181B] p-3.5 space-y-2.5">
-                      <div className="flex items-center justify-between">
-                        <span className="font-mono text-xs font-bold text-zinc-900 dark:text-zinc-100">
-                          {t("storage_pass.item", tr("Vật phẩm", "Item"))} #{idx + 1}
-                        </span>
-                        {declareRows.length > 1 && (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              const next = declareRows.filter((_, i) => i !== idx);
-                              setDeclareRows(next);
-                            }}
-                            className="text-xs font-semibold text-red-600 dark:text-red-400 hover:underline cursor-pointer"
-                          >
-                            {t("common.delete", tr("Xóa", "Remove"))}
-                          </button>
-                        )}
-                      </div>
-                      <input
-                        type="text"
-                        placeholder={t("storage_pass.item_name_placeholder", tr("Nhập tên đồ đạc, vật phẩm...", "Enter item name..."))}
-                        value={item.itemName}
-                        onChange={(e) => {
-                          const next = [...declareRows];
-                          next[idx].itemName = e.target.value;
-                          setDeclareRows(next);
-                        }}
-                        className="w-full rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#121216] px-3 py-2 text-xs text-zinc-950 dark:text-zinc-100 outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
-                      />
-                      <div className="grid grid-cols-2 gap-2">
-                        <SelectDropdown
-                          value={item.category}
-                          onChange={(e) => {
-                            const next = [...declareRows];
-                            next[idx].category = e.target.value;
-                            setDeclareRows(next);
-                          }}
-                          className="w-full"
-                        >
-                          {ITEM_CATEGORIES.map((c) => (
-                            <option key={c.value} value={c.value}>{c.label}</option>
-                          ))}
-                        </SelectDropdown>
-                        <input
-                          type="number"
-                          min="1"
-                          placeholder={t("storage_pass.quantity", tr("Số lượng", "Quantity"))}
-                          value={item.quantity}
-                          onChange={(e) => {
-                            const next = [...declareRows];
-                            next[idx].quantity = Math.max(1, parseInt(e.target.value, 10) || 1);
-                            setDeclareRows(next);
-                          }}
-                          className="rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#121216] px-3 py-2 font-mono text-xs text-zinc-950 tabular-nums dark:text-zinc-100 outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
-                        />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => setDeclareRows([...declareRows, createEmptyItemRow()])}
-                  className="w-full min-h-[40px] rounded-md border border-dashed border-[#B9BECB] dark:border-zinc-600 bg-[#F4F5F8] dark:bg-[#18181B] py-2.5 text-xs font-bold text-zinc-900 dark:text-zinc-100 hover:border-[#18181B] dark:hover:border-zinc-400 transition cursor-pointer"
-                >
-                  + {t("storage_pass.add_another_item", tr("Thêm đồ đạc khác", "Add another item"))}
-                </button>
-
-                <div className="flex gap-2.5 pt-2">
-                  <button
-                    type="button"
-                    onClick={() => setDeclareModalOpen(false)}
-                    className="flex-1 min-h-[44px] rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] py-2.5 text-xs font-bold text-zinc-700 dark:text-zinc-300 hover:bg-[#F4F5F8] dark:hover:bg-zinc-800 transition cursor-pointer"
-                  >
-                    {t("common.cancel", tr("Hủy", "Cancel"))}
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={declareSaving}
-                    className="flex-1 min-h-[44px] bastion-chamfer-sm bg-[#18181B] dark:bg-[#2563EB] text-white py-2.5 text-xs font-bold hover:bg-[#2563EB] dark:hover:bg-[#3B82F6] disabled:opacity-50 transition cursor-pointer"
-                  >
-                    {declareSaving ? t("common.loading", tr("Đang lưu...", "Saving...")) : t("storage_pass.save_items", tr("Lưu danh sách đồ đạc", "Save Declared Items"))}
-                  </button>
-                </div>
-              </form>
-            </div>
-          </div>,
-          document.body
-        )}
-
-      {editItemModal &&
-        createPortal(
-          <div
-            className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 backdrop-blur-xs p-4"
-            onClick={(e) => e.target === e.currentTarget && !editSaving && setEditItemModal(null)}
-          >
-            <div className="w-full max-w-[460px] rounded-lg border border-[#D4D7DF] bg-white p-6 text-zinc-950 shadow-2xl dark:border-zinc-800 dark:bg-[#121216] dark:text-zinc-100 animate-in fade-in zoom-in-95 duration-200">
-              <div className="flex items-start justify-between gap-3 border-b border-[#E4E6EC] pb-3.5 dark:border-zinc-800">
-                <div>
-                  <h3 className="font-display text-lg font-extrabold tracking-tight text-zinc-950 dark:text-white">
-                    {t("storage_pass.edit_item", tr("Cập nhật vật phẩm", "Edit Stored Item"))}
-                  </h3>
-                  <p className="font-mono text-xs text-zinc-500 tabular-nums dark:text-zinc-400">
-                    {t("common.unit", tr("Ô kho", "Unit"))} {activeUnitCode}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => !editSaving && setEditItemModal(null)}
-                  className="flex h-9 w-9 items-center justify-center rounded-md text-zinc-500 hover:bg-[#F4F5F8] hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-[#18181B] dark:hover:text-zinc-100 cursor-pointer"
-                >
-                  <span className="material-symbols-outlined text-[20px]">close</span>
-                </button>
-              </div>
-
-              {editItemModal.verificationStatus === "verified" && (
-                <div className="mt-3 rounded-md border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900 dark:border-amber-800 dark:bg-amber-950/35 dark:text-amber-200">
-                  {t(
-                    "storage_pass.edit_verified_warning",
-                    tr(
-                      "Khi lưu thay đổi, món đồ sẽ chuyển lại trạng thái Chưa xác minh cho tới lần kiểm tra thực tế tiếp theo (lịch sử xác minh cũ vẫn được lưu).",
-                      "Saving changes will reset this item's status to Unverified until the next physical inspection (previous verification history is preserved)."
-                    )
-                  )}
-                </div>
-              )}
-
-              {editError && (
-                <div className="mt-3 rounded-md border border-red-200 bg-red-50 p-3 text-xs font-semibold text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300">
-                  {editError}
-                </div>
-              )}
-
-              <form onSubmit={handleSaveEditItemSubmit} className="mt-4 space-y-3">
-                <input
-                  type="text"
-                  required
-                  placeholder={t("storage_pass.item_name_placeholder", tr("Nhập tên đồ đạc, vật phẩm...", "Enter item name..."))}
-                  value={editItemModal.itemName}
-                  onChange={(e) => setEditItemModal((prev) => ({ ...prev, itemName: e.target.value }))}
-                  className="w-full rounded-md border border-[#D4D7DF] bg-white px-3 py-2 text-xs text-zinc-950 outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-100"
-                />
-                <div className="grid grid-cols-2 gap-2">
-                  <SelectDropdown
-                    value={editItemModal.category}
-                    onChange={(e) => setEditItemModal((prev) => ({ ...prev, category: e.target.value }))}
-                    className="w-full"
-                  >
-                    {ITEM_CATEGORIES.map((c) => (
-                      <option key={c.value} value={c.value}>{c.label}</option>
-                    ))}
-                  </SelectDropdown>
-                  <input
-                    type="number"
-                    min="1"
-                    value={editItemModal.quantity}
-                    onChange={(e) => setEditItemModal((prev) => ({ ...prev, quantity: Math.max(1, parseInt(e.target.value, 10) || 1) }))}
-                    className="rounded-md border border-[#D4D7DF] bg-white px-3 py-2 font-mono text-xs tabular-nums text-zinc-950 outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-100"
-                  />
-                </div>
-                <input
-                  type="number"
-                  min="0"
-                  placeholder={t("storage_pass.estimated_value", tr("Giá trị ước tính (VNĐ, tùy chọn)", "Estimated value (VND, optional)"))}
-                  value={editItemModal.estimatedValue}
-                  onChange={(e) => setEditItemModal((prev) => ({ ...prev, estimatedValue: e.target.value }))}
-                  className="w-full rounded-md border border-[#D4D7DF] bg-white px-3 py-2 font-mono text-xs tabular-nums text-zinc-950 outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-100"
-                />
-                <div className="flex gap-2.5 pt-2">
-                  <button
-                    type="button"
-                    onClick={() => setEditItemModal(null)}
-                    className="flex-1 min-h-[44px] rounded-md border border-[#D4D7DF] bg-white py-2.5 text-xs font-bold text-zinc-700 hover:bg-[#F4F5F8] dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-300 dark:hover:bg-zinc-800 cursor-pointer"
-                  >
-                    {t("common.cancel", tr("Hủy", "Cancel"))}
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={editSaving}
-                    className="flex-1 min-h-[44px] bastion-chamfer-sm bg-[#18181B] text-white py-2.5 text-xs font-bold hover:bg-[#2563EB] disabled:opacity-50 dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] cursor-pointer"
-                  >
-                    {editSaving ? t("common.loading", tr("Đang lưu...", "Saving...")) : t("common.save", tr("Lưu thay đổi", "Save Changes"))}
-                  </button>
-                </div>
-              </form>
-            </div>
-          </div>,
-          document.body
-        )}
-
-      {historyModalOpen &&
-        createPortal(
-          <div
-            className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 backdrop-blur-xs p-4"
-            onClick={(e) => e.target === e.currentTarget && setHistoryModalOpen(false)}
-          >
-            <div className="w-full max-w-[620px] max-h-[85vh] flex flex-col rounded-lg border border-[#D4D7DF] bg-white p-6 text-zinc-950 shadow-2xl dark:border-zinc-800 dark:bg-[#121216] dark:text-zinc-100">
-              <div className="flex items-start justify-between gap-3 border-b border-[#E4E6EC] dark:border-zinc-800 pb-3.5">
-                <div>
-                  <h3 className="font-display text-lg font-extrabold tracking-tight text-zinc-950 dark:text-white">
-                    {t("storage_pass.item_history", tr("Lịch sử khai báo & xác minh", "Declaration & Verification History"))}
-                  </h3>
-                  <p className="font-mono text-xs text-zinc-500 tabular-nums dark:text-zinc-400">
-                    {t("common.unit", tr("Ô kho", "Unit"))} {activeUnitCode}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setHistoryModalOpen(false)}
-                  className="flex h-9 w-9 items-center justify-center rounded-md text-zinc-500 hover:bg-[#F4F5F8] hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-[#18181B] dark:hover:text-zinc-100 cursor-pointer"
-                >
-                  <span className="material-symbols-outlined text-[20px]">close</span>
-                </button>
-              </div>
-              <div className="mt-4 overflow-y-auto space-y-2.5 pr-1 text-xs">
-                {historyLoading ? (
-                  <p className="py-8 text-center text-zinc-500 dark:text-zinc-400">{t("common.loading", tr("Đang tải...", "Loading..."))}</p>
-                ) : historyError ? (
-                  <p className="rounded-md bg-red-50 border border-red-200 p-3 text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300">{historyError}</p>
-                ) : historyItems.length === 0 ? (
-                  <p className="py-8 text-center text-zinc-500 dark:text-zinc-400">{t("common.no_data", tr("Chưa có lịch sử thay đổi.", "No change history yet."))}</p>
-                ) : (
-                  historyItems.map((entry) => (
-                    <div key={entry.auditLogId} className="rounded-md border border-[#D4D7DF] bg-[#F4F5F8] p-3 space-y-1 dark:border-zinc-800 dark:bg-[#18181B]">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-1.5 font-bold text-zinc-950 dark:text-zinc-100">
-                          <span className="rounded-sm bg-[#18181B] text-white px-1.5 py-0.5 font-mono text-[10px] dark:bg-[#2563EB]">{entry.action}</span>
-                          <span>{entry.actorName || `${tr("Người dùng", "User")} #${entry.actorUserId}`}</span>
-                          <span className="text-[11px] font-normal text-zinc-500 dark:text-zinc-400">({entry.actorRole})</span>
-                        </span>
-                        <span className="font-mono text-[11px] tabular-nums text-zinc-500 dark:text-zinc-400">
-                          {entry.occurredAt ? new Date(entry.occurredAt).toLocaleString(isVi ? "vi-VN" : "en-US") : ""}
-                        </span>
-                      </div>
-                      {entry.oldValuesJson && (
-                        <p className="text-[11px] text-zinc-600 dark:text-zinc-400 break-words">
-                          <strong className="text-zinc-950 dark:text-zinc-200">{tr("Trước:", "Before:")}</strong>{" "}
-                          {formatStoredItemAuditJson(entry.oldValuesJson)}
-                        </p>
-                      )}
-                      {entry.newValuesJson && (
-                        <p className="text-[11px] text-zinc-600 dark:text-zinc-400 break-words">
-                          <strong className="text-zinc-950 dark:text-zinc-200">{tr("Sau:", "After:")}</strong>{" "}
-                          {formatStoredItemAuditJson(entry.newValuesJson)}
-                        </p>
-                      )}
-                    </div>
-                  ))
-                )}
-              </div>
-            </div>
-          </div>,
-          document.body
-        )}
-
     </div>
   );
 }

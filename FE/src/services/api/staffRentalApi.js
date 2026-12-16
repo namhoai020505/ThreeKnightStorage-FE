@@ -44,24 +44,9 @@ const staffRentalApi = {
     return unwrap(res, "Unable to confirm the counter cash payout.") ?? true;
   },
 
-  async getAgreementStoredItems(agreementId) {
-    const res = await apiClient.get(`/staff/agreements/${enc(agreementId)}/items`);
-    return unwrapRequired(res, "Unable to load agreement stored items.");
-  },
-
-  async getAgreementStoredItemHistory(agreementId, itemId) {
-    const res = await apiClient.get(`/staff/agreements/${enc(agreementId)}/items/history`, {
-      params: itemId != null ? { itemId } : {},
-    });
-    return toList(unwrap(res, "Unable to load stored item history."));
-  },
-
-  async verifyStoredItem(agreementId, itemId, payload = {}) {
-    const res = await apiClient.post(
-      `/staff/agreements/${enc(agreementId)}/items/${enc(itemId)}/verify`,
-      payload
-    );
-    return unwrapRequired(res, "Unable to verify stored item.");
+  async getAgreementHandoverComparison(agreementId) {
+    const res = await apiClient.get(`/v1/staff/agreements/${enc(agreementId)}/handover-comparison`);
+    return unwrapRequired(res, "Unable to load handover comparison photos.");
   },
 };
 

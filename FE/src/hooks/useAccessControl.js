@@ -4,7 +4,7 @@ import reservationService from "../api/customerReservationService";
 
 
 
-// Application layer: encapsulates AccessControl (Keypad PIN, QR Check-in, Unlock & Stored Items) page state and data wiring.
+// Application layer: encapsulates AccessControl (Keypad PIN, QR Check-in & Unlock) page state and data wiring.
 
 export function useAccessControl() {
 
@@ -39,24 +39,6 @@ export function useAccessControl() {
   const [pinChanging, setPinChanging] = useState(false);
 
   const [pinChangeError, setPinChangeError] = useState("");
-
-
-
-  // Stored items (items + quantities logged in unit)
-
-  const [storedItemsData, setStoredItemsData] = useState({
-
-    items: [],
-
-    totalItemsCount: 0,
-
-    totalEstimatedValue: 0,
-
-  });
-
-  const [itemsLoading, setItemsLoading] = useState(false);
-
-  const [itemsError, setItemsError] = useState("");
 
 
 
@@ -446,62 +428,6 @@ export function useAccessControl() {
 
   }, [selectedRentalId, credentialRequest, selectedRental]);
 
-
-
-  // Load stored items for selected rental
-
-  const loadStoredItems = useCallback(async (agreementId = selectedRentalId) => {
-
-    if (!agreementId) return;
-
-    setItemsLoading(true);
-
-    setItemsError("");
-
-    try {
-
-      const data = await rentalService.getStoredItems(agreementId);
-
-      setStoredItemsData({
-
-        items: Array.isArray(data?.items) ? data.items : [],
-
-        totalItemsCount: data?.totalItemsCount ?? (Array.isArray(data?.items) ? data.items.reduce((s, it) => s + (Number(it.quantity) || 1), 0) : 0),
-
-        totalEstimatedValue: data?.totalEstimatedValue ?? 0,
-
-      });
-
-    } catch (err) {
-
-      setItemsError(err?.message || "Unable to load stored items.");
-
-    } finally {
-
-      setItemsLoading(false);
-
-    }
-
-  }, [selectedRentalId]);
-
-
-
-  useEffect(() => {
-
-    if (selectedRentalId) {
-
-      loadStoredItems(selectedRentalId);
-
-    } else {
-
-      setStoredItemsData({ items: [], totalItemsCount: 0, totalEstimatedValue: 0 });
-
-    }
-
-  }, [selectedRentalId, loadStoredItems]);
-
-
-
   const handleChangePin = async (newPin, currentPin) => {
     if (!selectedRentalId) return;
     setPinChanging(true);
@@ -554,94 +480,6 @@ export function useAccessControl() {
     }
 
   }, [selectedRentalId, currentUnitCode, appendLiveLog]);
-
-
-
-  const handleDeclareItems = async (itemsToDeclare) => {
-
-    if (!selectedRentalId) return;
-
-    const payload = {
-
-      items: itemsToDeclare.map((it) => ({
-
-        itemName: String(it.itemName || "").trim(),
-
-        quantity: Math.max(1, Number(it.quantity) || 1),
-
-        category: it.category || "other",
-
-        riskClassification: it.riskClassification || "standard",
-
-        description: it.description ? String(it.description).trim() : "",
-
-        estimatedValue: it.estimatedValue != null ? Number(it.estimatedValue) : 0,
-
-      })),
-
-    };
-
-    const result = await rentalService.declareStoredItems(selectedRentalId, payload);
-
-    setStoredItemsData({
-
-      items: Array.isArray(result?.items) ? result.items : [],
-
-      totalItemsCount: result?.totalItemsCount ?? 0,
-
-      totalEstimatedValue: result?.totalEstimatedValue ?? 0,
-
-    });
-
-    const totalAdded = payload.items.reduce((sum, it) => sum + it.quantity, 0);
-
-    appendLiveLog(currentUnitCode, `Added ${totalAdded} item(s) to Unit ${currentUnitCode}`, "#2dd4a0");
-
-    return result;
-
-  };
-
-
-
-  const handleUpdateStoredItem = async (itemId, itemData) => {
-
-    if (!selectedRentalId) return;
-
-    await rentalService.updateStoredItem(selectedRentalId, itemId, {
-
-      itemName: String(itemData.itemName || "").trim(),
-
-      quantity: Math.max(1, Number(itemData.quantity) || 1),
-
-      category: itemData.category || "other",
-
-      riskClassification: itemData.riskClassification || "standard",
-
-      description: itemData.description || "",
-
-      estimatedValue: itemData.estimatedValue ?? 0,
-
-      photoUrl: itemData.photoUrl || "",
-
-    });
-
-    await loadStoredItems(selectedRentalId);
-
-  };
-
-
-
-  const handleDeleteStoredItem = async (itemId) => {
-
-    if (!selectedRentalId) return;
-
-    await rentalService.deleteStoredItem(selectedRentalId, itemId);
-
-    await loadStoredItems(selectedRentalId);
-
-  };
-
-
 
   const handleAddAuthorizedMember = async (payload) => {
     if (!selectedRentalId) return null;
@@ -707,22 +545,6 @@ export function useAccessControl() {
     verifyUnlockPin,
 
     lockUnit,
-
-    storedItems: storedItemsData.items,
-
-    totalStoredItemsCount: storedItemsData.totalItemsCount,
-
-    itemsLoading,
-
-    itemsError,
-
-    loadStoredItems,
-
-    handleDeclareItems,
-
-    handleUpdateStoredItem,
-
-    handleDeleteStoredItem,
 
     showPin,
 

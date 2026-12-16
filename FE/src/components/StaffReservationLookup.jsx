@@ -5,6 +5,8 @@ import staffCheckInApi from "../services/api/staffCheckInApi";
 import StaffAssignUnit from "./StaffAssignUnit";
 import QrCameraScanner from "./QrCameraScanner";
 import ReportCheckInIssueModal from "./ReportCheckInIssueModal";
+import MediaUpload from "./MediaUpload";
+import { resolveMediaUrl } from "../utils/mediaUrl";
 
 const DEFAULT_CHECKLIST = [
   { key: "door_lock", itemName: "Door & Electronic Lock", viLabel: "Cửa & Khóa điện tử", condition: "good", notes: "" },
@@ -38,6 +40,7 @@ export default function StaffReservationLookup({ facilityId: propFacilityId = nu
   const [kycNotes, setKycNotes] = useState("");
   const [overallCondition, setOverallCondition] = useState("good");
   const [checklistItems, setChecklistItems] = useState(DEFAULT_CHECKLIST);
+  const [handoverPhotoUrls, setHandoverPhotoUrls] = useState([]);
   const [handoverNotes, setHandoverNotes] = useState("");
   const [submittingCheckIn, setSubmittingCheckIn] = useState(false);
   const [completedCheckIn, setCompletedCheckIn] = useState(null);
@@ -68,8 +71,20 @@ export default function StaffReservationLookup({ facilityId: propFacilityId = nu
     setKycNotes("");
     setOverallCondition("good");
     setChecklistItems(DEFAULT_CHECKLIST.map((x) => ({ ...x })));
+    setHandoverPhotoUrls([]);
     setHandoverNotes("");
     setError("");
+  }
+
+  function handleAddHandoverPhoto(uploaded) {
+    const url = uploaded?.url || (typeof uploaded === "string" ? uploaded : null);
+    if (!url) return;
+    setHandoverPhotoUrls((prev) => (prev.includes(url) ? prev : [...prev, url]));
+    setError("");
+  }
+
+  function handleRemoveHandoverPhoto(index) {
+    setHandoverPhotoUrls((prev) => prev.filter((_, i) => i !== index));
   }
 
   async function verifyQrCode(rawCode) {
@@ -181,6 +196,15 @@ export default function StaffReservationLookup({ facilityId: propFacilityId = nu
       setError(tr("Cần xác nhận họ tên giấy tờ khớp với khách hàng đặt chỗ.", "Please confirm the ID document matches the reservation holder."));
       return;
     }
+    if (handoverPhotoUrls.length === 0) {
+      setError(
+        tr(
+          "Bắt buộc chụp và tải lên tối thiểu 1 ảnh hiện trạng ô kho trước khi bàn giao để làm căn cứ đối chiếu khi nhận lại kho.",
+          "At least 1 pre-handover unit condition photo is required before handover for move-out comparison."
+        )
+      );
+      return;
+    }
 
     setSubmittingCheckIn(true);
     setError("");
@@ -197,6 +221,7 @@ export default function StaffReservationLookup({ facilityId: propFacilityId = nu
         inspection: {
           overallCondition,
           summary: handoverNotes.trim() || "Counter check-in inspection completed.",
+          conditionPhotoUrls: handoverPhotoUrls,
           items: checklistItems.map(({ itemName, condition, notes }) => ({ itemName, condition, notes })),
         },
         notes: handoverNotes.trim() || undefined,
@@ -204,6 +229,7 @@ export default function StaffReservationLookup({ facilityId: propFacilityId = nu
 
       setCompletedCheckIn(res);
       setCheckInTarget(null);
+      setHandoverPhotoUrls([]);
       setQrData(null);
       setResults((prev) => prev.filter((r) => r.reservationId !== checkInTarget.reservationId));
       setToastMsg(
@@ -320,6 +346,15 @@ export default function StaffReservationLookup({ facilityId: propFacilityId = nu
               <div className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
                 {tr("Mã PIN 6 số dùng 1 lần để mở khóa thông minh (vui lòng cấp trực tiếp cho khách):", "One-time 6-digit Smart Lock PIN (provide directly to the customer):")}
               </div>
+              {Array.isArray(completedCheckIn.conditionPhotoUrls) && completedCheckIn.conditionPhotoUrls.length > 0 && (
+                <div className="mt-1.5 inline-flex items-center gap-1 rounded-sm border border-emerald-300 dark:border-emerald-800 bg-white dark:bg-[#121216] px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
+                  <span className="material-symbols-outlined text-[14px]">photo_camera</span>
+                  {tr(
+                    `Đã lưu ${completedCheckIn.conditionPhotoUrls.length} ảnh hiện trạng trước bàn giao`,
+                    `Saved ${completedCheckIn.conditionPhotoUrls.length} pre-handover baseline photo(s)`
+                  )}
+                </div>
+              )}
             </div>
             <div className="flex flex-wrap items-center gap-2.5">
               <div className="rounded-md bg-white dark:bg-[#121216] px-4 py-2 font-mono tabular-nums text-2xl font-black tracking-[0.25em] text-emerald-700 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-800">
@@ -587,6 +622,77 @@ export default function StaffReservationLookup({ facilityId: propFacilityId = nu
                 </select>
               </div>
             ))}
+          </div>
+
+          {/* Mandatory Pre-Handover Unit Condition Photos */}
+          <div className="rounded-md border border-emerald-300 dark:border-emerald-800/80 bg-white dark:bg-[#121216] p-3.5 space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p className="font-display text-xs font-bold uppercase tracking-wide text-zinc-950 dark:text-zinc-100 flex items-center gap-1.5">
+                  <span className="material-symbols-outlined text-[16px] text-emerald-600 dark:text-emerald-400">photo_camera</span>
+                  <span>
+                    {tr("Ảnh chụp hiện trạng ô kho trước khi bàn giao", "Pre-Handover Unit Condition Photos")}{" "}
+                    <span className="text-rose-600 dark:text-rose-400">*</span>
+                  </span>
+                </p>
+                <p className="mt-0.5 text-[11px] text-zinc-500 dark:text-zinc-400">
+                  {tr(
+                    "Bắt buộc tối thiểu 1 ảnh ô kho trống (cửa, khóa, sàn, tường) làm mốc đối chiếu khi khách trả kho. Sau bàn giao hệ thống không quản lý đồ đạc khách cất bên trong.",
+                    "Minimum 1 photo of the empty unit (door, lock, floor, walls) is required as the visual baseline for move-out comparison. Post-handover contents are self-managed by the customer."
+                  )}
+                </p>
+              </div>
+              <span
+                className={`whitespace-nowrap rounded-sm border px-2 py-0.5 font-mono text-[11px] font-bold tabular-nums ${
+                  handoverPhotoUrls.length > 0
+                    ? "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
+                    : "border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300"
+                }`}
+              >
+                {handoverPhotoUrls.length > 0
+                  ? tr(`${handoverPhotoUrls.length} ảnh đã tải`, `${handoverPhotoUrls.length} uploaded`)
+                  : tr("Bắt buộc ≥ 1 ảnh", "Min 1 required")}
+              </span>
+            </div>
+
+            <MediaUpload
+              label={tr("Chụp / Tải lên ảnh hiện trạng ô kho trước bàn giao", "Upload pre-handover unit condition photos")}
+              accept="image/*"
+              multiple
+              dropzone
+              disabled={submittingCheckIn}
+              onUploaded={handleAddHandoverPhoto}
+            />
+
+            {handoverPhotoUrls.length > 0 && (
+              <div className="grid grid-cols-3 sm:grid-cols-5 gap-2 pt-1">
+                {handoverPhotoUrls.map((rawUrl, idx) => {
+                  const src = resolveMediaUrl(rawUrl) || rawUrl;
+                  return (
+                    <div
+                      key={rawUrl}
+                      className="group relative aspect-square overflow-hidden rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-[#18181B]"
+                    >
+                      <a href={src} target="_blank" rel="noopener noreferrer" className="block h-full w-full">
+                        <img
+                          src={src}
+                          alt={tr(`Ảnh bàn giao #${idx + 1}`, `Handover photo #${idx + 1}`)}
+                          className="h-full w-full object-cover"
+                        />
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveHandoverPhoto(idx)}
+                        className="absolute top-1 right-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/75 text-white hover:bg-rose-600 transition-colors cursor-pointer"
+                        title={tr("Xóa ảnh", "Remove photo")}
+                      >
+                        <span className="material-symbols-outlined text-[13px]">close</span>
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 text-xs">

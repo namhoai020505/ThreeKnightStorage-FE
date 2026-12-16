@@ -29,18 +29,20 @@ export const LEGAL_DOCS = {
           ],
         },
         {
-          heading: "2. Hàng hóa cấm lưu trữ",
+          heading: "2. Hàng hóa cấm lưu trữ & Quy định tự quản sau bàn giao",
           items: [
             "Nghiêm cấm lưu trữ chất dễ cháy nổ, hóa chất độc hại, vũ khí, hàng quốc cấm hoặc hàng hóa vi phạm pháp luật Việt Nam.",
             "Không lưu trữ động vật sống, thực phẩm tươi sống dễ hư hỏng, hàng có mùi hôi hoặc gây ảnh hưởng đến các ô kho lân cận.",
+            "Sau khi hoàn tất thủ tục bàn giao ô kho (handover), hệ thống Three Knight không quản lý, kiểm đếm hoặc xác minh danh mục đồ đạc bên trong; khách hàng toàn quyền và tự chịu trách nhiệm quản lý tài sản lưu trữ trong ô kho.",
           ],
         },
         {
-          heading: "3. Thanh toán, tiền cọc & quá hạn",
+          heading: "3. Thanh toán, tiền cọc, bàn giao & quá hạn",
           items: [
             "Tiền thuê kỳ đầu và tiền cọc bảo đảm được thanh toán trực tuyến qua VietQR trước khi hoàn tất đặt chỗ.",
+            "Trước khi bàn giao ô kho, nhân viên cơ sở bắt buộc chụp ảnh hiện trạng ô kho làm căn cứ đối chiếu khi nhận lại kho.",
             "Hợp đồng quá hạn thanh toán có thể bị tạm khóa mã PIN truy cập cho đến khi khách hàng hoàn tất công nợ theo thông báo trên hệ thống.",
-            "Tiền cọc sẽ được đối chiếu và hoàn trả sau khi hoàn tất quy trình trả kho & biên bản nghiệm thu hiện trạng ô kho.",
+            "Tiền cọc sẽ được đối chiếu và hoàn trả sau khi hoàn tất quy trình trả kho & biên bản nghiệm thu hiện trạng ô kho (mọi ghi nhận hư hại khi trả kho phải đính kèm hình ảnh hiện trường làm bằng chứng).",
           ],
         },
         {
@@ -68,18 +70,20 @@ export const LEGAL_DOCS = {
           ],
         },
         {
-          heading: "2. Prohibited Items",
+          heading: "2. Prohibited Items & Post-Handover Self-Custody",
           items: [
             "Flammable, explosive, hazardous chemicals, weapons, illegal substances, or any items prohibited under Vietnamese law are strictly forbidden.",
             "Live animals, perishable food, or odorous/leaking materials that may damage adjacent storage units are not permitted.",
+            "Once the storage unit is handed over, Three Knight does not manage, track, or verify the contents placed inside; the customer retains sole custody and responsibility for all stored belongings.",
           ],
         },
         {
-          heading: "3. Payments, Deposit & Overdue Policy",
+          heading: "3. Payments, Handover Photos, Deposit & Overdue Policy",
           items: [
             "Initial rent and security deposit are settled via VietQR to confirm the reservation.",
+            "Before unit handover, facility staff must photograph the unit condition as a visual baseline for move-out comparison.",
             "Overdue rental agreements may have unit PIN access temporarily suspended until outstanding balances are settled.",
-            "Security deposits are reconciled and refunded upon move-out inspection and clearance of any applicable fees.",
+            "Security deposits are reconciled and refunded upon move-out inspection; any recorded damage upon return must be supported by photographic evidence.",
           ],
         },
         {
@@ -192,11 +196,11 @@ export const LEGAL_DOCS = {
           ],
         },
         {
-          heading: "2. Quy định sử dụng & hàng hóa lưu trữ",
+          heading: "2. Quy định sử dụng, hàng hóa cấm & tự quản tài sản sau bàn giao",
           items: [
             "Ô kho chỉ dùng để lưu trữ đồ đạc, tài sản hợp pháp; không sử dụng làm nơi cư trú, kinh doanh trực tiếp hoặc sản xuất.",
             "Cấm tuyệt đối chất cháy nổ, hàng nguy hiểm, chất cấm, thực phẩm tươi sống dễ hỏng và động vật sống.",
-            "Khách hàng có trách nhiệm đóng gói cẩn thận hàng dễ vỡ và tự khóa cửa ô kho sau mỗi lần ra vào.",
+            "Sau khi bàn giao ô kho (handover), hệ thống Three Knight không quản lý, kiểm đếm hay xác minh đồ đạc khách hàng cất giữ bên trong; khách hàng tự đóng gói, bảo quản và tự khóa cửa ô kho sau mỗi lần ra vào.",
           ],
         },
         {
@@ -207,10 +211,11 @@ export const LEGAL_DOCS = {
           ],
         },
         {
-          heading: "4. Trả kho & nghiệm thu hoàn cọc",
+          heading: "4. Ảnh hiện trạng bàn giao, trả kho & bằng chứng hư hại",
           items: [
+            "Trước khi bàn giao ô kho cho khách hàng, nhân viên cơ sở bắt buộc chụp ảnh tình trạng ô kho trống làm căn cứ đối chiếu khi nhận lại kho.",
             "Khi trả kho, khách hàng cần dọn sạch toàn bộ đồ đạc, rác thải (tình trạng broom-swept) và đặt lịch nghiệm thu với nhân viên cơ sở.",
-            "Các khoản phí vệ sinh, hư hỏng (nếu có) sẽ được lập biên bản minh bạch trước khi tất toán tiền cọc.",
+            "Nếu phát sinh hư hại hoặc cần vệ sinh khi trả kho, nhân viên sẽ đối chiếu với ảnh bàn giao ban đầu, lập biên bản và bắt buộc đính kèm hình ảnh hiện trường làm bằng chứng trước khi khấu trừ và tất toán tiền cọc.",
           ],
         },
       ],
@@ -230,11 +235,11 @@ export const LEGAL_DOCS = {
           ],
         },
         {
-          heading: "2. Proper Use & Prohibited Goods",
+          heading: "2. Proper Use, Prohibited Goods & Post-Handover Self-Custody",
           items: [
             "Storage units are for lawful personal or business storage only — residential occupancy or on-site commercial operations are prohibited.",
             "Flammable/explosive items, hazardous materials, illegal goods, perishables, and live animals are strictly prohibited.",
-            "Customers are responsible for proper packaging of fragile goods and securing the unit door after every visit.",
+            "Once handed over, Three Knight does not manage, inventory, or verify items placed inside the unit; customers are solely responsible for packaging, safeguarding, and securing the unit door after every visit.",
           ],
         },
         {
@@ -245,10 +250,11 @@ export const LEGAL_DOCS = {
           ],
         },
         {
-          heading: "4. Move-Out & Deposit Settlement",
+          heading: "4. Handover Baseline Photos, Move-Out & Damage Evidence",
           items: [
+            "Prior to unit handover, facility staff must photograph the unit condition as a visual baseline for return comparison.",
             "Units must be completely emptied and left broom-swept prior to staff handover inspection.",
-            "Any documented cleaning or damage charges are itemized transparently before final deposit refund settlement.",
+            "If damage or cleaning issues are found upon move-out, staff compare against the pre-handover baseline photos and must attach on-site photo evidence to the inspection report before deposit settlement.",
           ],
         },
       ],

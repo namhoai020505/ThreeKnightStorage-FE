@@ -290,6 +290,24 @@ export default function StaffInspectionsPage() {
                           <span className="font-mono tabular-nums text-xs font-bold text-zinc-950 dark:text-zinc-100">{formatCurrency(deposit)}</span>
                         </div>
 
+                        {/* Chỉ báo ảnh bàn giao & ảnh trả kho */}
+                        {((item.handoverBaseline?.photoUrls?.length || 0) > 0 || (item.checkOutPhotoUrls?.length || 0) > 0) && (
+                          <div className="mt-2.5 flex flex-wrap gap-1.5">
+                            {(item.handoverBaseline?.photoUrls?.length || 0) > 0 && (
+                              <span className="inline-flex items-center gap-1 rounded-sm border border-indigo-200 dark:border-indigo-900 bg-indigo-50 dark:bg-indigo-950/40 px-2 py-0.5 text-[10px] font-semibold text-indigo-700 dark:text-indigo-300">
+                                <span className="material-symbols-outlined text-[13px]">compare</span>
+                                {tr(`${item.handoverBaseline.photoUrls.length} ảnh bàn giao gốc`, `${item.handoverBaseline.photoUrls.length} baseline photo(s)`)}
+                              </span>
+                            )}
+                            {(item.checkOutPhotoUrls?.length || 0) > 0 && (
+                              <span className="inline-flex items-center gap-1 rounded-sm border border-emerald-200 dark:border-emerald-900 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">
+                                <span className="material-symbols-outlined text-[13px]">photo_camera</span>
+                                {tr(`${item.checkOutPhotoUrls.length} ảnh trả kho`, `${item.checkOutPhotoUrls.length} return photo(s)`)}
+                              </span>
+                            )}
+                          </div>
+                        )}
+
                         {/* Kết quả kiểm tra nếu đã thực hiện */}
                         {isCompleted && (
                           <div className="mt-3 space-y-2 rounded-md p-2.5 border border-[#E4E6EC] dark:border-zinc-800 bg-[#F4F5F8] dark:bg-[#121216] text-[11px]">

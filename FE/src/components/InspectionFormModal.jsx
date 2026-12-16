@@ -4,7 +4,9 @@ import { useState, useMemo, useEffect } from "react";
 import { createPortal } from "react-dom";
 import staffInspectionService from "../api/staffInspectionService";
 import staffMoveOutService from "../api/staffMoveOutService";
+import staffRentalApi from "../services/api/staffRentalApi";
 import MediaUpload from "./MediaUpload";
+import { collectUniqueMediaUrls, resolveMediaUrl } from "../utils/mediaUrl";
 
 function formatMoney(amount) {
   if (amount == null || isNaN(amount)) return "0 ₫";
@@ -101,6 +103,52 @@ export default function InspectionFormModal({ inspection, submitMode, isOpen, on
   const [notes, setNotes] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const [handoverBaseline, setHandoverBaseline] = useState(() => inspection?.handoverBaseline || null);
+  const [baselineLoading, setBaselineLoading] = useState(false);
+  const [zoomedPhoto, setZoomedPhoto] = useState(null);
+
+  useEffect(() => {
+    if (!isOpen || !inspection) return undefined;
+    let active = true;
+
+    if (inspection.handoverBaseline) {
+      setHandoverBaseline(inspection.handoverBaseline);
+      setBaselineLoading(false);
+      return undefined;
+    }
+
+    if (!inspection.agreementId) {
+      setHandoverBaseline(null);
+      setBaselineLoading(false);
+      return undefined;
+    }
+
+    setBaselineLoading(true);
+    staffRentalApi
+      .getAgreementHandoverComparison(inspection.agreementId)
+      .then((res) => {
+        if (active) setHandoverBaseline(res?.checkInInspection || null);
+      })
+      .catch(() => {
+        if (active) setHandoverBaseline(null);
+      })
+      .finally(() => {
+        if (active) setBaselineLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [isOpen, inspection]);
+
+  const baselinePhotoUrls = useMemo(
+    () =>
+      collectUniqueMediaUrls(
+        handoverBaseline?.photoUrls,
+        (handoverBaseline?.items || []).map((it) => it?.photoUrl)
+      ),
+    [handoverBaseline]
+  );
 
   // Tính tổng chi phí hư hại
   const calculatedDamageCost = useMemo(() => {
@@ -152,8 +200,12 @@ export default function InspectionFormModal({ inspection, submitMode, isOpen, on
     document.documentElement.style.overflow = "hidden";
 
     const handleKeyDown = (e) => {
-      if (e.key === "Escape" && !submitting) {
-        onClose?.();
+      if (e.key === "Escape") {
+        if (zoomedPhoto) {
+          setZoomedPhoto(null);
+        } else if (!submitting) {
+          onClose?.();
+        }
       }
     };
     window.addEventListener("keydown", handleKeyDown);
@@ -163,7 +215,7 @@ export default function InspectionFormModal({ inspection, submitMode, isOpen, on
       document.documentElement.style.overflow = prevHtmlOverflow;
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [isOpen, submitting, onClose]);
+  }, [isOpen, submitting, onClose, zoomedPhoto]);
 
   if (!isOpen || !inspection) return null;
 
@@ -217,6 +269,15 @@ export default function InspectionFormModal({ inspection, submitMode, isOpen, on
         setError(tr("Vui lòng nhập tên cụ thể cho tất cả các hạng mục hư hỏng (VD: Hỏng ổ khóa, Vệ sinh rác...).", "Please enter a name for all damage items (e.g., Broken lock, Trash cleanup...)."));
         return;
       }
+      if (evidenceUrls.length === 0) {
+        setError(
+          tr(
+            "Bắt buộc chụp và tải lên tối thiểu 1 ảnh hiện trường làm bằng chứng khi ghi nhận hư hại / cần vệ sinh lúc trả kho.",
+            "At least 1 on-site photo is required as evidence when reporting damage or cleaning charges at move-out."
+          )
+        );
+        return;
+      }
     }
 
     setSubmitting(true);
@@ -236,13 +297,13 @@ export default function InspectionFormModal({ inspection, submitMode, isOpen, on
                 photoUrl: evidenceUrls[0] || null,
               },
             ]
-          : damageItems.map((item) => ({
+          : damageItems.map((item, idx) => ({
               itemName: item.itemName.trim(),
               cost: Number(item.cost || 0),
               chargeAmount: Number(item.cost || 0),
               notes: item.notes?.trim() || "",
               condition: item.condition === "missing" ? "missing" : "damaged",
-              photoUrl: evidenceUrls[0] || null,
+              photoUrl: evidenceUrls[idx] || evidenceUrls[0] || null,
             }))
         : [];
 
@@ -359,6 +420,67 @@ export default function InspectionFormModal({ inspection, submitMode, isOpen, on
             data-lenis-prevent
             className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-6 py-4 space-y-4"
           >
+          {/* ĐỐI CHIẾU ẢNH HIỆN TRẠNG TRƯỚC BÀN GIAO (BEFORE-HANDOVER BASELINE) */}
+          <div className="rounded-lg border border-indigo-200 dark:border-indigo-900/70 bg-indigo-50/45 dark:bg-indigo-950/20 p-4 text-xs space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 font-display font-bold uppercase tracking-wide text-indigo-950 dark:text-indigo-200">
+                <span className="material-symbols-outlined text-[17px] text-[#2563EB] dark:text-[#60A5FA]">compare</span>
+                <span>{tr("Đối chiếu ảnh hiện trạng trước bàn giao (Check-in)", "Pre-Handover Condition Baseline (Check-in)")}</span>
+              </div>
+              {handoverBaseline?.inspectedAt && (
+                <span className="font-mono text-[11px] tabular-nums text-indigo-700 dark:text-indigo-300">
+                  {new Date(handoverBaseline.inspectedAt).toLocaleString(isVi ? "vi-VN" : "en-US")}
+                </span>
+              )}
+            </div>
+
+            {baselineLoading ? (
+              <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                {tr("Đang tải ảnh hiện trạng bàn giao gốc...", "Loading pre-handover baseline photos...")}
+              </p>
+            ) : baselinePhotoUrls.length > 0 ? (
+              <>
+                {(handoverBaseline?.summary || handoverBaseline?.inspectedByName) && (
+                  <p className="text-[11px] text-zinc-700 dark:text-zinc-300 leading-relaxed">
+                    {handoverBaseline.inspectedByName && (
+                      <strong className="text-zinc-950 dark:text-zinc-100">{handoverBaseline.inspectedByName}: </strong>
+                    )}
+                    {handoverBaseline.summary || tr("Ảnh chụp ô kho trống trước khi bàn giao cho khách.", "Empty unit baseline photos captured prior to handover.")}
+                  </p>
+                )}
+                <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
+                  {baselinePhotoUrls.map((rawUrl, idx) => {
+                    const src = resolveMediaUrl(rawUrl) || rawUrl;
+                    return (
+                      <button
+                        key={rawUrl}
+                        type="button"
+                        onClick={() => setZoomedPhoto({ src, label: tr(`Ảnh bàn giao gốc #${idx + 1}`, `Baseline photo #${idx + 1}`) })}
+                        className="group relative aspect-[4/3] overflow-hidden rounded-md border border-indigo-200 dark:border-indigo-800 bg-white dark:bg-[#121216] cursor-zoom-in"
+                      >
+                        <img
+                          src={src}
+                          alt={tr(`Ảnh bàn giao gốc #${idx + 1}`, `Pre-handover photo #${idx + 1}`)}
+                          className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
+                        />
+                        <span className="absolute bottom-1 left-1 rounded-sm bg-black/70 px-1.5 py-0.5 font-mono text-[10px] font-bold text-white">
+                          #{idx + 1}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </>
+            ) : (
+              <p className="text-[11px] text-zinc-600 dark:text-zinc-400 italic">
+                {tr(
+                  "Hợp đồng này chưa có ảnh hiện trạng trước bàn giao (hợp đồng check-in trước khi áp dụng quy chuẩn ảnh bàn giao).",
+                  "No pre-handover baseline photos found for this agreement (legacy check-in)."
+                )}
+              </p>
+            )}
+          </div>
+
           {/* Toggle: Kho có bị hư hại / bẩn không? */}
           <div className="rounded-lg border border-[#D4D7DF] dark:border-zinc-800 bg-white dark:bg-[#121216] p-4 space-y-2">
             <label className="block font-display text-xs font-bold text-zinc-950 dark:text-zinc-100 uppercase tracking-wide">
@@ -420,6 +542,48 @@ export default function InspectionFormModal({ inspection, submitMode, isOpen, on
               <div className="flex items-center justify-between font-bold text-sm">
                 <span className="text-zinc-900 dark:text-zinc-100">{tr("Số tiền hoàn cọc cho khách:", "Deposit refund to customer:")}</span>
                 <span className="font-mono tabular-nums text-emerald-700 dark:text-emerald-400 font-extrabold">{formatMoney(deposit)} (100%)</span>
+              </div>
+              <div className="border-t border-emerald-200 dark:border-emerald-900/60 pt-2.5 space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-bold text-emerald-900 dark:text-emerald-300">
+                    {tr(`Ảnh chụp hiện trạng trả kho (tùy chọn · ${evidenceUrls.length})`, `Return condition photos (optional · ${evidenceUrls.length})`)}
+                  </span>
+                </div>
+                <MediaUpload
+                  label={tr("Tải ảnh xác nhận kho sạch (tùy chọn)", "Upload clean return photos (optional)")}
+                  accept="image/*"
+                  multiple
+                  disabled={submitting}
+                  onUploaded={handleAddPhoto}
+                />
+                {evidenceUrls.length > 0 && (
+                  <div className="grid grid-cols-4 gap-2 pt-1">
+                    {evidenceUrls.map((rawUrl, i) => {
+                      const src = resolveMediaUrl(rawUrl) || rawUrl;
+                      return (
+                        <div
+                          key={rawUrl}
+                          className="group relative aspect-square overflow-hidden rounded-md border border-emerald-300 dark:border-emerald-800 bg-white dark:bg-[#121216]"
+                        >
+                          <img
+                            src={src}
+                            onClick={() => setZoomedPhoto({ src, label: tr(`Ảnh trả kho #${i + 1}`, `Return photo #${i + 1}`) })}
+                            alt={tr(`Ảnh trả kho #${i + 1}`, `Return photo #${i + 1}`)}
+                            className="h-full w-full object-cover cursor-zoom-in"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => handleRemovePhoto(i)}
+                            className="absolute top-1 right-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/75 text-white hover:bg-rose-600 transition-colors cursor-pointer"
+                            title={tr("Xóa ảnh", "Remove photo")}
+                          >
+                            <span className="material-symbols-outlined text-[13px]">close</span>
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             </div>
           )}
@@ -546,15 +710,33 @@ export default function InspectionFormModal({ inspection, submitMode, isOpen, on
                 </div>
               </div>
 
-              {/* Upload ảnh hiện trường nghiệm thu */}
+              {/* Upload ảnh hiện trường nghiệm thu (BẮT BUỘC khi có hư hại) */}
               <div className="border-t border-amber-200 dark:border-amber-900/60 pt-3">
-                <div className="flex items-center justify-between mb-1.5">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
                   <label className="font-display text-xs font-bold text-zinc-900 dark:text-zinc-100 uppercase tracking-wide">
-                    {tr(`Ảnh chụp hiện trường hư hại / rác tồn (${evidenceUrls.length})`, `On-site damage / debris photos (${evidenceUrls.length})`)}
+                    {tr(`Ảnh chụp hiện trường hư hại / rác tồn (${evidenceUrls.length})`, `On-site damage / debris photos (${evidenceUrls.length})`)}{" "}
+                    <span className="text-rose-600 dark:text-rose-400">*</span>
                   </label>
+                  <span
+                    className={`rounded-sm border px-2 py-0.5 text-[10px] font-bold ${
+                      evidenceUrls.length > 0
+                        ? "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300"
+                        : "border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300"
+                    }`}
+                  >
+                    {evidenceUrls.length > 0
+                      ? tr("Đã đủ bằng chứng", "Evidence attached")
+                      : tr("Bắt buộc tối thiểu 1 ảnh", "Min 1 photo required")}
+                  </span>
                 </div>
+                <p className="mb-2 text-[11px] text-amber-900/80 dark:text-amber-300/80">
+                  {tr(
+                    "Mọi biên bản ghi nhận hư hại khi trả kho phải đính kèm ảnh hiện trường đối chiếu với ảnh trước bàn giao để làm căn cứ báo cáo & khấu trừ cọc.",
+                    "Any move-out report recording damage must include on-site photos for reporting and deposit deduction verification."
+                  )}
+                </p>
                 <MediaUpload
-                  label={tr("Tải lên ảnh bằng chứng hiện trường", "Upload on-site evidence photos")}
+                  label={tr("Tải lên ảnh bằng chứng hiện trường *", "Upload on-site evidence photos *")}
                   accept="image/*"
                   multiple
                   dropzone
@@ -563,22 +745,30 @@ export default function InspectionFormModal({ inspection, submitMode, isOpen, on
                 />
                 {evidenceUrls.length > 0 && (
                   <div className="mt-2.5 grid grid-cols-4 gap-2">
-                    {evidenceUrls.map((url, i) => (
-                      <div
-                        key={i}
-                        className="group relative aspect-square overflow-hidden rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-[#121216]"
-                      >
-                        <img src={url} alt={tr(`Ảnh bằng chứng ${i + 1}`, `Evidence ${i + 1}`)} className="h-full w-full object-cover" />
-                        <button
-                          type="button"
-                          onClick={() => handleRemovePhoto(i)}
-                          className="absolute top-1 right-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/75 text-white hover:bg-rose-600 transition-colors cursor-pointer"
-                          title={tr("Xóa ảnh", "Remove photo")}
+                    {evidenceUrls.map((rawUrl, i) => {
+                      const src = resolveMediaUrl(rawUrl) || rawUrl;
+                      return (
+                        <div
+                          key={rawUrl}
+                          className="group relative aspect-square overflow-hidden rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-[#121216]"
                         >
-                          <span className="material-symbols-outlined text-[13px]">close</span>
-                        </button>
-                      </div>
-                    ))}
+                          <img
+                            src={src}
+                            onClick={() => setZoomedPhoto({ src, label: tr(`Ảnh bằng chứng hư hại #${i + 1}`, `Damage evidence #${i + 1}`) })}
+                            alt={tr(`Ảnh bằng chứng ${i + 1}`, `Evidence ${i + 1}`)}
+                            className="h-full w-full object-cover cursor-zoom-in"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => handleRemovePhoto(i)}
+                            className="absolute top-1 right-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/75 text-white hover:bg-rose-600 transition-colors cursor-pointer"
+                            title={tr("Xóa ảnh", "Remove photo")}
+                          >
+                            <span className="material-symbols-outlined text-[13px]">close</span>
+                          </button>
+                        </div>
+                      );
+                    })}
                   </div>
                 )}
               </div>
@@ -709,6 +899,35 @@ export default function InspectionFormModal({ inspection, submitMode, isOpen, on
           </div>
         </form>
       </div>
+
+      {/* Fullscreen Photo Comparison Lightbox */}
+      {zoomedPhoto && (
+        <div
+          onClick={() => setZoomedPhoto(null)}
+          className="fixed inset-0 z-[10050] flex items-center justify-center bg-black/85 p-4 backdrop-blur-xs"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative max-h-[90dvh] max-w-4xl overflow-hidden rounded-lg border border-zinc-700 bg-[#121216] shadow-2xl"
+          >
+            <div className="flex items-center justify-between gap-3 border-b border-zinc-800 px-4 py-2.5 text-xs text-zinc-200">
+              <span className="font-semibold">{zoomedPhoto.label}</span>
+              <button
+                type="button"
+                onClick={() => setZoomedPhoto(null)}
+                className="inline-flex h-7 w-7 items-center justify-center rounded-md text-zinc-400 hover:bg-zinc-800 hover:text-white cursor-pointer"
+              >
+                <span className="material-symbols-outlined text-[18px]">close</span>
+              </button>
+            </div>
+            <img
+              src={zoomedPhoto.src}
+              alt={zoomedPhoto.label}
+              className="max-h-[80dvh] w-auto max-w-full object-contain mx-auto"
+            />
+          </div>
+        </div>
+      )}
     </div>,
     document.body
   );

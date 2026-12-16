@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import staffMoveOutService from "../api/staffMoveOutService";
 import MoveOutInspection from "./MoveOutInspection";
-import StaffAgreementStoredItemsModal from "./StaffAgreementStoredItemsModal";
 
 function today() {
   const parts = new Intl.DateTimeFormat("en-US", {
@@ -81,7 +80,6 @@ export default function StaffMoveOutTab({ facilityId = "1" }) {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [storedItemsModal, setStoredItemsModal] = useState(null);
   const requestId = useRef(0);
 
   const loadMoveOuts = async () => {
@@ -340,32 +338,21 @@ export default function StaffMoveOutTab({ facilityId = "1" }) {
                       }
                     />
                   </div>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setStoredItemsModal({
-                        agreementId: item.agreementId,
-                        agreementNo: item.agreementNo,
-                      })
-                    }
-                    className="inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-[#18181B] px-3.5 text-xs font-bold text-zinc-800 dark:text-zinc-200 hover:bg-zinc-200/60 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
-                  >
-                    <span className="material-symbols-outlined text-[15px]">inventory_2</span>
-                    {t("staff.view_stored_items", "Hàng lưu kho & Xác minh")}
-                  </button>
+                  {(item.handoverBaseline?.photoUrls?.length || 0) > 0 && (
+                    <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-indigo-200 dark:border-indigo-900 bg-indigo-50 dark:bg-indigo-950/40 px-2.5 py-1.5 text-[11px] font-semibold text-indigo-700 dark:text-indigo-300">
+                      <span className="material-symbols-outlined text-[15px]">photo_library</span>
+                      {tr(
+                        `Có ${item.handoverBaseline.photoUrls.length} ảnh bàn giao đối chiếu`,
+                        `${item.handoverBaseline.photoUrls.length} handover baseline photo(s)`
+                      )}
+                    </span>
+                  )}
                 </div>
               </article>
             );
           })}
         </div>
       )}
-
-      <StaffAgreementStoredItemsModal
-        open={Boolean(storedItemsModal)}
-        agreementId={storedItemsModal?.agreementId}
-        agreementNo={storedItemsModal?.agreementNo}
-        onClose={() => setStoredItemsModal(null)}
-      />
     </section>
   );
 }

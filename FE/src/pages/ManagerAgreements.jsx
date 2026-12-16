@@ -383,29 +383,30 @@ function ManagerAgreements() {
                     </div>
                   </div>
 
-                  {/* Stored Inventory Items */}
+                  {/* Handover & Move-Out Visual Evidence Snapshot */}
                   <div>
                     <div className="text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1.5">
-                      {tr("Danh mục đồ vật khai báo", "Declared Stored Items")} ({detail.storedItems?.length || 0})
+                      {tr("Hồ sơ ảnh bàn giao & đối chiếu trả kho", "Handover Baseline & Move-Out Photo Evidence")}
                     </div>
-                    <div className="space-y-1.5 max-h-28 overflow-y-auto">
-                      {(detail.storedItems ?? []).length === 0 ? (
-                        <p className="text-xs text-zinc-400 dark:text-zinc-500 italic">
-                          {tr("Khách hàng chưa khai báo danh mục đồ vật chi tiết.", "Customer has not declared itemized inventory yet.")}
-                        </p>
-                      ) : (
-                        detail.storedItems.map((item) => (
-                          <div key={item.id} className="rounded-md border border-[#E4E6EC] dark:border-zinc-800 bg-[#F4F5F8] dark:bg-[#18181B] p-2 flex flex-wrap items-center justify-between gap-2">
-                            <div>
-                              <span className="font-bold text-zinc-900 dark:text-zinc-100">{item.itemName}</span>
-                              <span className="ml-2 text-zinc-500 dark:text-zinc-400 text-[11px] font-mono tabular-nums">×{item.quantity} · {item.category}</span>
-                            </div>
-                            <span className="whitespace-nowrap text-[10px] font-semibold text-zinc-600 dark:text-zinc-300 bg-white dark:bg-[#121216] border border-[#D4D7DF] dark:border-zinc-700 px-1.5 py-0.5 rounded-sm">
-                              {tr("Rủi ro:", "Risk:")} {item.riskClassification || tr("Không", "None")}
-                            </span>
-                          </div>
-                        ))
-                      )}
+                    <div className="rounded-md border border-[#E4E6EC] dark:border-zinc-800 bg-[#F4F5F8] dark:bg-[#18181B] p-3 space-y-1.5 text-[11px] text-zinc-600 dark:text-zinc-300">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span>{tr("Ảnh hiện trạng trước bàn giao (Check-in):", "Pre-handover baseline photos (Check-in):")}</span>
+                        <strong className="font-mono tabular-nums text-zinc-950 dark:text-zinc-100">
+                          {(detail.checkInInspection?.photoUrls?.length || 0)} {tr("ảnh", "photo(s)")}
+                        </strong>
+                      </div>
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span>{tr("Ảnh nghiệm thu trả kho (Check-out):", "Move-out inspection photos (Check-out):")}</span>
+                        <strong className="font-mono tabular-nums text-zinc-950 dark:text-zinc-100">
+                          {(detail.checkOutInspection?.photoUrls?.length || 0)} {tr("ảnh", "photo(s)")}
+                        </strong>
+                      </div>
+                      <p className="pt-1 border-t border-[#E4E6EC] dark:border-zinc-800 text-zinc-500 dark:text-zinc-400 italic">
+                        {tr(
+                          "Sau khi bàn giao ô kho, hệ thống không quản lý danh mục đồ đạc khách lưu trữ bên trong; mọi đối chiếu hư hại khi trả kho căn cứ trên ảnh hiện trạng bàn giao và ảnh hiện trường.",
+                          "After unit handover, the system does not track stored contents; move-out damage verification relies on pre-handover baseline and return evidence photos."
+                        )}
+                      </p>
                     </div>
                   </div>
 

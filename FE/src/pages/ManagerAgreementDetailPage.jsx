@@ -15,7 +15,7 @@ import {
   ShieldCheck,
   AlertTriangle,
   FileText,
-  Boxes,
+  Camera,
   Receipt,
   CheckCircle2,
   AlertCircle,
@@ -26,10 +26,10 @@ import {
   Warehouse,
 } from "lucide-react";
 import managerService from "../api/managerCoreService";
-import StaffAgreementStoredItemsModal from "../components/StaffAgreementStoredItemsModal";
 import RentalTimelineCard from "../components/RentalTimelineCard";
 import { formatStatusToEnglish, formatVnd } from "../lib/utils";
 import { formatPlainDate, formatTimestamp } from "../utils/rentalTimelineUtils";
+import { collectUniqueMediaUrls, resolveMediaUrl } from "../utils/mediaUrl";
 
 function formatDateTime(value, isVi = true) {
   return formatTimestamp(value, isVi, { includeSeconds: true });
@@ -73,7 +73,6 @@ export default function ManagerAgreementDetailPage() {
   const [agreement, setAgreement] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [storedItemsModalOpen, setStoredItemsModalOpen] = useState(false);
 
   const loadDetail = useCallback(async () => {
     if (!id) return;
@@ -501,108 +500,169 @@ export default function ManagerAgreementDetailPage() {
           </div>
         </section>
 
-        {/* 5. Điều IV: Danh mục hàng hóa ký gửi & Tài sản lưu kho */}
+        {/* 5. Điều IV: Quy định tự quản tài sản sau bàn giao & Bằng chứng ảnh hiện trạng ô kho */}
         <section className="page-break-inside-avoid space-y-3">
           <h3 className="flex items-center gap-2 font-display text-xs font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-400">
             <span className="flex h-5 w-5 items-center justify-center rounded-sm bg-[#18181B] dark:bg-[#2563EB] text-white font-mono font-extrabold text-[11px]">
               04
             </span>
-            <span>{tr("Điều 4: Danh mục tài sản & Hàng hóa khai báo lưu kho", "Section 4: Declared Stored Items & Inventory")}</span>
+            <span>
+              {tr(
+                "Điều 4: Quy định tự quản tài sản sau bàn giao & Bằng chứng hình ảnh hiện trạng ô kho",
+                "Section 4: Post-Handover Self-Custody & Unit Condition Photo Evidence"
+              )}
+            </span>
           </h3>
 
-          <div className="rounded-lg border border-[#D4D7DF] dark:border-zinc-800 p-4 space-y-3 bg-white dark:bg-[#18181B]">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300 flex items-center gap-1.5">
-                <Boxes size={14} />
-                <span>{tr("Chi tiết tài sản đăng ký lưu kho", "Declared Stored Inventory")}</span>
-              </span>
-              <div className="flex items-center gap-3">
-                <span className="font-mono tabular-nums text-[11px] text-zinc-500 dark:text-zinc-400">
-                  {(agreement.storedItems ?? []).length} {tr("mục hàng hóa", "item(s)")}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setStoredItemsModalOpen(true)}
-                  className="print:hidden whitespace-nowrap rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-[#121216] px-2.5 py-1 text-[11px] font-bold text-zinc-800 dark:text-zinc-200 hover:bg-zinc-200 dark:hover:bg-zinc-800 cursor-pointer transition"
-                >
-                  {tr("Xem lịch sử & Xác minh", "View History & Verify")}
-                </button>
-              </div>
+          <div className="rounded-lg border border-[#D4D7DF] dark:border-zinc-800 p-4 space-y-4 bg-white dark:bg-[#18181B] text-xs leading-relaxed">
+            <div className="rounded-md border border-indigo-200 dark:border-indigo-900/70 bg-indigo-50/50 dark:bg-indigo-950/25 p-3.5 space-y-2 text-zinc-800 dark:text-zinc-200">
+              <p className="font-bold text-indigo-950 dark:text-indigo-200">
+                4.1. Nguyên tắc không quản lý tài sản lưu trữ sau khi bàn giao (Handover):
+              </p>
+              <ul className="list-disc pl-5 space-y-1 text-[11px] text-zinc-700 dark:text-zinc-300">
+                <li>
+                  Kể từ thời điểm Bên A hoàn tất thủ tục bàn giao ô kho (<strong>handover</strong>) cho Bên B, hệ thống Three Knight <strong>không quản lý, không kiểm đếm và không xác minh</strong> danh mục hàng hóa, tài sản mà Bên B tự đưa vào hoặc lấy ra khỏi ô kho.
+                </li>
+                <li>
+                  Bên B có toàn quyền sử dụng hợp pháp không gian ô kho đã thuê, đồng thời tự chịu trách nhiệm đóng gói, bảo quản, mua bảo hiểm tài sản (nếu cần) và tự khóa kín ô kho sau mỗi lần ra vào.
+                </li>
+              </ul>
+
+              <p className="font-bold text-indigo-950 dark:text-indigo-200 pt-1.5 border-t border-indigo-200/70 dark:border-indigo-900/60">
+                4.2. Chụp ảnh hiện trạng ô kho trước khi bàn giao &amp; Bằng chứng hư hại khi trả kho:
+              </p>
+              <ul className="list-disc pl-5 space-y-1 text-[11px] text-zinc-700 dark:text-zinc-300">
+                <li>
+                  Trước khi bàn giao ô kho cho Bên B, nhân viên Bên A <strong>bắt buộc chụp và lưu ảnh hiện trạng ô kho trống</strong> (cửa, khóa, sàn, tường) làm mốc đối chiếu gốc khi kết thúc hợp đồng.
+                </li>
+                <li>
+                  Khi Bên B hoàn trả ô kho, nhân viên Bên A đối chiếu tình trạng thực tế với bộ ảnh bàn giao ban đầu. Nếu phát sinh hư hại, mất phụ kiện hoặc cần vệ sinh, nhân viên <strong>bắt buộc ghi nhận báo cáo kèm hình ảnh hiện trường làm bằng chứng</strong> trước khi khấu trừ tiền cọc hoặc xuất hóa đơn phụ phí.
+                </li>
+              </ul>
             </div>
 
-            {(agreement.storedItems ?? []).length === 0 ? (
-              <p className="text-xs text-zinc-500 dark:text-zinc-400 italic bg-[#F4F5F8] dark:bg-[#121216] p-3 rounded-md border border-[#E4E6EC] dark:border-zinc-800">
-                {tr(
-                  "Khách hàng chưa khai báo danh mục đồ vật chi tiết trên hệ thống. Trách nhiệm tự bảo quản và quản lý tài sản thuộc về Bên B theo Nội quy cơ sở kho.",
-                  "Customer has not declared itemized inventory yet. Asset custody remains the responsibility of Party B under facility rules."
-                )}
-              </p>
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead>
-                    <tr className="border-b border-[#E4E6EC] dark:border-zinc-800 bg-[#F4F5F8] dark:bg-[#121216] text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                      <th className="px-3 py-2">#</th>
-                      <th className="px-3 py-2">{tr("Tên đồ vật / Kiện hàng", "Item Name")}</th>
-                      <th className="px-3 py-2">{tr("Số lượng", "Qty")}</th>
-                      <th className="px-3 py-2">{tr("Phân loại", "Category")}</th>
-                      <th className="px-3 py-2">{tr("Cấp độ rủi ro", "Risk Level")}</th>
-                      <th className="px-3 py-2">{tr("Xác minh thực tế", "Verification")}</th>
-                      <th className="px-3 py-2 text-right">{tr("Giá trị ước tính", "Est. Value")}</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#E4E6EC] dark:divide-zinc-800">
-                    {agreement.storedItems.map((item, idx) => {
-                      const isVerified = item.verificationStatus === "verified";
-                      return (
-                        <tr key={item.id || idx} className="hover:bg-[#F4F5F8]/70 dark:hover:bg-zinc-900/60">
-                          <td className="px-3 py-2 font-mono tabular-nums text-zinc-400 dark:text-zinc-500">{idx + 1}</td>
-                          <td className="px-3 py-2 font-semibold text-zinc-900 dark:text-zinc-100">{item.itemName}</td>
-                          <td className="px-3 py-2 font-mono tabular-nums font-bold text-zinc-950 dark:text-zinc-100">×{item.quantity}</td>
-                          <td className="px-3 py-2 text-zinc-600 dark:text-zinc-300">{item.category || tr("Chung", "General")}</td>
-                          <td className="px-3 py-2">
-                            <span className={`inline-flex items-center whitespace-nowrap px-2 py-0.5 rounded-sm border text-[10px] font-bold ${
-                              String(item.riskClassification || "").toLowerCase() === "high" ? "bg-rose-50 dark:bg-rose-950/50 text-rose-800 dark:text-rose-300 border-rose-200 dark:border-rose-800" :
-                              String(item.riskClassification || "").toLowerCase() === "medium" ? "bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800" :
-                              "bg-[#F4F5F8] dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-[#D4D7DF] dark:border-zinc-700"
-                            }`}>
-                              {item.riskClassification || tr("Không", "None")}
-                            </span>
-                          </td>
-                          <td className="px-3 py-2">
-                            {isVerified ? (
-                              <div className="space-y-0.5">
-                                <span className="inline-flex items-center whitespace-nowrap rounded-sm border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/50 px-2 py-0.5 text-[10px] font-bold text-emerald-800 dark:text-emerald-300">
-                                  {tr("Đã xác minh bởi", "Verified by")} {item.verifiedByName || tr("Nhân viên", "Staff")}
-                                  {item.verifiedAt ? ` • ${formatDateTime(item.verifiedAt, isVi)}` : ""}
-                                </span>
-                                {item.verificationNote && (
-                                  <p className="text-[10px] text-zinc-500 dark:text-zinc-400 italic">{item.verificationNote}</p>
-                                )}
+            {(() => {
+              const checkIn = agreement.checkInInspection;
+              const checkOut = agreement.checkOutInspection;
+              const checkInPhotos = collectUniqueMediaUrls(
+                checkIn?.photoUrls,
+                (checkIn?.items || []).map((it) => it?.photoUrl)
+              );
+              const checkOutPhotos = collectUniqueMediaUrls(
+                checkOut?.photoUrls,
+                (checkOut?.items || []).map((it) => it?.photoUrl)
+              );
+              const damageItems = (checkOut?.items || []).filter(
+                (it) => Number(it.chargeAmount || 0) > 0 || ["damaged", "missing"].includes(String(it.condition || "").toLowerCase())
+              );
+
+              return (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {/* Pre-handover Check-in Baseline Photos */}
+                  <div className="rounded-md border border-[#E4E6EC] dark:border-zinc-800 bg-[#F4F5F8] dark:bg-[#121216] p-3.5 space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-bold uppercase tracking-wider text-[11px] text-zinc-800 dark:text-zinc-200 flex items-center gap-1.5">
+                        <Camera size={14} className="text-[#2563EB] dark:text-[#60A5FA]" />
+                        {tr("Ảnh hiện trạng trước bàn giao (Check-in)", "Pre-Handover Baseline (Check-in)")}
+                      </span>
+                      <span className="font-mono text-[10px] font-bold text-zinc-500 dark:text-zinc-400">
+                        {checkInPhotos.length} {tr("ảnh", "photo(s)")}
+                      </span>
+                    </div>
+                    {checkIn?.inspectedAt && (
+                      <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                        {tr("Chụp lúc:", "Captured:")} <span className="font-mono tabular-nums">{formatDateTime(checkIn.inspectedAt, isVi)}</span>
+                        {checkIn.inspectedByName ? ` · ${checkIn.inspectedByName}` : ""}
+                      </p>
+                    )}
+                    {checkInPhotos.length > 0 ? (
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                        {checkInPhotos.map((rawUrl, idx) => {
+                          const href = resolveMediaUrl(rawUrl) || rawUrl;
+                          return (
+                            <a
+                              key={rawUrl}
+                              href={href}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="block overflow-hidden rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B]"
+                            >
+                              <div className="aspect-[4/3] overflow-hidden">
+                                <img src={href} alt={tr(`Ảnh bàn giao #${idx + 1}`, `Baseline #${idx + 1}`)} className="h-full w-full object-cover" />
                               </div>
-                            ) : (
-                              <span className="inline-flex items-center whitespace-nowrap rounded-sm border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/50 px-2 py-0.5 text-[10px] font-bold text-amber-800 dark:text-amber-300">
-                                {tr("Chưa xác minh", "Unverified")}
-                              </span>
-                            )}
-                          </td>
-                          <td className="px-3 py-2 text-right font-mono tabular-nums font-medium text-zinc-900 dark:text-zinc-100 whitespace-nowrap">
-                            {item.estimatedValue ? formatVnd(item.estimatedValue) : "—"}
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            )}
-            <StaffAgreementStoredItemsModal
-              open={storedItemsModalOpen}
-              agreementId={agreement.id}
-              agreementNo={agreement.agreementNo}
-              onClose={() => setStoredItemsModalOpen(false)}
-              onVerified={() => loadDetail()}
-            />
+                            </a>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <p className="text-[11px] text-zinc-500 dark:text-zinc-400 italic">
+                        {tr("Chưa có ảnh hiện trạng trước bàn giao.", "No pre-handover baseline photos recorded.")}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Move-out Check-out Comparison & Damage Evidence */}
+                  <div className="rounded-md border border-[#E4E6EC] dark:border-zinc-800 bg-[#F4F5F8] dark:bg-[#121216] p-3.5 space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-bold uppercase tracking-wider text-[11px] text-zinc-800 dark:text-zinc-200 flex items-center gap-1.5">
+                        <Camera size={14} className="text-amber-600 dark:text-amber-400" />
+                        {tr("Ảnh nghiệm thu trả kho (Check-out)", "Move-Out Inspection Evidence (Check-out)")}
+                      </span>
+                      <span className="font-mono text-[10px] font-bold text-zinc-500 dark:text-zinc-400">
+                        {checkOutPhotos.length} {tr("ảnh", "photo(s)")}
+                      </span>
+                    </div>
+                    {checkOut?.inspectedAt && (
+                      <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                        {tr("Nghiệm thu lúc:", "Inspected:")} <span className="font-mono tabular-nums">{formatDateTime(checkOut.inspectedAt, isVi)}</span>
+                        {checkOut.inspectedByName ? ` · ${checkOut.inspectedByName}` : ""}
+                      </p>
+                    )}
+                    {checkOutPhotos.length > 0 ? (
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                        {checkOutPhotos.map((rawUrl, idx) => {
+                          const href = resolveMediaUrl(rawUrl) || rawUrl;
+                          return (
+                            <a
+                              key={rawUrl}
+                              href={href}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="block overflow-hidden rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B]"
+                            >
+                              <div className="aspect-[4/3] overflow-hidden">
+                                <img src={href} alt={tr(`Ảnh trả kho #${idx + 1}`, `Move-out #${idx + 1}`)} className="h-full w-full object-cover" />
+                              </div>
+                            </a>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <p className="text-[11px] text-zinc-500 dark:text-zinc-400 italic">
+                        {checkOut
+                          ? tr("Không có ảnh hư hại ghi nhận khi trả kho.", "No damage evidence photos recorded at move-out.")
+                          : tr("Hợp đồng chưa thực hiện nghiệm thu trả kho.", "Move-out inspection has not been completed yet.")}
+                      </p>
+                    )}
+                    {damageItems.length > 0 && (
+                      <div className="border-t border-[#E4E6EC] dark:border-zinc-800 pt-2 space-y-1 text-[11px]">
+                        <p className="font-bold text-rose-700 dark:text-rose-400">
+                          {tr("Hư hại ghi nhận khi trả kho:", "Recorded move-out damages:")}
+                        </p>
+                        {damageItems.map((di, idx) => (
+                          <div key={di.itemId || idx} className="flex items-center justify-between gap-2 text-zinc-700 dark:text-zinc-300">
+                            <span className="truncate">· {di.itemName}</span>
+                            <span className="font-mono tabular-nums font-bold text-rose-600 dark:text-rose-400 whitespace-nowrap">
+                              {formatVnd(di.chargeAmount || 0)}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              );
+            })()}
           </div>
         </section>
 
@@ -665,7 +725,8 @@ export default function ManagerAgreementDetailPage() {
                 <span className="font-bold text-[#2563EB] dark:text-[#3B82F6] text-[11px] block">6.1. Về phía Bên A (Three Knight):</span>
                 <p className="text-[11px] text-zinc-600 dark:text-zinc-300">
                   - Bảo đảm cơ sở vật chất, hệ thống chiếu sáng, camera an ninh 24/7 và hệ thống PCCC hoạt động ổn định.<br />
-                  - Tạo điều kiện thuận lợi cho Bên B ra vào ô kho trong khung giờ hoạt động niêm yết.<br />
+                  - Chụp ảnh hiện trạng ô kho trước khi bàn giao (handover) làm cơ sở đối chiếu khi nhận lại kho; mọi hư hại ghi nhận lúc trả kho đều phải đính kèm ảnh hiện trường làm bằng chứng.<br />
+                  - Không quản lý, không kiểm kê và không chịu trách nhiệm đối với danh mục đồ đạc Bên B tự cất giữ trong ô kho sau thời điểm bàn giao (ngoại trừ thiệt hại chứng minh được phát sinh trực tiếp do lỗi hạ tầng của Bên A).<br />
                   - Được quyền mở cửa kiểm tra ô kho trong các tình huống khẩn cấp (khói, báo cháy, nghi vấn vi phạm pháp luật hoặc theo lệnh của cơ quan chức năng).
                 </p>
               </div>
@@ -675,7 +736,8 @@ export default function ManagerAgreementDetailPage() {
                 <p className="text-[11px] text-zinc-600 dark:text-zinc-300">
                   - Sử dụng ô kho đúng mục đích và tuân thủ nghiêm chỉnh Nội quy cơ sở kho.<br />
                   - Thanh toán tiền thuê đúng hạn định ghi trên hóa đơn phát hành hàng tháng.<br />
-                  - Chịu trách nhiệm bảo quản tài sản bên trong và bồi thường thiệt hại nếu gây hư hỏng thiết bị, tường vách kho của Bên A.
+                  - Tự quản lý và chịu hoàn toàn trách nhiệm đối với mọi tài sản, đồ đạc cất giữ bên trong ô kho kể từ sau thời điểm nhận bàn giao.<br />
+                  - Hoàn trả ô kho đúng hiện trạng sạch sẽ ban đầu; bồi thường thiệt hại nếu gây hư hỏng thiết bị, cửa khóa, tường vách kho của Bên A theo biên bản nghiệm thu có ảnh bằng chứng.
                 </p>
               </div>
             </div>

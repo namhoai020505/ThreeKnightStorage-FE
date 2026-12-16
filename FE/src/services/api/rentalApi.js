@@ -56,33 +56,6 @@ const rentalApi = {
     return unwrap(res, "Unable to revoke the authorized member.") ?? true;
   },
 
-  async getStoredItems(agreementId, params = {}) {
-    const res = await apiClient.get(`${base(agreementId)}/items`, { params });
-    return unwrapRequired(res, "Unable to load stored items.");
-  },
-
-  async declareStoredItems(agreementId, data) {
-    const res = await apiClient.post(`${base(agreementId)}/items`, data);
-    return unwrapRequired(res, "Unable to declare stored items.");
-  },
-
-  async updateStoredItem(agreementId, itemId, data) {
-    const res = await apiClient.put(`${base(agreementId)}/items/${enc(itemId)}`, data);
-    return unwrapRequired(res, "Unable to update the stored item.");
-  },
-
-  async deleteStoredItem(agreementId, itemId) {
-    const res = await apiClient.delete(`${base(agreementId)}/items/${enc(itemId)}`);
-    return unwrap(res, "Unable to delete the stored item.");
-  },
-
-  async getStoredItemHistory(agreementId, itemId) {
-    const res = await apiClient.get(`${base(agreementId)}/items/history`, {
-      params: itemId != null ? { itemId } : {},
-    });
-    return toList(unwrap(res, "Unable to load stored item history."));
-  },
-
   async getRefundPreview(agreementId, requestedMoveOutDate) {
     const res = await apiClient.get(`${base(agreementId)}/move-out/refund-preview`, {
       params: requestedMoveOutDate ? { requestedMoveOutDate } : {},

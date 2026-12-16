@@ -79,15 +79,12 @@ export default function CustomerCompensationClaims() {
   const [createOpen, setCreateOpen] = useState(false);
   const [rentals, setRentals] = useState([]);
   const [tickets, setTickets] = useState([]);
-  const [storedItems, setStoredItems] = useState([]);
   const [agreementId, setAgreementId] = useState("");
   const [ticketId, setTicketId] = useState("");
   const [title, setTitle] = useState("");
   const [incidentDescription, setIncidentDescription] = useState("");
   const [incidentOccurredAt, setIncidentOccurredAt] = useState("");
   const [requestedAmount, setRequestedAmount] = useState("");
-  const [selectedItemIds, setSelectedItemIds] = useState({});
-  const [itemMetaMap, setItemMetaMap] = useState({});
   const [customItems, setCustomItems] = useState([]);
   const [evidenceType, setEvidenceType] = useState("photo");
   const [evidenceFiles, setEvidenceFiles] = useState([]);
@@ -194,20 +191,6 @@ export default function CustomerCompensationClaims() {
     }
   };
 
-  useEffect(() => {
-    if (!createOpen || !agreementId) {
-      setStoredItems([]);
-      return;
-    }
-    customerRentalService
-      .getStoredItems(agreementId)
-      .then((res) => {
-        const list = Array.isArray(res) ? res : (res?.items || []);
-        setStoredItems(list);
-      })
-      .catch(() => setStoredItems([]));
-  }, [createOpen, agreementId]);
-
   const matchingTickets = useMemo(() => {
     if (!agreementId) return tickets;
     return tickets.filter((tk) => !tk.agreementId || String(tk.agreementId) === String(agreementId));
@@ -239,22 +222,7 @@ export default function CustomerCompensationClaims() {
     setCreateError("");
     try {
       const uploadedEvidences = await uploadClaimEvidenceFiles(evidenceFiles, evidenceType);
-      const declaredClaimItems = storedItems
-        .filter((it) => selectedItemIds[it.id])
-        .map((it) => {
-          const meta = itemMetaMap[it.id] || {};
-          return {
-            storedItemId: it.id,
-            quantityClaimed: Math.max(1, Number(meta.quantityClaimed || it.quantity || 1)),
-            damageDescription: meta.damageDescription || null,
-            requestedItemAmount:
-              meta.requestedItemAmount !== undefined && meta.requestedItemAmount !== ""
-                ? Number(meta.requestedItemAmount)
-                : null,
-          };
-        });
-
-      const extraClaimItems = customItems
+      const affectedClaimItems = customItems
         .filter((it) => it.itemName && it.itemName.trim())
         .map((it) => ({
           storedItemId: null,
@@ -276,7 +244,7 @@ export default function CustomerCompensationClaims() {
         incidentOccurredAt: incidentOccurredAt ? new Date(incidentOccurredAt).toISOString() : null,
         requestedAmount: requestedAmount.trim() !== "" ? Number(requestedAmount) : null,
         currency: "VND",
-        items: [...declaredClaimItems, ...extraClaimItems],
+        items: affectedClaimItems,
         evidences: uploadedEvidences,
       };
 
@@ -285,7 +253,6 @@ export default function CustomerCompensationClaims() {
       setTitle("");
       setIncidentDescription("");
       setRequestedAmount("");
-      setSelectedItemIds({});
       setCustomItems([]);
       setEvidenceFiles([]);
       await loadClaims();
@@ -822,91 +789,11 @@ export default function CustomerCompensationClaims() {
                     </label>
                   </div>
 
-                  {/* Stored items selection (optional reference, allows unverified) */}
-                  {storedItems.length > 0 && (
-                    <div className="rounded-md border border-[#D4D7DF] bg-[#F4F5F8] dark:border-zinc-800 dark:bg-[#18181B] p-3.5 space-y-2.5">
-                      <p className="font-bold text-zinc-900 dark:text-zinc-100">
-                        {tr("Tài sản đã khai báo bị ảnh hưởng (tùy chọn tham chiếu)", "Affected Declared Items (optional reference)")}
-                      </p>
-                      <div className="max-h-44 overflow-y-auto space-y-2 pr-0.5">
-                        {storedItems.map((it) => {
-                          const checked = Boolean(selectedItemIds[it.id]);
-                          return (
-                            <div key={it.id} className="rounded-md border border-[#D4D7DF] bg-white dark:border-zinc-800 dark:bg-[#121216] p-2.5 space-y-2">
-                              <label className="flex items-center justify-between gap-2 cursor-pointer">
-                                <span className="flex items-center gap-2">
-                                  <input
-                                    type="checkbox"
-                                    checked={checked}
-                                    onChange={(e) =>
-                                      setSelectedItemIds((prev) => ({ ...prev, [it.id]: e.target.checked }))
-                                    }
-                                    className="h-4 w-4 rounded-xs accent-[#2563EB]"
-                                  />
-                                  <span className="font-semibold">{it.itemName} ({tr("SL:", "Qty:")} {it.quantity})</span>
-                                </span>
-                                <span className={`whitespace-nowrap rounded-sm border px-2 py-0.5 text-[10px] font-bold ${
-                                  it.verificationStatus === "verified"
-                                    ? "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
-                                    : "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300"
-                                }`}>
-                                  {it.verificationStatus === "verified" ? tr("Đã xác minh", "Verified") : tr("Chưa xác minh", "Unverified")}
-                                </span>
-                              </label>
-                              {checked && (
-                                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pl-6">
-                                  <input
-                                    type="number"
-                                    min="1"
-                                    placeholder={tr("SL hư hỏng", "Damaged qty")}
-                                    value={itemMetaMap[it.id]?.quantityClaimed ?? it.quantity}
-                                    onChange={(e) =>
-                                      setItemMetaMap((prev) => ({
-                                        ...prev,
-                                        [it.id]: { ...prev[it.id], quantityClaimed: e.target.value },
-                                      }))
-                                    }
-                                    className="rounded-md border border-[#D4D7DF] bg-white px-2.5 py-1.5 font-mono tabular-nums text-zinc-950 dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-100"
-                                  />
-                                  <input
-                                    type="text"
-                                    placeholder={tr("Mô tả hư hỏng", "Damage description")}
-                                    value={itemMetaMap[it.id]?.damageDescription ?? ""}
-                                    onChange={(e) =>
-                                      setItemMetaMap((prev) => ({
-                                        ...prev,
-                                        [it.id]: { ...prev[it.id], damageDescription: e.target.value },
-                                      }))
-                                    }
-                                    className="rounded-md border border-[#D4D7DF] bg-white px-2.5 py-1.5 text-zinc-950 dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-100"
-                                  />
-                                  <input
-                                    type="number"
-                                    min="0"
-                                    placeholder={tr("Giá trị đề xuất", "Requested amount")}
-                                    value={itemMetaMap[it.id]?.requestedItemAmount ?? ""}
-                                    onChange={(e) =>
-                                      setItemMetaMap((prev) => ({
-                                        ...prev,
-                                        [it.id]: { ...prev[it.id], requestedItemAmount: e.target.value },
-                                      }))
-                                    }
-                                    className="rounded-md border border-[#D4D7DF] bg-white px-2.5 py-1.5 font-mono tabular-nums text-zinc-950 dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-100"
-                                  />
-                                </div>
-                              )}
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Custom undeclared items */}
+                  {/* Affected items list (optional reference) */}
                   <div className="rounded-md border border-[#D4D7DF] bg-[#F4F5F8] dark:border-zinc-800 dark:bg-[#18181B] p-3.5 space-y-2.5">
                     <div className="flex items-center justify-between gap-2">
                       <p className="font-bold text-zinc-900 dark:text-zinc-100">
-                        {tr("Tài sản bị ảnh hưởng khác chưa khai báo (tùy chọn)", "Other Affected Items Not Pre-Declared (optional)")}
+                        {tr("Danh sách tài sản bị ảnh hưởng (tùy chọn)", "Affected Items (optional)")}
                       </p>
                       <button
                         type="button"

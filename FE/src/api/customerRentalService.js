@@ -97,26 +97,6 @@ export const customerRentalService = {
   async revokeAuthorizedMember(agreementId, memberId) {
     return rentalApi.revokeAuthorizedMember(agreementId, memberId);
   },
-
-  async getStoredItems(agreementId, params) {
-    return rentalApi.getStoredItems(agreementId, params);
-  },
-
-  async declareStoredItems(agreementId, data) {
-    return rentalApi.declareStoredItems(agreementId, data);
-  },
-
-  async updateStoredItem(agreementId, itemId, data) {
-    return rentalApi.updateStoredItem(agreementId, itemId, data);
-  },
-
-  async deleteStoredItem(agreementId, itemId) {
-    return rentalApi.deleteStoredItem(agreementId, itemId);
-  },
-
-  async getStoredItemHistory(agreementId, itemId) {
-    return rentalApi.getStoredItemHistory(agreementId, itemId);
-  },
 };
 
 export default customerRentalService;

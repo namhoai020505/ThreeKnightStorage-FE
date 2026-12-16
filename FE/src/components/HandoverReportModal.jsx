@@ -1,8 +1,9 @@
 import { useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
 import { useLanguage } from "../context/LanguageContext";
+import { collectUniqueMediaUrls, resolveMediaUrl } from "../utils/mediaUrl";
 
-const safeLink = (value) => typeof value === "string" && (/^https?:\/\//i.test(value) || /^\/(?!\/)/.test(value)) ? value : null;
+const safeLink = (value) => resolveMediaUrl(value);
 
 export default function HandoverReportModal({ record, loading, error, onClose }) {
   const { lang, formatDate, formatCurrency, translateStatus } = useLanguage();
@@ -49,6 +50,10 @@ export default function HandoverReportModal({ record, loading, error, onClose })
   }[value] || (value ? translateStatus(value) : missing));
   const inspection = record?.inspection;
   const items = inspection?.items || [];
+  const conditionPhotos = collectUniqueMediaUrls(
+    inspection?.conditionPhotoUrls,
+    items.map((item) => item?.photoUrl)
+  );
   const sectionTitle = (number, title) => <h3 className="mb-3 flex items-center gap-2 font-display text-sm font-extrabold tracking-tight text-zinc-950 dark:text-white"><span className="flex h-6 w-6 items-center justify-center rounded-sm border border-[#D4D7DF] bg-[#F4F5F8] font-mono text-[11px] font-bold text-zinc-700 tabular-nums dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-300">{number}</span>{title}</h3>;
   const fields = (rows) => <dl className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">{rows.map(([label, value]) => <div key={label} className="min-w-0"><dt className="text-[11px] text-zinc-500 dark:text-zinc-400">{label}</dt><dd className="mt-1 break-words text-xs font-semibold leading-relaxed text-zinc-900 dark:text-zinc-100">{value || missing}</dd></div>)}</dl>;
   const signature = (name, time, reference, label) => <div className="rounded-md border border-[#D4D7DF] bg-white p-4 dark:border-zinc-800 dark:bg-[#18181B]">
@@ -90,10 +95,56 @@ export default function HandoverReportModal({ record, loading, error, onClose })
                 <section>{sectionTitle("03", text("Kiểm tra hiện trạng và hạng mục bàn giao", "Condition inspection and checklist"))}
                   {fields([[text("Mã phiếu kiểm tra", "Inspection No"), inspection?.inspectionId ? `#${inspection.inspectionId}` : null], [text("Thời điểm kiểm tra", "Inspected at"), date(inspection?.inspectedAt, true)], [text("Trạng thái kiểm tra", "Inspection status"), condition(inspection?.status)], [text("Đánh giá tổng thể", "Overall condition"), condition(inspection?.overallCondition)]])}
                   <p className="mt-4 whitespace-pre-wrap rounded-md border border-[#D4D7DF] bg-[#F4F5F8] p-3 text-xs leading-relaxed text-zinc-700 dark:border-zinc-800 dark:bg-[#18181B] dark:text-zinc-300">{inspection?.summary || text("Chưa ghi nhận nhận xét tổng thể.", "No inspection summary recorded.")}</p>
+                  {conditionPhotos.length > 0 && (
+                    <div className="mt-4 rounded-md border border-[#D4D7DF] bg-[#F4F5F8] p-3.5 dark:border-zinc-800 dark:bg-[#18181B]">
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-300 mb-2.5">
+                        {text(`Ảnh chụp hiện trạng ô kho trước bàn giao (${conditionPhotos.length} ảnh đối chiếu)`, `Pre-handover unit condition photos (${conditionPhotos.length} baseline photo(s))`)}
+                      </p>
+                      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
+                        {conditionPhotos.map((rawUrl, idx) => {
+                          const href = safeLink(rawUrl);
+                          if (!href) return null;
+                          return (
+                            <a
+                              key={rawUrl}
+                              href={href}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="group block overflow-hidden rounded-md border border-[#D4D7DF] bg-white dark:border-zinc-700 dark:bg-[#121216] hover:border-[#2563EB] transition"
+                            >
+                              <div className="aspect-[4/3] w-full overflow-hidden bg-zinc-100 dark:bg-zinc-900">
+                                <img
+                                  src={href}
+                                  alt={text(`Ảnh hiện trạng bàn giao #${idx + 1}`, `Handover condition photo #${idx + 1}`)}
+                                  className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
+                                />
+                              </div>
+                              <p className="px-2 py-1 text-[10px] font-semibold text-zinc-600 dark:text-zinc-400 truncate">
+                                {text(`Ảnh bàn giao #${idx + 1}`, `Baseline #${idx + 1}`)}
+                              </p>
+                            </a>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
                   {items.length ? <div className="mt-4 overflow-x-auto rounded-md border border-[#D4D7DF] dark:border-zinc-800"><table className="w-full min-w-[540px] text-left text-xs"><thead className="bg-[#F4F5F8] text-[11px] text-zinc-500 dark:bg-[#18181B] dark:text-zinc-400"><tr>{["#", text("Hạng mục", "Item"), text("Hiện trạng", "Condition"), text("Ghi chú / Minh chứng", "Notes / Evidence"), text("Chi phí ghi nhận", "Recorded charge")].map(title => <th key={title} className="p-3 font-bold">{title}</th>)}</tr></thead><tbody>{items.map((item, index) => <tr key={item.itemId || index} className="border-t border-[#E4E6EC] dark:border-zinc-800 align-top"><td className="p-3 font-mono text-zinc-400 tabular-nums">{index + 1}</td><td className="p-3 font-semibold text-zinc-950 dark:text-zinc-100">{item.itemName || missing}</td><td className="p-3">{condition(item.condition)}</td><td className="p-3"><p className="whitespace-pre-wrap">{item.notes || missing}</p>{safeLink(item.photoUrl) && <a href={safeLink(item.photoUrl)} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block font-semibold text-[#2563EB] dark:text-[#60A5FA] underline">{text("Xem ảnh minh chứng", "View evidence photo")}</a>}</td><td className="p-3 text-right font-mono tabular-nums">{item.chargeAmount == null ? missing : formatCurrency(item.chargeAmount)}</td></tr>)}</tbody></table></div>
                     : <p className="mt-4 rounded-md border border-amber-200 bg-amber-50 p-4 text-xs leading-relaxed text-amber-900 dark:border-amber-800 dark:bg-amber-950/35 dark:text-amber-200">{text("Hồ sơ chưa có danh sách kiểm tra chi tiết. Chưa đủ thông tin để xác nhận từng hạng mục cửa, khóa, tường, sàn, trần, vệ sinh và thiết bị.", "No detailed checklist is recorded. Doors, locks, walls, floor, ceiling, cleanliness and equipment cannot be individually confirmed.")}</p>}
                 </section>
-                <section>{sectionTitle("04", text("Ghi chú và nội dung bàn giao", "Handover notes"))}<p className="whitespace-pre-wrap rounded-md border border-[#D4D7DF] bg-[#F4F5F8] p-4 text-xs leading-relaxed text-zinc-700 dark:border-zinc-800 dark:bg-[#18181B] dark:text-zinc-300">{record.handoverNotes || text("Chưa ghi nhận ghi chú bàn giao hoặc tồn tại cần xử lý.", "No handover notes or outstanding issues recorded.")}</p></section>
+                <section>{sectionTitle("04", text("Ghi chú bàn giao & Quy định tự quản tài sản", "Handover notes & Post-handover self-custody"))}
+                  <p className="whitespace-pre-wrap rounded-md border border-[#D4D7DF] bg-[#F4F5F8] p-4 text-xs leading-relaxed text-zinc-700 dark:border-zinc-800 dark:bg-[#18181B] dark:text-zinc-300">{record.handoverNotes || text("Chưa ghi nhận ghi chú bàn giao hoặc tồn tại cần xử lý.", "No handover notes or outstanding issues recorded.")}</p>
+                  <div className="mt-3 rounded-md border border-indigo-200 bg-indigo-50/70 p-3.5 text-xs leading-relaxed text-indigo-950 dark:border-indigo-900 dark:bg-indigo-950/30 dark:text-indigo-200">
+                    <p className="font-bold text-indigo-900 dark:text-indigo-200">
+                      {text("Điều khoản tự quản tài sản sau bàn giao:", "Post-Handover Self-Custody Notice:")}
+                    </p>
+                    <p className="mt-1">
+                      {text(
+                        "Kể từ thời điểm hoàn tất bàn giao ô kho, hệ thống Three Knight không quản lý, kiểm đếm hoặc xác minh danh mục tài sản khách hàng cất giữ bên trong. Ảnh hiện trạng chụp trước khi bàn giao là căn cứ đối chiếu khi nhận lại kho; nếu phát sinh hư hại lúc trả kho, nhân viên sẽ lập biên bản kèm hình ảnh hiện trường làm bằng chứng.",
+                        "Once handover is completed, Three Knight does not track, manage, or verify customer belongings placed inside the unit. The pre-handover condition photos serve as the baseline for move-out comparison; any damage recorded upon return must be backed by photographic evidence."
+                      )}
+                    </p>
+                  </div>
+                </section>
                 <section>{sectionTitle("05", text("Xác nhận của các bên", "Party acknowledgements"))}<div className="grid gap-4 sm:grid-cols-2">{signature(record.handledByName, record.staffSignedAt, record.staffSignatureRef, text("Đại diện cơ sở", "Facility representative"))}{signature(record.customerName, record.customerSignedAt, record.customerSignatureRef, text("Khách hàng", "Customer"))}</div></section>
                 <p className="border-t border-[#E4E6EC] dark:border-zinc-800 pt-4 text-[11px] leading-relaxed text-zinc-500 dark:text-zinc-400">{text("Bản hiển thị phản ánh dữ liệu hiện có trong hồ sơ. Mục “Chưa ghi nhận” không đồng nghĩa đã kiểm tra đạt hoặc đã ký xác nhận. Thời gian hiển thị theo giờ Việt Nam (UTC+7).", "This view reflects the stored record. “Not recorded” does not mean inspected, passed or signed. Times are shown in Vietnam time (UTC+7).")}</p>
               </div>}
