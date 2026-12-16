@@ -47,7 +47,7 @@ export default function StaffOverdueAgreements({ initialFacilityId = "" }) {
     <section className="mt-4 rounded-lg border border-[#D4D7DF] dark:border-zinc-800 bg-white dark:bg-[#18181B] p-4">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E4E6EC] dark:border-zinc-800 pb-3">
         <div className="flex items-center gap-2">
-          <h2 className="font-display text-sm font-bold text-zinc-950 dark:text-zinc-100">{t("nav.overdue", "Công nợ quá hạn")}</h2>
+          <h2 className="font-display text-sm font-bold text-zinc-950 dark:text-zinc-100">{t("nav.overdue", "Gia hạn & Quá hạn")}</h2>
           {!loading && (
             <span className="whitespace-nowrap rounded-md border border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-950/50 px-2 py-0.5 text-xs font-bold text-red-700 dark:text-red-300">
               <span className="font-mono tabular-nums">{agreements.length}</span> {tr("hợp đồng", "cases")}

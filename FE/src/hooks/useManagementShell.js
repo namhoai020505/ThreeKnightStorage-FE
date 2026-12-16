@@ -128,7 +128,7 @@ export function useManagementShell() {
       { id: "manager-refund-approvals", label: t("nav.refund_approvals", "Refund Approvals"), to: "/manager-refund-approvals" },
       { id: "manager-compensation-claims", label: t("nav.compensation_claims", "Compensation Claims"), to: "/manager-compensation-claims" },
       { id: "manager-agreements", label: t("nav.agreements", "Agreements"), to: "/manager-agreements" },
-      { id: "manager-delinquent-cases", label: t("nav.overdue", "Overdue"), to: "/manager-delinquent-cases" },
+      { id: "manager-delinquent-cases", label: t("nav.overdue", "Renewals & Overdue"), to: "/manager-delinquent-cases" },
     ],
   };
 
