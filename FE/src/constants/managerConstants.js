@@ -80,6 +80,15 @@ export const STORAGE_UNIT_POLICY = {
   DEFAULT_MAP_SLOT_HEIGHT: 16,
 };
 
+export const FLOOR_PLAN_GRID = {
+  COLS: 6,
+  ROWS: 7,
+  ORIGIN_X: 5,
+  ORIGIN_Y: 5,
+  STEP_X: 27,
+  STEP_Y: 23,
+};
+
 export const SYSTEM_MANAGED_UNIT_STATUSES = new Set(["occupied", "reserved"]);
 
 export const UNLISTED_REQUIRED_UNIT_STATUSES = new Set(["out_of_service", "damaged"]);

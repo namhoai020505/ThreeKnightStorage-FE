@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import SelectDropdown from "@/components/ui/select-dropdown";
 import CustomCombobox from "@/components/ui/CustomCombobox";
 import { useLanguage } from "../context/LanguageContext";
@@ -12,6 +13,7 @@ import { useManagerFacility } from "../context/ManagerFacilityContext";
 import {
   UNIT_PHYSICAL_STATUS_OPTIONS as STATUS_OPTIONS,
   STORAGE_UNIT_POLICY,
+  FLOOR_PLAN_GRID,
   isSystemManagedUnitStatus,
   requiresUnlistedUnitStatus,
   getAllowedManagerStatuses,
@@ -296,6 +298,62 @@ function mapStatusStyle(status) {
   return "border-rose-300 dark:border-rose-700 bg-rose-50 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300";
 }
 
+function getSlotCoords(row, col) {
+  return {
+    x: FLOOR_PLAN_GRID.ORIGIN_X + col * FLOOR_PLAN_GRID.STEP_X,
+    y: FLOOR_PLAN_GRID.ORIGIN_Y + row * FLOOR_PLAN_GRID.STEP_Y,
+  };
+}
+
+function buildZoneSlotMap(zoneUnits) {
+  const slotMap = new Map();
+  const unplaced = [];
+  const clamp = (val, min, max) => Math.max(min, Math.min(max, val));
+
+  for (const unit of zoneUnits) {
+    const ux = Number(unit.x) || 0;
+    const uy = Number(unit.y) || 0;
+    const col = Math.round((ux - FLOOR_PLAN_GRID.ORIGIN_X) / FLOOR_PLAN_GRID.STEP_X);
+    const row = Math.round((uy - FLOOR_PLAN_GRID.ORIGIN_Y) / FLOOR_PLAN_GRID.STEP_Y);
+    const key = `${row}-${col}`;
+
+    if (
+      col >= 0 &&
+      col < FLOOR_PLAN_GRID.COLS &&
+      row >= 0 &&
+      row < FLOOR_PLAN_GRID.ROWS &&
+      !slotMap.has(key)
+    ) {
+      slotMap.set(key, unit);
+    } else {
+      unplaced.push({
+        unit,
+        targetRow: clamp(row, 0, FLOOR_PLAN_GRID.ROWS - 1),
+        targetCol: clamp(col, 0, FLOOR_PLAN_GRID.COLS - 1),
+      });
+    }
+  }
+
+  for (const item of unplaced) {
+    let bestKey = null;
+    let bestDist = Infinity;
+    for (let r = 0; r < FLOOR_PLAN_GRID.ROWS; r += 1) {
+      for (let c = 0; c < FLOOR_PLAN_GRID.COLS; c += 1) {
+        const key = `${r}-${c}`;
+        if (slotMap.has(key)) continue;
+        const dist = Math.abs(r - item.targetRow) + Math.abs(c - item.targetCol);
+        if (dist < bestDist) {
+          bestDist = dist;
+          bestKey = key;
+        }
+      }
+    }
+    if (bestKey) slotMap.set(bestKey, item.unit);
+  }
+
+  return slotMap;
+}
+
 function getNextUnitCode(existingUnits, zone = "A", floor = "1", offset = 0) {
   const z = (zone || "A").trim().toUpperCase();
   const f = (floor || "1").trim();
@@ -381,6 +439,32 @@ export default function ManagerUnits() {
   const isEditingOccupancyLocked = Boolean(
     editingUnitId && isSystemManagedUnitStatus(editingUnitOriginalStatus)
   );
+
+  // Lock background page & Lenis scroll while Create/Edit Unit modal is open
+  useEffect(() => {
+    if (!showUnitForm) return undefined;
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+
+    return () => {
+      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
+    };
+  }, [showUnitForm]);
+
+  useEffect(() => {
+    if (!showUnitForm) return undefined;
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape" && !savingUnit && !uploadingImage) {
+        setShowUnitForm(false);
+        setPendingDrop(null);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [showUnitForm, savingUnit, uploadingImage]);
 
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
@@ -937,8 +1021,8 @@ export default function ManagerUnits() {
             areaId: effectiveAreaId,
             x: Math.round(Number(pos.x) || 0),
             y: Math.round(Number(pos.y) || 0),
-            width: Number(pos.width) > 0 ? Number(pos.width) : 22,
-            height: Number(pos.height) > 0 ? Number(pos.height) : 16,
+            width: Number(pos.width) > 0 ? Number(pos.width) : STORAGE_UNIT_POLICY.DEFAULT_MAP_SLOT_WIDTH,
+            height: Number(pos.height) > 0 ? Number(pos.height) : STORAGE_UNIT_POLICY.DEFAULT_MAP_SLOT_HEIGHT,
             rotationDegrees: Number(pos.rotationDegrees) || 0,
             metadata: pos.metadata || "{}",
           };
@@ -1019,8 +1103,7 @@ export default function ManagerUnits() {
     let data;
     try { data = JSON.parse(rawData); } catch { return; }
 
-    const unitX = 5 + col * 27;
-    const unitY = 5 + row * 21;
+    const { x: unitX, y: unitY } = getSlotCoords(row, col);
 
     if (data.type === "move-unit") {
       const unitId = data.unitId;
@@ -1390,161 +1473,160 @@ export default function ManagerUnits() {
           ) : (
             <>
               {/* Floor Plan Canvas */}
-              <div className="mt-4 overflow-x-auto rounded-lg border border-[#D4D7DF] dark:border-zinc-800 bg-[#ECEEF2] dark:bg-[#09090B] p-4">
-                <div className="relative min-h-[480px] min-w-[820px] overflow-hidden rounded-md border border-[#D4D7DF] dark:border-zinc-800 bg-[linear-gradient(rgba(24,24,27,0.06)_1px,transparent_1px),linear-gradient(90deg,rgba(24,24,27,0.06)_1px,transparent_1px)] dark:bg-[linear-gradient(rgba(244,244,245,0.06)_1px,transparent_1px),linear-gradient(90deg,rgba(244,244,245,0.06)_1px,transparent_1px)] bg-[size:32px_32px]">
-                  {/* Floor Plan Badge */}
-                  <div className="absolute left-5 top-3.5 z-20 rounded-sm bg-[#18181B] border border-zinc-700 px-3.5 py-1.5 font-mono text-[10px] font-bold uppercase tracking-wider text-white">
-                    {layout?.facilityName || (isVi ? "CƠ SỞ" : "FACILITY")} · {isVi ? "BẢN ĐỒ MẶT BẰNG" : "FLOOR PLAN"}
-                  </div>
+              <div className="mt-4 rounded-lg border border-[#D4D7DF] dark:border-zinc-800 bg-[#ECEEF2] dark:bg-[#09090B] p-3 sm:p-4">
+                <div className="flex flex-col gap-4 rounded-md border border-[#D4D7DF] dark:border-zinc-800 bg-[linear-gradient(rgba(24,24,27,0.06)_1px,transparent_1px),linear-gradient(90deg,rgba(24,24,27,0.06)_1px,transparent_1px)] dark:bg-[linear-gradient(rgba(244,244,245,0.06)_1px,transparent_1px),linear-gradient(90deg,rgba(244,244,245,0.06)_1px,transparent_1px)] bg-[size:32px_32px] p-3.5 sm:p-4">
+                  {/* Top Canvas Bar: Facility Badge + Non-Overlapping Legend */}
+                  <div className="flex flex-wrap items-center justify-between gap-2.5">
+                    <div className="rounded-sm bg-[#18181B] border border-zinc-700 px-3.5 py-1.5 font-mono text-[10px] font-bold uppercase tracking-wider text-white">
+                      {layout?.facilityName || (isVi ? "CƠ SỞ" : "FACILITY")} · {isVi ? "BẢN ĐỒ MẶT BẰNG" : "FLOOR PLAN"}
+                    </div>
 
-                  {/* Legend */}
-                  <div className="absolute bottom-3.5 left-5 z-20 flex items-center gap-4 text-[10px] font-medium font-mono tabular-nums text-zinc-700 dark:text-zinc-300 bg-white/90 dark:bg-[#18181B]/95 backdrop-blur-xs px-3 py-1.5 rounded-sm border border-[#D4D7DF] dark:border-zinc-700">
-                    <span className="flex items-center gap-1.5">
-                      <span className="inline-block h-2.5 w-2.5 rounded-full bg-emerald-500" />
-                      {isVi ? "Khả dụng" : "Available"} ({mapPositions.filter((p) => p.physicalStatus === "available").length})
-                    </span>
-                    <span className="flex items-center gap-1.5">
-                      <span className="inline-block h-2.5 w-2.5 rounded-full bg-indigo-500" />
-                      {isVi ? "Đang thuê" : "Occupied"} ({mapPositions.filter((p) => p.physicalStatus === "occupied").length})
-                    </span>
-                    <span className="flex items-center gap-1.5">
-                      <span className="inline-block h-2.5 w-2.5 rounded-full bg-amber-500" />
-                      {isVi ? "Đã đặt" : "Reserved"} ({mapPositions.filter((p) => p.physicalStatus === "reserved").length})
-                    </span>
-                  </div>
-
-                  {/* Render 3 Zone Areas with Aligned Grid Slots */}
-                  {zoneAreas.map((area, areaIdx) => {
-                    const zoneCode = (area.code || "").toUpperCase();
-                    const zoneUnits = mapPositions.filter((pos) => {
-                      if (pos.areaId && zoneAreas.some((a) => Number(a.areaId) === Number(pos.areaId))) {
-                        return Number(area.areaId) === Number(pos.areaId);
-                      }
-                      const uCode = (pos.unitCode || "").toUpperCase();
-                      if (zoneCode === "F1-ZA") return /^A-?1\d+/.test(uCode) || (uCode.startsWith("A-") && !uCode.startsWith("A-2"));
-                      if (zoneCode === "F1-ZB") return /^B-?1\d+/.test(uCode) || uCode.startsWith("B-");
-                      if (zoneCode === "F2-ZA") return /^A-?2\d+/.test(uCode);
-                      return false;
-                    });
-
-                    // Grid System: 6 columns x 7 rows = 42 slots per zone (fills entire zone height & width)
-                    const GRID_COLS = 6;
-                    const GRID_ROWS = 7;
-                    const scale = 2.2;
-                    const slotW = 22;
-                    const slotH = 16;
-
-                    return (
-                      <div
-                        key={area.areaId || area.code}
-                        onDragOver={(e) => {
-                          e.preventDefault();
-                          e.dataTransfer.dropEffect = "copy";
-                          if (activeDropZone !== (area.code || area.name)) setActiveDropZone(area.code || area.name);
-                        }}
-                        onDragLeave={(e) => {
-                          if (!e.currentTarget.contains(e.relatedTarget)) setActiveDropZone(null);
-                        }}
-                        className={`absolute top-14 rounded-lg border transition-all ${
-                          activeDropZone === (area.code || area.name)
-                            ? "border-2 border-[#2563EB] bg-blue-100/50 dark:bg-blue-950/40 ring-2 ring-[#2563EB]/30 z-30"
-                            : "border-dashed border-[#B9BECB] dark:border-zinc-700 bg-white/70 dark:bg-[#121216]/75"
-                        }`}
-                        style={{
-                          left: `${3 + areaIdx * 32.5}%`,
-                          width: "31%",
-                          height: "82%",
-                        }}
-                      >
-                        {/* Zone Header Label */}
-                        <div className="flex items-center justify-between px-3 py-1.5 border-b border-[#E4E6EC] dark:border-zinc-800 bg-[#F4F5F8] dark:bg-[#18181B] rounded-t-lg font-mono text-[10px] font-bold text-zinc-800 dark:text-zinc-200">
-                          <span>{area.code} · {area.name}</span>
-                          <span className="text-[9px] font-semibold text-zinc-500 dark:text-zinc-400">{zoneUnits.length} {isVi ? "ô kho" : "units"}</span>
-                        </div>
-
-                        {/* Relative Grid Canvas inside this Zone */}
-                        <div className="relative w-full h-[calc(100%-28px)] p-2">
-                          {/* Render Grid Slots (3 cols x 4 rows) */}
-                          {Array.from({ length: GRID_ROWS }).map((_, r) =>
-                            Array.from({ length: GRID_COLS }).map((__, c) => {
-                              const slotX = 5 + c * 27;
-                              const slotY = 5 + r * 21;
-
-                              // Check if a unit is placed close to this slot
-                              const occupyingUnit = zoneUnits.find((u) => {
-                                const ux = Number(u.x) || 0;
-                                const uy = Number(u.y) || 0;
-                                return Math.abs(ux - slotX) < 14 && Math.abs(uy - slotY) < 12;
-                              });
-
-                              const isHovered = hoveredSlot === `${area.areaId || area.code}-${r}-${c}`;
-
-                              if (occupyingUnit) {
-                                const selected = selectedMapUnitId === occupyingUnit.unitId;
-                                return (
-                                  <div
-                                    key={`unit-${occupyingUnit.unitId}`}
-                                    draggable
-                                    onDragStart={(e) => {
-                                      e.dataTransfer.setData(
-                                        "application/json",
-                                        JSON.stringify({ type: "move-unit", unitId: occupyingUnit.unitId })
-                                      );
-                                    }}
-                                    onClick={() => setSelectedMapUnitId(occupyingUnit.unitId)}
-                                    title={`${occupyingUnit.unitCode} (${isVi ? (STATUS_VI_MAP[occupyingUnit.physicalStatus] || occupyingUnit.physicalStatus) : (STATUS_EN_MAP[occupyingUnit.physicalStatus] || occupyingUnit.physicalStatus)}) - ${isVi ? "Kéo để đổi ô lưới" : "Drag to change slot"}`}
-                                    className={`absolute flex flex-col items-center justify-center rounded-sm border font-mono text-[10px] font-bold tracking-tight transition duration-150 cursor-grab overflow-hidden ${mapStatusStyle(occupyingUnit.physicalStatus)} ${
-                                      selected ? "ring-2 ring-[#2563EB] z-20" : "z-10"
-                                    }`}
-                                    style={{
-                                      left: `${slotX * scale}px`,
-                                      top: `${slotY * scale}px`,
-                                      width: `${slotW * scale * (Number(occupyingUnit.areaM2 || 0) >= 10 ? 1.45 : Number(occupyingUnit.areaM2 || 0) >= 6 ? 1.25 : 1)}px`,
-                                      height: `${slotH * scale * (Number(occupyingUnit.areaM2 || 0) >= 10 ? 1.35 : 1)}px`,
-                                    }}
-                                  >
-                                    <span className="truncate max-w-full px-1">{occupyingUnit.unitCode}</span>
-                                    <span className="truncate max-w-full px-0.5 font-sans text-[8px] font-normal opacity-80">{formatMapStatusLabel(occupyingUnit.physicalStatus, isVi)}</span>
-                                  </div>
-                                );
-                              }
-
-                              // Empty dashed slot (click or drop to create unit)
-                              return (
-                                <div
-                                  key={`slot-${r}-${c}`}
-                                  onClick={() => openCreateUnitModal(area, slotX, slotY)}
-                                  onDragOver={(e) => {
-                                    e.preventDefault();
-                                    e.dataTransfer.dropEffect = "copy";
-                                    setHoveredSlot(`${area.areaId || area.code}-${r}-${c}`);
-                                  }}
-                                  onDragLeave={() => setHoveredSlot(null)}
-                                  onDrop={(e) => handleDropOnSlot(e, area, r, c)}
-                                  className={`absolute rounded-sm border border-dashed flex flex-col items-center justify-center transition-all cursor-pointer ${
-                                    isHovered
-                                      ? "border-[#2563EB] bg-blue-100/80 dark:bg-blue-950/60 ring-2 ring-[#2563EB]/40 text-[#2563EB] dark:text-[#3B82F6] font-bold z-20"
-                                      : "border-[#D4D7DF] dark:border-zinc-700 bg-white/50 dark:bg-zinc-900/40 text-zinc-400 dark:text-zinc-600 hover:border-[#2563EB] hover:bg-white/90 dark:hover:bg-zinc-800/70"
-                                  }`}
-                                  style={{
-                                    left: `${slotX * scale}px`,
-                                    top: `${slotY * scale}px`,
-                                    width: `${slotW * scale}px`,
-                                    height: `${slotH * scale}px`,
-                                  }}
-                                  title={isVi ? `Ô lưới trống (Hàng ${r + 1}, Cột ${c + 1}) - Bấm hoặc thả ô kho vào đây để tạo mới` : `Empty slot (Row ${r + 1}, Col ${c + 1}) - Click or drop unit here to create`}
-                                >
-                                  <span className="text-[11px] font-bold select-none opacity-60">
-                                    {isHovered ? (isVi ? "+ Thả" : "+ Drop") : "+"}
-                                  </span>
-                                </div>
-                              );
-                            })
+                    {(() => {
+                      const availableCount = mapPositions.filter((p) => p.physicalStatus === "available").length;
+                      const occupiedCount = mapPositions.filter((p) => p.physicalStatus === "occupied").length;
+                      const reservedCount = mapPositions.filter((p) => p.physicalStatus === "reserved").length;
+                      const otherCount = Math.max(0, mapPositions.length - availableCount - occupiedCount - reservedCount);
+                      return (
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[10px] font-medium font-mono tabular-nums text-zinc-700 dark:text-zinc-300 bg-white/95 dark:bg-[#18181B]/95 backdrop-blur-xs px-3 py-1.5 rounded-sm border border-[#D4D7DF] dark:border-zinc-700">
+                          <span className="flex items-center gap-1.5">
+                            <span className="inline-block h-2.5 w-2.5 rounded-full bg-emerald-500" />
+                            {isVi ? "Khả dụng" : "Available"} ({availableCount})
+                          </span>
+                          <span className="flex items-center gap-1.5">
+                            <span className="inline-block h-2.5 w-2.5 rounded-full bg-indigo-500" />
+                            {isVi ? "Đang thuê" : "Occupied"} ({occupiedCount})
+                          </span>
+                          <span className="flex items-center gap-1.5">
+                            <span className="inline-block h-2.5 w-2.5 rounded-full bg-amber-500" />
+                            {isVi ? "Đã đặt" : "Reserved"} ({reservedCount})
+                          </span>
+                          {otherCount > 0 && (
+                            <span className="flex items-center gap-1.5">
+                              <span className="inline-block h-2.5 w-2.5 rounded-full bg-rose-500" />
+                              {isVi ? "Bảo trì / Khác" : "Maint. / Other"} ({otherCount})
+                            </span>
                           )}
                         </div>
-                      </div>
-                    );
-                  })}
+                      );
+                    })()}
+                  </div>
+
+                  {/* Responsive Zone Grid (Adapts cleanly to 1, 2, or 3+ Zones) */}
+                  <div
+                    className={`grid gap-4 ${
+                      zoneAreas.length === 1
+                        ? "grid-cols-1 max-w-2xl"
+                        : zoneAreas.length === 2
+                        ? "grid-cols-1 lg:grid-cols-2"
+                        : "grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3"
+                    }`}
+                  >
+                    {zoneAreas.map((area) => {
+                      const zoneCode = (area.code || "").toUpperCase();
+                      const zoneUnits = mapPositions.filter((pos) => {
+                        if (pos.areaId && zoneAreas.some((a) => Number(a.areaId) === Number(pos.areaId))) {
+                          return Number(area.areaId) === Number(pos.areaId);
+                        }
+                        const uCode = (pos.unitCode || "").toUpperCase();
+                        if (zoneCode === "F1-ZA") return /^A-?1\d+/.test(uCode) || (uCode.startsWith("A-") && !uCode.startsWith("A-2"));
+                        if (zoneCode === "F1-ZB") return /^B-?1\d+/.test(uCode) || uCode.startsWith("B-");
+                        if (zoneCode === "F2-ZA") return /^A-?2\d+/.test(uCode);
+                        return false;
+                      });
+
+                      const slotUnitMap = buildZoneSlotMap(zoneUnits);
+                      const zoneKey = area.code || area.name;
+
+                      return (
+                        <div
+                          key={area.areaId || area.code}
+                          onDragOver={(e) => {
+                            e.preventDefault();
+                            e.dataTransfer.dropEffect = "copy";
+                            if (activeDropZone !== zoneKey) setActiveDropZone(zoneKey);
+                          }}
+                          onDragLeave={(e) => {
+                            if (!e.currentTarget.contains(e.relatedTarget)) setActiveDropZone(null);
+                          }}
+                          className={`flex min-w-0 flex-col overflow-hidden rounded-lg border transition-all ${
+                            activeDropZone === zoneKey
+                              ? "border-2 border-[#2563EB] bg-blue-100/50 dark:bg-blue-950/40 ring-2 ring-[#2563EB]/30"
+                              : "border-dashed border-[#B9BECB] dark:border-zinc-700 bg-white/85 dark:bg-[#121216]/85"
+                          }`}
+                        >
+                          {/* Zone Header Label */}
+                          <div className="flex items-center justify-between gap-2 px-3.5 py-2 border-b border-[#E4E6EC] dark:border-zinc-800 bg-[#F4F5F8] dark:bg-[#18181B] font-mono text-[11px] font-bold text-zinc-800 dark:text-zinc-200">
+                            <span className="truncate">{area.code} · {area.name}</span>
+                            <span className="shrink-0 text-[10px] font-semibold text-zinc-500 dark:text-zinc-400">
+                              {zoneUnits.length} {isVi ? "ô kho" : "units"}
+                            </span>
+                          </div>
+
+                          {/* Aligned 6 x 7 CSS Grid inside this Zone */}
+                          <div className="grid grid-cols-6 gap-2 p-3">
+                            {Array.from({ length: FLOOR_PLAN_GRID.ROWS }).map((_, r) =>
+                              Array.from({ length: FLOOR_PLAN_GRID.COLS }).map((__, c) => {
+                                const { x: slotX, y: slotY } = getSlotCoords(r, c);
+                                const occupyingUnit = slotUnitMap.get(`${r}-${c}`);
+                                const isHovered = hoveredSlot === `${area.areaId || area.code}-${r}-${c}`;
+
+                                if (occupyingUnit) {
+                                  const selected = selectedMapUnitId === occupyingUnit.unitId;
+                                  return (
+                                    <div
+                                      key={`unit-${occupyingUnit.unitId}`}
+                                      draggable
+                                      onDragStart={(e) => {
+                                        e.dataTransfer.setData(
+                                          "application/json",
+                                          JSON.stringify({ type: "move-unit", unitId: occupyingUnit.unitId })
+                                        );
+                                      }}
+                                      onClick={() => setSelectedMapUnitId(occupyingUnit.unitId)}
+                                      title={`${occupyingUnit.unitCode} (${isVi ? (STATUS_VI_MAP[occupyingUnit.physicalStatus] || occupyingUnit.physicalStatus) : (STATUS_EN_MAP[occupyingUnit.physicalStatus] || occupyingUnit.physicalStatus)}) - ${isVi ? "Kéo để đổi ô lưới" : "Drag to change slot"}`}
+                                      className={`flex h-12 w-full min-w-0 flex-col items-center justify-center rounded-md border px-1 font-mono text-[11px] font-bold tracking-tight transition duration-150 cursor-grab active:cursor-grabbing overflow-hidden select-none ${mapStatusStyle(occupyingUnit.physicalStatus)} ${
+                                        selected ? "ring-2 ring-[#2563EB] shadow-xs" : ""
+                                      }`}
+                                    >
+                                      <span className="truncate max-w-full leading-tight">{occupyingUnit.unitCode}</span>
+                                      <span className="truncate max-w-full font-sans text-[9px] font-medium leading-tight opacity-85">
+                                        {formatMapStatusLabel(occupyingUnit.physicalStatus, isVi)}
+                                      </span>
+                                    </div>
+                                  );
+                                }
+
+                                // Empty dashed slot (click or drop to create unit)
+                                return (
+                                  <div
+                                    key={`slot-${r}-${c}`}
+                                    onClick={() => openCreateUnitModal(area, slotX, slotY)}
+                                    onDragOver={(e) => {
+                                      e.preventDefault();
+                                      e.dataTransfer.dropEffect = "copy";
+                                      setHoveredSlot(`${area.areaId || area.code}-${r}-${c}`);
+                                    }}
+                                    onDragLeave={() => setHoveredSlot(null)}
+                                    onDrop={(e) => handleDropOnSlot(e, area, r, c)}
+                                    className={`flex h-12 w-full min-w-0 flex-col items-center justify-center rounded-md border border-dashed transition-all cursor-pointer ${
+                                      isHovered
+                                        ? "border-[#2563EB] bg-blue-100/80 dark:bg-blue-950/60 ring-2 ring-[#2563EB]/40 text-[#2563EB] dark:text-[#3B82F6] font-bold"
+                                        : "border-[#D4D7DF] dark:border-zinc-700 bg-white/60 dark:bg-zinc-900/40 text-zinc-400 dark:text-zinc-600 hover:border-[#2563EB] hover:bg-white dark:hover:bg-zinc-800/70"
+                                    }`}
+                                    title={isVi ? `Ô lưới trống (Hàng ${r + 1}, Cột ${c + 1}) - Bấm hoặc thả ô kho vào đây để tạo mới` : `Empty slot (Row ${r + 1}, Col ${c + 1}) - Click or drop unit here to create`}
+                                  >
+                                    <span className="text-[11px] font-bold select-none opacity-65">
+                                      {isHovered ? (isVi ? "+ Thả" : "+ Drop") : "+"}
+                                    </span>
+                                  </div>
+                                );
+                              })
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
 
@@ -1601,26 +1683,46 @@ export default function ManagerUnits() {
       )}
 
       {/* MODAL: CREATE FROM DROP / EDIT UNIT */}
-      {showUnitForm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto">
-          <div className="relative w-full max-w-md overflow-hidden rounded-lg border border-[#D4D7DF] dark:border-zinc-800 bg-white dark:bg-[#121216] shadow-2xl">
-            <form onSubmit={submitUnit}>
-              {/* Obsidian Header */}
-              <div className="flex items-center justify-between border-b border-zinc-800 bg-[#18181B] px-6 py-4 text-white">
-                <h2 className="font-display text-base font-bold text-white">
+      {showUnitForm &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="manager-unit-modal-title"
+            data-lenis-prevent
+            onClick={(e) => {
+              if (e.target === e.currentTarget && !savingUnit && !uploadingImage) {
+                setShowUnitForm(false);
+                setPendingDrop(null);
+              }
+            }}
+            className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-hidden"
+          >
+            <div
+              data-lenis-prevent
+              className="relative flex w-full max-w-lg max-h-[90dvh] flex-col overflow-hidden rounded-lg border border-[#D4D7DF] dark:border-zinc-800 bg-white dark:bg-[#121216] shadow-2xl"
+            >
+              {/* Obsidian Header (Pinned) */}
+              <div className="flex shrink-0 items-center justify-between border-b border-zinc-800 bg-[#18181B] px-6 py-4 text-white">
+                <h2 id="manager-unit-modal-title" className="font-display text-base font-bold text-white">
                   {editingUnitId ? (isVi ? "Chỉnh sửa ô kho" : "Edit Storage Unit") : (isVi ? "Thêm ô kho mới" : "Add New Storage Unit")}
                 </h2>
                 <button
                   type="button"
+                  disabled={savingUnit || uploadingImage}
                   onClick={() => { setShowUnitForm(false); setPendingDrop(null); }}
-                  className="p-1 rounded-md text-zinc-400 hover:text-white hover:bg-zinc-800 transition cursor-pointer"
+                  className="p-1 rounded-md text-zinc-400 hover:text-white hover:bg-zinc-800 transition cursor-pointer disabled:opacity-50"
                   aria-label={isVi ? "Đóng hộp thoại" : "Close modal"}
                 >
                   <X size={18} />
                 </button>
               </div>
 
-              <div className="p-6 space-y-3.5 text-xs max-h-[75vh] overflow-y-auto">
+              <form onSubmit={submitUnit} className="flex flex-1 min-h-0 flex-col">
+                <div
+                  data-lenis-prevent
+                  className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-5 sm:p-6 space-y-4 text-xs"
+                >
                 {isEditingOccupancyLocked && (
                   <div className="flex items-start gap-2 rounded-md border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 px-3 py-2.5 text-[11px] text-amber-900 dark:text-amber-200">
                     <Lock size={14} className="shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
@@ -1633,9 +1735,9 @@ export default function ManagerUnits() {
                 )}
 
                 {/* Row 1: Unit Code & Status */}
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
                   <div>
-                    <label className="block text-[11px] font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300 mb-1">
+                    <label className="block text-[11px] font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300 mb-1.5">
                       {isVi ? "Mã kho *" : "Unit Code *"}
                     </label>
                     <input
@@ -1649,13 +1751,13 @@ export default function ManagerUnits() {
                           unitCode: e.target.value.toUpperCase().replace(/\s+/g, ""),
                         }))
                       }
-                      className="w-full rounded-md border border-[#D4D7DF] dark:border-zinc-700 px-3 py-2 text-xs font-mono font-bold text-zinc-900 dark:text-zinc-100 outline-none focus:border-[#2563EB] dark:focus:border-[#3B82F6] bg-white dark:bg-[#18181B] disabled:opacity-60 disabled:cursor-not-allowed"
+                      className="h-10 w-full rounded-md border border-[#D4D7DF] dark:border-zinc-700 px-3 text-xs font-mono font-bold text-zinc-900 dark:text-zinc-100 outline-none focus:border-[#2563EB] dark:focus:border-[#3B82F6] bg-white dark:bg-[#18181B] disabled:opacity-60 disabled:cursor-not-allowed"
                       placeholder={isVi ? "VD: A-101" : "e.g. A-101"}
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300 mb-1">
+                    <label className="block text-[11px] font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300 mb-1.5">
                       {isVi ? "Trạng thái" : "Status"}
                     </label>
                     <SelectDropdown
@@ -1675,13 +1777,14 @@ export default function ManagerUnits() {
                         }));
                       }}
                       className="w-full"
+                      triggerClassName="h-10"
                     />
                   </div>
                 </div>
 
                 {/* Row 2: Loại kho (Combobox thông minh) */}
                 <div>
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300 mb-1">
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300 mb-1.5">
                     {isVi ? "Loại kho * (Chọn từ danh sách hoặc nhập mới)" : "Storage Category * (Select from list or enter new)"}
                   </label>
                   <CustomCombobox
@@ -1700,9 +1803,9 @@ export default function ManagerUnits() {
                 </div>
 
                 <div>
-                  <div className="grid grid-cols-3 gap-2.5">
-                    <div>
-                      <label className="block text-[11px] font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300 mb-1">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+                    <div className="flex flex-col">
+                      <label className="block whitespace-nowrap text-[11px] font-bold uppercase tracking-wide text-zinc-700 dark:text-zinc-300 mb-1.5">
                         {isVi ? "Chiều dài (m) *" : "Length (m) *"}
                       </label>
                       <input
@@ -1712,14 +1815,14 @@ export default function ManagerUnits() {
                         max={STORAGE_UNIT_POLICY.MAX_DIMENSION_M}
                         disabled={isEditingOccupancyLocked}
                         required
-                        placeholder={isVi ? "VD: 10" : "e.g. 10"}
+                        placeholder={isVi ? "VD: 2" : "e.g. 2"}
                         value={unitForm.lengthM}
                         onChange={(e) => setUnitForm((p) => ({ ...p, lengthM: e.target.value === "" ? "" : Number(e.target.value) }))}
-                        className="w-full rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] px-3 py-2 font-mono tabular-nums text-xs font-semibold text-zinc-900 dark:text-zinc-100 outline-none focus:border-[#2563EB] dark:focus:border-[#3B82F6] disabled:opacity-60 disabled:cursor-not-allowed"
+                        className="h-10 w-full rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] px-3 font-mono tabular-nums text-xs font-semibold text-zinc-900 dark:text-zinc-100 outline-none focus:border-[#2563EB] dark:focus:border-[#3B82F6] disabled:opacity-60 disabled:cursor-not-allowed"
                       />
                     </div>
-                    <div>
-                      <label className="block text-[11px] font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300 mb-1">
+                    <div className="flex flex-col">
+                      <label className="block whitespace-nowrap text-[11px] font-bold uppercase tracking-wide text-zinc-700 dark:text-zinc-300 mb-1.5">
                         {isVi ? "Chiều rộng (m) *" : "Width (m) *"}
                       </label>
                       <input
@@ -1729,15 +1832,15 @@ export default function ManagerUnits() {
                         max={STORAGE_UNIT_POLICY.MAX_DIMENSION_M}
                         disabled={isEditingOccupancyLocked}
                         required
-                        placeholder={isVi ? "VD: 2" : "e.g. 2"}
+                        placeholder={isVi ? "VD: 1.5" : "e.g. 1.5"}
                         value={unitForm.widthM}
                         onChange={(e) => setUnitForm((p) => ({ ...p, widthM: e.target.value === "" ? "" : Number(e.target.value) }))}
-                        className="w-full rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] px-3 py-2 font-mono tabular-nums text-xs font-semibold text-zinc-900 dark:text-zinc-100 outline-none focus:border-[#2563EB] dark:focus:border-[#3B82F6] disabled:opacity-60 disabled:cursor-not-allowed"
+                        className="h-10 w-full rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] px-3 font-mono tabular-nums text-xs font-semibold text-zinc-900 dark:text-zinc-100 outline-none focus:border-[#2563EB] dark:focus:border-[#3B82F6] disabled:opacity-60 disabled:cursor-not-allowed"
                       />
                     </div>
-                    <div>
-                      <label className="block text-[11px] font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300 mb-1">
-                        {isVi ? "Chiều cao trần (m)" : "Ceiling Height (m)"}
+                    <div className="flex flex-col">
+                      <label className="block whitespace-nowrap text-[11px] font-bold uppercase tracking-wide text-zinc-700 dark:text-zinc-300 mb-1.5">
+                        {isVi ? "Chiều cao (m)" : "Height (m)"}
                       </label>
                       <input
                         type="number"
@@ -1748,14 +1851,14 @@ export default function ManagerUnits() {
                         placeholder={isVi ? "VD: 2.5" : "e.g. 2.5"}
                         value={unitForm.heightM}
                         onChange={(e) => setUnitForm((p) => ({ ...p, heightM: e.target.value === "" ? "" : Number(e.target.value) }))}
-                        className="w-full rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] px-3 py-2 font-mono tabular-nums text-xs font-semibold text-zinc-900 dark:text-zinc-100 outline-none focus:border-[#2563EB] dark:focus:border-[#3B82F6] disabled:opacity-60 disabled:cursor-not-allowed"
+                        className="h-10 w-full rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] px-3 font-mono tabular-nums text-xs font-semibold text-zinc-900 dark:text-zinc-100 outline-none focus:border-[#2563EB] dark:focus:border-[#3B82F6] disabled:opacity-60 disabled:cursor-not-allowed"
                       />
                     </div>
                   </div>
-                  <p className="mt-1 text-[11px] text-zinc-500 dark:text-zinc-400">
+                  <p className="mt-1.5 text-[11px] text-zinc-500 dark:text-zinc-400">
                     {isVi
-                      ? `Diện tích = Dài × Rộng (${STORAGE_UNIT_POLICY.MIN_DIMENSION_M}–${STORAGE_UNIT_POLICY.MAX_DIMENSION_M}m). Trần cao ${STORAGE_UNIT_POLICY.MIN_HEIGHT_M}–${STORAGE_UNIT_POLICY.MAX_HEIGHT_M}m.`
-                      : `Floor area = Length × Width (${STORAGE_UNIT_POLICY.MIN_DIMENSION_M}–${STORAGE_UNIT_POLICY.MAX_DIMENSION_M}m). Height ${STORAGE_UNIT_POLICY.MIN_HEIGHT_M}–${STORAGE_UNIT_POLICY.MAX_HEIGHT_M}m.`}
+                      ? `Diện tích = Dài × Rộng (${STORAGE_UNIT_POLICY.MIN_DIMENSION_M}–${STORAGE_UNIT_POLICY.MAX_DIMENSION_M}m). Chiều cao trần ${STORAGE_UNIT_POLICY.MIN_HEIGHT_M}–${STORAGE_UNIT_POLICY.MAX_HEIGHT_M}m.`
+                      : `Floor area = Length × Width (${STORAGE_UNIT_POLICY.MIN_DIMENSION_M}–${STORAGE_UNIT_POLICY.MAX_DIMENSION_M}m). Ceiling height ${STORAGE_UNIT_POLICY.MIN_HEIGHT_M}–${STORAGE_UNIT_POLICY.MAX_HEIGHT_M}m.`}
                   </p>
                 </div>
 
@@ -1822,7 +1925,7 @@ export default function ManagerUnits() {
 
                 {/* Image Upload & URL */}
                 <div>
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300 mb-1">
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300 mb-1.5">
                     {isVi ? "Hình ảnh ô kho" : "Unit Image"}
                   </label>
                   <div className="flex items-center gap-2">
@@ -1832,13 +1935,13 @@ export default function ManagerUnits() {
                       value={unitForm.imageUrl}
                       onChange={(e) => setUnitForm((p) => ({ ...p, imageUrl: e.target.value }))}
                       placeholder={isVi ? "Dán link ảnh (https://...) hoặc bấm Tải ảnh" : "Paste image link (https://...) or click Upload"}
-                      className="flex-1 rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] px-3 py-2 text-xs text-zinc-900 dark:text-zinc-100 outline-none focus:border-[#2563EB] dark:focus:border-[#3B82F6]"
+                      className="h-10 flex-1 rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] px-3 text-xs text-zinc-900 dark:text-zinc-100 outline-none focus:border-[#2563EB] dark:focus:border-[#3B82F6]"
                     />
                     <button
                       type="button"
                       disabled={uploadingImage}
                       onClick={() => fileInputRef.current?.click()}
-                      className="inline-flex items-center gap-1 rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-[#18181B] px-3 py-2 text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:bg-zinc-200 dark:hover:bg-zinc-800 transition cursor-pointer shrink-0 disabled:opacity-50"
+                      className="inline-flex h-10 items-center gap-1.5 rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-[#18181B] px-3.5 text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:bg-zinc-200 dark:hover:bg-zinc-800 transition cursor-pointer shrink-0 disabled:opacity-50"
                     >
                       <Upload size={13} />
                       <span>{uploadingImage ? (isVi ? "Đang tải..." : "Uploading...") : (isVi ? "Tải ảnh" : "Upload")}</span>
@@ -1878,7 +1981,7 @@ export default function ManagerUnits() {
 
                 {/* Notes */}
                 <div>
-                  <div className="flex items-center justify-between mb-1">
+                  <div className="flex items-center justify-between mb-1.5">
                     <label className="block text-[11px] font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300">
                       {isVi ? "Ghi chú" : "Notes"}
                     </label>
@@ -1891,31 +1994,34 @@ export default function ManagerUnits() {
                     value={unitForm.notes}
                     onChange={(e) => setUnitForm((p) => ({ ...p, notes: e.target.value }))}
                     placeholder={isVi ? "Ghi chú vị trí, gần thang máy / cửa ra vào..." : "Location notes, near elevator / door..."}
-                    className="w-full rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] px-3 py-2 text-xs text-zinc-900 dark:text-zinc-100 outline-none focus:border-[#2563EB] dark:focus:border-[#3B82F6]"
+                    className="h-10 w-full rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] px-3 text-xs text-zinc-900 dark:text-zinc-100 outline-none focus:border-[#2563EB] dark:focus:border-[#3B82F6]"
                   />
                 </div>
-              </div>
+                </div>
 
-              <div className="flex items-center justify-end gap-2 border-t border-[#E4E6EC] dark:border-zinc-800 bg-[#F4F5F8] dark:bg-[#18181B] px-6 py-3.5">
-                <button
-                  type="button"
-                  onClick={() => { setShowUnitForm(false); setPendingDrop(null); }}
-                  className="rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#121216] px-4 py-2 text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:bg-[#F4F5F8] dark:hover:bg-zinc-800 transition cursor-pointer"
-                >
-                  {isVi ? "Hủy bỏ" : "Cancel"}
-                </button>
-                <button
-                  type="submit"
-                  disabled={savingUnit || uploadingImage}
-                  className="rounded-md bg-[#18181B] text-white hover:bg-[#2563EB] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] px-5 py-2 text-xs font-bold transition disabled:opacity-50 cursor-pointer"
-                >
-                  {savingUnit ? (isVi ? "Đang lưu..." : "Saving...") : editingUnitId ? (isVi ? "Cập nhật kho" : "Update Unit") : (isVi ? "Tạo ô kho" : "Create Unit")}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+                {/* Footer (Pinned) */}
+                <div className="flex shrink-0 items-center justify-end gap-2 border-t border-[#E4E6EC] dark:border-zinc-800 bg-[#F4F5F8] dark:bg-[#18181B] px-6 py-3.5">
+                  <button
+                    type="button"
+                    disabled={savingUnit || uploadingImage}
+                    onClick={() => { setShowUnitForm(false); setPendingDrop(null); }}
+                    className="rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#121216] px-4 py-2 text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:bg-[#F4F5F8] dark:hover:bg-zinc-800 transition cursor-pointer disabled:opacity-50"
+                  >
+                    {isVi ? "Hủy bỏ" : "Cancel"}
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={savingUnit || uploadingImage}
+                    className="rounded-md bg-[#18181B] text-white hover:bg-[#2563EB] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] px-5 py-2 text-xs font-bold transition disabled:opacity-50 cursor-pointer"
+                  >
+                    {savingUnit ? (isVi ? "Đang lưu..." : "Saving...") : editingUnitId ? (isVi ? "Cập nhật kho" : "Update Unit") : (isVi ? "Tạo ô kho" : "Create Unit")}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>,
+          document.body
+        )}
     </>
   );
 }
