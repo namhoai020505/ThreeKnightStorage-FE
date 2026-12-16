@@ -232,6 +232,10 @@ export default function StaffInspectionsPage() {
                   const isCompleted = item.status === "completed" || item.inspectionResult != null;
                   const hasDamage = item.hasDamage || item.inspectionResult?.hasDamage;
                   const isOver = (item.penaltyAmount ?? item.inspectionResult?.penaltyAmount) > 0;
+                  const refundAmt = Number(item.refundAmount ?? item.inspectionResult?.refundAmount ?? 0);
+                  const normalizedPayoutStatus = String(item.payoutStatus || "").trim().toLowerCase();
+                  const isRefundCompleted = Boolean(normalizedPayoutStatus === "completed" || item.refundedAt);
+                  const isRefundRejected = normalizedPayoutStatus === "rejected";
 
                   return (
                     <article
@@ -314,15 +318,54 @@ export default function StaffInspectionsPage() {
 
                             {/* Trạng thái chi trả theo Module 2 */}
                             <div>
-                              {item.refundMethod === "cash" ? (
+                              {isOver ? (
+                                <span className="inline-flex items-center gap-1 rounded-md bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-900 px-2 py-0.5 font-bold text-rose-800 dark:text-rose-300 text-[10px]">
+                                  <span className="material-symbols-outlined text-[12px]">receipt_long</span>
+                                  {tr("Chờ khách hàng thanh toán hóa đơn phạt", "Awaiting customer penalty payment")}
+                                </span>
+                              ) : refundAmt <= 0 ? (
+                                <span className="inline-flex items-center gap-1 rounded-md bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 px-2 py-0.5 font-bold text-zinc-700 dark:text-zinc-300 text-[10px]">
+                                  <span className="material-symbols-outlined text-[12px]">task_alt</span>
+                                  {tr("Đã tất toán (Không hoàn cọc)", "Settled (No deposit refund)")}
+                                </span>
+                              ) : item.refundMethod === "cash" ? (
+                                isRefundCompleted ? (
+                                  <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-900 px-2 py-0.5 font-bold text-emerald-800 dark:text-emerald-300 text-[10px]">
+                                    <span className="material-symbols-outlined text-[12px]">payments</span>
+                                    {tr(
+                                      `Đã chi trả tiền mặt tại quầy (${formatCurrency(refundAmt)})`,
+                                      `Cash paid at counter (${formatCurrency(refundAmt)})`
+                                    )}
+                                  </span>
+                                ) : (
+                                  <span className="inline-flex items-center gap-1 rounded-md bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-900 px-2 py-0.5 font-bold text-amber-800 dark:text-amber-300 text-[10px]">
+                                    <span className="material-symbols-outlined text-[12px]">schedule</span>
+                                    {tr(
+                                      `Chờ chi trả tiền mặt tại quầy (${formatCurrency(refundAmt)})`,
+                                      `Awaiting counter cash payout (${formatCurrency(refundAmt)})`
+                                    )}
+                                  </span>
+                                )
+                              ) : isRefundCompleted ? (
                                 <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-900 px-2 py-0.5 font-bold text-emerald-800 dark:text-emerald-300 text-[10px]">
-                                  <span className="material-symbols-outlined text-[12px]">payments</span>
-                                  {t("moveout.cash_paid", "Đã chi trả tiền mặt tại quầy")}
+                                  <span className="material-symbols-outlined text-[12px]">check_circle</span>
+                                  {tr(
+                                    `Đã hoàn tất chuyển khoản hoàn cọc (${formatCurrency(refundAmt)})`,
+                                    `Bank refund completed (${formatCurrency(refundAmt)})`
+                                  )}
+                                </span>
+                              ) : isRefundRejected ? (
+                                <span className="inline-flex items-center gap-1 rounded-md bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-900 px-2 py-0.5 font-bold text-rose-800 dark:text-rose-300 text-[10px]">
+                                  <span className="material-symbols-outlined text-[12px]">cancel</span>
+                                  {tr("Yêu cầu hoàn cọc đã bị Quản lý từ chối", "Refund request rejected by Manager")}
                                 </span>
                               ) : (
                                 <span className="inline-flex items-center gap-1 rounded-md bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-900 px-2 py-0.5 font-bold text-amber-800 dark:text-amber-300 text-[10px]">
                                   <span className="material-symbols-outlined text-[12px]">schedule</span>
-                                  {t("moveout.pending_transfer", "Đang chờ Quản lý chuyển khoản")}
+                                  {tr(
+                                    `Đang chờ Quản lý chuyển khoản hoàn cọc (${formatCurrency(refundAmt)})`,
+                                    `Awaiting Manager bank refund (${formatCurrency(refundAmt)})`
+                                  )}
                                 </span>
                               )}
                             </div>

@@ -169,7 +169,11 @@ export default function MoveOutInspection({ moveOut, onCompleted, inline = false
   if (moveOut.status === "completed") {
     const isCash = moveOut.refundMethod === "cash" || moveOut.payoutMethod === "cash";
     const refundAmt = Number(moveOut.refundAmount ?? moveOut.depositAmount ?? 0);
-    const isAlreadyPaid = Boolean(cashPaid || moveOut.payoutStatus === "completed" || moveOut.refundedAt);
+    const normalizedPayoutStatus = String(moveOut.payoutStatus || "").trim().toLowerCase();
+    const isAlreadyPaid = Boolean(
+      cashPaid || normalizedPayoutStatus === "completed" || moveOut.refundedAt
+    );
+    const isRejected = normalizedPayoutStatus === "rejected";
 
     if (refundAmt <= 0) {
       return (
@@ -188,7 +192,12 @@ export default function MoveOutInspection({ moveOut, onCompleted, inline = false
           isAlreadyPaid ? (
             <span className="inline-flex items-center gap-1.5 rounded-md bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-900 px-3 py-1.5 text-xs font-semibold text-emerald-800 dark:text-emerald-300">
               <span className="material-symbols-outlined text-[16px] text-emerald-600 dark:text-emerald-400">payments</span>
-              <span>{tr("Đã chi trả tiền mặt tại quầy", "Cash paid at counter")}</span>
+              <span>
+                {tr(
+                  `Đã chi trả tiền mặt tại quầy${refundAmt > 0 ? ` (${formatCurrency(refundAmt)})` : ""}`,
+                  `Cash paid at counter${refundAmt > 0 ? ` (${formatCurrency(refundAmt)})` : ""}`
+                )}
+              </span>
             </span>
           ) : (
             <button
@@ -201,6 +210,21 @@ export default function MoveOutInspection({ moveOut, onCompleted, inline = false
               <span>{cashPaying ? tr("Đang xử lý...", "Processing...") : tr("Xác nhận trả tiền mặt tại quầy", "Confirm counter cash payout")}</span>
             </button>
           )
+        ) : isAlreadyPaid ? (
+          <span className="inline-flex items-center gap-1.5 rounded-md bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-900 px-3 py-1.5 text-xs font-semibold text-emerald-800 dark:text-emerald-300">
+            <span className="material-symbols-outlined text-[16px] text-emerald-600 dark:text-emerald-400">check_circle</span>
+            <span>
+              {tr(
+                `Đã hoàn tất chuyển khoản hoàn cọc${refundAmt > 0 ? ` (${formatCurrency(refundAmt)})` : ""}`,
+                `Bank refund completed${refundAmt > 0 ? ` (${formatCurrency(refundAmt)})` : ""}`
+              )}
+            </span>
+          </span>
+        ) : isRejected ? (
+          <span className="inline-flex items-center gap-1.5 rounded-md bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-900 px-3 py-1.5 text-xs font-semibold text-rose-800 dark:text-rose-300">
+            <span className="material-symbols-outlined text-[16px] text-rose-600 dark:text-rose-400">cancel</span>
+            <span>{tr("Yêu cầu hoàn cọc đã bị Quản lý từ chối", "Refund request rejected by Manager")}</span>
+          </span>
         ) : (
           <span className="inline-flex items-center gap-1.5 rounded-md bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-900 px-3 py-1.5 text-xs font-semibold text-indigo-800 dark:text-indigo-300">
             <span className="material-symbols-outlined text-[16px] text-indigo-600 dark:text-indigo-400">schedule</span>
