@@ -258,3 +258,14 @@
     - **`FE/src/components/ManagerPcccInspectionModal.jsx` & `FE/src/pages/ManagerTicketsPage.jsx`:** Thêm nút **"Giao kiểm tra PCCC định kỳ"** + modal chọn chu kỳ, khu vực, nhân viên phụ trách và checklist 6 hạng mục gửi thẳng `POST /api/manager/tickets`, kèm tab lọc **"PCCC & An ninh định kỳ"** và badge nhận diện riêng.
     - **`FE/src/components/StaffAssignedTicketModal.jsx` & `FE/src/pages/StaffDashboard.jsx`:** Tự động nhận diện nhiệm vụ PCCC định kỳ, hiển thị badge **`PCCC ĐỊNH KỲ`**, cung cấp bảng chấm điểm tương tác 6 tiêu chí (**`Đạt`** / **`Cần xử lý`**) + tải ảnh hiện trường và xuất biên bản chuẩn hóa gửi về cho Quản lý.
     - Thêm unit test `FE/tests/unit/pcccInspection.test.mjs` (**29/29 PASS**).
+
+13. **Đồng bộ xử lý Hợp đồng quá hạn nghiêm trọng (`defaulted` > 30 ngày) & Mở khóa cấu hình Biểu phí trễ hạn 50.000đ/ngày cho BOM (17/12/2026):**
+    - **`FE/src/pages/CustomerMyUnits.jsx`:**
+      - Tách biệt trạng thái `defaulted` (> 30 ngày quá hạn) khỏi `overdue` thông thường với badge cảnh báo **`Quá hạn >30 ngày / Chờ thanh lý`**.
+      - Ẩn nút **Gia hạn** và không đưa hợp đồng `defaulted` vào tab *Gia hạn hợp đồng*; hiển thị banner cảnh báo đỏ và khung hành động dẫn sang **Xem hóa đơn công nợ** (`/billing`) hoặc **Liên hệ quản lý cơ sở** (`/support`) thay cho form chuyển kho/trả kho tự phục vụ.
+    - **`FE/src/components/RentalRenewal.jsx`:** Bổ sung kiểm tra chặn dự phòng trong hàm `submit` để không gọi API gia hạn nếu hợp đồng đang ở trạng thái `defaulted`.
+    - **`FE/src/pages/OperationsPricingPage.jsx`:**
+      - Bổ sung cột **Thao tác** kèm nút **Sửa** trực tiếp trên bảng biểu phí chung giúp Business Operations Manager (BOM) cập nhật ngay quy tắc `LATE_FEE_DAILY_DEFAULT` (50.000đ/ngày) hoặc các biểu phí khác theo `id`.
+      - Thêm chú thích công thức tính phí phạt (`flat` / `per_day` cố định mỗi ngày so với `percentage` tính theo `% giá thuê ngày = giá tháng / 30`), tự động gắn `"base": "daily_rent"` khi chọn `percentage`, và thêm checkbox bật/tắt `isActive` trong modal biểu phí.
+    - **`FE/src/pages/OperationsPoliciesPage.jsx`:** Cập nhật template JSON mặc định của chính sách `overdue` sang đúng bộ khóa BE đọc (`grace_days: 0`, `late_fee_from_day: 1`, `suspend_access_from_day: 1`, `default_after_days: 30`).
+    - Kiểm chứng: `npm run test:unit` (**46/46 PASS**), `npm run build` (**PASS**).
