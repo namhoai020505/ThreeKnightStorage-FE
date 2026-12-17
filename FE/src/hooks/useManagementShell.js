@@ -7,7 +7,7 @@ import { ADMIN_ROLES, MANAGER_ROLES, OPERATIONS_ROLES, STAFF_ROLES, hasAnyRole }
  * Hook thống nhất shell dữ liệu cho 3 cổng Quản trị độc lập:
  * - System Administrator (SYS-ADMIN): Users, 5 Roles, Data Scope, Audit & Login Logs.
  * - Business Operations Manager (SYS-OPS): Overview, Facilities, Policies, Pricing, Promotions, Reports.
- * - Facility Manager (FACILITY): Vận hành điểm kho được gán & Facility Pricing trong khung giá.
+ * - Facility Manager (FACILITY): Vận hành điểm kho được gán & đề xuất điều chỉnh biểu giá trình Operations duyệt.
  */
 export function useManagementShell() {
   const { user, logout } = useAuth();
@@ -88,7 +88,7 @@ export function useManagementShell() {
       { id: "ops-overview", label: t("nav.ops_overview", "Operations Overview"), to: "/ops-overview" },
       { id: "ops-facilities", label: t("nav.facilities", "Facilities Management"), to: "/ops-facilities" },
       { id: "ops-policies", label: t("nav.rental_policies", "Rental Policies"), to: "/ops-policies" },
-      { id: "ops-pricing", label: t("nav.ops_pricing", "Price Ranges, Rates & Fees"), to: "/ops-pricing" },
+      { id: "ops-pricing", label: t("nav.ops_pricing", "Rates, Approvals & Fees"), to: "/ops-pricing" },
       { id: "ops-promotions", label: t("nav.promotions", "Promotions & Fee Waivers"), to: "/ops-promotions" },
       { id: "ops-reports", label: t("nav.system_reports", "System Reports & Export"), to: "/ops-reports" },
       { id: "ops-shifts", label: t("nav.shifts", "Shift Scheduling"), to: "/manager-shifts" },
