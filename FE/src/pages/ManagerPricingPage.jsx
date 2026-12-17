@@ -441,16 +441,16 @@ export default function ManagerPricingPage() {
             </div>
 
             <div className="reference-table-scroll overflow-x-auto">
-              <table className="reference-table">
+              <table className="reference-table reference-table-compact w-full">
                 <thead>
                   <tr>
                     <th>{tr("Loại kho", "Unit Type")}</th>
-                    <th>{tr("Giá thuê / tháng", "Monthly Rate")}</th>
-                    <th>{tr("Tiền cọc", "Deposit")}</th>
-                    <th>{tr("Phí đặt chỗ", "Booking Fee")}</th>
-                    <th>{tr("Hiệu lực", "Validity")}</th>
-                    <th>{tr("Đề xuất đang mở", "Pending Proposal")}</th>
-                    <th className="text-right pr-6">{tr("Thao tác", "Actions")}</th>
+                    <th className="whitespace-nowrap">{tr("Giá / tháng", "Monthly")}</th>
+                    <th className="whitespace-nowrap">{tr("Tiền cọc", "Deposit")}</th>
+                    <th className="whitespace-nowrap">{tr("Phí đặt chỗ", "Booking Fee")}</th>
+                    <th className="whitespace-nowrap">{tr("Hiệu lực", "Validity")}</th>
+                    <th className="whitespace-nowrap">{tr("Đề xuất", "Proposal")}</th>
+                    <th className="text-right whitespace-nowrap">{tr("Thao tác", "Actions")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -474,7 +474,9 @@ export default function ManagerPricingPage() {
                       const pendingReq = pendingRequestsByUnitType.get(rate.unitTypeId);
                       return (
                         <tr key={rate.id}>
-                          <td className="font-semibold text-zinc-950 dark:text-zinc-100">{rate.unitTypeName}</td>
+                          <td className="reference-cell-wrap min-w-[160px] max-w-[215px] font-semibold text-zinc-950 dark:text-zinc-100">
+                            {rate.unitTypeName}
+                          </td>
                           <td className="font-mono tabular-nums font-bold text-[#2563EB] dark:text-[#60A5FA] whitespace-nowrap">
                             {moneyFmt.format(rate.monthlyRate)}
                           </td>
@@ -484,7 +486,7 @@ export default function ManagerPricingPage() {
                           <td className="font-mono tabular-nums whitespace-nowrap">
                             {moneyFmt.format(rate.bookingFee)}
                           </td>
-                          <td className="font-mono tabular-nums text-xs text-zinc-600 dark:text-zinc-400 whitespace-nowrap">
+                          <td className="font-mono tabular-nums text-[11px] text-zinc-600 dark:text-zinc-400 whitespace-nowrap">
                             {rate.validFrom} → {rate.validTo || "∞"}
                           </td>
                           <td>
@@ -501,7 +503,7 @@ export default function ManagerPricingPage() {
                               <span className="text-xs text-zinc-400">—</span>
                             )}
                           </td>
-                          <td className="text-right pr-6">
+                          <td className="text-right whitespace-nowrap">
                             <button
                               type="button"
                               disabled={Boolean(pendingReq)}
