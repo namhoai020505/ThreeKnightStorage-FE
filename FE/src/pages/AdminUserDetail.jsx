@@ -1,3 +1,4 @@
+import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
@@ -22,6 +23,7 @@ import AdminStaffAssignmentForm from "../components/AdminStaffAssignmentForm";
 import adminStaffAssignmentService from "../api/adminStaffAssignmentService";
 
 export default function AdminUserDetail() {
+  const { user: currentUser } = useAuth();
   const { t, lang, formatDate, formatCurrency } = useLanguage();
   const isVi = lang === "vi";
   const tr = (vi, en) => (isVi ? vi : en);
@@ -124,6 +126,7 @@ export default function AdminUserDetail() {
 
   const customer = user?.customerProfile;
   const employee = user?.employeeProfile;
+  const isSelf = Boolean(currentUser && user && Number(user.id) === Number(currentUser.id));
 
   const userRoleCodes = (user?.roles || []).map((r) => (r.code || "").toLowerCase());
 
@@ -424,6 +427,7 @@ export default function AdminUserDetail() {
                 <AdminUserStatusForm
                   key={`status-${user.id}`}
                   user={user}
+                  isSelf={isSelf}
                   compact={true}
                   disabled={savingRoles || assignmentBusy}
                   onSavingChange={setSavingStatus}
@@ -450,6 +454,7 @@ export default function AdminUserDetail() {
           <AdminUserRolesForm
             key={`roles-${user.id}`}
             user={user}
+            isSelf={isSelf}
             disabled={savingStatus || assignmentBusy}
             onSavingChange={setSavingRoles}
             onUpdated={() => {

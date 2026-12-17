@@ -63,6 +63,10 @@ export default function AdminCreateUserForm({
       );
       return;
     }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
+      setError(tr("Địa chỉ email không hợp lệ.", "Please enter a valid email address."));
+      return;
+    }
     if (form.password.length < 6) {
       setError(tr("Mật khẩu phải có tối thiểu 6 ký tự.", "Password must be at least 6 characters long."));
       return;
@@ -176,7 +180,7 @@ export default function AdminCreateUserForm({
         </div>
       )}
 
-      <form onSubmit={submit} aria-busy={saving}>
+      <form onSubmit={submit} noValidate aria-busy={saving}>
         <fieldset disabled={saving} className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {baseFields.map(([key, label, type, required, autoComplete, placeholder]) => (
             <label key={key} className="block">
@@ -213,7 +217,8 @@ export default function AdminCreateUserForm({
                   initialFacilityId: keepFacility ? form.initialFacilityId : "",
                 });
               }}
-              className="reference-select !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100"
+              className="w-full"
+              triggerClassName="!h-9 !rounded-md !text-xs"
             >
               {(roles || []).map(([value, label]) => (
                 <option key={value} value={value}>
@@ -254,7 +259,8 @@ export default function AdminCreateUserForm({
                     <SelectDropdown
                       value={form.initialFacilityId}
                       onChange={(event) => setForm({ ...form, initialFacilityId: event.target.value })}
-                      className="reference-select !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100"
+                      className="w-full"
+                      triggerClassName="!h-9 !rounded-md !text-xs"
                     >
                       <option value="">{tr("-- Phân công sau --", "-- Assign later --")}</option>
                       {facilities.map((fac) => (

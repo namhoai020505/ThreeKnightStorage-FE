@@ -1,10 +1,10 @@
 import { useLanguage } from "../context/LanguageContext";
 import { useEffect, useRef, useState } from "react";
-import { CheckCircle2, AlertTriangle, ShieldAlert } from "lucide-react";
+import { CheckCircle2, AlertTriangle, ShieldAlert, Lock } from "lucide-react";
 import adminUserService from "../api/adminUserService";
 
 export default function AdminUserStatusForm({
-  user, onUpdated, onSavingChange, disabled = false, compact = false }) {
+  user, onUpdated, onSavingChange, disabled = false, isSelf = false, compact = false }) {
   const { t, lang, formatDate, formatCurrency } = useLanguage();
   const isVi = lang === "vi";
   const tr = (vi, en) => (isVi ? vi : en);
@@ -36,7 +36,7 @@ export default function AdminUserStatusForm({
 
   async function submit(event) {
     event.preventDefault();
-    if (disabled || submitting.current || status === user.status) return;
+    if (disabled || isSelf || submitting.current || status === user.status) return;
     submitting.current = true;
     setSaving(true);
     onSavingChange(true);
@@ -70,7 +70,8 @@ export default function AdminUserStatusForm({
     }
   }
 
-  const isChanged = status !== user.status;
+  const isChanged = !isSelf && status !== user.status;
+  const isFormLocked = disabled || isSelf || saving;
 
   const formBody = (
     <div>
@@ -80,6 +81,21 @@ export default function AdminUserStatusForm({
           {tr("Truy cập & Trạng thái tài khoản", "Account Access & Status")}
         </h3>
       </div>
+
+      {isSelf && (
+        <div
+          role="status"
+          className="mb-3 flex items-start gap-2 rounded-md border border-amber-200 dark:border-amber-800/60 bg-amber-50 dark:bg-amber-950/40 px-3 py-2 text-[11px] font-medium text-amber-800 dark:text-amber-200"
+        >
+          <Lock size={14} className="shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
+          <span>
+            {tr(
+              "Đây là tài khoản đang đăng nhập của bạn. Không thể tự vô hiệu hóa hoặc tự khóa phiên làm việc hiện tại.",
+              "This is your currently signed-in account. Self-disabling or locking your active session is disabled."
+            )}
+          </span>
+        </div>
+      )}
 
       {notice && (
         <div
@@ -113,9 +129,11 @@ export default function AdminUserStatusForm({
                 <button
                   key={value}
                   type="button"
-                  disabled={disabled || saving}
+                  disabled={isFormLocked}
                   onClick={() => setStatus(value)}
-                  className={`rounded-md border py-2 px-1.5 text-xs font-bold transition-colors cursor-pointer truncate ${
+                  className={`rounded-md border py-2 px-1.5 text-xs font-bold transition-colors truncate ${
+                    isFormLocked ? "cursor-not-allowed opacity-60" : "cursor-pointer"
+                  } ${
                     isSelected
                       ? value === "active"
                         ? "border-emerald-600 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300"
@@ -140,7 +158,7 @@ export default function AdminUserStatusForm({
           <input
             type="text"
             value={reason}
-            disabled={disabled || saving}
+            disabled={isFormLocked}
             onChange={(e) => setReason(e.target.value)}
             placeholder={tr(
               "VD: Xác minh bảo mật, yêu cầu từ khách hàng...",
@@ -153,7 +171,7 @@ export default function AdminUserStatusForm({
         <div className="flex justify-end pt-1">
           <button
             type="submit"
-            disabled={disabled || saving || !isChanged}
+            disabled={isFormLocked || !isChanged}
             className={`inline-flex items-center gap-1.5 rounded-md px-4 py-2 text-xs font-semibold transition-colors whitespace-nowrap ${
               isChanged
                 ? "bg-[#18181B] text-white hover:bg-[#2563EB] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] cursor-pointer"
