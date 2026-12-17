@@ -40,6 +40,16 @@ export default function RentalRenewal({ unit, onClose }) {
   async function submit(event) {
     event.preventDefault();
     if (lock.current || result) return;
+    const rawStatus = String(unit?.rawStatus || unit?.status || "").toLowerCase();
+    if (rawStatus === "defaulted") {
+      setError(
+        t(
+          "renewal.defaulted_blocked",
+          "Hợp đồng đã quá hạn nghiêm trọng (>30 ngày) và đang chờ thanh lý, không thể tự gia hạn trực tuyến. Vui lòng liên hệ quản lý cơ sở."
+        )
+      );
+      return;
+    }
     lock.current = true;
     setBusy(true);
     setError("");

@@ -8,6 +8,7 @@ import {
   ClipboardCheck,
   History,
   Layers,
+  Pencil,
   Plus,
   RefreshCw,
   Save,
@@ -581,6 +582,17 @@ export default function OperationsPricingPage() {
     setSavingFee(true);
     setError("");
     try {
+      let normalizedConditions = feeModal.conditions?.trim() || "{}";
+      if (feeModal.feeType === "late_fee" && feeModal.calculationMethod === "percentage") {
+        try {
+          const parsed = JSON.parse(normalizedConditions);
+          if (parsed && typeof parsed === "object" && !Array.isArray(parsed) && !parsed.base) {
+            normalizedConditions = JSON.stringify({ ...parsed, base: "daily_rent" });
+          }
+        } catch {
+          normalizedConditions = JSON.stringify({ base: "daily_rent" });
+        }
+      }
       await operationsApi.upsertFee({
         ...(feeModal.id ? { id: feeModal.id } : {}),
         facilityId: feeModal.facilityId ? Number(feeModal.facilityId) : null,
@@ -590,7 +602,7 @@ export default function OperationsPricingPage() {
         amount: feeModal.calculationMethod !== "percentage" ? Number(feeModal.amount || 0) : null,
         ratePercent: feeModal.calculationMethod === "percentage" ? Number(feeModal.ratePercent || 0) : null,
         graceDays: Number(feeModal.graceDays || 0),
-        conditions: feeModal.conditions?.trim() || "{}",
+        conditions: normalizedConditions,
         validFrom: feeModal.validFrom,
         validTo: feeModal.validTo || null,
         isActive: Boolean(feeModal.isActive),
@@ -1405,60 +1417,95 @@ export default function OperationsPricingPage() {
                     <th className="whitespace-nowrap">{tr("Ngày ân hạn", "Grace Days")}</th>
                     <th className="whitespace-nowrap">{tr("Hiệu lực", "Effective")}</th>
                     <th className="whitespace-nowrap">{tr("Trạng thái", "Status")}</th>
+                    <th className="whitespace-nowrap text-right">{tr("Thao tác", "Action")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#E4E6EC] dark:divide-zinc-800">
                   {feesLoading ? (
                     <tr>
-                      <td colSpan={8} className="py-10 text-center text-xs text-zinc-500 dark:text-zinc-400">
+                      <td colSpan={9} className="py-10 text-center text-xs text-zinc-500 dark:text-zinc-400">
                         {tr("Đang tải biểu phí...", "Loading fee rules...")}
                       </td>
                     </tr>
                   ) : feesList.length === 0 ? (
                     <tr>
-                      <td colSpan={8} className="py-10 text-center text-xs text-zinc-500 dark:text-zinc-400">
+                      <td colSpan={9} className="py-10 text-center text-xs text-zinc-500 dark:text-zinc-400">
                         {tr("Chưa có biểu phí nào.", "No fee rules configured yet.")}
                       </td>
                     </tr>
                   ) : (
-                    feesList.map((fee) => (
-                      <tr key={fee.id} className="hover:bg-[#F4F5F8]/70 dark:hover:bg-[#18181B]/70 transition-colors">
-                        <td className="font-mono text-xs font-bold text-zinc-950 dark:text-zinc-100 whitespace-nowrap">
-                          {fee.code}
-                        </td>
-                        <td>
-                          <span className="inline-flex items-center rounded-sm border border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-[#18181B] px-2 py-0.5 font-mono text-[10px] font-semibold text-zinc-700 dark:text-zinc-300 whitespace-nowrap">
-                            {fee.feeType}
-                          </span>
-                        </td>
-                        <td className="text-xs text-zinc-600 dark:text-zinc-400">
-                          {fee.facilityName || tr("Toàn hệ thống", "System-wide")}
-                        </td>
-                        <td className="font-mono text-xs text-zinc-700 dark:text-zinc-300 whitespace-nowrap">
-                          {fee.calculationMethod}
-                        </td>
-                        <td className="font-mono tabular-nums font-bold text-zinc-950 dark:text-zinc-100 whitespace-nowrap">
-                          {fee.calculationMethod === "percentage"
-                            ? `${fee.ratePercent ?? 0}%`
-                            : formatMoney(fee.amount ?? 0, isVi)}
-                        </td>
-                        <td className="font-mono tabular-nums text-zinc-700 dark:text-zinc-300">{fee.graceDays}</td>
-                        <td className="font-mono tabular-nums text-xs text-zinc-600 dark:text-zinc-400 whitespace-nowrap">
-                          {fee.validFrom} → {fee.validTo || "∞"}
-                        </td>
-                        <td>
-                          <span
-                            className={`inline-flex items-center rounded-sm border px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap ${
-                              fee.isActive
-                                ? "border-emerald-200 dark:border-emerald-800/60 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300"
-                                : "border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400"
-                            }`}
-                          >
-                            {fee.isActive ? tr("Đang bật", "Active") : tr("Đã tắt", "Inactive")}
-                          </span>
-                        </td>
-                      </tr>
-                    ))
+                    feesList.map((fee) => {
+                      const isTransferOrCleaning =
+                        fee.feeType === "transfer_processing_fee" || fee.feeType === "cleaning_fee";
+                      return (
+                        <tr key={fee.id} className="hover:bg-[#F4F5F8]/70 dark:hover:bg-[#18181B]/70 transition-colors">
+                          <td className="font-mono text-xs font-bold text-zinc-950 dark:text-zinc-100 whitespace-nowrap">
+                            {fee.code}
+                          </td>
+                          <td>
+                            <span className="inline-flex items-center rounded-sm border border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-[#18181B] px-2 py-0.5 font-mono text-[10px] font-semibold text-zinc-700 dark:text-zinc-300 whitespace-nowrap">
+                              {fee.feeType}
+                            </span>
+                          </td>
+                          <td className="text-xs text-zinc-600 dark:text-zinc-400">
+                            {fee.facilityName || tr("Toàn hệ thống", "System-wide")}
+                          </td>
+                          <td className="font-mono text-xs text-zinc-700 dark:text-zinc-300 whitespace-nowrap">{fee.calculationMethod}</td>
+                          <td className="font-mono tabular-nums font-bold text-zinc-950 dark:text-zinc-100 whitespace-nowrap">
+                            {fee.calculationMethod === "percentage"
+                              ? `${fee.ratePercent ?? 0}%`
+                              : formatMoney(fee.amount ?? 0, isVi)}
+                          </td>
+                          <td className="font-mono tabular-nums text-zinc-700 dark:text-zinc-300">{fee.graceDays}</td>
+                          <td className="font-mono tabular-nums text-xs text-zinc-600 dark:text-zinc-400 whitespace-nowrap">
+                            {fee.validFrom} → {fee.validTo || "∞"}
+                          </td>
+                          <td>
+                            <span
+                              className={`inline-flex items-center rounded-sm border px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap ${
+                                fee.isActive
+                                  ? "border-emerald-200 dark:border-emerald-800/60 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300"
+                                  : "border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400"
+                              }`}
+                            >
+                              {fee.isActive ? tr("Đang bật", "Active") : tr("Đã tắt", "Inactive")}
+                            </span>
+                          </td>
+                          <td className="text-right whitespace-nowrap">
+                            {isTransferOrCleaning ? (
+                              <span className="text-[11px] text-zinc-400 dark:text-zinc-500">
+                                {tr("Chỉnh ở mục trên", "Edit above")}
+                              </span>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setFeeModal({
+                                    id: fee.id,
+                                    facilityId: fee.facilityId ? String(fee.facilityId) : "",
+                                    code: fee.code || "",
+                                    feeType: fee.feeType || "late_fee",
+                                    calculationMethod: fee.calculationMethod || "flat",
+                                    amount: fee.amount != null ? String(fee.amount) : "",
+                                    ratePercent: fee.ratePercent != null ? String(fee.ratePercent) : "",
+                                    graceDays: String(fee.graceDays ?? 0),
+                                    conditions: fee.conditions || "{}",
+                                    validFrom: fee.validFrom || todayIso(),
+                                    validTo: fee.validTo || "",
+                                    isActive: Boolean(fee.isActive),
+                                    reason: "",
+                                  })
+                                }
+                                className="inline-flex items-center gap-1 rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] px-2.5 py-1 text-xs font-semibold text-zinc-800 dark:text-zinc-200 hover:border-[#2563EB] hover:text-[#2563EB] dark:hover:text-[#60A5FA] transition-colors cursor-pointer"
+                              >
+                                <Pencil size={12} />
+                                {tr("Sửa", "Edit")}
+                              </button>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })
                   )}
                 </tbody>
               </table>
@@ -1988,7 +2035,9 @@ export default function OperationsPricingPage() {
           <div className="w-full max-w-xl overflow-hidden rounded-lg bg-white dark:bg-[#121216] shadow-2xl border border-[#D4D7DF] dark:border-zinc-800">
             <div className="flex items-center justify-between px-6 py-4 bg-[#18181B] text-white border-b border-zinc-800">
               <h3 className="font-display text-base font-bold text-white">
-                {tr("Thêm / Cập nhật Biểu phí Hệ thống", "Add / Update System Fee Rule")}
+                {feeModal.id
+                  ? tr("Cập nhật Biểu phí Hệ thống", "Update System Fee Rule")
+                  : tr("Thêm Biểu phí Hệ thống", "Add System Fee Rule")}
               </h3>
               <button
                 type="button"
@@ -2129,6 +2178,19 @@ export default function OperationsPricingPage() {
                   />
                 </label>
               </div>
+              {feeModal.feeType === "late_fee" && (
+                <div className="rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-[#18181B] px-3.5 py-2.5 text-[11px] leading-relaxed text-zinc-700 dark:text-zinc-300">
+                  {feeModal.calculationMethod === "percentage"
+                    ? tr(
+                        "Phí trễ hạn theo phần trăm được tính theo % giá thuê ngày (giá tháng / 30). Ví dụ: 150% với hợp đồng 1.000.000đ/tháng = 50.000đ/ngày.",
+                        "Percentage late fees are calculated as % of daily rent (monthly rate / 30). Example: 150% on 1,000,000 VND/month = 50,000 VND/day."
+                      )
+                    : tr(
+                        "Phí trễ hạn cố định / theo ngày sẽ tự động cộng đúng số tiền này cho mỗi ngày lịch quá hạn sau số ngày ân hạn (mặc định: 50.000đ/ngày).",
+                        "Flat / per-day late fees accrue this exact amount once per overdue calendar day after grace days (default: 50,000 VND/day)."
+                      )}
+                </div>
+              )}
               <label className="block">
                 <span className="mb-1 block text-xs font-semibold text-zinc-800 dark:text-zinc-300">
                   {tr("Lý do (tùy chọn)", "Reason (optional)")}
@@ -2139,6 +2201,15 @@ export default function OperationsPricingPage() {
                   onChange={(e) => setFeeModal({ ...feeModal, reason: e.target.value })}
                   className="reference-input w-full !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100"
                 />
+              </label>
+              <label className="inline-flex items-center gap-2 text-xs font-semibold text-zinc-800 dark:text-zinc-200 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={Boolean(feeModal.isActive)}
+                  onChange={(e) => setFeeModal({ ...feeModal, isActive: e.target.checked })}
+                  className="h-4 w-4 rounded border-[#D4D7DF] text-[#2563EB] focus:ring-[#2563EB]"
+                />
+                <span>{tr("Đang kích hoạt biểu phí này", "Keep this fee rule active")}</span>
               </label>
               <div className="flex justify-end gap-2 pt-3 border-t border-[#E4E6EC] dark:border-zinc-800">
                 <button

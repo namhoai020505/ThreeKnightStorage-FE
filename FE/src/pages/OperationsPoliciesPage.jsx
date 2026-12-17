@@ -33,7 +33,16 @@ const POLICY_TEMPLATES = {
   renewal: JSON.stringify({ auto_renew_notice_days: 7, max_renewal_months: 12 }, null, 2),
   cancellation: JSON.stringify({ free_cancel_hours: 24, refund_percent: 100 }, null, 2),
   unit_return: JSON.stringify({ notice_days: 3, broom_swept_required: true }, null, 2),
-  overdue: JSON.stringify({ grace_days: 3, late_fee_percent: 150, lock_pin_after_days: 1 }, null, 2),
+  overdue: JSON.stringify(
+    {
+      grace_days: 0,
+      late_fee_from_day: 1,
+      suspend_access_from_day: 1,
+      default_after_days: 30,
+    },
+    null,
+    2
+  ),
   fee_waiver: JSON.stringify({ max_waiver_percent: 20, requires_operations_approval: true }, null, 2),
   transfer: JSON.stringify(
     {

@@ -37,7 +37,7 @@ const UNIT_CARD_IMAGES = [
 // Occupied = Indigo (#4F46E5), Reserved/Pending/Expiring = Amber (#D97706),
 // Overdue/Locked = Crimson (#DC2626), Completed/Settled = Emerald (#059669)
 function getBastionStatusBadge(status) {
-  if (status === "overdue") {
+  if (status === "overdue" || status === "defaulted") {
     return {
       pill: "bg-[#FEF2F2] text-[#DC2626] border-[#FECACA] dark:bg-red-950/60 dark:text-[#FDA4AF] dark:border-red-800",
       overlay: "bg-[#450A0A]/90 text-[#FDA4AF] border-red-700/80",
@@ -165,10 +165,12 @@ export default function CustomerMyUnits() {
       const rawStatus = (r.status || "").toLowerCase();
       const isTerminated = rawStatus === "terminated" || rawStatus === "completed" || rawStatus === "ended";
       const isMoveOut = rawStatus === "move_out_scheduled" || rawStatus === "checkout_pending";
+      const isDefaulted = !isTerminated && !isMoveOut && rawStatus === "defaulted";
       const isOverdue =
         !isTerminated &&
         !isMoveOut &&
-        (rawStatus === "overdue" || rawStatus === "defaulted" || Boolean(r.hasOverdueDebt));
+        !isDefaulted &&
+        (rawStatus === "overdue" || Boolean(r.hasOverdueDebt));
       const termStatus = getRentalTermStatus({
         startDate: r.startDate,
         endDate: r.endDate,
@@ -176,7 +178,7 @@ export default function CustomerMyUnits() {
         status: r.status,
       });
       const daysLeft = termStatus.remainingDays;
-      const isExpiringSoon = !isTerminated && !isMoveOut && !isOverdue && daysLeft !== null && daysLeft <= 7;
+      const isExpiringSoon = !isTerminated && !isMoveOut && !isDefaulted && !isOverdue && daysLeft !== null && daysLeft <= 7;
 
       let status = "active";
       let statusLabel = t("status.occupied", "Đang thuê");
@@ -187,6 +189,9 @@ export default function CustomerMyUnits() {
       } else if (isMoveOut) {
         status = "move_out";
         statusLabel = t("status.move_out", "Đang trả kho");
+      } else if (isDefaulted) {
+        status = "defaulted";
+        statusLabel = label("Quá hạn >30 ngày / Chờ thanh lý", "Defaulted (>30d) / Pending Liquidation");
       } else if (isOverdue) {
         status = "overdue";
         statusLabel = t("status.overdue_locked", "Quá hạn / Đã khóa PIN");
@@ -241,7 +246,9 @@ export default function CustomerMyUnits() {
   }, [activeRentals, t, isVi]);
 
   const summaryCounts = useMemo(() => {
-    const activeCount = units.filter((u) => u.status === "active" || u.status === "renew" || u.status === "overdue").length;
+    const activeCount = units.filter(
+      (u) => u.status === "active" || u.status === "renew" || u.status === "overdue" || u.status === "defaulted"
+    ).length;
     const attentionCount = units.filter((u) => u.status === "renew" || u.status === "overdue" || u.penaltyAmount > 0).length;
     const endedCount = units.filter((u) => u.status === "terminated" || u.status === "move_out").length;
     return { total: units.length, activeCount, attentionCount, endedCount };
@@ -265,7 +272,9 @@ export default function CustomerMyUnits() {
     if (activeTab === "all") return units;
     if (activeTab === "renew") return units.filter((u) => u.status === "renew" || u.status === "overdue");
     if (activeTab === "ended") return units.filter((u) => u.status === "terminated" || u.status === "move_out");
-    return units.filter((u) => u.status === "active" || u.status === "renew" || u.status === "overdue");
+    return units.filter(
+      (u) => u.status === "active" || u.status === "renew" || u.status === "overdue" || u.status === "defaulted"
+    );
   }, [units, activeTab]);
 
   const activeUnitIndex = useMemo(() => {
@@ -584,6 +593,7 @@ export default function CustomerMyUnits() {
 
                     {activeGalleryUnit.status !== "terminated" &&
                       activeGalleryUnit.status !== "move_out" &&
+                      activeGalleryUnit.status !== "defaulted" &&
                       activeGalleryUnit.endDate &&
                       activeGalleryUnit.daysLeft !== null &&
                       activeGalleryUnit.daysLeft <= 7 && (
@@ -596,6 +606,17 @@ export default function CustomerMyUnits() {
                           {t("my_units.renew", "Renew")}
                         </button>
                       )}
+
+                    {activeGalleryUnit.status === "defaulted" && (
+                      <button
+                        type="button"
+                        onClick={() => navigate("/billing")}
+                        className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md bg-[#DC2626] px-3.5 py-2 text-xs font-bold text-white transition hover:bg-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] cursor-pointer"
+                      >
+                        <span className="material-symbols-outlined text-[16px]" aria-hidden="true">gavel</span>
+                        {label("Xem công nợ quá hạn", "View Defaulted Debt")}
+                      </button>
+                    )}
 
                     {activeGalleryUnit.status === "overdue" &&
                       activeGalleryUnit.endDate &&
@@ -721,6 +742,33 @@ export default function CustomerMyUnits() {
                   </article>
 
                   {/* Contextual Financial / Liquidation Notices (Status-Only Chroma) */}
+                  {activeGalleryUnit.status === "defaulted" && (
+                    <div
+                      role="alert"
+                      className="rounded-lg border border-[#FECACA] bg-[#FEF2F2] dark:border-red-800 dark:bg-red-950/35 p-5 text-xs text-red-950 dark:text-red-100 space-y-3"
+                    >
+                      <div className="flex items-start gap-2.5">
+                        <span className="material-symbols-outlined text-[22px] text-[#DC2626] dark:text-[#FDA4AF] shrink-0">
+                          gavel
+                        </span>
+                        <div className="space-y-1">
+                          <h4 className="font-display text-sm font-extrabold tracking-tight text-[#DC2626] dark:text-[#FDA4AF]">
+                            {label(
+                              "Hợp đồng đã quá hạn nghiêm trọng (>30 ngày) — Đang chờ xử lý thanh lý",
+                              "Agreement Defaulted (>30 Days Overdue) — Pending Liquidation"
+                            )}
+                          </h4>
+                          <p className="text-[11px] leading-relaxed text-red-900 dark:text-red-200">
+                            {label(
+                              "Quyền truy cập mã PIN đã bị khóa và hợp đồng không còn đủ điều kiện tự gia hạn trực tuyến theo quy định quá hạn. Vui lòng liên hệ trực tiếp Quản lý cơ sở hoặc kiểm tra hóa đơn công nợ để được hướng dẫn xử lý.",
+                              "Keypad PIN access is suspended and this agreement is no longer eligible for online self-renewal under overdue policy. Please contact the facility manager or review your overdue invoices for settlement guidance."
+                            )}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
                   {activeGalleryUnit.penaltyAmount > 0 && (
                     <div
                       role="alert"
@@ -828,7 +876,41 @@ export default function CustomerMyUnits() {
 
                 {/* Right Column (5 cols): Smart 2-Tab Lifecycle Panel */}
                 <div className="lg:col-span-5">
-                  {activeGalleryUnit.penaltyAmount <= 0 &&
+                  {activeGalleryUnit.status === "defaulted" ? (
+                    <article className="rounded-lg border border-[#FECACA] bg-white p-5 dark:border-red-900/60 dark:bg-[#121216] space-y-3">
+                      <h3 className="font-display text-sm font-extrabold text-[#DC2626] dark:text-[#FDA4AF]">
+                        {label("Hợp đồng quá hạn >30 ngày (Chờ thanh lý)", "Defaulted Agreement (Pending Liquidation)")}
+                      </h3>
+                      <p className="text-xs leading-relaxed text-[#3F3F46] dark:text-[#A1A1AA]">
+                        {label(
+                          "Các thao tác tự gia hạn, chuyển ô kho và trả kho trực tuyến tạm khóa cho hợp đồng đã quá hạn trên 30 ngày. Vui lòng xem chi tiết công nợ hoặc gửi yêu cầu hỗ trợ để làm việc với Quản lý cơ sở.",
+                          "Online self-renewal, unit transfer, and standard move-out are locked for agreements overdue by more than 30 days. Please review your outstanding balance or contact the facility manager."
+                        )}
+                      </p>
+                      <div className="flex flex-wrap gap-2 pt-1">
+                        <button
+                          type="button"
+                          onClick={() => navigate("/billing")}
+                          className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md bg-[#DC2626] px-3.5 py-2 text-xs font-bold text-white hover:bg-red-700 cursor-pointer"
+                        >
+                          <span className="material-symbols-outlined text-[16px]" aria-hidden="true">receipt_long</span>
+                          {label("Xem hóa đơn công nợ", "View Overdue Invoices")}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            navigate("/support", {
+                              state: { agreementId: activeGalleryUnit.agreementId, unitCode: activeGalleryUnit.unitCode },
+                            })
+                          }
+                          className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md border border-[#D4D7DF] bg-white px-3.5 py-2 text-xs font-bold text-[#09090B] hover:bg-[#F4F5F8] dark:border-zinc-700 dark:bg-[#18181B] dark:text-[#F4F4F5] dark:hover:bg-[#27272A] cursor-pointer"
+                        >
+                          <span className="material-symbols-outlined text-[16px]" aria-hidden="true">support_agent</span>
+                          {label("Liên hệ quản lý cơ sở", "Contact Facility Manager")}
+                        </button>
+                      </div>
+                    </article>
+                  ) : activeGalleryUnit.penaltyAmount <= 0 &&
                   activeGalleryUnit.rawStatus !== "checkout_pending" &&
                   activeGalleryUnit.status !== "terminated" &&
                   activeGalleryUnit.rawStatus !== "completed" ? (
