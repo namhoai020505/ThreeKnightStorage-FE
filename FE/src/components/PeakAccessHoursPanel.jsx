@@ -91,12 +91,12 @@ export default function PeakAccessHoursPanel({
     return mode === "operations" ? "" : contextFacilityId ? String(contextFacilityId) : "";
   });
 
-  // Sync manager defaultFacilityId when switching facility via FacilitySwitcher
+  // Sync defaultFacilityId when parent FacilitySwitcher changes
   useEffect(() => {
-    if (mode === "manager" && defaultFacilityId !== undefined) {
+    if (defaultFacilityId !== undefined) {
       setSelectedFacilityId(defaultFacilityId ? String(defaultFacilityId) : "");
     }
-  }, [mode, defaultFacilityId]);
+  }, [defaultFacilityId]);
 
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(false);

@@ -29,6 +29,8 @@ function getRentalStatuses(isVi) {
     { value: "pending_check_in", label: isVi ? "Chờ nhận kho (pending_check_in)" : "Pending Check-in (pending_check_in)" },
     { value: "overdue", label: isVi ? "Quá hạn (overdue)" : "Overdue (overdue)" },
     { value: "delinquent", label: isVi ? "Nợ xấu (delinquent)" : "Delinquent (delinquent)" },
+    { value: "defaulted", label: isVi ? "Vỡ nợ / Quá hạn nặng (defaulted)" : "Defaulted (defaulted)" },
+    { value: "terminated", label: isVi ? "Đã chấm dứt (terminated)" : "Terminated (terminated)" },
     { value: "ended", label: isVi ? "Đã kết thúc (ended)" : "Ended (ended)" },
     { value: "cancelled", label: isVi ? "Đã hủy (cancelled)" : "Cancelled (cancelled)" },
   ];
@@ -60,6 +62,8 @@ function getRentalStatusLabel(status, isVi) {
         pending_check_in: "Chờ nhận kho",
         overdue: "Quá hạn",
         delinquent: "Nợ xấu",
+        defaulted: "Vỡ nợ / Quá hạn nặng",
+        terminated: "Đã chấm dứt",
         ended: "Đã kết thúc",
         cancelled: "Đã hủy",
         draft: "Bản nháp",
@@ -69,6 +73,8 @@ function getRentalStatusLabel(status, isVi) {
         pending_check_in: "Pending Check-in",
         overdue: "Overdue",
         delinquent: "Delinquent",
+        defaulted: "Defaulted",
+        terminated: "Terminated",
         ended: "Ended",
         cancelled: "Cancelled",
         draft: "Draft",
@@ -186,8 +192,8 @@ export default function OperationsReportsPage() {
   return (
     <div className="reference-dashboard max-w-7xl mx-auto space-y-5">
       {/* Toolbar */}
-      <div className="reference-toolbar flex flex-wrap items-center justify-between gap-3">
-        <div>
+      <div className="reference-toolbar flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+        <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-3">
             <h1 className="font-display text-2xl font-extrabold tracking-tight text-zinc-950 dark:text-zinc-100">
               {tr("Báo cáo Hệ thống & Xuất dữ liệu", "System Reports & Export")}
@@ -203,7 +209,7 @@ export default function OperationsReportsPage() {
             )}
           </p>
         </div>
-        <div className="reference-toolbar-actions flex flex-wrap items-center gap-2">
+        <div className="reference-toolbar-actions flex shrink-0 items-center gap-2">
           <button
             type="button"
             disabled={exporting || loading}
