@@ -1,4 +1,5 @@
 import apiClient from "../../api/apiClient";
+import { normalizeStaffUnitRecord } from "../../utils/staffUnitStatusUtils";
 import { enc, toList, unwrap, unwrapRequired } from "./apiResponse";
 
 const staffCheckInApi = {
@@ -9,7 +10,7 @@ const staffCheckInApi = {
 
   async getUnits(params = {}) {
     const res = await apiClient.get("/v1/staff/units", { params });
-    return toList(unwrap(res, "Unable to load facility units."));
+    return toList(unwrap(res, "Unable to load facility units.")).map(normalizeStaffUnitRecord);
   },
 
   async lookupReservations({ query, facilityId, status = "confirmed" } = {}) {

@@ -222,6 +222,7 @@
   "status.pending_movein": "Pending Move-in",
   "status.pending_checkout": "Pending Check-out",
   "status.pending_inspection": "Pending Inspection",
+  "status.out_of_service": "Out of Service",
   "status.pending_manager_payout": "Pending Payout",
   "status.pending_manager_review": "Pending Review",
   "status.severe_need_relocation": "Severe Damage (Relocation)",

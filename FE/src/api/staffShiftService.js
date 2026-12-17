@@ -18,6 +18,17 @@ const staffShiftService = {
   },
 
   // Group 5: 1-1 Staff Shift Swap
+  async getSwapCandidates(requesterShiftId, { sameDayOnly = true } = {}) {
+    const res = await apiClient.get("/staff/shift-swaps/candidates", {
+      params: {
+        requesterShiftId: Number(requesterShiftId),
+        sameDayOnly: Boolean(sameDayOnly),
+      },
+    });
+    const items = res?.data ?? res ?? [];
+    return Array.isArray(items) ? items : [];
+  },
+
   async getShiftSwaps({ facilityId, status } = {}) {
     const params = {};
     if (facilityId != null && facilityId !== "") params.facilityId = facilityId;

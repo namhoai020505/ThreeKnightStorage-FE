@@ -73,3 +73,14 @@
 - **Cách phòng tránh:**
   - Khi truy vấn `getShiftRoster` cho một tuần, luôn lấy buffer UTC `[Thứ Hai - 1 ngày 00:00Z, Chủ Nhật + 2 ngày 00:00Z]` rồi lọc hiển thị theo ngày bắt đầu UTC `startsAt.slice(0, 10)`.
   - Mọi thao tác optimistic create phải cập nhật ngay `tempId` sang `id` thật trả về từ Backend, và mọi thao tác batch phải có rollback state trong `catch`.
+
+---
+
+## 9. Trạng thái ô kho & bộ lọc trên giao diện Staff hiển thị `0` toàn bộ và badge chỉ hiện chấm xanh rỗng (`physicalStatus` vs `status`)
+- **Vị trí:** `FE/src/pages/StaffDashboard.jsx`, `FE/src/components/StaffFacilityUnits.jsx`, `FE/src/services/api/staffCheckInApi.js`, `FE/src/components/StaffUnitStatus.jsx`
+- **Nguyên nhân:**
+  1. Endpoint `/api/v1/staff/units` trả về `StaffUnitGridDto` với trường **`physicalStatus`** (không có trường `status`), trong khi `StaffDashboard.jsx` và `StaffFacilityUnits.jsx` vẫn đọc `unit.status` (`undefined`). Hệ quả: mọi bộ đếm trạng thái (`Sẵn sàng`, `Đang thuê`, `Đã giữ chỗ`, `Vệ sinh`, `Bảo trì`) và `occupancyRate` đều bằng **`0`**; bộ lọc không lọc được ô nào; cột `TRẠNG THÁI` gọi `translateStatus(undefined)` trả về chuỗi rỗng `""` và fallback sang màu xanh `available` cho mọi dòng.
+  2. Bộ lọc của `StaffFacilityUnits.jsx` thiếu hẳn trạng thái `reserved` (`Đã giữ chỗ`), `pending_inspection` (`Chờ kiểm tra`) và `out_of_service` (`Ngừng hoạt động`), còn `StaffUnitStatus.jsx` gom nhầm `pending_inspection` và `out_of_service` vào nhánh `isAvailable`.
+- **Cách phòng tránh:**
+  - Luôn chuẩn hóa DTO ô kho ngay tại tầng API (`staffCheckInApi.getUnits` dùng `normalizeStaffUnitRecord`) để đảm bảo cả `physicalStatus` và `status` đều có giá trị chuẩn chữ thường.
+  - Dùng duy nhất helper chung `FE/src/utils/staffUnitStatusUtils.js` (`normalizeStaffUnitStatus`, `summarizeStaffUnitStatuses`, `filterStaffUnits`, `STAFF_UNIT_STATUS_META`) cho mọi màn hình Staff, và không bao giờ gọi `translateStatus` mà không có fallback nhãn theo metadata.

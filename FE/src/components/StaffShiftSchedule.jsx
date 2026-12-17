@@ -126,8 +126,11 @@ export default function StaffShiftSchedule({ facilityId, timetable = false }) {
 
   // Create Shift Swap modal
   const [swapModalShift, setSwapModalShift] = useState(null);
-  const [targetEmployeeId, setTargetEmployeeId] = useState("");
-  const [targetShiftId, setTargetShiftId] = useState("");
+  const [swapCandidates, setSwapCandidates] = useState([]);
+  const [candidatesLoading, setCandidatesLoading] = useState(false);
+  const [candidatesError, setCandidatesError] = useState("");
+  const [sameDayOnly, setSameDayOnly] = useState(true);
+  const [selectedCandidateKey, setSelectedCandidateKey] = useState("");
   const [swapReason, setSwapReason] = useState("");
   const [creatingSwap, setCreatingSwap] = useState(false);
   const [modalError, setModalError] = useState("");
@@ -177,13 +180,60 @@ export default function StaffShiftSchedule({ facilityId, timetable = false }) {
     [receivedSwaps]
   );
 
+  const selectedCandidate = useMemo(() => {
+    if (!selectedCandidateKey) return null;
+    return (
+      swapCandidates.find(
+        (c) => `${c.employeeId}:${c.shiftId}` === selectedCandidateKey
+      ) || null
+    );
+  }, [swapCandidates, selectedCandidateKey]);
+
+  // Fetch same-facility colleagues with eligible shifts when swap modal opens or date scope toggles
+  useEffect(() => {
+    if (!swapModalShift?.shiftId) return;
+    let cancelled = false;
+    setCandidatesLoading(true);
+    setCandidatesError("");
+    setSelectedCandidateKey("");
+
+    staffShiftService
+      .getSwapCandidates(swapModalShift.shiftId, { sameDayOnly })
+      .then((list) => {
+        if (cancelled) return;
+        setSwapCandidates(list);
+        if (list.length === 1) {
+          setSelectedCandidateKey(`${list[0].employeeId}:${list[0].shiftId}`);
+        }
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        setSwapCandidates([]);
+        setCandidatesError(
+          err?.message ||
+            (isVi
+              ? "Không thể tải danh sách đồng nghiệp có ca trực phù hợp."
+              : "Unable to load eligible colleague shifts.")
+        );
+      })
+      .finally(() => {
+        if (!cancelled) setCandidatesLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [swapModalShift, sameDayOnly, isVi]);
+
   // Open 1-1 swap modal for a specific scheduled shift
   function openSwapModal(shift) {
-    setSwapModalShift(shift);
-    setTargetEmployeeId("");
-    setTargetShiftId("");
+    setSameDayOnly(true);
+    setSwapCandidates([]);
+    setCandidatesError("");
+    setSelectedCandidateKey("");
     setSwapReason("");
     setModalError("");
+    setSwapModalShift(shift);
   }
 
   async function handleCreateSwap(e) {
@@ -191,17 +241,11 @@ export default function StaffShiftSchedule({ facilityId, timetable = false }) {
     if (!swapModalShift) return;
     setModalError("");
 
-    const tEmpId = Number(targetEmployeeId);
-    const tShiftId = Number(targetShiftId);
-    if (!Number.isSafeInteger(tEmpId) || tEmpId <= 0) {
-      setModalError(isVi ? "Vui lòng nhập ID đồng nghiệp hợp lệ." : "Please enter a valid colleague ID.");
-      return;
-    }
-    if (!Number.isSafeInteger(tShiftId) || tShiftId <= 0) {
+    if (!selectedCandidate) {
       setModalError(
         isVi
-          ? "Vui lòng nhập ID ca trực (scheduled) của đồng nghiệp (chỉ hỗ trợ đổi ngang 1-1)."
-          : "Please enter a valid colleague shift ID (1-1 swap required)."
+          ? "Vui lòng chọn đồng nghiệp và ca trực muốn đổi ngang."
+          : "Please select a colleague and their shift to swap with."
       );
       return;
     }
@@ -214,8 +258,8 @@ export default function StaffShiftSchedule({ facilityId, timetable = false }) {
     try {
       await staffShiftService.createShiftSwap({
         requesterShiftId: Number(swapModalShift.shiftId),
-        targetShiftId: tShiftId,
-        targetEmployeeId: tEmpId,
+        targetShiftId: Number(selectedCandidate.shiftId),
+        targetEmployeeId: Number(selectedCandidate.employeeId),
         reason: swapReason.trim(),
       });
       setSwapModalShift(null);
@@ -840,19 +884,23 @@ export default function StaffShiftSchedule({ facilityId, timetable = false }) {
             </div>
 
             {/* My Selected Shift */}
-            <div className="mb-4 rounded-md border border-indigo-200 dark:border-indigo-900 bg-indigo-50/50 dark:bg-indigo-950/30 p-3 text-xs">
-              <div className="text-[10px] font-bold uppercase text-indigo-700 dark:text-indigo-300">
-                {isVi ? "Ca trực của bạn muốn đổi" : "Your Shift"}
-              </div>
-              <div className="mt-0.5 font-bold text-zinc-950 dark:text-zinc-100">
-                {formatShiftName(swapModalShift.shiftName, isVi)}{" "}
-                <span className="font-mono tabular-nums text-[11px] text-indigo-700 dark:text-indigo-300">(#{swapModalShift.shiftId})</span>
-              </div>
-              <div className="font-mono tabular-nums text-zinc-600 dark:text-zinc-400 mt-0.5">
-                {formatDateTimeLocal(swapModalShift.startsAt, isVi)} ({formatTime(swapModalShift.startsAt)} –{" "}
-                {formatTime(swapModalShift.endsAt)})
-              </div>
-            </div>
+            {(() => {
+              const myDateInfo = getShiftDateBlock(swapModalShift.startsAt, isVi);
+              return (
+                <div className="mb-4 rounded-md border border-indigo-200 dark:border-indigo-900 bg-indigo-50/50 dark:bg-indigo-950/30 p-3 text-xs">
+                  <div className="text-[10px] font-bold uppercase text-indigo-700 dark:text-indigo-300">
+                    {isVi ? "Ca trực của bạn muốn đổi" : "Your Shift"}
+                  </div>
+                  <div className="mt-0.5 font-bold text-zinc-950 dark:text-zinc-100">
+                    {formatShiftName(swapModalShift.shiftName, isVi)}{" "}
+                    <span className="font-mono tabular-nums text-[11px] text-indigo-700 dark:text-indigo-300">(#{swapModalShift.shiftId})</span>
+                  </div>
+                  <div className="font-mono tabular-nums text-zinc-600 dark:text-zinc-400 mt-0.5">
+                    {myDateInfo.weekday}, {myDateInfo.dayMonth} · {formatTime(swapModalShift.startsAt)} – {formatTime(swapModalShift.endsAt)}
+                  </div>
+                </div>
+              );
+            })()}
 
             {modalError && (
               <div role="alert" className="mb-4 flex items-center gap-2 rounded-md border border-rose-200 dark:border-rose-900 bg-rose-50 dark:bg-rose-950/30 px-3 py-2.5 text-xs font-semibold text-rose-800 dark:text-rose-200">
@@ -862,36 +910,122 @@ export default function StaffShiftSchedule({ facilityId, timetable = false }) {
             )}
 
             <form onSubmit={handleCreateSwap} className="space-y-3.5">
-              <div className="grid gap-3 sm:grid-cols-2">
-                <label className="block">
-                  <span className="mb-1 block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
-                    {isVi ? "ID đồng nghiệp cùng cơ sở *" : "Colleague Employee ID *"}
-                  </span>
-                  <input
-                    type="number"
-                    min="1"
-                    required
-                    value={targetEmployeeId}
-                    onChange={(e) => setTargetEmployeeId(e.target.value)}
-                    className="h-10 w-full rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#121216] px-3 font-mono tabular-nums text-xs text-zinc-950 dark:text-zinc-100 focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 focus:outline-none"
-                    placeholder={isVi ? "VD: 21" : "e.g., 21"}
-                  />
-                </label>
+              <div className="space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <label
+                    htmlFor="swap-candidate-select"
+                    className="text-xs font-semibold text-zinc-700 dark:text-zinc-300"
+                  >
+                    {sameDayOnly
+                      ? isVi
+                        ? "Chọn đồng nghiệp & ca trực trong ngày *"
+                        : "Select Colleague & Same-Day Shift *"
+                      : isVi
+                      ? "Chọn đồng nghiệp & ca trực cùng cơ sở *"
+                      : "Select Colleague & Facility Shift *"}
+                  </label>
+                  <label className="inline-flex items-center gap-1.5 text-[11px] font-medium text-zinc-600 dark:text-zinc-400 cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={!sameDayOnly}
+                      onChange={(e) => setSameDayOnly(!e.target.checked)}
+                      className="h-3.5 w-3.5 rounded border-[#D4D7DF] text-[#2563EB] focus:ring-[#2563EB]"
+                    />
+                    <span>{isVi ? "Mở rộng sang các ngày khác" : "Include other days"}</span>
+                  </label>
+                </div>
 
-                <label className="block">
-                  <span className="mb-1 block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
-                    {isVi ? "ID ca scheduled của đồng nghiệp *" : "Colleague Shift ID *"}
-                  </span>
-                  <input
-                    type="number"
-                    min="1"
+                {candidatesLoading ? (
+                  <div className="flex h-10 items-center gap-2 rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-[#121216] px-3 text-xs text-zinc-500 dark:text-zinc-400">
+                    <span className="material-symbols-outlined text-[15px] animate-spin">sync</span>
+                    <span>
+                      {isVi
+                        ? "Đang tải danh sách đồng nghiệp cùng cơ sở..."
+                        : "Loading eligible colleagues in this facility..."}
+                    </span>
+                  </div>
+                ) : candidatesError ? (
+                  <div className="rounded-md border border-rose-200 dark:border-rose-900 bg-rose-50 dark:bg-rose-950/30 px-3 py-2.5 text-xs text-rose-800 dark:text-rose-200">
+                    {candidatesError}
+                  </div>
+                ) : swapCandidates.length === 0 ? (
+                  <div className="rounded-md border border-amber-200 dark:border-amber-900/60 bg-amber-50 dark:bg-amber-950/30 px-3.5 py-3 text-xs text-amber-900 dark:text-amber-200 space-y-2">
+                    <p className="leading-relaxed">
+                      {sameDayOnly
+                        ? isVi
+                          ? `Hiện không có đồng nghiệp nào khác cùng cơ sở đang có ca trực phù hợp trong ngày ${getShiftDateBlock(swapModalShift.startsAt, isVi).dayMonth}.`
+                          : `No other colleagues in this facility have an eligible shift on ${getShiftDateBlock(swapModalShift.startsAt, isVi).dayMonth}.`
+                        : isVi
+                        ? "Hiện chưa có đồng nghiệp nào cùng cơ sở có ca trực hợp lệ (đủ điều kiện >12 giờ trước ca và không trùng lịch)."
+                        : "No eligible colleague shifts found in this facility (must be >12h ahead with no overlapping shifts)."}
+                    </p>
+                    {sameDayOnly && (
+                      <button
+                        type="button"
+                        onClick={() => setSameDayOnly(false)}
+                        className="inline-flex h-8 items-center gap-1.5 rounded-md border border-amber-300 dark:border-amber-800 bg-white dark:bg-[#18181B] px-2.5 text-[11px] font-bold text-amber-900 dark:text-amber-200 hover:bg-amber-100/70 dark:hover:bg-amber-950/60 transition-colors cursor-pointer"
+                      >
+                        <ArrowLeftRight size={12} />
+                        <span>{isVi ? "Xem đồng nghiệp có ca ở các ngày khác" : "Show colleague shifts on other days"}</span>
+                      </button>
+                    )}
+                  </div>
+                ) : (
+                  <select
+                    id="swap-candidate-select"
                     required
-                    value={targetShiftId}
-                    onChange={(e) => setTargetShiftId(e.target.value)}
-                    className="h-10 w-full rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#121216] px-3 font-mono tabular-nums text-xs text-zinc-950 dark:text-zinc-100 focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 focus:outline-none"
-                    placeholder={isVi ? "VD: 101" : "e.g., 101"}
-                  />
-                </label>
+                    value={selectedCandidateKey}
+                    onChange={(e) => setSelectedCandidateKey(e.target.value)}
+                    className="h-10 w-full rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#121216] px-3 text-xs font-medium text-zinc-950 dark:text-zinc-100 focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 focus:outline-none"
+                  >
+                    <option value="">
+                      {isVi
+                        ? `-- Chọn đồng nghiệp & ca muốn đổi (${swapCandidates.length} ca khả dụng) --`
+                        : `-- Select colleague & shift (${swapCandidates.length} available) --`}
+                    </option>
+                    {swapCandidates.map((cand) => {
+                      const key = `${cand.employeeId}:${cand.shiftId}`;
+                      const candDate = getShiftDateBlock(cand.startsAt, isVi);
+                      const codeLabel = cand.employeeCode ? ` (${cand.employeeCode})` : "";
+                      const shiftLabel = formatShiftName(cand.shiftName, isVi);
+                      const timeLabel = `${formatTime(cand.startsAt)} – ${formatTime(cand.endsAt)}`;
+                      const dateSuffix = sameDayOnly ? "" : ` · ${candDate.dayMonth}`;
+                      return (
+                        <option key={key} value={key}>
+                          {`${cand.employeeName}${codeLabel} — ${shiftLabel} (${timeLabel})${dateSuffix}`}
+                        </option>
+                      );
+                    })}
+                  </select>
+                )}
+
+                {selectedCandidate && (
+                  <div className="rounded-md border border-emerald-200 dark:border-emerald-900 bg-emerald-50/50 dark:bg-emerald-950/30 p-3 text-xs">
+                    <div className="text-[10px] font-bold uppercase text-emerald-700 dark:text-emerald-300">
+                      {isVi ? "Đồng nghiệp & ca sẽ nhận đổi" : "Selected Swap Partner & Shift"}
+                    </div>
+                    <div className="mt-0.5 font-bold text-zinc-950 dark:text-zinc-100">
+                      {selectedCandidate.employeeName}{" "}
+                      <span className="font-mono tabular-nums text-[11px] text-emerald-700 dark:text-emerald-300">
+                        ({selectedCandidate.employeeCode || `#${selectedCandidate.employeeId}`})
+                      </span>
+                    </div>
+                    <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono tabular-nums text-[11px] text-zinc-600 dark:text-zinc-400">
+                      <span className="font-sans font-semibold text-zinc-800 dark:text-zinc-200">
+                        {formatShiftName(selectedCandidate.shiftName, isVi)}
+                      </span>
+                      <span>·</span>
+                      <span>
+                        {getShiftDateBlock(selectedCandidate.startsAt, isVi).weekday},{" "}
+                        {getShiftDateBlock(selectedCandidate.startsAt, isVi).dayMonth}
+                      </span>
+                      <span>·</span>
+                      <span>
+                        {formatTime(selectedCandidate.startsAt)} – {formatTime(selectedCandidate.endsAt)}
+                      </span>
+                    </div>
+                  </div>
+                )}
               </div>
 
               <label className="block">
@@ -918,7 +1052,7 @@ export default function StaffShiftSchedule({ facilityId, timetable = false }) {
                 </button>
                 <button
                   type="submit"
-                  disabled={creatingSwap}
+                  disabled={creatingSwap || candidatesLoading || !selectedCandidate}
                   className="inline-flex h-10 items-center gap-1.5 bastion-chamfer-sm bg-[#18181B] hover:bg-[#2563EB] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] px-4 text-xs font-bold text-white transition-colors cursor-pointer disabled:opacity-50"
                 >
                   <ArrowLeftRight size={14} />

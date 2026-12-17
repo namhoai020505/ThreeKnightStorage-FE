@@ -2,17 +2,22 @@ import { useLanguage } from "../context/LanguageContext";
 import { useState } from "react";
 import staffFacilityService from "../api/staffFacilityService";
 import { useAuth } from "../context/AuthContext";
+import { normalizeStaffUnitStatus } from "../utils/staffUnitStatusUtils";
 
 export default function StaffUnitStatus({ unit, onUpdated }) {
   const { t, lang, translateStatus } = useLanguage();
   const isVi = lang === "vi";
   const tr = (vi, en) => (isVi ? vi : en);
   const { user } = useAuth();
-  const currentStatus = String(unit.physicalStatus || unit.status || "").toLowerCase();
+  const currentStatus = normalizeStaffUnitStatus(unit);
   const isOccupiedOrReserved = currentStatus === "occupied" || currentStatus === "reserved";
+  const isPendingInspection = currentStatus === "pending_inspection";
+  const isOutOfService = currentStatus === "out_of_service";
   const isCleaning = currentStatus === "cleaning";
-  const isMaintenance = currentStatus === "maintenance" || currentStatus === "under_maintenance" || currentStatus === "damaged";
-  const isAvailable = currentStatus === "available" || (!isOccupiedOrReserved && !isCleaning && !isMaintenance);
+  const isMaintenance = currentStatus === "maintenance";
+  const isAvailable =
+    currentStatus === "available" ||
+    (!isOccupiedOrReserved && !isPendingInspection && !isOutOfService && !isCleaning && !isMaintenance);
 
   const [loadingAction, setLoadingAction] = useState(null);
   const [error, setError] = useState("");
@@ -183,8 +188,69 @@ export default function StaffUnitStatus({ unit, onUpdated }) {
         </div>
       )}
 
+      {/* Cảnh báo khi kho đang chờ nghiệm thu sau trả kho / thanh lý */}
+      {isPendingInspection && (
+        <div className="rounded-md border border-sky-300 dark:border-sky-900 bg-sky-50 dark:bg-sky-950/30 p-3.5 text-xs text-sky-950 dark:text-sky-200 space-y-2">
+          <div className="flex items-center gap-1.5 font-bold text-sky-900 dark:text-sky-300">
+            <span className="material-symbols-outlined text-[18px] text-sky-700 dark:text-sky-400">fact_check</span>
+            <span>{tr("Ô kho đang chờ kiểm tra / nghiệm thu", "Unit is pending inspection")}</span>
+          </div>
+          <p className="text-sky-800 dark:text-sky-200/90 leading-relaxed">
+            {tr(
+              "Ô kho vừa kết thúc trả kho hoặc thanh lý. Vui lòng hoàn tất biên bản kiểm tra ở tab Trả kho, hoặc chuyển sang Vệ sinh / Bảo trì / Sẵn sàng sau khi xác nhận hiện trạng.",
+              "This unit recently completed move-out or liquidation. Complete the inspection in the Move-out tab, or move it to Cleaning / Maintenance / Available after verifying physical condition."
+            )}
+          </p>
+          <div className="flex flex-wrap gap-2 pt-1">
+            <button
+              type="button"
+              disabled={loadingAction != null}
+              onClick={() => handleInitiateTransition("available")}
+              className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap bastion-chamfer-sm bg-[#047857] hover:bg-[#065f46] text-white px-3 text-xs font-bold transition-colors cursor-pointer disabled:opacity-50"
+            >
+              <span className="material-symbols-outlined text-[15px]">check_circle</span>
+              <span>{tr("Xác nhận Đạt (Sẵn sàng)", "Pass Inspection (Set Available)")}</span>
+            </button>
+            <button
+              type="button"
+              disabled={loadingAction != null}
+              onClick={() => handleInitiateTransition("cleaning")}
+              className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-md border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 text-amber-900 dark:text-amber-300 px-3 text-xs font-bold transition-colors cursor-pointer disabled:opacity-50"
+            >
+              <span className="material-symbols-outlined text-[15px]">cleaning_services</span>
+              <span>{tr("Chuyển sang Vệ sinh", "Move to Cleaning")}</span>
+            </button>
+            <button
+              type="button"
+              disabled={loadingAction != null}
+              onClick={() => handleInitiateTransition("maintenance")}
+              className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-md border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 text-rose-900 dark:text-rose-300 px-3 text-xs font-bold transition-colors cursor-pointer disabled:opacity-50"
+            >
+              <span className="material-symbols-outlined text-[15px]">build</span>
+              <span>{tr("Chuyển Bảo trì", "Move to Maintenance")}</span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Cảnh báo khi kho đang ngừng hoạt động */}
+      {isOutOfService && (
+        <div className="rounded-md border border-zinc-300 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-900/60 p-3.5 text-xs text-zinc-800 dark:text-zinc-200 space-y-1.5">
+          <div className="flex items-center gap-1.5 font-bold text-zinc-950 dark:text-zinc-100">
+            <span className="material-symbols-outlined text-[18px] text-zinc-600 dark:text-zinc-400">block</span>
+            <span>{tr("Ô kho đang ngừng hoạt động (Out of Service)", "Unit is Out of Service")}</span>
+          </div>
+          <p className="text-zinc-600 dark:text-zinc-400 leading-relaxed">
+            {tr(
+              "Ô kho hiện đã bị Quản lý cơ sở tạm ngưng khai thác. Liên hệ Quản lý cơ sở để mở lại trạng thái vận hành.",
+              "This storage unit has been taken out of service by the Facility Manager. Contact your Facility Manager to reopen it."
+            )}
+          </p>
+        </div>
+      )}
+
       {/* Các nút chuyển tiếp trạng thái hợp lệ */}
-      {!isOccupiedOrReserved && (
+      {!isOccupiedOrReserved && !isPendingInspection && !isOutOfService && (
         <div>
           {/* TRƯỜNG HỢP 1: Kho đang Available -> Có thể chọn Cleaning hoặc Maintenance (bắt buộc nhập lý do) */}
           {isAvailable && (

@@ -40,6 +40,7 @@ import staffMoveOutService from "../api/staffMoveOutService";
 import facilityService from "../api/facilityService";
 
 import { STORAGE_UNIT_STATUS, RESERVATION_STATUS } from "../constants/rentalConstants";
+import { normalizeStaffUnitRecord, summarizeStaffUnitStatuses } from "../utils/staffUnitStatusUtils";
 
 import { TICKET_STATUS } from "../constants/ticketConstants";
 
@@ -144,6 +145,7 @@ export default function StaffDashboard({ initialTab = "checkin" }) {
   // Single unified filter for Tasks inside Issues tab: 'all' | 'active' | 'done' | 'support' | 'inspection'
 
   const [taskFilter, setTaskFilter] = useState("all");
+  const [unitStatusFilter, setUnitStatusFilter] = useState("all");
 
 
 
@@ -307,43 +309,24 @@ export default function StaffDashboard({ initialTab = "checkin" }) {
 
 
 
-  // Derived real KPI statistics
+  // Derived real KPI statistics (normalized across physicalStatus & legacy status)
 
-  const totalUnits = units.length;
+  const unitStatusSummary = useMemo(() => summarizeStaffUnitStatuses(units), [units]);
 
-  const vacantUnits = units.filter(
+  const totalUnits = unitStatusSummary.total;
+  const vacantUnits = unitStatusSummary.available;
+  const occupiedUnits = unitStatusSummary.occupied;
+  const pendingUnits = unitStatusSummary.reserved;
+  const pendingInspectionUnits = unitStatusSummary.pending_inspection;
+  const cleaningUnits = unitStatusSummary.cleaning;
+  const maintenanceUnits = unitStatusSummary.maintenance;
+  const outOfServiceUnits = unitStatusSummary.out_of_service;
+  const occupancyRate = unitStatusSummary.occupancyRate;
 
-    (u) => u.status === STORAGE_UNIT_STATUS.AVAILABLE || u.status === "vacant"
-
-  ).length;
-
-  const occupiedUnits = units.filter(
-
-    (u) => u.status === STORAGE_UNIT_STATUS.OCCUPIED || u.status === "rented"
-
-  ).length;
-
-  const pendingUnits = units.filter(
-
-    (u) => u.status === STORAGE_UNIT_STATUS.RESERVED || u.status === "pending"
-
-  ).length;
-
-  const cleaningUnits = units.filter(
-
-    (u) => u.status === STORAGE_UNIT_STATUS.CLEANING || u.status === "cleaning"
-
-  ).length;
-
-  const maintenanceUnits = units.filter(
-
-    (u) => u.status === STORAGE_UNIT_STATUS.MAINTENANCE || u.status === "under_maintenance"
-
-  ).length;
-
-  const occupancyRate =
-
-    totalUnits > 0 ? Math.round((occupiedUnits / totalUnits) * 100) : 0;
+  const jumpToUnitsWithFilter = (statusKey = "all") => {
+    setUnitStatusFilter(statusKey);
+    setActiveTab("units");
+  };
 
 
 
@@ -936,7 +919,16 @@ export default function StaffDashboard({ initialTab = "checkin" }) {
                 )}
 
                 {activeTab === "units" && (
-                  <StaffFacilityUnits initialFacilityId={selectedFacilityId} />
+                  <StaffFacilityUnits
+                    initialFacilityId={selectedFacilityId}
+                    initialFilter={unitStatusFilter}
+                    onUnitStatusChanged={(updated) => {
+                      const normalized = normalizeStaffUnitRecord(updated);
+                      setUnits((prev) =>
+                        prev.map((u) => (u.unitId === normalized.unitId ? { ...u, ...normalized } : u))
+                      );
+                    }}
+                  />
                 )}
 
                 {activeTab === "access" && (
@@ -1171,43 +1163,90 @@ export default function StaffDashboard({ initialTab = "checkin" }) {
                 </div>
               </div>
 
-              {/* Status Counters */}
+              {/* Status Counters (Click any status to jump straight to filtered unit list) */}
               <div className="grid grid-cols-5 gap-1.5 text-center">
-                <div className="bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/60 py-2 rounded-md">
+                <button
+                  type="button"
+                  onClick={() => jumpToUnitsWithFilter("available")}
+                  className="bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/60 hover:border-emerald-500 py-2 rounded-md transition-colors cursor-pointer"
+                >
                   <span className="block font-mono tabular-nums text-xs font-bold text-zinc-950 dark:text-zinc-100">
                     {loadingMetrics ? "..." : vacantUnits}
                   </span>
-                  <span className="block text-[10px] text-emerald-700 dark:text-emerald-400 font-semibold">{t("status.available", "Trống")}</span>
-                </div>
+                  <span className="block text-[10px] text-emerald-700 dark:text-emerald-400 font-semibold">{t("status.available", "Sẵn sàng")}</span>
+                </button>
 
-                <div className="bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-900/60 py-2 rounded-md">
+                <button
+                  type="button"
+                  onClick={() => jumpToUnitsWithFilter("occupied")}
+                  className="bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-900/60 hover:border-indigo-500 py-2 rounded-md transition-colors cursor-pointer"
+                >
                   <span className="block font-mono tabular-nums text-xs font-bold text-zinc-950 dark:text-zinc-100">
                     {loadingMetrics ? "..." : occupiedUnits}
                   </span>
                   <span className="block text-[10px] text-indigo-700 dark:text-indigo-400 font-semibold">{t("status.occupied", "Đang thuê")}</span>
-                </div>
+                </button>
 
-                <div className="bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/60 py-2 rounded-md">
+                <button
+                  type="button"
+                  onClick={() => jumpToUnitsWithFilter("reserved")}
+                  className="bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/60 hover:border-amber-500 py-2 rounded-md transition-colors cursor-pointer"
+                >
                   <span className="block font-mono tabular-nums text-xs font-bold text-zinc-950 dark:text-zinc-100">
                     {loadingMetrics ? "..." : pendingUnits}
                   </span>
-                  <span className="block text-[10px] text-amber-700 dark:text-amber-400 font-semibold">{t("status.reserved", "Giữ chỗ")}</span>
-                </div>
+                  <span className="block text-[10px] text-amber-800 dark:text-amber-400 font-semibold">{t("status.reserved", "Đã giữ chỗ")}</span>
+                </button>
 
-                <div className="bg-[#F4F5F8] dark:bg-[#121216] border border-[#D4D7DF] dark:border-zinc-800 py-2 rounded-md">
+                <button
+                  type="button"
+                  onClick={() => jumpToUnitsWithFilter("cleaning")}
+                  className="bg-[#F4F5F8] dark:bg-[#121216] border border-[#D4D7DF] dark:border-zinc-800 hover:border-zinc-500 py-2 rounded-md transition-colors cursor-pointer"
+                >
                   <span className="block font-mono tabular-nums text-xs font-bold text-zinc-950 dark:text-zinc-100">
                     {loadingMetrics ? "..." : cleaningUnits}
                   </span>
                   <span className="block text-[10px] text-zinc-600 dark:text-zinc-400 font-semibold">{t("status.cleaning", "Vệ sinh")}</span>
-                </div>
+                </button>
 
-                <div className="bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/60 py-2 rounded-md">
+                <button
+                  type="button"
+                  onClick={() => jumpToUnitsWithFilter("maintenance")}
+                  className="bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/60 hover:border-red-500 py-2 rounded-md transition-colors cursor-pointer"
+                >
                   <span className="block font-mono tabular-nums text-xs font-bold text-zinc-950 dark:text-zinc-100">
                     {loadingMetrics ? "..." : maintenanceUnits}
                   </span>
                   <span className="block text-[10px] text-red-700 dark:text-red-400 font-semibold">{t("status.maintenance", "Bảo trì")}</span>
-                </div>
+                </button>
               </div>
+
+              {(pendingInspectionUnits > 0 || outOfServiceUnits > 0) && (
+                <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                  {pendingInspectionUnits > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => jumpToUnitsWithFilter("pending_inspection")}
+                      className="inline-flex items-center gap-1.5 rounded-md border border-sky-200 dark:border-sky-900 bg-sky-50 dark:bg-sky-950/40 hover:border-sky-500 px-2.5 py-1 text-[11px] font-bold text-sky-700 dark:text-sky-300 transition-colors cursor-pointer"
+                    >
+                      <span className="h-1.5 w-1.5 rounded-full bg-sky-500" />
+                      <span>{t("status.pending_inspection", "Chờ kiểm tra")}:</span>
+                      <span className="font-mono tabular-nums">{pendingInspectionUnits}</span>
+                    </button>
+                  )}
+                  {outOfServiceUnits > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => jumpToUnitsWithFilter("out_of_service")}
+                      className="inline-flex items-center gap-1.5 rounded-md border border-zinc-300 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-900 hover:border-zinc-500 px-2.5 py-1 text-[11px] font-bold text-zinc-700 dark:text-zinc-300 transition-colors cursor-pointer"
+                    >
+                      <span className="h-1.5 w-1.5 rounded-full bg-zinc-600" />
+                      <span>{t("status.out_of_service", "Ngừng hoạt động")}:</span>
+                      <span className="font-mono tabular-nums">{outOfServiceUnits}</span>
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
 
             {/* Staff Assigned Facility Presence Card */}

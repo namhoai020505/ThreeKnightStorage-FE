@@ -222,6 +222,7 @@
   "status.pending_movein": "Chờ nhận kho",
   "status.pending_checkout": "Chờ trả kho",
   "status.pending_inspection": "Chờ kiểm tra",
+  "status.out_of_service": "Ngừng hoạt động",
   "status.pending_manager_payout": "Chờ hoàn tiền",
   "status.pending_manager_review": "Chờ Manager duyệt",
   "status.severe_need_relocation": "Hư hỏng nặng (Đổi kho)",

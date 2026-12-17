@@ -269,3 +269,15 @@
       - Thêm chú thích công thức tính phí phạt (`flat` / `per_day` cố định mỗi ngày so với `percentage` tính theo `% giá thuê ngày = giá tháng / 30`), tự động gắn `"base": "daily_rent"` khi chọn `percentage`, và thêm checkbox bật/tắt `isActive` trong modal biểu phí.
     - **`FE/src/pages/OperationsPoliciesPage.jsx`:** Cập nhật template JSON mặc định của chính sách `overdue` sang đúng bộ khóa BE đọc (`grace_days: 0`, `late_fee_from_day: 1`, `suspend_access_from_day: 1`, `default_after_days: 30`).
     - Kiểm chứng: `npm run test:unit` (**46/46 PASS**), `npm run build` (**PASS**).
+
+14. **Khắc phục triệt để trạng thái ô kho, bộ đếm & bộ lọc trên giao diện Staff (`StaffDashboard`, `StaffFacilityUnits`, `StaffUnitStatus` — 17/12/2026):**
+    - **`FE/src/utils/staffUnitStatusUtils.js`:** Tạo module chuẩn hóa chung (`normalizeStaffUnitStatus`, `normalizeStaffUnitRecord`, `summarizeStaffUnitStatuses`, `filterStaffUnits`, `STAFF_UNIT_STATUS_META`) hỗ trợ đủ 7 trạng thái BE (`available`, `occupied`, `reserved`, `pending_inspection`, `cleaning`, `maintenance`, `out_of_service`) và map từ `physicalStatus` (DTO v1) lẫn các alias cũ (`vacant`, `rented`, `under_maintenance`, `damaged`, `under_inspection`).
+    - **`FE/src/services/api/staffCheckInApi.js`:** Chuẩn hóa toàn bộ bản ghi trả về từ `GET /v1/staff/units` qua `normalizeStaffUnitRecord` để đồng bộ cả `physicalStatus` và `status`.
+    - **`FE/src/components/StaffFacilityUnits.jsx`:** Sửa lỗi badge chỉ hiện chấm xanh rỗng và bộ đếm `0`, bổ sung đủ bộ lọc (`Tất cả`, `Sẵn sàng`, `Đang thuê`, `Đã giữ chỗ`, `Chờ kiểm tra`, `Vệ sinh`, `Bảo trì`, và `Ngừng hoạt động` khi có), nới rộng cột `TRẠNG THÁI` tránh cắt chữ, và đồng bộ ngược trạng thái mới về `StaffDashboard`.
+    - **`FE/src/pages/StaffDashboard.jsx`:** Sửa toàn bộ bộ đếm KPI / bảng mặt bằng bên phải (`summarizeStaffUnitStatuses`), biến các ô đếm thành nút bấm lọc nhanh nhảy thẳng vào tab **Ô kho** theo đúng trạng thái, hiển thị thêm pill `Chờ kiểm tra` / `Ngừng hoạt động` khi phát sinh.
+    - **`FE/src/components/StaffUnitStatus.jsx` & `FE/src/locales/{vi,en}.json`:** Tách xử lý riêng cho `pending_inspection` và `out_of_service` thay vì rơi vào nhánh `available`, bổ sung key `status.out_of_service`.
+    - Bổ sung unit test `FE/tests/unit/staffUnitStatusUtils.test.mjs` (**51/51 PASS**), `npm run build` (**PASS**).
+
+15. **Nâng cấp modal Đổi ngang ca trực 1-1 sang Dropdown chọn đồng nghiệp cùng cơ sở (17/12/2026):**
+    - **`FE/src/api/staffShiftService.js`:** Bổ sung `getSwapCandidates(requesterShiftId, { sameDayOnly })` gọi endpoint BE mới `GET /api/staff/shift-swaps/candidates` để lấy danh sách đồng nghiệp cùng cơ sở đang có ca trực hợp lệ (đã lọc trùng giờ, cắt mốc 12h, và không dính yêu cầu đổi ca đang mở).
+    - **`FE/src/components/StaffShiftSchedule.jsx`:** Thay thế 2 ô nhập tay số ID (`ID đồng nghiệp`, `ID ca trực`) bằng **dropdown chọn đồng nghiệp & ca trực trong cùng ngày** (`Tên đồng nghiệp (Mã NV) — Tên ca (HH:mm – HH:mm)`), kèm hộp xem trước đồng nghiệp đã chọn, nút tùy chọn **"Mở rộng sang các ngày khác"** nếu trong ngày không có ca phù hợp, và tự động chọn sẵn nếu chỉ có 1 lựa chọn khả dụng.
