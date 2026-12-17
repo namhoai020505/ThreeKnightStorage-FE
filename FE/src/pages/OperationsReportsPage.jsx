@@ -435,18 +435,20 @@ export default function OperationsReportsPage() {
             </div>
 
             <div className="reference-table-scroll overflow-x-auto">
-              <table className="reference-table w-full">
+              <table className="reference-table reference-table-compact w-full">
                 <thead className="bg-[#F4F5F8] dark:bg-[#18181B]">
                   <tr className="border-b border-[#D4D7DF] dark:border-zinc-800 text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                     <th>{tr("Cơ sở", "Facility")}</th>
                     <th className="whitespace-nowrap">{tr("Trạng thái", "Status")}</th>
-                    <th className="whitespace-nowrap">{tr("Tổng ô", "Total Units")}</th>
-                    <th className="whitespace-nowrap">{tr("Đang thuê", "Occupied")}</th>
-                    <th className="whitespace-nowrap">{tr("Còn trống", "Available")}</th>
-                    <th className="whitespace-nowrap">{tr("Bảo trì", "Maintenance")}</th>
-                    <th className="min-w-[160px] whitespace-nowrap">{tr("Tỷ lệ lấp đầy", "Occupancy")}</th>
-                    <th className="whitespace-nowrap">{tr("HĐ hiệu lực / Quá hạn", "Active / Overdue")}</th>
-                    <th className="text-right pr-6 whitespace-nowrap">{tr("Doanh thu", "Revenue")}</th>
+                    <th className="text-center whitespace-nowrap">{tr("Tổng ô", "Total")}</th>
+                    <th className="text-center whitespace-nowrap">{tr("Đang thuê", "Occupied")}</th>
+                    <th className="text-center whitespace-nowrap">{tr("Còn trống", "Avail.")}</th>
+                    <th className="text-center whitespace-nowrap">{tr("Bảo trì", "Maint.")}</th>
+                    <th className="whitespace-nowrap">{tr("Lấp đầy", "Occupancy")}</th>
+                    <th className="whitespace-nowrap" title={tr("Hợp đồng hiệu lực / Quá hạn", "Active / Overdue Agreements")}>
+                      {tr("HĐ / Quá hạn", "Active / Overdue")}
+                    </th>
+                    <th className="text-right whitespace-nowrap">{tr("Doanh thu", "Revenue")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#E4E6EC] dark:divide-zinc-800">
@@ -471,7 +473,7 @@ export default function OperationsReportsPage() {
                           : "border-red-200 dark:border-red-800/60 bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300";
                       return (
                         <tr key={row.facilityId} className="hover:bg-[#F4F5F8]/70 dark:hover:bg-[#18181B]/70 transition-colors">
-                          <td>
+                          <td className="reference-cell-wrap min-w-[165px] max-w-[205px]">
                             <div className="font-semibold text-zinc-950 dark:text-zinc-100">
                               {row.facilityName}
                             </div>
@@ -486,28 +488,28 @@ export default function OperationsReportsPage() {
                               {getFacilityStatusLabel(row.status, isVi)}
                             </span>
                           </td>
-                          <td className="font-mono tabular-nums font-semibold text-zinc-950 dark:text-zinc-100">{row.totalUnits}</td>
-                          <td className="font-mono tabular-nums font-semibold text-[#2563EB] dark:text-[#60A5FA]">{row.occupiedUnits}</td>
-                          <td className="font-mono tabular-nums font-semibold text-emerald-700 dark:text-emerald-400">
+                          <td className="text-center font-mono tabular-nums font-semibold text-zinc-950 dark:text-zinc-100">{row.totalUnits}</td>
+                          <td className="text-center font-mono tabular-nums font-semibold text-[#2563EB] dark:text-[#60A5FA]">{row.occupiedUnits}</td>
+                          <td className="text-center font-mono tabular-nums font-semibold text-emerald-700 dark:text-emerald-400">
                             {row.availableUnits}
                           </td>
-                          <td className="font-mono tabular-nums text-amber-700 dark:text-amber-400 font-semibold">
+                          <td className="text-center font-mono tabular-nums text-amber-700 dark:text-amber-400 font-semibold">
                             {row.maintenanceUnits}
                           </td>
                           <td>
-                            <div className="flex items-center gap-2.5">
-                              <div className="h-2 w-24 rounded-sm bg-[#E4E6EC] dark:bg-zinc-800 overflow-hidden border border-[#D4D7DF] dark:border-zinc-700">
+                            <div className="flex items-center gap-2">
+                              <div className="h-2 w-14 shrink-0 rounded-sm bg-[#E4E6EC] dark:bg-zinc-800 overflow-hidden border border-[#D4D7DF] dark:border-zinc-700">
                                 <div
                                   className={`h-full ${pct >= 80 ? "bg-amber-500" : "bg-[#2563EB] dark:bg-[#3B82F6]"}`}
                                   style={{ width: `${pct}%` }}
                                 />
                               </div>
-                              <span className="font-mono tabular-nums text-xs font-bold text-zinc-900 dark:text-zinc-200 whitespace-nowrap">
+                              <span className="font-mono tabular-nums text-[11px] font-bold text-zinc-900 dark:text-zinc-200 whitespace-nowrap">
                                 {formatNum(pct, isVi)}%
                               </span>
                             </div>
                           </td>
-                          <td className="font-mono tabular-nums text-xs whitespace-nowrap">
+                          <td className="font-mono tabular-nums text-[11px] whitespace-nowrap">
                             <span className="font-semibold text-zinc-900 dark:text-zinc-200">
                               {row.activeAgreements}
                             </span>
@@ -522,7 +524,7 @@ export default function OperationsReportsPage() {
                               {row.overdueAgreements} {tr("quá hạn", "overdue")}
                             </span>
                           </td>
-                          <td className="text-right pr-6 font-mono tabular-nums font-bold text-zinc-950 dark:text-zinc-100 whitespace-nowrap">
+                          <td className="text-right font-mono tabular-nums font-bold text-zinc-950 dark:text-zinc-100 whitespace-nowrap">
                             {formatMoney(row.revenue || 0, isVi)}
                           </td>
                         </tr>
@@ -546,15 +548,15 @@ export default function OperationsReportsPage() {
                 </div>
               </div>
               <div className="reference-table-scroll overflow-x-auto">
-                <table className="reference-table w-full">
+                <table className="reference-table reference-table-compact w-full">
                   <thead className="bg-[#F4F5F8] dark:bg-[#18181B]">
                     <tr className="border-b border-[#D4D7DF] dark:border-zinc-800 text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                       <th>{tr("Loại kho", "Unit Type")}</th>
-                      <th className="whitespace-nowrap">{tr("Tổng ô", "Total Units")}</th>
-                      <th className="whitespace-nowrap">{tr("Đang thuê", "Occupied")}</th>
-                      <th className="whitespace-nowrap">{tr("Lấp đầy", "Occupancy")}</th>
-                      <th className="whitespace-nowrap">{tr("Số HĐ", "Agreements")}</th>
-                      <th className="text-right pr-6 whitespace-nowrap">{tr("Doanh thu", "Revenue")}</th>
+                      <th className="text-center whitespace-nowrap">{tr("Tổng ô", "Total")}</th>
+                      <th className="text-center whitespace-nowrap">{tr("Đang thuê", "Occupied")}</th>
+                      <th className="text-center whitespace-nowrap">{tr("Lấp đầy", "Occupancy")}</th>
+                      <th className="text-center whitespace-nowrap">{tr("Số HĐ", "Agreements")}</th>
+                      <th className="text-right whitespace-nowrap">{tr("Doanh thu", "Revenue")}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#E4E6EC] dark:divide-zinc-800">
@@ -567,7 +569,7 @@ export default function OperationsReportsPage() {
                     ) : (
                       unitTypeRows.map((ut) => (
                         <tr key={ut.unitTypeId} className="hover:bg-[#F4F5F8]/70 dark:hover:bg-[#18181B]/70 transition-colors">
-                          <td>
+                          <td className="reference-cell-wrap min-w-[150px] max-w-[210px]">
                             <div className="font-semibold text-zinc-950 dark:text-zinc-100">
                               {ut.unitTypeName}
                             </div>
@@ -575,13 +577,13 @@ export default function OperationsReportsPage() {
                               {ut.unitTypeCode}
                             </div>
                           </td>
-                          <td className="font-mono tabular-nums text-zinc-900 dark:text-zinc-200">{ut.totalUnits}</td>
-                          <td className="font-mono tabular-nums font-semibold text-[#2563EB] dark:text-[#60A5FA]">{ut.occupiedUnits}</td>
-                          <td className="font-mono tabular-nums font-semibold text-zinc-900 dark:text-zinc-200 whitespace-nowrap">
+                          <td className="text-center font-mono tabular-nums text-zinc-900 dark:text-zinc-200">{ut.totalUnits}</td>
+                          <td className="text-center font-mono tabular-nums font-semibold text-[#2563EB] dark:text-[#60A5FA]">{ut.occupiedUnits}</td>
+                          <td className="text-center font-mono tabular-nums font-semibold text-zinc-900 dark:text-zinc-200 whitespace-nowrap">
                             {formatNum(ut.occupancyRatePercent || 0, isVi)}%
                           </td>
-                          <td className="font-mono tabular-nums text-zinc-900 dark:text-zinc-200">{ut.agreementCount}</td>
-                          <td className="text-right pr-6 font-mono tabular-nums font-bold text-zinc-950 dark:text-zinc-100 whitespace-nowrap">
+                          <td className="text-center font-mono tabular-nums text-zinc-900 dark:text-zinc-200">{ut.agreementCount}</td>
+                          <td className="text-right font-mono tabular-nums font-bold text-zinc-950 dark:text-zinc-100 whitespace-nowrap">
                             {formatMoney(ut.revenue || 0, isVi)}
                           </td>
                         </tr>

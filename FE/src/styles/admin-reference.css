@@ -667,6 +667,29 @@
   background: #ffffff;
 }
 
+.reference-table.reference-table-compact th {
+  padding: 9px 10px;
+}
+
+.reference-table.reference-table-compact td {
+  padding: 10px 10px;
+  vertical-align: middle;
+}
+
+.reference-table.reference-table-compact :is(th, td):first-child {
+  padding-left: 16px;
+}
+
+.reference-table.reference-table-compact :is(th, td):last-child {
+  padding-right: 16px;
+}
+
+.reference-table.reference-table-compact .reference-cell-wrap {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+}
+
 /* Facility Avatar - Unified Tone for 100% of rows */
 .reference-facility-name {
   display: flex;

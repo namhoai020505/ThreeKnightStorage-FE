@@ -727,7 +727,7 @@ export default function OperationsPricingPage() {
               <select
                 value={rateFilterFacility}
                 onChange={(e) => setRateFilterFacility(e.target.value)}
-                className="reference-select !w-auto !py-1.5 !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100 text-xs"
+                className="reference-select !w-auto max-w-[230px] truncate !py-1.5 !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100 text-xs"
               >
                 <option value="">{tr("Tất cả cơ sở", "All facilities")}</option>
                 {facilities.map((f) => (
@@ -739,7 +739,7 @@ export default function OperationsPricingPage() {
               <select
                 value={rateFilterUt}
                 onChange={(e) => setRateFilterUt(e.target.value)}
-                className="reference-select !w-auto !py-1.5 !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100 text-xs"
+                className="reference-select !w-auto max-w-[230px] truncate !py-1.5 !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100 text-xs"
               >
                 <option value="">{tr("Tất cả loại kho", "All unit types")}</option>
                 {unitTypes.map((ut) => (
@@ -778,16 +778,16 @@ export default function OperationsPricingPage() {
           </div>
 
           <div className="reference-table-scroll overflow-x-auto">
-            <table className="reference-table w-full">
+            <table className="reference-table reference-table-compact w-full">
               <thead className="bg-[#F4F5F8] dark:bg-[#18181B]">
                 <tr className="border-b border-[#D4D7DF] dark:border-zinc-800 text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                   <th>{tr("Cơ sở", "Facility")}</th>
                   <th>{tr("Loại kho", "Unit Type")}</th>
-                  <th className="whitespace-nowrap">{tr("Giá thuê / tháng", "Monthly Rate")}</th>
+                  <th className="whitespace-nowrap">{tr("Giá / tháng", "Monthly")}</th>
                   <th className="whitespace-nowrap">{tr("Tiền cọc", "Deposit")}</th>
                   <th className="whitespace-nowrap">{tr("Phí đặt chỗ", "Booking Fee")}</th>
                   <th className="whitespace-nowrap">{tr("Hiệu lực", "Effective")}</th>
-                  <th className="text-right pr-6 whitespace-nowrap">{tr("Thao tác", "Actions")}</th>
+                  <th className="text-right whitespace-nowrap">{tr("Thao tác", "Actions")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#E4E6EC] dark:divide-zinc-800">
@@ -806,8 +806,12 @@ export default function OperationsPricingPage() {
                 ) : (
                   rates.map((rate) => (
                     <tr key={rate.id} className="hover:bg-[#F4F5F8]/70 dark:hover:bg-[#18181B]/70 transition-colors">
-                      <td className="font-semibold text-zinc-950 dark:text-zinc-100">{rate.facilityName}</td>
-                      <td className="text-zinc-700 dark:text-zinc-300">{rate.unitTypeName}</td>
+                      <td className="reference-cell-wrap min-w-[155px] max-w-[195px] font-semibold text-zinc-950 dark:text-zinc-100">
+                        {rate.facilityName}
+                      </td>
+                      <td className="reference-cell-wrap min-w-[155px] max-w-[200px] text-zinc-700 dark:text-zinc-300">
+                        {rate.unitTypeName}
+                      </td>
                       <td className="font-mono tabular-nums font-bold text-[#2563EB] dark:text-[#60A5FA] whitespace-nowrap">
                         {formatMoney(rate.monthlyRate, isVi)}
                       </td>
@@ -817,10 +821,10 @@ export default function OperationsPricingPage() {
                       <td className="font-mono tabular-nums text-zinc-800 dark:text-zinc-200 whitespace-nowrap">
                         {formatMoney(rate.bookingFee, isVi)}
                       </td>
-                      <td className="font-mono tabular-nums text-xs text-zinc-600 dark:text-zinc-400 whitespace-nowrap">
+                      <td className="font-mono tabular-nums text-[11px] text-zinc-600 dark:text-zinc-400 whitespace-nowrap">
                         {rate.validFrom} → {rate.validTo || "∞"}
                       </td>
-                      <td className="text-right pr-6">
+                      <td className="text-right whitespace-nowrap">
                         <button
                           type="button"
                           onClick={() => {
@@ -836,8 +840,9 @@ export default function OperationsPricingPage() {
                               validTo: rate.validTo || "",
                             });
                           }}
-                          className="inline-flex items-center rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] px-2.5 py-1 text-[11px] font-semibold text-zinc-700 dark:text-zinc-200 hover:border-[#18181B] dark:hover:border-zinc-500 hover:text-zinc-950 dark:hover:text-white transition-colors cursor-pointer whitespace-nowrap"
+                          className="inline-flex items-center gap-1 rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] px-2.5 py-1 text-[11px] font-semibold text-zinc-700 dark:text-zinc-200 hover:border-[#2563EB] hover:text-[#2563EB] dark:hover:border-[#60A5FA] dark:hover:text-[#60A5FA] transition-colors cursor-pointer whitespace-nowrap"
                         >
+                          <Pencil size={11} />
                           {tr("Sửa", "Edit")}
                         </button>
                       </td>
@@ -1406,7 +1411,7 @@ export default function OperationsPricingPage() {
             </div>
 
             <div className="reference-table-scroll overflow-x-auto">
-              <table className="reference-table w-full">
+              <table className="reference-table reference-table-compact w-full">
                 <thead className="bg-[#F4F5F8] dark:bg-[#18181B]">
                   <tr className="border-b border-[#D4D7DF] dark:border-zinc-800 text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                     <th className="whitespace-nowrap">{tr("Mã phí", "Fee Code")}</th>
@@ -1414,7 +1419,9 @@ export default function OperationsPricingPage() {
                     <th className="whitespace-nowrap">{tr("Phạm vi", "Scope")}</th>
                     <th className="whitespace-nowrap">{tr("Cách tính", "Method")}</th>
                     <th className="whitespace-nowrap">{tr("Giá trị", "Value")}</th>
-                    <th className="whitespace-nowrap">{tr("Ngày ân hạn", "Grace Days")}</th>
+                    <th className="whitespace-nowrap" title={tr("Số ngày ân hạn", "Grace Days")}>
+                      {tr("Ân hạn", "Grace")}
+                    </th>
                     <th className="whitespace-nowrap">{tr("Hiệu lực", "Effective")}</th>
                     <th className="whitespace-nowrap">{tr("Trạng thái", "Status")}</th>
                     <th className="whitespace-nowrap text-right">{tr("Thao tác", "Action")}</th>
@@ -1439,25 +1446,29 @@ export default function OperationsPricingPage() {
                         fee.feeType === "transfer_processing_fee" || fee.feeType === "cleaning_fee";
                       return (
                         <tr key={fee.id} className="hover:bg-[#F4F5F8]/70 dark:hover:bg-[#18181B]/70 transition-colors">
-                          <td className="font-mono text-xs font-bold text-zinc-950 dark:text-zinc-100 whitespace-nowrap">
+                          <td className="reference-cell-wrap max-w-[125px] font-mono text-[11px] font-bold text-zinc-950 dark:text-zinc-100">
                             {fee.code}
                           </td>
-                          <td>
-                            <span className="inline-flex items-center rounded-sm border border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-[#18181B] px-2 py-0.5 font-mono text-[10px] font-semibold text-zinc-700 dark:text-zinc-300 whitespace-nowrap">
+                          <td className="reference-cell-wrap max-w-[130px]">
+                            <span className="inline-flex items-center rounded-sm border border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-[#18181B] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-zinc-700 dark:text-zinc-300 break-all">
                               {fee.feeType}
                             </span>
                           </td>
-                          <td className="text-xs text-zinc-600 dark:text-zinc-400">
+                          <td className="reference-cell-wrap max-w-[135px] text-xs text-zinc-600 dark:text-zinc-400">
                             {fee.facilityName || tr("Toàn hệ thống", "System-wide")}
                           </td>
-                          <td className="font-mono text-xs text-zinc-700 dark:text-zinc-300 whitespace-nowrap">{fee.calculationMethod}</td>
+                          <td className="font-mono text-[11px] text-zinc-700 dark:text-zinc-300 whitespace-nowrap">
+                            {fee.calculationMethod}
+                          </td>
                           <td className="font-mono tabular-nums font-bold text-zinc-950 dark:text-zinc-100 whitespace-nowrap">
                             {fee.calculationMethod === "percentage"
                               ? `${fee.ratePercent ?? 0}%`
                               : formatMoney(fee.amount ?? 0, isVi)}
                           </td>
-                          <td className="font-mono tabular-nums text-zinc-700 dark:text-zinc-300">{fee.graceDays}</td>
-                          <td className="font-mono tabular-nums text-xs text-zinc-600 dark:text-zinc-400 whitespace-nowrap">
+                          <td className="font-mono tabular-nums text-zinc-700 dark:text-zinc-300 whitespace-nowrap">
+                            {fee.graceDays}
+                          </td>
+                          <td className="font-mono tabular-nums text-[11px] text-zinc-600 dark:text-zinc-400 whitespace-nowrap">
                             {fee.validFrom} → {fee.validTo || "∞"}
                           </td>
                           <td>
@@ -1473,8 +1484,11 @@ export default function OperationsPricingPage() {
                           </td>
                           <td className="text-right whitespace-nowrap">
                             {isTransferOrCleaning ? (
-                              <span className="text-[11px] text-zinc-400 dark:text-zinc-500">
-                                {tr("Chỉnh ở mục trên", "Edit above")}
+                              <span
+                                className="text-[11px] text-zinc-400 dark:text-zinc-500"
+                                title={tr("Chỉnh trực tiếp ở mục biểu phí chuyển kho & vệ sinh bên trên", "Edit in the panel above")}
+                              >
+                                {tr("Mục trên", "Above")}
                               </span>
                             ) : (
                               <button
@@ -1496,9 +1510,9 @@ export default function OperationsPricingPage() {
                                     reason: "",
                                   })
                                 }
-                                className="inline-flex items-center gap-1 rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] px-2.5 py-1 text-xs font-semibold text-zinc-800 dark:text-zinc-200 hover:border-[#2563EB] hover:text-[#2563EB] dark:hover:text-[#60A5FA] transition-colors cursor-pointer"
+                                className="inline-flex items-center gap-1 rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] px-2.5 py-1 text-[11px] font-semibold text-zinc-800 dark:text-zinc-200 hover:border-[#2563EB] hover:text-[#2563EB] dark:hover:text-[#60A5FA] transition-colors cursor-pointer whitespace-nowrap"
                               >
-                                <Pencil size={12} />
+                                <Pencil size={11} />
                                 {tr("Sửa", "Edit")}
                               </button>
                             )}
@@ -1529,7 +1543,7 @@ export default function OperationsPricingPage() {
               </span>
             </div>
             <div className="reference-table-scroll overflow-x-auto">
-              <table className="reference-table w-full text-xs">
+              <table className="reference-table reference-table-compact w-full text-xs">
                 <thead className="bg-[#F4F5F8] dark:bg-[#18181B]">
                   <tr className="border-b border-[#D4D7DF] dark:border-zinc-800 text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                     <th className="whitespace-nowrap">{tr("Thời gian", "Timestamp")}</th>
@@ -1555,7 +1569,7 @@ export default function OperationsPricingPage() {
                         <td className="font-mono tabular-nums whitespace-nowrap text-zinc-600 dark:text-zinc-400">
                           {formatDateTime(log.occurredAt, isVi)}
                         </td>
-                        <td className="font-mono text-zinc-950 dark:text-zinc-100">
+                        <td className="reference-cell-wrap max-w-[180px] font-mono text-zinc-950 dark:text-zinc-100">
                           {log.actorEmail || `#${log.actorUserId ?? "—"}`}
                         </td>
                         <td>
@@ -1563,8 +1577,8 @@ export default function OperationsPricingPage() {
                             {log.action}
                           </span>
                         </td>
-                        <td className="font-mono tabular-nums text-zinc-500 dark:text-zinc-400">#{log.entityId}</td>
-                        <td className="text-zinc-700 dark:text-zinc-300">{log.reason || "—"}</td>
+                        <td className="font-mono tabular-nums text-zinc-500 dark:text-zinc-400 whitespace-nowrap">#{log.entityId}</td>
+                        <td className="reference-cell-wrap max-w-[260px] text-zinc-700 dark:text-zinc-300">{log.reason || "—"}</td>
                       </tr>
                     ))
                   )}

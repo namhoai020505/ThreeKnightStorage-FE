@@ -182,24 +182,24 @@ function ShiftCard({ shift, onDelete, isVi = true, selectable = false, selected 
     return (
       <div
         onClick={handleCardClick}
-        className={`group relative rounded-lg border border-[#a6f4c5] dark:border-emerald-800 bg-[#eefdf5] dark:bg-emerald-950/60 py-1 px-2 transition hover:shadow-xs ${selectionRingClass}`}
+        className={`group relative rounded-md border border-[#a6f4c5] dark:border-emerald-800 bg-[#eefdf5] dark:bg-emerald-950/60 py-1 px-1.5 transition hover:shadow-xs ${selectionRingClass}`}
       >
         <DeleteButton />
         <SelectionIndicator />
         <div className="flex items-center justify-between gap-1">
-          <span className="truncate text-[11px] font-bold text-[#027a48] dark:text-emerald-300">{displayName}</span>
-          <span className="shrink-0 rounded bg-[#d1fadf] dark:bg-emerald-900/80 px-1 py-0.2 text-[9px] font-black uppercase text-[#027a48] dark:text-emerald-200">
+          <span className="truncate text-[10.5px] font-bold text-[#027a48] dark:text-emerald-300">{displayName}</span>
+          <span className="shrink-0 rounded bg-[#d1fadf] dark:bg-emerald-900/80 px-1 py-0.2 text-[8.5px] font-black uppercase text-[#027a48] dark:text-emerald-200">
             {shift.code || "MS"}
           </span>
         </div>
-        <div className="mt-0.5 flex items-center justify-between font-mono text-[10px] font-extrabold text-[#054f31] dark:text-emerald-200">
-          <span>{shift.time}</span>
-          {shift.location && (
-            <span className="truncate text-[9px] font-medium text-[#027a48] dark:text-emerald-300/90 max-w-[75px]" title={shift.location}>
-              {shift.location.replace(/^Role:\s*/, "")}
-            </span>
-          )}
+        <div className="mt-0.5 font-mono text-[9.5px] font-extrabold tracking-tight text-[#054f31] dark:text-emerald-200 whitespace-nowrap">
+          {shift.time}
         </div>
+        {shift.location && (
+          <div className="truncate text-[9px] font-medium text-[#027a48]/90 dark:text-emerald-300/85" title={shift.location}>
+            {shift.location.replace(/^Role:\s*/, "")}
+          </div>
+        )}
       </div>
     );
   }
@@ -209,24 +209,24 @@ function ShiftCard({ shift, onDelete, isVi = true, selectable = false, selected 
     return (
       <div
         onClick={handleCardClick}
-        className={`group relative rounded-lg border border-[#fedf89] dark:border-amber-800 bg-[#fef9ee] dark:bg-amber-950/60 py-1 px-2 transition hover:shadow-xs ${selectionRingClass}`}
+        className={`group relative rounded-md border border-[#fedf89] dark:border-amber-800 bg-[#fef9ee] dark:bg-amber-950/60 py-1 px-1.5 transition hover:shadow-xs ${selectionRingClass}`}
       >
         <DeleteButton />
         <SelectionIndicator />
         <div className="flex items-center justify-between gap-1">
-          <span className="truncate text-[11px] font-bold text-[#b54708] dark:text-amber-300">{displayName}</span>
-          <span className="shrink-0 rounded bg-[#fef0c7] dark:bg-amber-900/80 px-1 py-0.2 text-[9px] font-black uppercase text-[#b54708] dark:text-amber-200">
+          <span className="truncate text-[10.5px] font-bold text-[#b54708] dark:text-amber-300">{displayName}</span>
+          <span className="shrink-0 rounded bg-[#fef0c7] dark:bg-amber-900/80 px-1 py-0.2 text-[8.5px] font-black uppercase text-[#b54708] dark:text-amber-200">
             {shift.code || "AS"}
           </span>
         </div>
-        <div className="mt-0.5 flex items-center justify-between font-mono text-[10px] font-extrabold text-[#7a2e05] dark:text-amber-200">
-          <span>{shift.time}</span>
-          {shift.location && (
-            <span className="truncate text-[9px] font-medium text-[#b54708] dark:text-amber-300/90 max-w-[75px]" title={shift.location}>
-              {shift.location.replace(/^Role:\s*/, "")}
-            </span>
-          )}
+        <div className="mt-0.5 font-mono text-[9.5px] font-extrabold tracking-tight text-[#7a2e05] dark:text-amber-200 whitespace-nowrap">
+          {shift.time}
         </div>
+        {shift.location && (
+          <div className="truncate text-[9px] font-medium text-[#b54708]/90 dark:text-amber-300/85" title={shift.location}>
+            {shift.location.replace(/^Role:\s*/, "")}
+          </div>
+        )}
       </div>
     );
   }
@@ -236,24 +236,24 @@ function ShiftCard({ shift, onDelete, isVi = true, selectable = false, selected 
     return (
       <div
         onClick={handleCardClick}
-        className={`group relative rounded-lg border border-[#c7d7fe] dark:border-indigo-800 bg-[#f5f6ff] dark:bg-indigo-950/60 py-1 px-2 transition hover:shadow-xs ${selectionRingClass}`}
+        className={`group relative rounded-md border border-[#c7d7fe] dark:border-indigo-800 bg-[#f5f6ff] dark:bg-indigo-950/60 py-1 px-1.5 transition hover:shadow-xs ${selectionRingClass}`}
       >
         <DeleteButton />
         <SelectionIndicator />
         <div className="flex items-center justify-between gap-1">
-          <span className="truncate text-[11px] font-bold text-[#3538cd] dark:text-indigo-300">{displayName}</span>
-          <span className="shrink-0 rounded bg-[#e0eaff] dark:bg-indigo-900/80 px-1 py-0.2 text-[9px] font-black uppercase text-[#3538cd] dark:text-indigo-200">
+          <span className="truncate text-[10.5px] font-bold text-[#3538cd] dark:text-indigo-300">{displayName}</span>
+          <span className="shrink-0 rounded bg-[#e0eaff] dark:bg-indigo-900/80 px-1 py-0.2 text-[8.5px] font-black uppercase text-[#3538cd] dark:text-indigo-200">
             {shift.code || "NS"}
           </span>
         </div>
-        <div className="mt-0.5 flex items-center justify-between font-mono text-[10px] font-extrabold text-[#282d97] dark:text-indigo-200">
-          <span>{shift.time}</span>
-          {shift.location && (
-            <span className="truncate text-[9px] font-medium text-[#444ce7] dark:text-indigo-300/90 max-w-[75px]" title={shift.location}>
-              {shift.location.replace(/^Role:\s*/, "")}
-            </span>
-          )}
+        <div className="mt-0.5 font-mono text-[9.5px] font-extrabold tracking-tight text-[#282d97] dark:text-indigo-200 whitespace-nowrap">
+          {shift.time}
         </div>
+        {shift.location && (
+          <div className="truncate text-[9px] font-medium text-[#444ce7]/90 dark:text-indigo-300/85" title={shift.location}>
+            {shift.location.replace(/^Role:\s*/, "")}
+          </div>
+        )}
       </div>
     );
   }
@@ -263,24 +263,24 @@ function ShiftCard({ shift, onDelete, isVi = true, selectable = false, selected 
     return (
       <div
         onClick={handleCardClick}
-        className={`group relative rounded-lg border border-[#fecdca] dark:border-rose-800 bg-[#fff1f3] dark:bg-rose-950/60 py-1 px-2 transition hover:shadow-xs ${selectionRingClass}`}
+        className={`group relative rounded-md border border-[#fecdca] dark:border-rose-800 bg-[#fff1f3] dark:bg-rose-950/60 py-1 px-1.5 transition hover:shadow-xs ${selectionRingClass}`}
       >
         <DeleteButton />
         <SelectionIndicator />
         <div className="flex items-center justify-between gap-1">
-          <span className="truncate text-[11px] font-bold text-[#b42318] dark:text-rose-300">{displayName}</span>
-          <span className="shrink-0 inline-flex items-center gap-0.5 rounded bg-[#fee4e2] dark:bg-rose-900/80 px-1 py-0.2 text-[9px] font-extrabold text-[#d92d20] dark:text-rose-200">
+          <span className="truncate text-[10.5px] font-bold text-[#b42318] dark:text-rose-300">{displayName}</span>
+          <span className="shrink-0 inline-flex items-center gap-0.5 rounded bg-[#fee4e2] dark:bg-rose-900/80 px-1 py-0.2 text-[8.5px] font-extrabold text-[#d92d20] dark:text-rose-200">
             <span>{shift.warning || (isVi ? "Xung đột" : "Conflict")}</span>
           </span>
         </div>
-        <div className="mt-0.5 flex items-center justify-between font-mono text-[10px] font-extrabold text-[#912018] dark:text-rose-200">
-          <span>{shift.time}</span>
-          {shift.location && (
-            <span className="truncate text-[9px] font-medium text-[#b42318] dark:text-rose-300/90 max-w-[75px]" title={shift.location}>
-              {shift.location.replace(/^Role:\s*/, "")}
-            </span>
-          )}
+        <div className="mt-0.5 font-mono text-[9.5px] font-extrabold tracking-tight text-[#912018] dark:text-rose-200 whitespace-nowrap">
+          {shift.time}
         </div>
+        {shift.location && (
+          <div className="truncate text-[9px] font-medium text-[#b42318]/90 dark:text-rose-300/85" title={shift.location}>
+            {shift.location.replace(/^Role:\s*/, "")}
+          </div>
+        )}
       </div>
     );
   }
@@ -290,12 +290,12 @@ function ShiftCard({ shift, onDelete, isVi = true, selectable = false, selected 
     return (
       <div
         onClick={handleCardClick}
-        className={`group relative flex min-h-[44px] flex-col items-center justify-center rounded-lg border border-[#e9d7fe] dark:border-purple-800 bg-[#faf5ff] dark:bg-purple-950/60 py-1 px-2 text-center transition hover:shadow-xs ${selectionRingClass}`}
+        className={`group relative flex min-h-[44px] flex-col items-center justify-center rounded-md border border-[#e9d7fe] dark:border-purple-800 bg-[#faf5ff] dark:bg-purple-950/60 py-1 px-1.5 text-center transition hover:shadow-xs ${selectionRingClass}`}
       >
         <DeleteButton />
         <SelectionIndicator />
-        <div className="text-[11px] font-extrabold text-[#6941c6] dark:text-purple-300">{displayName}</div>
-        <div className="text-[9px] font-medium text-[#7f56d9] dark:text-purple-300/80">{shift.location || (isVi ? "Nghỉ phép năm" : "Annual Leave")}</div>
+        <div className="truncate max-w-full text-[10.5px] font-extrabold text-[#6941c6] dark:text-purple-300">{displayName}</div>
+        <div className="truncate max-w-full text-[9px] font-medium text-[#7f56d9] dark:text-purple-300/80">{shift.location || (isVi ? "Nghỉ phép năm" : "Annual Leave")}</div>
       </div>
     );
   }
@@ -305,12 +305,12 @@ function ShiftCard({ shift, onDelete, isVi = true, selectable = false, selected 
     return (
       <div
         onClick={handleCardClick}
-        className={`group relative flex min-h-[44px] flex-col items-center justify-center rounded-lg border border-[#e4e7ec] dark:border-zinc-700 bg-[#f8f9fc] dark:bg-zinc-800/80 py-1 px-2 text-center transition hover:shadow-xs ${selectionRingClass}`}
+        className={`group relative flex min-h-[44px] flex-col items-center justify-center rounded-md border border-[#e4e7ec] dark:border-zinc-700 bg-[#f8f9fc] dark:bg-zinc-800/80 py-1 px-1.5 text-center transition hover:shadow-xs ${selectionRingClass}`}
       >
         <DeleteButton />
         <SelectionIndicator />
-        <div className="text-[11px] font-black uppercase tracking-wider text-[#475467] dark:text-zinc-200">{displayName}</div>
-        <div className="text-[9px] font-bold uppercase tracking-widest text-[#98a2b3] dark:text-zinc-400">{shift.code || (isVi ? "NGHỈ" : "REST")}</div>
+        <div className="truncate max-w-full text-[10.5px] font-black uppercase tracking-wider text-[#475467] dark:text-zinc-200">{displayName}</div>
+        <div className="text-[8.5px] font-bold uppercase tracking-widest text-[#98a2b3] dark:text-zinc-400">{shift.code || (isVi ? "NGHỈ" : "REST")}</div>
       </div>
     );
   }
@@ -320,22 +320,22 @@ function ShiftCard({ shift, onDelete, isVi = true, selectable = false, selected 
     return (
       <div
         onClick={handleCardClick}
-        className={`group relative rounded-lg border border-[#99f6e4] dark:border-teal-800 bg-[#f0fdf9] dark:bg-teal-950/60 py-1 px-2 transition hover:shadow-xs ${selectionRingClass}`}
+        className={`group relative rounded-md border border-[#99f6e4] dark:border-teal-800 bg-[#f0fdf9] dark:bg-teal-950/60 py-1 px-1.5 transition hover:shadow-xs ${selectionRingClass}`}
       >
         <DeleteButton />
         <SelectionIndicator />
         <div className="flex items-center justify-between gap-1">
-          <span className="truncate text-[11px] font-bold text-[#0f766e] dark:text-teal-300">{displayName}</span>
-          <span className="shrink-0 rounded bg-[#ccfbf1] dark:bg-teal-900/80 px-1 py-0.2 text-[9px] font-black text-[#0f766e] dark:text-teal-200">24H</span>
+          <span className="truncate text-[10.5px] font-bold text-[#0f766e] dark:text-teal-300">{displayName}</span>
+          <span className="shrink-0 rounded bg-[#ccfbf1] dark:bg-teal-900/80 px-1 py-0.2 text-[8.5px] font-black text-[#0f766e] dark:text-teal-200">24H</span>
         </div>
-        <div className="mt-0.5 flex items-center justify-between font-mono text-[10px] font-extrabold text-[#115e59] dark:text-teal-200">
-          <span>{shift.time}</span>
-          {shift.location && (
-            <span className="truncate text-[9px] font-medium text-[#0f766e] dark:text-teal-300/90 max-w-[75px]" title={shift.location}>
-              {shift.location.replace(/^Role:\s*/, "")}
-            </span>
-          )}
+        <div className="mt-0.5 font-mono text-[9.5px] font-extrabold tracking-tight text-[#115e59] dark:text-teal-200 whitespace-nowrap">
+          {shift.time}
         </div>
+        {shift.location && (
+          <div className="truncate text-[9px] font-medium text-[#0f766e]/90 dark:text-teal-300/85" title={shift.location}>
+            {shift.location.replace(/^Role:\s*/, "")}
+          </div>
+        )}
       </div>
     );
   }
@@ -694,7 +694,7 @@ function ManagerShifts() {
       summary[day.key] = {
         morning: `${morning} ${staffUnit}`,
         afternoon: `${afternoon} ${staffUnit}`,
-        night: night > 0 ? `${night} ${staffUnit}` : tr("Thiếu ca đêm", "Night Shortage"),
+        night: night > 0 ? `${night} ${staffUnit}` : tr("Thiếu ca", "Shortage"),
         isShortage,
       };
     });
@@ -2029,17 +2029,23 @@ function ManagerShifts() {
       {/* Main Roster Matrix Table */}
       <div className="overflow-hidden rounded-lg border border-[#D4D7DF] dark:border-zinc-800 bg-white dark:bg-[#121216]">
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[1100px] border-collapse text-left">
+          <table className="w-full min-w-[840px] table-fixed border-collapse text-left">
+            <colgroup>
+              <col className="w-[186px] xl:w-[216px]" />
+              {weekDays.map((day) => (
+                <col key={day.key} />
+              ))}
+            </colgroup>
             {/* Table Header */}
             <thead>
               <tr className="border-b border-[#E4E6EC] dark:border-zinc-800 bg-[#F4F5F8] dark:bg-[#18181B] text-xs font-bold">
                 {/* Staff Column Header */}
-                <th className="w-[280px] min-w-[280px] p-3.5 align-middle border-r border-[#E4E6EC] dark:border-zinc-800 bg-[#F4F5F8] dark:bg-[#18181B]">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-display text-[11px] font-bold uppercase tracking-wider text-zinc-900 dark:text-zinc-100">
+                <th className="px-2.5 py-2.5 align-middle border-r border-[#E4E6EC] dark:border-zinc-800 bg-[#F4F5F8] dark:bg-[#18181B]">
+                  <div className="flex flex-col gap-1">
+                    <span className="font-display text-[11px] font-bold uppercase tracking-wider text-zinc-900 dark:text-zinc-100 leading-tight">
                       {tr("NHÂN VIÊN TRỰC", "ON-DUTY STAFF")} ({filteredStaff.length})
                     </span>
-                    <span className="whitespace-nowrap rounded-sm border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#121216] px-2 py-0.5 font-mono tabular-nums text-[10px] font-bold text-zinc-600 dark:text-zinc-300">
+                    <span className="w-fit whitespace-nowrap rounded-sm border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#121216] px-1.5 py-0.5 font-mono tabular-nums text-[10px] font-bold text-zinc-600 dark:text-zinc-300">
                       {tr("Định mức:", "Standard:")} {BUSINESS_CONFIG.WORKLOAD.STANDARD_SHIFT_HOURS_PER_WEEK}h
                     </span>
                   </div>
@@ -2049,19 +2055,19 @@ function ManagerShifts() {
                 {weekDays.map((day) => (
                   <th
                     key={day.key}
-                    className={`min-w-[175px] p-3 text-center align-middle border-r border-[#E4E6EC] dark:border-zinc-800 transition ${
+                    className={`px-1.5 py-2.5 text-center align-middle border-r last:border-r-0 border-[#E4E6EC] dark:border-zinc-800 transition ${
                       day.isToday ? "bg-indigo-50/50 dark:bg-blue-950/30 border-t-2 border-t-[#2563EB] dark:border-t-[#3B82F6]" : "bg-[#F4F5F8] dark:bg-[#18181B]"
                     }`}
                   >
                     {day.isToday && (
-                      <div className="inline-block rounded-sm bg-[#18181B] dark:bg-[#2563EB] text-white px-2 py-0.5 text-[9px] font-black uppercase tracking-wider mb-1">
+                      <div className="inline-block rounded-sm bg-[#18181B] dark:bg-[#2563EB] text-white px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider mb-0.5">
                         {t("common.today", "Hôm nay")}
                       </div>
                     )}
-                    <div className={`text-[11px] uppercase tracking-wider font-semibold ${day.isToday ? "text-[#2563EB] dark:text-[#3B82F6] font-bold" : "text-zinc-500 dark:text-zinc-400"}`}>
+                    <div className={`text-[10px] uppercase tracking-wider font-semibold ${day.isToday ? "text-[#2563EB] dark:text-[#3B82F6] font-bold" : "text-zinc-500 dark:text-zinc-400"}`}>
                       {day.dayName}
                     </div>
-                    <div className={`mt-0.5 font-mono tabular-nums text-base font-black ${day.isToday ? "text-zinc-950 dark:text-zinc-100" : "text-zinc-900 dark:text-zinc-100"}`}>
+                    <div className={`mt-0.5 font-mono tabular-nums text-sm font-black ${day.isToday ? "text-zinc-950 dark:text-zinc-100" : "text-zinc-900 dark:text-zinc-100"}`}>
                       {day.dateFormatted}
                     </div>
                   </th>
@@ -2088,41 +2094,43 @@ function ManagerShifts() {
                 filteredStaff.map((staff) => (
                   <tr key={staff.id} className="hover:bg-[#F4F5F8]/50 dark:hover:bg-zinc-900/50 transition">
                     {/* Left Column: Staff Card */}
-                    <td className="w-[280px] min-w-[280px] p-3.5 align-top border-r border-[#E4E6EC] dark:border-zinc-800 bg-white dark:bg-[#121216]">
-                      <div className="flex items-start gap-3">
+                    <td className="p-2.5 align-top border-r border-[#E4E6EC] dark:border-zinc-800 bg-white dark:bg-[#121216]">
+                      <div className="flex items-start gap-2">
                         <div className="relative shrink-0">
                           <img
                             src={staff.avatar}
                             alt={staff.name}
-                            className="h-10 w-10 rounded-full object-cover border border-[#D4D7DF] dark:border-zinc-700"
+                            className="h-8 w-8 rounded-full object-cover border border-[#D4D7DF] dark:border-zinc-700"
                           />
-                          <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-white dark:border-[#121216] bg-emerald-500" />
+                          <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-white dark:border-[#121216] bg-emerald-500" />
                         </div>
 
                         <div className="min-w-0 flex-1">
-                          <div className="truncate text-[13px] font-bold text-zinc-950 dark:text-zinc-100">
+                          <div
+                            className="truncate text-xs font-bold text-zinc-950 dark:text-zinc-100 leading-snug"
+                            title={staff.name}
+                          >
                             {staff.name}
                           </div>
-                          <div className="truncate text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
-                            {staff.dutyRoleKey === "shift_lead"
-                              ? tr("Trưởng ca", "Shift Lead")
-                              : staff.dutyRoleKey === "duty"
-                              ? tr("Nhân viên trực", "Duty Staff")
-                              : tr("Nhân viên vận hành", "Operations Staff")} • <span className="font-mono">{staff.code}</span>
+                          <div
+                            className="truncate text-[10px] font-medium text-zinc-500 dark:text-zinc-400"
+                            title={`${staff.dutyRoleKey === "shift_lead" ? tr("Trưởng ca", "Shift Lead") : staff.dutyRoleKey === "duty" ? tr("Nhân viên trực", "Duty Staff") : tr("Nhân viên vận hành", "Operations Staff")} • ${staff.code}`}
+                          >
+                            <span className="font-mono">{staff.code}</span>
                           </div>
 
                           {/* Hours status badge */}
-                          <div className="mt-1.5">
+                          <div className="mt-1">
                             {staff.hoursStatus === "overtime" ? (
-                              <span className="inline-block rounded-sm border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/60 px-2 py-0.5 font-mono tabular-nums text-[10px] font-bold text-amber-800 dark:text-amber-300">
+                              <span className="inline-block rounded-sm border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/60 px-1.5 py-0.5 font-mono tabular-nums text-[10px] font-bold text-amber-800 dark:text-amber-300">
                                 {staff.hoursLabel}
                               </span>
                             ) : staff.hoursStatus === "under" ? (
-                              <span className="inline-block rounded-sm border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 font-mono tabular-nums text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
+                              <span className="inline-block rounded-sm border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/60 px-1.5 py-0.5 font-mono tabular-nums text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
                                 {staff.hoursLabel}
                               </span>
                             ) : (
-                              <span className="inline-block rounded-sm border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 font-mono tabular-nums text-[10px] font-bold text-emerald-800 dark:text-emerald-300">
+                              <span className="inline-block rounded-sm border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/60 px-1.5 py-0.5 font-mono tabular-nums text-[10px] font-bold text-emerald-800 dark:text-emerald-300">
                                 {staff.hoursLabel}
                               </span>
                             )}
@@ -2132,7 +2140,7 @@ function ManagerShifts() {
                     </td>
 
                     {/* Day Cells: Supports multiple shifts per day + minimalist '+' drop target */}
-                    {weekDays.map((day) => {
+                    {weekDays.map((day, dayIdx) => {
                       const dayShifts = Array.isArray(staff.shifts?.[day.key])
                         ? staff.shifts[day.key]
                         : staff.shifts?.[day.key]
@@ -2151,7 +2159,7 @@ function ManagerShifts() {
                           onDragOver={(e) => handleDragOver(e, staff.id, day.key)}
                           onDragLeave={handleDragLeave}
                           onDrop={(e) => handleDrop(e, staff, day.key)}
-                          className={`group relative min-w-[170px] max-w-[190px] p-2 align-top border-r border-[#E4E6EC] dark:border-zinc-800 transition-colors ${
+                          className={`group relative p-1.5 align-top border-r last:border-r-0 border-[#E4E6EC] dark:border-zinc-800 transition-colors ${
                             day.isToday ? "bg-indigo-50/30 dark:bg-blue-950/15" : ""
                           } ${isDropTarget ? "bg-blue-50/70 dark:bg-blue-950/45" : ""}`}
                         >
@@ -2160,20 +2168,20 @@ function ManagerShifts() {
                             <button
                               type="button"
                               onClick={(e) => handlePlusClick(e, staff, day.key)}
-                              className="absolute top-1.5 right-1.5 z-10 flex h-5 w-5 items-center justify-center rounded-sm bg-white dark:bg-[#18181B] border border-[#D4D7DF] dark:border-zinc-700 text-zinc-500 dark:text-zinc-300 hover:bg-[#18181B] dark:hover:bg-[#2563EB] hover:text-white hover:border-[#18181B] opacity-0 group-hover:opacity-100 transition-all cursor-pointer"
+                              className="absolute top-1 right-1 z-10 flex h-5 w-5 items-center justify-center rounded-sm bg-white dark:bg-[#18181B] border border-[#D4D7DF] dark:border-zinc-700 text-zinc-500 dark:text-zinc-300 hover:bg-[#18181B] dark:hover:bg-[#2563EB] hover:text-white hover:border-[#18181B] opacity-0 group-hover:opacity-100 transition-all cursor-pointer"
                               title={tr("Thêm ca trực khác cho ngày này", "Add another shift for this day")}
                             >
                               <span className="text-xs font-bold leading-none">+</span>
                             </button>
                           )}
 
-                          {/* Shifts container with min-h-[88px] */}
-                          <div className="flex flex-col gap-1.5 min-h-[88px]">
+                          {/* Shifts container with min-h-[76px] */}
+                          <div className="flex flex-col gap-1 min-h-[76px]">
                             {dayShifts.length === 0 ? (
                               /* Empty Cell: Clean subtle drop target, '+' appears on hover */
                               <div
                                 onClick={(e) => handlePlusClick(e, staff, day.key)}
-                                className={`group/btn flex flex-1 min-h-[88px] w-full flex-col items-center justify-center rounded-md border border-dashed transition-all cursor-pointer ${
+                                className={`group/btn flex flex-1 min-h-[76px] w-full flex-col items-center justify-center rounded-md border border-dashed transition-all cursor-pointer ${
                                   isDropTarget
                                     ? "border-2 border-[#2563EB] bg-blue-50/80 dark:bg-blue-950/40"
                                     : "border-[#D4D7DF] dark:border-zinc-800 bg-[#F4F5F8]/40 dark:bg-zinc-900/30 hover:border-[#2563EB] hover:bg-blue-50/30 dark:hover:bg-blue-950/25"
@@ -2215,7 +2223,7 @@ function ManagerShifts() {
                             <div
                               ref={popoverRef}
                               onClick={(e) => e.stopPropagation()}
-                              className="absolute top-2 right-2 z-50 w-52 overflow-hidden rounded-lg border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#121216] shadow-2xl animate-in fade-in zoom-in-95 duration-150"
+                              className={`absolute top-1.5 ${dayIdx <= 1 ? "left-1.5" : "right-1.5"} z-50 w-52 overflow-hidden rounded-lg border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#121216] shadow-2xl animate-in fade-in zoom-in-95 duration-150`}
                             >
                               <div className="flex items-center justify-between border-b border-zinc-800 bg-[#18181B] px-3 py-2 text-white">
                                 <span className="font-display text-[11px] font-bold">{t("manager.quick_assign_shift", tr("Gán ca nhanh", "Quick Assign Shift"))}</span>
@@ -2275,11 +2283,11 @@ function ManagerShifts() {
             {/* Bottom Summary Row: {t("manager.shift_roster_summary", "Tóm tắt ca trực")} */}
             <tfoot>
               <tr className="border-t-2 border-[#E4E6EC] dark:border-zinc-800 bg-[#F4F5F8] dark:bg-[#18181B] text-xs">
-                <td className="w-[280px] min-w-[280px] p-3.5 align-middle border-r border-[#E4E6EC] dark:border-zinc-800">
+                <td className="p-2.5 align-middle border-r border-[#E4E6EC] dark:border-zinc-800">
                   <div className="font-display text-[11px] font-bold uppercase tracking-wider text-zinc-950 dark:text-zinc-100">
                     {t("manager.shift_roster_summary", "Tóm tắt ca trực")}
                   </div>
-                  <div className="mt-0.5 text-[10px] font-medium text-zinc-500 dark:text-zinc-400">
+                  <div className="mt-0.5 text-[10px] font-medium text-zinc-500 dark:text-zinc-400 leading-snug">
                     {t("manager.shift_coverage", "Phân bổ nhân sự & khối lượng việc")}
                   </div>
                 </td>
@@ -2296,19 +2304,19 @@ function ManagerShifts() {
                   return (
                     <td
                       key={day.key}
-                      className={`min-w-[175px] p-2.5 align-middle border-r border-[#E4E6EC] dark:border-zinc-800 text-center ${
+                      className={`px-1 py-2 align-middle border-r last:border-r-0 border-[#E4E6EC] dark:border-zinc-800 text-center ${
                         day.isToday ? "bg-indigo-50/40 dark:bg-blue-950/25" : ""
                       }`}
                     >
-                      <div className="flex flex-col items-center gap-1 font-mono tabular-nums">
-                        <div className="text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
-                          {tr("Sáng:", "Morning:")} {summary.morning}
+                      <div className="flex flex-col items-center gap-0.5 font-mono tabular-nums tracking-tight leading-snug">
+                        <div className="text-[10px] font-bold text-emerald-700 dark:text-emerald-300 whitespace-nowrap">
+                          {tr("Sáng:", "AM:")} {summary.morning}
                         </div>
-                        <div className="text-[11px] font-bold text-amber-700 dark:text-amber-300">
-                          {tr("Chiều:", "Afternoon:")} {summary.afternoon}
+                        <div className="text-[10px] font-bold text-amber-700 dark:text-amber-300 whitespace-nowrap">
+                          {tr("Chiều:", "PM:")} {summary.afternoon}
                         </div>
                         <div
-                          className={`text-[11px] font-black ${
+                          className={`text-[10px] font-black whitespace-nowrap ${
                             summary.isShortage
                               ? "text-rose-600 dark:text-rose-400"
                               : "text-indigo-700 dark:text-indigo-300"
