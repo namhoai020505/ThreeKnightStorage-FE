@@ -468,7 +468,9 @@ export default function ManagerUnits() {
 
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
+  const [modalError, setModalError] = useState("");
   const fileInputRef = useRef(null);
+  const searchMountedRef = useRef(false);
 
   useEffect(() => {
     facilityService.getUnitTypes().then(setUnitTypes).catch(() => setUnitTypes([]));
@@ -530,6 +532,18 @@ export default function ManagerUnits() {
     if (!facilityLoading && !facilityId) setLoadingUnits(false);
     else if (facilityId) loadUnits();
   }, [facilityId, statusFilter, facilityLoading]);
+
+  useEffect(() => {
+    if (!searchMountedRef.current) {
+      searchMountedRef.current = true;
+      return undefined;
+    }
+    if (!facilityId) return undefined;
+    const timer = setTimeout(() => {
+      loadUnits();
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [search]);
 
   useEffect(() => {
     if (!facilityLoading && !facilityId) setLoadingLayout(false);
@@ -619,8 +633,8 @@ export default function ManagerUnits() {
     if (nextVal && requiresUnlistedUnitStatus(unit.physicalStatus)) {
       setError(
         isVi
-          ? `Ô kho ${unit.unitCode} đang ở trạng thái Tạm ngưng / Hư hại nên không thể bật hiển thị cho khách thuê.`
-          : `Unit ${unit.unitCode} is out of service or damaged and cannot be listed for rent.`
+          ? `Ô kho ${unit.unitCode} đang ở trạng thái Bảo trì / Tạm ngưng nên không thể bật hiển thị cho khách thuê.`
+          : `Unit ${unit.unitCode} is in maintenance or out of service and cannot be listed for rent.`
       );
       return;
     }
@@ -678,18 +692,19 @@ export default function ManagerUnits() {
       imageUrl,
     });
     setCategoryError("");
+    setModalError("");
     setShowUnitForm(true);
   }
 
   async function submitUnit(event) {
     event.preventDefault();
-    setError("");
+    setModalError("");
 
     const trimmedNotes = (unitForm.notes ?? "").trim();
     const trimmedImageUrl = (unitForm.imageUrl ?? "").trim();
 
     if (trimmedNotes.length > STORAGE_UNIT_POLICY.MAX_NOTES_LENGTH) {
-      setError(
+      setModalError(
         isVi
           ? `Ghi chú không được vượt quá ${STORAGE_UNIT_POLICY.MAX_NOTES_LENGTH} ký tự.`
           : `Notes cannot exceed ${STORAGE_UNIT_POLICY.MAX_NOTES_LENGTH} characters.`
@@ -698,7 +713,7 @@ export default function ManagerUnits() {
     }
 
     if (!isValidUnitImageUrl(trimmedImageUrl)) {
-      setError(
+      setModalError(
         isVi
           ? "Đường dẫn ảnh không hợp lệ (chỉ hỗ trợ link http(s):// hoặc tải ảnh qua nút Tải ảnh, tối đa 1000 ký tự)."
           : "Invalid image URL (use http(s):// or the Upload button, max 1000 chars)."
@@ -726,7 +741,7 @@ export default function ManagerUnits() {
         await loadLayout();
         setTimeout(() => setNotice(""), 4000);
       } catch (err) {
-        setError(
+        setModalError(
           err?.message ||
             (isVi ? "Không thể lưu thông tin ô kho." : "Unable to save storage unit.")
         );
@@ -738,10 +753,24 @@ export default function ManagerUnits() {
 
     const normalizedCode = (unitForm.unitCode || "").trim().toUpperCase();
     if (!isValidUnitCodeFormat(normalizedCode)) {
-      setError(
+      setModalError(
         isVi
           ? "Mã kho chỉ được chứa chữ cái, chữ số, dấu '-' hoặc '_', không chứa khoảng trắng (tối đa 50 ký tự)."
           : "Unit code may only contain letters, digits, '-' or '_' with no spaces (max 50 chars)."
+      );
+      return;
+    }
+
+    const existingUnitWithCode = [...units, ...(layout?.unitPositions || [])].find((u) => {
+      const uid = u.id ?? u.unitId;
+      if (editingUnitId && Number(uid) === Number(editingUnitId)) return false;
+      return String(u.unitCode || "").trim().toUpperCase() === normalizedCode;
+    });
+    if (existingUnitWithCode) {
+      setModalError(
+        isVi
+          ? `Mã kho "${normalizedCode}" đã tồn tại tại cơ sở này. Vui lòng nhập mã khác.`
+          : `Unit code "${normalizedCode}" already exists at this facility. Please use a different code.`
       );
       return;
     }
@@ -780,7 +809,7 @@ export default function ManagerUnits() {
       hei < STORAGE_UNIT_POLICY.MIN_HEIGHT_M ||
       hei > STORAGE_UNIT_POLICY.MAX_HEIGHT_M
     ) {
-      setError(
+      setModalError(
         isVi
           ? `Kích thước không hợp lệ: Dài/Rộng từ ${STORAGE_UNIT_POLICY.MIN_DIMENSION_M}m đến ${STORAGE_UNIT_POLICY.MAX_DIMENSION_M}m; Chiều cao từ ${STORAGE_UNIT_POLICY.MIN_HEIGHT_M}m đến ${STORAGE_UNIT_POLICY.MAX_HEIGHT_M}m.`
           : `Invalid dimensions: Length/Width must be ${STORAGE_UNIT_POLICY.MIN_DIMENSION_M}m–${STORAGE_UNIT_POLICY.MAX_DIMENSION_M}m; Height must be ${STORAGE_UNIT_POLICY.MIN_HEIGHT_M}m–${STORAGE_UNIT_POLICY.MAX_HEIGHT_M}m.`
@@ -798,7 +827,7 @@ export default function ManagerUnits() {
       !editingUnitId
     );
     if (!allowedStatuses.has(normalizedStatus)) {
-      setError(
+      setModalError(
         isVi
           ? "Trạng thái đã chọn không hợp lệ cho thao tác này."
           : "Selected status is not allowed for this operation."
@@ -911,7 +940,7 @@ export default function ManagerUnits() {
       }
       setTimeout(() => setNotice(""), 4000);
     } catch (err) {
-      setError(
+      setModalError(
         err?.message ||
           (isVi ? "Không thể lưu thông tin ô kho." : "Unable to save storage unit.")
       );
@@ -926,7 +955,7 @@ export default function ManagerUnits() {
     if (!file) return;
 
     if (!file.type?.startsWith("image/")) {
-      setError(
+      setModalError(
         isVi
           ? "Chỉ chấp nhận tệp hình ảnh (JPG, PNG, WEBP, GIF)."
           : "Only image files (JPG, PNG, WEBP, GIF) are allowed."
@@ -935,7 +964,7 @@ export default function ManagerUnits() {
     }
 
     if (file.size > STORAGE_UNIT_POLICY.MAX_IMAGE_UPLOAD_BYTES) {
-      setError(
+      setModalError(
         isVi
           ? "Ảnh vượt quá dung lượng tối đa 10MB. Vui lòng chọn ảnh nhỏ hơn."
           : "Image exceeds the 10MB maximum size limit."
@@ -944,14 +973,14 @@ export default function ManagerUnits() {
     }
 
     setUploadingImage(true);
-    setError("");
+    setModalError("");
     try {
       const uploaded = await mediaService.uploadImage(file);
       if (uploaded?.url) {
         setUnitForm((prev) => ({ ...prev, imageUrl: uploaded.url }));
       }
     } catch (err) {
-      setError(
+      setModalError(
         err?.message ||
           (isVi ? "Không thể tải ảnh lên máy chủ." : "Failed to upload image to server.")
       );
@@ -1088,6 +1117,7 @@ export default function ManagerUnits() {
       heightM: 2.5,
     });
     setCategoryError("");
+    setModalError("");
     setShowUnitForm(true);
   }
 
@@ -1237,6 +1267,12 @@ export default function ManagerUnits() {
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    loadUnits();
+                  }
+                }}
                 onBlur={loadUnits}
                 placeholder={isVi ? "Tìm mã kho..." : "Search unit code..."}
                 className="rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#121216] px-3 py-1.5 text-xs text-zinc-900 dark:text-zinc-100 outline-none focus:border-[#2563EB] dark:focus:border-[#3B82F6]"
@@ -1346,8 +1382,8 @@ export default function ManagerUnits() {
                           title={
                             isUnlistedLocked
                               ? (isVi
-                                ? "Ô kho Tạm ngưng / Hư hại không thể bật hiển thị cho khách thuê."
-                                : "Out-of-service / damaged units cannot be listed.")
+                                ? "Ô kho Bảo trì / Tạm ngưng không thể bật hiển thị cho khách thuê."
+                                : "Maintenance / out-of-service units cannot be listed.")
                               : undefined
                           }
                         >
@@ -1419,9 +1455,9 @@ export default function ManagerUnits() {
               )}
               <button
                 type="button"
-                disabled={savingLayout || !layout}
+                disabled={savingLayout || !layout || !hasUnsavedLayout}
                 onClick={saveLayout}
-                className="flex items-center gap-1.5 rounded-md bg-[#18181B] text-white hover:bg-[#2563EB] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] px-4 py-2 text-xs font-bold transition disabled:opacity-50 cursor-pointer"
+                className="flex items-center gap-1.5 rounded-md bg-[#18181B] text-white hover:bg-[#2563EB] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] px-4 py-2 text-xs font-bold transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
               >
                 <Check size={14} />
                 <span>{savingLayout ? (isVi ? "Đang lưu..." : "Saving...") : (isVi ? "Lưu mặt bằng" : "Save Floor Plan")}</span>
@@ -1500,12 +1536,10 @@ export default function ManagerUnits() {
                             <span className="inline-block h-2.5 w-2.5 rounded-full bg-amber-500" />
                             {isVi ? "Đã đặt" : "Reserved"} ({reservedCount})
                           </span>
-                          {otherCount > 0 && (
-                            <span className="flex items-center gap-1.5">
-                              <span className="inline-block h-2.5 w-2.5 rounded-full bg-rose-500" />
-                              {isVi ? "Bảo trì / Khác" : "Maint. / Other"} ({otherCount})
-                            </span>
-                          )}
+                          <span className="flex items-center gap-1.5">
+                            <span className="inline-block h-2.5 w-2.5 rounded-full bg-rose-500" />
+                            {isVi ? "Bảo trì / Vệ sinh / Tạm ngưng" : "Maint. / Cleaning / Out of Svc"} ({otherCount})
+                          </span>
                         </div>
                       );
                     })()}
@@ -1723,6 +1757,11 @@ export default function ManagerUnits() {
                   data-lenis-prevent
                   className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-5 sm:p-6 space-y-4 text-xs"
                 >
+                {modalError && (
+                  <p role="alert" className="rounded-md bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 px-3 py-2 text-[11px] font-semibold text-rose-800 dark:text-rose-200">
+                    {modalError}
+                  </p>
+                )}
                 {isEditingOccupancyLocked && (
                   <div className="flex items-start gap-2 rounded-md border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 px-3 py-2.5 text-[11px] text-amber-900 dark:text-amber-200">
                     <Lock size={14} className="shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
@@ -1745,15 +1784,27 @@ export default function ManagerUnits() {
                       disabled={isEditingOccupancyLocked}
                       maxLength={STORAGE_UNIT_POLICY.MAX_UNIT_CODE_LENGTH}
                       value={unitForm.unitCode}
-                      onChange={(e) =>
+                      onChange={(e) => {
                         setUnitForm((p) => ({
                           ...p,
                           unitCode: e.target.value.toUpperCase().replace(/\s+/g, ""),
-                        }))
-                      }
+                        }));
+                        if (modalError) setModalError("");
+                      }}
                       className="h-10 w-full rounded-md border border-[#D4D7DF] dark:border-zinc-700 px-3 text-xs font-mono font-bold text-zinc-900 dark:text-zinc-100 outline-none focus:border-[#2563EB] dark:focus:border-[#3B82F6] bg-white dark:bg-[#18181B] disabled:opacity-60 disabled:cursor-not-allowed"
                       placeholder={isVi ? "VD: A-101" : "e.g. A-101"}
                     />
+                    {!isEditingOccupancyLocked &&
+                      unitForm.unitCode.trim() &&
+                      [...units, ...(layout?.unitPositions || [])].some((u) => {
+                        const uid = u.id ?? u.unitId;
+                        if (editingUnitId && Number(uid) === Number(editingUnitId)) return false;
+                        return String(u.unitCode || "").trim().toUpperCase() === unitForm.unitCode.trim().toUpperCase();
+                      }) && (
+                        <p className="mt-1 text-[11px] font-medium text-rose-600 dark:text-rose-400">
+                          {isVi ? "Mã kho này đã tồn tại trong cơ sở." : "This unit code already exists in this facility."}
+                        </p>
+                      )}
                   </div>
 
                   <div>
@@ -1840,7 +1891,7 @@ export default function ManagerUnits() {
                     </div>
                     <div className="flex flex-col">
                       <label className="block whitespace-nowrap text-[11px] font-bold uppercase tracking-wide text-zinc-700 dark:text-zinc-300 mb-1.5">
-                        {isVi ? "Chiều cao (m)" : "Height (m)"}
+                        {isVi ? "Chiều cao (m) *" : "Height (m) *"}
                       </label>
                       <input
                         type="number"
@@ -1848,6 +1899,7 @@ export default function ManagerUnits() {
                         min={STORAGE_UNIT_POLICY.MIN_HEIGHT_M}
                         max={STORAGE_UNIT_POLICY.MAX_HEIGHT_M}
                         disabled={isEditingOccupancyLocked}
+                        required
                         placeholder={isVi ? "VD: 2.5" : "e.g. 2.5"}
                         value={unitForm.heightM}
                         onChange={(e) => setUnitForm((p) => ({ ...p, heightM: e.target.value === "" ? "" : Number(e.target.value) }))}
@@ -1916,7 +1968,7 @@ export default function ManagerUnits() {
                         />
                         <span>
                           {isVi ? "Hiển thị cho khách thuê" : "Listed for rent"}
-                          {unlistedForced ? (isVi ? " (Tự ẩn khi Tạm ngưng / Hư hại)" : " (Auto-hidden while Out of Service / Damaged)") : ""}
+                          {unlistedForced ? (isVi ? " (Tự ẩn khi Bảo trì / Tạm ngưng)" : " (Auto-hidden while Maintenance / Out of Service)") : ""}
                         </span>
                       </label>
                     </div>
@@ -1955,7 +2007,15 @@ export default function ManagerUnits() {
                     />
                   </div>
 
-                  {unitForm.imageUrl && (
+                  {unitForm.imageUrl.trim() && !isValidUnitImageUrl(unitForm.imageUrl) && (
+                    <p className="mt-1.5 text-[11px] font-medium text-rose-600 dark:text-rose-400">
+                      {isVi
+                        ? "Đường dẫn ảnh không hợp lệ (chỉ chấp nhận https://, http:// hoặc /uploads/...)."
+                        : "Invalid image URL (must start with https://, http://, or /uploads/...)."}
+                    </p>
+                  )}
+
+                  {unitForm.imageUrl.trim() && isValidUnitImageUrl(unitForm.imageUrl) && (
                     <div className="mt-2 flex items-center gap-3 rounded-md border border-[#D4D7DF] dark:border-zinc-700 p-2 bg-[#F4F5F8] dark:bg-[#18181B]">
                       <img
                         src={unitForm.imageUrl}
