@@ -14,6 +14,7 @@ export function resolveMediaUrl(value) {
   const trimmed = value.trim();
   if (!trimmed) return null;
   if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  if (/^\/images\//i.test(trimmed)) return trimmed;
   if (/^\/(?!\/)/.test(trimmed)) {
     const origin = getApiOrigin();
     return origin ? `${origin}${trimmed}` : trimmed;

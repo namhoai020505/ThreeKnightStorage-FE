@@ -13,25 +13,26 @@ export const DEFAULT_STAFF_AVATARS = Object.freeze([
   "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=120&q=80",
 ]);
 
-export const DEFAULT_STORAGE_UNIT_IMAGE =
-  "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR6vQvGRB6gtHfaCHV6HGkSMY2MX6yms6f0fIWviNxwV-VPGg3qifeMjHvx&s=10";
+export const DEFAULT_STORAGE_UNIT_IMAGE = "/images/unit-types/s-dry.jpg";
 
 export const STORAGE_TYPE_PLACEHOLDERS = Object.freeze({
-  "S-DRY": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR6vQvGRB6gtHfaCHV6HGkSMY2MX6yms6f0fIWviNxwV-VPGg3qifeMjHvx&s=10",
-  "M-DRY": "https://hips.hearstapps.com/hmg-prod/images/self-storage-facility-interior-with-tools-royalty-free-image-1727987323.jpg?crop=0.671xw:1.00xh;0.325xw,0&resize=1200:*",
-  "M-SEAFOOD": "https://cdn-zero-one.storagekingusa.com/media/44f1a0b5-ad57-4a4c-b8af-06ebd9c6d8c9.webp",
-  "L-WARM": "https://spacevalet.in/wp-content/uploads/2024/07/SpaceValet_Sewri_0042-6-scaled.webp",
-  "XL-CLIMATE": "https://spacehubstore.com/assets/static/articles/v4/head/background-desktop.png",
-  "MINI-DRY": "https://www.aa-ministorage.com/wp-content/uploads/2019/09/AA-139.jpg",
-  "S-SEAFOOD": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR6vQvGRB6gtHfaCHV6HGkSMY2MX6yms6f0fIWviNxwV-VPGg3qifeMjHvx&s=10",
-  "M-WARM": "https://hips.hearstapps.com/hmg-prod/images/self-storage-facility-interior-with-tools-royalty-free-image-1727987323.jpg?crop=0.671xw:1.00xh;0.325xw,0&resize=1200:*",
+  "S-DRY": "/images/unit-types/s-dry.jpg",
+  "M-DRY": "/images/unit-types/m-dry.jpg",
+  "M-SEAFOOD": "/images/unit-types/m-seafood.jpg",
+  "L-WARM": "/images/unit-types/l-warm.jpg",
+  "XL-CLIMATE": "/images/unit-types/xl-climate.jpg",
+  "MINI-DRY": "/images/unit-types/mini-dry.jpg",
+  "S-SEAFOOD": "/images/unit-types/s-seafood.jpg",
+  "M-WARM": "/images/unit-types/m-warm.jpg",
 });
 
 export const FACILITY_GALLERY_PHOTOS = Object.freeze([
-  "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR6vQvGRB6gtHfaCHV6HGkSMY2MX6yms6f0fIWviNxwV-VPGg3qifeMjHvx&s=10",
-  "https://hips.hearstapps.com/hmg-prod/images/self-storage-facility-interior-with-tools-royalty-free-image-1727987323.jpg?crop=0.671xw:1.00xh;0.325xw,0&resize=1200:*",
-  "https://cdn-zero-one.storagekingusa.com/media/44f1a0b5-ad57-4a4c-b8af-06ebd9c6d8c9.webp",
-  "https://spacevalet.in/wp-content/uploads/2024/07/SpaceValet_Sewri_0042-6-scaled.webp",
-  "https://spacehubstore.com/assets/static/articles/v4/head/background-desktop.png",
-  "https://www.aa-ministorage.com/wp-content/uploads/2019/09/AA-139.jpg",
+  "/images/unit-types/xl-climate.jpg",
+  "/images/unit-types/s-dry.jpg",
+  "/images/unit-types/m-dry.jpg",
+  "/images/unit-types/mini-dry.jpg",
+  "/images/unit-types/s-seafood.jpg",
+  "/images/unit-types/m-seafood.jpg",
+  "/images/unit-types/m-warm.jpg",
+  "/images/unit-types/l-warm.jpg",
 ]);
