@@ -512,6 +512,7 @@ export default function StaffSupportTickets() {
                                   </div>
                                   <StaffTicketCharge
                                     ticketId={ticket.id}
+                                    facilityId={ticket.facilityId}
                                     onChargeProposed={() => toggleChargeForm(ticket.id)}
                                   />
                                 </div>

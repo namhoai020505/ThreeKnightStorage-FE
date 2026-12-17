@@ -58,15 +58,30 @@ export default {
   },
 
   /**
+   * Lấy danh sách biểu phí sự cố đang có hiệu lực hôm nay (lost_key_fee, damage_fee, maintenance_fee)
+   * GET /api/staff/fee-rules
+   */
+  async getEffectiveFeeRules(facilityId) {
+    const params = facilityId ? { facilityId } : undefined;
+    const response = await apiClient.get("/staff/fee-rules", { params });
+    if (response?.success !== true) {
+      return [];
+    }
+    return Array.isArray(response.data) ? response.data : [];
+  },
+
+  /**
    * Propose incident/damage charge
    * STT 5: POST /api/staff/tickets/{id}/propose-charge
    */
-  async proposeCharge(id, { amount, reason, description, photoUrl }) {
+  async proposeCharge(id, { amount, reason, description, photoUrl, chargeType, feeRuleId }) {
     const payload = {
       amount: Number(amount),
       reason: reason?.trim() || description?.trim() || "Incident fee",
       description: description?.trim() || "",
       photoUrl: photoUrl?.trim() || undefined,
+      chargeType: chargeType || undefined,
+      feeRuleId: feeRuleId ? Number(feeRuleId) : undefined,
     };
     try {
       const response = await apiClient.post(`/staff/tickets/${encodeURIComponent(id)}/propose-charge`, payload);

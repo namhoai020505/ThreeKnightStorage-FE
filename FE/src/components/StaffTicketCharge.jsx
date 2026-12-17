@@ -1,14 +1,45 @@
 import { useLanguage } from "../context/LanguageContext";
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import staffSupportService from "../api/staffSupportService";
 import mediaService from "../api/mediaService";
 
-export default function StaffTicketCharge({ ticketId, onChargeProposed }) {
+function todayLocalIso() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+function getIncidentFeeTypeLabel(feeType, isVi) {
+  switch (String(feeType || "").toLowerCase()) {
+    case "lost_key_fee":
+      return isVi ? "Phí mất chìa / ổ khóa" : "Lost Key / Lock Fee";
+    case "damage_fee":
+      return isVi ? "Phí hư hỏng" : "Damage Fee";
+    case "maintenance_fee":
+      return isVi ? "Phí bảo trì" : "Maintenance Fee";
+    default:
+      return isVi ? "Phụ phí sự cố" : "Incident Fee";
+  }
+}
+
+function formatDateVi(iso) {
+  if (!iso) return "";
+  const parts = String(iso).slice(0, 10).split("-");
+  if (parts.length !== 3) return iso;
+  return `${parts[2]}/${parts[1]}/${parts[0]}`;
+}
+
+export default function StaffTicketCharge({ ticketId, facilityId, onChargeProposed, onProposed }) {
   const { t, lang, formatCurrency } = useLanguage();
   const isVi = lang === "vi";
   const tr = (vi, en) => (isVi ? vi : en);
   const fieldId = useId();
   const lock = useRef(false);
+  const [feeRules, setFeeRules] = useState([]);
+  const [feeRulesLoading, setFeeRulesLoading] = useState(true);
+  const [selectedFeeRuleId, setSelectedFeeRuleId] = useState("");
   const [reason, setReason] = useState("");
   const [description, setDescription] = useState("");
   const [amount, setAmount] = useState("");
@@ -17,6 +48,54 @@ export default function StaffTicketCharge({ ticketId, onChargeProposed }) {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [charge, setCharge] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+    setFeeRulesLoading(true);
+    staffSupportService
+      .getEffectiveFeeRules(facilityId)
+      .then((rows) => {
+        if (!active) return;
+        const today = todayLocalIso();
+        // Chỉ hiển thị các biểu phí thực sự đang trong thời gian áp dụng hôm nay (không hiện biểu phí tương lai / hết hạn)
+        const effectiveOnly = (Array.isArray(rows) ? rows : []).filter((r) => {
+          const from = String(r?.validFrom || "").slice(0, 10);
+          const to = r?.validTo ? String(r.validTo).slice(0, 10) : null;
+          return from && from <= today && (!to || to > today) && Number(r?.amount) > 0;
+        });
+        setFeeRules(effectiveOnly);
+      })
+      .catch(() => {
+        if (active) setFeeRules([]);
+      })
+      .finally(() => {
+        if (active) setFeeRulesLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [facilityId]);
+
+  const selectedFeeRule = useMemo(
+    () => feeRules.find((r) => String(r.id) === String(selectedFeeRuleId)) || null,
+    [feeRules, selectedFeeRuleId]
+  );
+
+  function handleSelectFeeRule(nextId) {
+    setSelectedFeeRuleId(nextId);
+    if (!nextId) return;
+    const rule = feeRules.find((r) => String(r.id) === String(nextId));
+    if (!rule) return;
+
+    const baseLabel = getIncidentFeeTypeLabel(rule.feeType, isVi);
+    const ruleReason = rule.reason ? String(rule.reason).trim() : "";
+    setAmount(String(Math.round(Number(rule.amount))));
+    setReason(ruleReason ? `${baseLabel} — ${ruleReason}` : baseLabel);
+    if (!description.trim() && ruleReason) {
+      setDescription(ruleReason);
+    }
+    setError("");
+  }
 
   async function handlePhotoFileChange(e) {
     const file = e.target.files?.[0];
@@ -58,6 +137,8 @@ export default function StaffTicketCharge({ ticketId, onChargeProposed }) {
         reason: reason.trim() || description.trim(),
         description: description.trim() || reason.trim(),
         photoUrl: photoUrl.trim() || undefined,
+        chargeType: selectedFeeRule?.feeType || undefined,
+        feeRuleId: selectedFeeRule ? selectedFeeRule.id : undefined,
       });
       const createdProposal = result || {
         amount: numericAmount,
@@ -65,11 +146,13 @@ export default function StaffTicketCharge({ ticketId, onChargeProposed }) {
         status: "pending",
       };
       setCharge(createdProposal);
+      setSelectedFeeRuleId("");
       setReason("");
       setDescription("");
       setAmount("");
       setPhotoUrl("");
       onChargeProposed?.(createdProposal);
+      onProposed?.(createdProposal);
     } catch (err) {
       setError(err.message || tr("Không thể gửi đề xuất phụ phí. Vui lòng thử lại.", "Unable to submit charge proposal. Please try again."));
     } finally {
@@ -93,6 +176,72 @@ export default function StaffTicketCharge({ ticketId, onChargeProposed }) {
 
       <form onSubmit={handleSubmit} aria-busy={submitting} className="space-y-3">
         <fieldset disabled={submitting} className="space-y-3">
+          {/* Chọn nhanh từ Biểu phí hệ thống đang có hiệu lực hôm nay */}
+          <div>
+            <label htmlFor={`${fieldId}-fee-rule`} className="mb-1 block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+              {tr("Chọn nhanh từ Biểu phí hệ thống đang áp dụng", "Quick-select from Currently Effective Fee Schedule")}
+            </label>
+            {feeRulesLoading ? (
+              <div className="flex h-10 items-center rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white/80 dark:bg-[#121216] px-3 text-[11px] text-zinc-500 dark:text-zinc-400">
+                {tr("Đang tải biểu phí đang áp dụng hôm nay...", "Loading effective fee rules...")}
+              </div>
+            ) : feeRules.length > 0 ? (
+              <>
+                <select
+                  id={`${fieldId}-fee-rule`}
+                  value={selectedFeeRuleId}
+                  onChange={(e) => handleSelectFeeRule(e.target.value)}
+                  className="h-10 w-full rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#121216] px-3 text-xs font-semibold text-zinc-950 dark:text-zinc-100 focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 focus:outline-none"
+                >
+                  <option value="">
+                    {tr("— Nhập thủ công / Không chọn biểu phí mẫu —", "— Manual entry / Custom amount —")}
+                  </option>
+                  {feeRules.map((rule) => {
+                    const typeLabel = getIncidentFeeTypeLabel(rule.feeType, isVi);
+                    const scopeLabel = rule.facilityName
+                      ? rule.facilityName
+                      : tr("Toàn hệ thống", "System-wide");
+                    const reasonPart = rule.reason ? ` (${rule.reason})` : "";
+                    return (
+                      <option key={rule.id} value={String(rule.id)}>
+                        {`${typeLabel}${reasonPart} — ${formatCurrency(Number(rule.amount))} · ${scopeLabel}`}
+                      </option>
+                    );
+                  })}
+                </select>
+                {selectedFeeRule && (
+                  <p className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px] text-emerald-800 dark:text-emerald-300">
+                    <span className="material-symbols-outlined text-[14px] text-emerald-600 dark:text-emerald-400">verified</span>
+                    <span>
+                      {tr("Đang áp dụng từ", "Effective from")}{" "}
+                      <strong className="font-mono tabular-nums">{formatDateVi(selectedFeeRule.validFrom)}</strong>
+                      {selectedFeeRule.validTo ? (
+                        <>
+                          {" "}
+                          {tr("đến", "to")}{" "}
+                          <strong className="font-mono tabular-nums">{formatDateVi(selectedFeeRule.validTo)}</strong>
+                        </>
+                      ) : null}
+                      {" · "}
+                      {tr("Mức chuẩn", "Standard rate")}{" "}
+                      <strong className="font-mono tabular-nums">{formatCurrency(Number(selectedFeeRule.amount))}</strong>
+                      {amount.trim() && Number(amount) !== Number(selectedFeeRule.amount)
+                        ? ` (${tr("đã chỉnh sửa thủ công", "manually adjusted")})`
+                        : ` (${tr("có thể sửa tay số tiền nếu cần", "editable if actual cost differs")})`}
+                    </span>
+                  </p>
+                )}
+              </>
+            ) : (
+              <p className="rounded-md border border-dashed border-amber-300 dark:border-amber-800/70 bg-white/70 dark:bg-[#121216]/70 px-3 py-2 text-[11px] text-zinc-600 dark:text-zinc-400">
+                {tr(
+                  "Hiện chưa có biểu phí sự cố (mất chìa/ổ khóa, hư hỏng, bảo trì) nào đang trong thời gian hiệu lực hôm nay. Các mức phí hẹn ngày tương lai sẽ tự động hiện khi đến ngày áp dụng; bạn có thể nhập số tiền thủ công bên dưới.",
+                  "No incident fee rules (lost key/lock, damage, maintenance) are currently effective today. Scheduled future fees will appear automatically once effective; you may enter a manual amount below."
+                )}
+              </p>
+            )}
+          </div>
+
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label htmlFor={`${fieldId}-amount`} className="mb-1 block text-xs font-semibold text-zinc-700 dark:text-zinc-300">

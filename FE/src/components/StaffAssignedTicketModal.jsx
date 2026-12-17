@@ -550,6 +550,7 @@ export default function StaffAssignedTicketModal({ ticket, isOpen, onClose, onSu
                 <div className="pt-1">
                   <StaffTicketCharge
                     ticketId={ticket.id}
+                    facilityId={ticket.facilityId}
                     onProposed={() => {
                       setActiveAction("resolve");
                     }}

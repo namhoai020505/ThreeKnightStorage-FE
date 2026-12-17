@@ -4,6 +4,7 @@ import { useState, useMemo, useEffect } from "react";
 import { createPortal } from "react-dom";
 import staffInspectionService from "../api/staffInspectionService";
 import staffMoveOutService from "../api/staffMoveOutService";
+import staffSupportService from "../api/staffSupportService";
 import staffRentalApi from "../services/api/staffRentalApi";
 import MediaUpload from "./MediaUpload";
 import { collectUniqueMediaUrls, resolveMediaUrl } from "../utils/mediaUrl";
@@ -60,20 +61,25 @@ function cleanUnitCode(code) {
   return s.trim() || "—";
 }
 
-function getDefaultDamageItems(isVi) {
-  return isVi
-    ? [
-        { itemName: "Vệ sinh kho / Dọn dẹp rác tồn", cost: "1000", condition: "damaged", notes: "" },
-        { itemName: "Trầy xước / Sơn tường ố bẩn", cost: "2000", condition: "damaged", notes: "" },
-        { itemName: "Móp méo / Kẹt ray cửa cuốn", cost: "3000", condition: "damaged", notes: "" },
-        { itemName: "Hỏng ổ khóa / Chốt then cài", cost: "2000", condition: "damaged", notes: "" },
-      ]
-    : [
-        { itemName: "Unit cleaning / Leftover trash removal", cost: "1000", condition: "damaged", notes: "" },
-        { itemName: "Wall scratches / Paint stains", cost: "2000", condition: "damaged", notes: "" },
-        { itemName: "Dented / Jammed roller door track", cost: "3000", condition: "damaged", notes: "" },
-        { itemName: "Broken lock / Latch mechanism", cost: "2000", condition: "damaged", notes: "" },
-      ];
+function todayLocalIso() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+function getIncidentFeeTypeLabel(feeType, isVi) {
+  switch (String(feeType || "").toLowerCase()) {
+    case "lost_key_fee":
+      return isVi ? "Phí mất chìa / ổ khóa" : "Lost Key / Lock Fee";
+    case "damage_fee":
+      return isVi ? "Phí hư hỏng" : "Damage Fee";
+    case "maintenance_fee":
+      return isVi ? "Phí bảo trì" : "Maintenance Fee";
+    default:
+      return isVi ? "Phụ phí sự cố" : "Incident Fee";
+  }
 }
 
 export default function InspectionFormModal({ inspection, submitMode, isOpen, onClose, onSuccess }) {
@@ -81,7 +87,7 @@ export default function InspectionFormModal({ inspection, submitMode, isOpen, on
   const isVi = lang === "vi";
   const tr = (vi, en) => (isVi ? vi : en);
   const formatMoney = (amount) => formatCurrency(Number(amount || 0));
-  const defaultDamagePresets = useMemo(() => getDefaultDamageItems(isVi), [isVi]);
+  const [effectiveFeeRules, setEffectiveFeeRules] = useState([]);
   const deposit = Number(
     inspection?.depositAmount ??
     inspection?.deposit ??
@@ -92,10 +98,10 @@ export default function InspectionFormModal({ inspection, submitMode, isOpen, on
   const [hasDamage, setHasDamage] = useState(false);
   const [damageItems, setDamageItems] = useState(() => [
     {
-      itemName: isVi ? "Dọn dẹp vệ sinh kho" : "Unit cleaning",
-      cost: "1000",
+      itemName: "",
+      cost: "",
       condition: "damaged",
-      notes: isVi ? "Bụi bẩn và rác đóng gói còn sót lại" : "Dust and leftover packaging debris",
+      notes: "",
     },
   ]);
   const [manualDamageCost, setManualDamageCost] = useState("");
@@ -140,6 +146,45 @@ export default function InspectionFormModal({ inspection, submitMode, isOpen, on
       active = false;
     };
   }, [isOpen, inspection]);
+
+  useEffect(() => {
+    if (!isOpen || !inspection) return undefined;
+    let active = true;
+    staffSupportService
+      .getEffectiveFeeRules(inspection?.facilityId)
+      .then((rows) => {
+        if (!active) return;
+        const today = todayLocalIso();
+        const effectiveOnly = (Array.isArray(rows) ? rows : []).filter((r) => {
+          const from = String(r?.validFrom || "").slice(0, 10);
+          const to = r?.validTo ? String(r.validTo).slice(0, 10) : null;
+          return from && from <= today && (!to || to > today) && Number(r?.amount) > 0;
+        });
+        setEffectiveFeeRules(effectiveOnly);
+      })
+      .catch(() => {
+        if (active) setEffectiveFeeRules([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [isOpen, inspection?.facilityId]);
+
+  const effectiveDamagePresets = useMemo(
+    () =>
+      effectiveFeeRules.map((rule) => {
+        const baseLabel = getIncidentFeeTypeLabel(rule.feeType, isVi);
+        const ruleReason = rule.reason ? String(rule.reason).trim() : "";
+        return {
+          id: rule.id,
+          itemName: ruleReason ? `${baseLabel} — ${ruleReason}` : baseLabel,
+          cost: String(Math.round(Number(rule.amount))),
+          condition: "damaged",
+          notes: ruleReason || "",
+        };
+      }),
+    [effectiveFeeRules, isVi]
+  );
 
   const baselinePhotoUrls = useMemo(
     () =>
@@ -220,14 +265,19 @@ export default function InspectionFormModal({ inspection, submitMode, isOpen, on
   if (!isOpen || !inspection) return null;
 
   function handleAddPresetItem(preset) {
-    setDamageItems((prev) => [...prev, { ...preset }]);
+    setDamageItems((prev) => {
+      if (prev.length === 1 && !String(prev[0]?.itemName || "").trim() && !String(prev[0]?.cost || "").trim()) {
+        return [{ itemName: preset.itemName, cost: preset.cost, condition: preset.condition, notes: preset.notes }];
+      }
+      return [...prev, { itemName: preset.itemName, cost: preset.cost, condition: preset.condition, notes: preset.notes }];
+    });
     setManualDamageCost(""); // reset manual override when modifying items list
   }
 
   function handleAddItem() {
     setDamageItems((prev) => [
       ...prev,
-      { itemName: "", cost: "100000", condition: "damaged", notes: "" },
+      { itemName: "", cost: "", condition: "damaged", notes: "" },
     ]);
     setManualDamageCost("");
   }
@@ -606,20 +656,31 @@ export default function InspectionFormModal({ inspection, submitMode, isOpen, on
                 </button>
               </div>
 
-              {/* Preset buttons nhanh */}
-              <div className="flex flex-wrap gap-1.5 text-[11px]">
-                <span className="text-zinc-500 dark:text-zinc-400 font-semibold self-center mr-1">{tr("Thêm nhanh:", "Quick add:")}</span>
-                {defaultDamagePresets.map((preset, idx) => (
-                  <button
-                    key={idx}
-                    type="button"
-                    onClick={() => handleAddPresetItem(preset)}
-                    className="rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#121216] px-2.5 py-1 text-zinc-700 dark:text-zinc-300 hover:border-[#2563EB] hover:text-[#2563EB] dark:hover:text-blue-400 transition-colors cursor-pointer"
-                  >
-                    + {preset.itemName}
-                  </button>
-                ))}
-              </div>
+              {/* Preset buttons nhanh từ Biểu phí hệ thống đang có hiệu lực hôm nay */}
+              {effectiveDamagePresets.length > 0 ? (
+                <div className="flex flex-wrap gap-1.5 text-[11px]">
+                  <span className="text-zinc-500 dark:text-zinc-400 font-semibold self-center mr-1">
+                    {tr("Biểu phí đang áp dụng:", "Active fee schedule:")}
+                  </span>
+                  {effectiveDamagePresets.map((preset) => (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      onClick={() => handleAddPresetItem(preset)}
+                      className="rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#121216] px-2.5 py-1 text-zinc-700 dark:text-zinc-300 hover:border-[#2563EB] hover:text-[#2563EB] dark:hover:text-blue-400 transition-colors cursor-pointer"
+                    >
+                      + {preset.itemName} ({formatMoney(Number(preset.cost))})
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                  {tr(
+                    "Chưa có biểu phí hư hại / mất khóa nào đang trong thời gian hiệu lực hôm nay. Bạn có thể nhập thủ công hạng mục và chi phí bên dưới.",
+                    "No damage/lock fee rules are currently effective today. You can enter items and costs manually below."
+                  )}
+                </p>
+              )}
 
               {/* Danh sách các hạng mục */}
               <div className="space-y-2.5">

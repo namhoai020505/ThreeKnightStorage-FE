@@ -261,6 +261,9 @@ export default function UnitTransferRequest({ agreementId, unitId, facilityId, c
     return msg || fallback;
   };
 
+  const cleanFeeLabel = (label, fallbackCode) =>
+    String(label || fallbackCode || "").replace(/:+\s*$/, "");
+
   const getDisplayFeeLines = (source) => {
     if (!source) return [];
     if (Array.isArray(source.feeLines) && source.feeLines.length > 0) {
@@ -268,23 +271,43 @@ export default function UnitTransferRequest({ agreementId, unitId, facilityId, c
     }
     const lines = [];
     if (Number(source.diffRentAmount) > 0) {
-      lines.push({ code: "DIFF_RENT", label: t("transfer.diff_rent", tr("Chênh lệch tiền thuê", "Rent difference")), amount: Number(source.diffRentAmount) });
+      lines.push({ code: "DIFF_RENT", label: cleanFeeLabel(t("transfer.diff_rent", tr("Chênh lệch tiền thuê kỳ hiện tại", "Current cycle rent difference"))), amount: Number(source.diffRentAmount) });
     }
     if (Number(source.diffDepositAmount) > 0) {
-      lines.push({ code: "DIFF_DEPOSIT", label: t("transfer.diff_deposit", tr("Chênh lệch tiền cọc", "Deposit difference")), amount: Number(source.diffDepositAmount) });
+      lines.push({ code: "DIFF_DEPOSIT", label: cleanFeeLabel(t("transfer.diff_deposit", tr("Chênh lệch tiền đặt cọc", "Deposit difference"))), amount: Number(source.diffDepositAmount) });
     }
     if (Number(source.processingFee) > 0) {
-      lines.push({ code: "CROSS_FACILITY_PROCESSING_FEE", label: t("transfer.processing_fee", tr("Phí xử lý chuyển cơ sở", "Cross-facility processing fee")), amount: Number(source.processingFee) });
+      lines.push({ code: "CROSS_FACILITY_PROCESSING_FEE", label: cleanFeeLabel(t("transfer.processing_fee", tr("Phí xử lý chuyển cơ sở", "Cross-facility processing fee"))), amount: Number(source.processingFee) });
     }
     if (Number(source.cleaningFee) > 0) {
-      lines.push({ code: "OLD_UNIT_CLEANING", label: t("transfer.cleaning_fee", tr("Phí dọn dẹp vệ sinh kho cũ", "Old unit cleaning fee")), amount: Number(source.cleaningFee) });
+      lines.push({ code: "OLD_UNIT_CLEANING", label: cleanFeeLabel(t("transfer.cleaning_fee", tr("Phí vệ sinh kho cũ", "Old unit cleaning fee"))), amount: Number(source.cleaningFee) });
     }
     lines.push({
       code: "CUSTOMER_SELF_TRANSPORT",
-      label: t("transfer.shipping_fee", tr("Phí vận chuyển (Khách tự vận chuyển)", "Transport fee (Customer self-transport)")),
+      label: cleanFeeLabel(t("transfer.shipping_fee", tr("Phí vận chuyển", "Transport fee"))),
       amount: Number(source.shippingFee || 0),
+      notes: tr("Khách hàng tự vận chuyển hàng hóa; không thu phí vận chuyển.", "Customer self-transport; no transport fee charged."),
     });
     return lines;
+  };
+
+  const renderFeeLineItem = (line, idx, keyPrefix) => {
+    const amountNum = Number(line.amount || 0);
+    return (
+      <div key={`${keyPrefix}-${line.code || "fee"}-${idx}`} className="space-y-0.5">
+        <div className="flex items-baseline justify-between gap-2 text-zinc-700 dark:text-zinc-300">
+          <span className="font-medium">{cleanFeeLabel(line.label, line.code)}</span>
+          <span className="shrink-0 font-mono font-semibold text-zinc-900 tabular-nums dark:text-zinc-100">
+            {amountNum > 0 ? `+${formatCurrency(amountNum)}` : formatCurrency(0)}
+          </span>
+        </div>
+        {line.notes && (
+          <p className="text-[11px] leading-snug text-zinc-500 dark:text-zinc-400">
+            {line.notes}
+          </p>
+        )}
+      </div>
+    );
   };
 
   useEffect(() => {
@@ -710,15 +733,8 @@ export default function UnitTransferRequest({ agreementId, unitId, facilityId, c
                   </div>
                 )}
 
-                <div className="space-y-1 text-[11px] text-zinc-500 dark:text-zinc-400">
-              {resultFeeLines.map((line, idx) => (
-                <div key={`${line.code || "fee"}-${idx}`} className="flex justify-between gap-2">
-                  <span>{line.label || line.code}:</span>
-                  <span className="font-mono font-medium text-zinc-800 tabular-nums dark:text-zinc-200">
-                    {Number(line.amount) > 0 ? `+${formatCurrency(Number(line.amount))}` : formatCurrency(0)}
-                  </span>
-                </div>
-              ))}
+                <div className="space-y-2 text-[11px] text-zinc-500 dark:text-zinc-400">
+              {resultFeeLines.map((line, idx) => renderFeeLineItem(line, idx, "qr"))}
               {result.holdUntil && (
                 <div className="flex justify-between gap-2 pt-1 text-amber-700 dark:text-amber-300 font-semibold">
                   <span>{t("transfer.hold_until", tr("Giữ chỗ đến:", "Held until:"))}</span>
@@ -759,16 +775,11 @@ export default function UnitTransferRequest({ agreementId, unitId, facilityId, c
             <p className="text-[11px] leading-relaxed text-amber-900 dark:text-amber-200">
               {t("transfer.needs_fee_acceptance_desc", "Vui lòng xác nhận đồng ý báo giá các khoản phí bên dưới để Quản lý cơ sở nguồn xem xét phê duyệt và giữ ô kho mới.")}
             </p>
-            <div className="rounded-md bg-white dark:bg-[#121216] border border-amber-200 dark:border-zinc-800 p-2.5 space-y-1 text-[11px]">
-              {resultFeeLines.map((line, idx) => (
-                <div key={`${line.code || "fee"}-${idx}`} className="flex justify-between gap-2 text-zinc-700 dark:text-zinc-300">
-                  <span>{line.label || line.code}</span>
-                  <span className="font-mono font-semibold tabular-nums">{Number(line.amount).toLocaleString()} đ</span>
-                </div>
-              ))}
+            <div className="rounded-md bg-white dark:bg-[#121216] border border-amber-200 dark:border-zinc-800 p-2.5 space-y-2 text-[11px]">
+              {resultFeeLines.map((line, idx) => renderFeeLineItem(line, idx, "accept"))}
               <div className="flex justify-between pt-1.5 border-t border-amber-200 dark:border-zinc-700 font-bold text-zinc-950 dark:text-zinc-100">
                 <span>{t("transfer.total_payment", "Tổng thanh toán bổ sung:")}</span>
-                <span className="font-mono text-amber-700 tabular-nums dark:text-amber-400">{totalAmount.toLocaleString("vi-VN")} đ</span>
+                <span className="font-mono text-amber-700 tabular-nums dark:text-amber-400">{formatCurrency(totalAmount)}</span>
               </div>
             </div>
             {acceptFeesError && <p role="alert" className="text-xs text-red-700 dark:text-red-400 font-medium">{acceptFeesError}</p>}
@@ -803,17 +814,12 @@ export default function UnitTransferRequest({ agreementId, unitId, facilityId, c
                   : t("transfer.waiting_source_manager", "Đã đồng ý mức phí — Đang chờ Quản lý cơ sở nguồn phê duyệt & gán ô kho mới.")}
               </span>
             </div>
-            <div className="rounded-md bg-white dark:bg-[#121216] border border-[#D4D7DF] dark:border-zinc-800 p-2.5 space-y-1 text-[11px]">
-              {resultFeeLines.map((line, idx) => (
-                <div key={`${line.code || "fee"}-${idx}`} className="flex justify-between gap-2 text-zinc-700 dark:text-zinc-300">
-                  <span>{line.label || line.code}</span>
-                  <span className="font-mono font-semibold tabular-nums">{Number(line.amount).toLocaleString()} đ</span>
-                </div>
-              ))}
+            <div className="rounded-md bg-white dark:bg-[#121216] border border-[#D4D7DF] dark:border-zinc-800 p-2.5 space-y-2 text-[11px]">
+              {resultFeeLines.map((line, idx) => renderFeeLineItem(line, idx, "wait"))}
               {totalAmount > 0 && (
-                <div className="flex justify-between pt-1 border-t border-[#E4E6EC] dark:border-zinc-700 font-bold text-zinc-950 dark:text-zinc-100">
+                <div className="flex justify-between pt-1.5 border-t border-[#E4E6EC] dark:border-zinc-700 font-bold text-zinc-950 dark:text-zinc-100">
                   <span>{t("transfer.total_payment", "Tổng thanh toán bổ sung:")}</span>
-                  <span className="font-mono tabular-nums">{totalAmount.toLocaleString("vi-VN")} đ</span>
+                  <span className="font-mono tabular-nums">{formatCurrency(totalAmount)}</span>
                 </div>
               )}
             </div>
@@ -1017,7 +1023,9 @@ return (
                   ? "border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300"
                   : "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
               }`}>
-                {preview.totalRequiredPayment > 0 ? t("transfer.payment_pending", "Cần thanh toán thêm") : t("transfer.free_transfer", "Miễn phí")}
+                {preview.totalRequiredPayment > 0
+                  ? tr("Cần thanh toán thêm", "Additional payment required")
+                  : t("transfer.free_transfer", tr("Miễn phí", "Free"))}
               </span>
             </div>
 
@@ -1046,25 +1054,15 @@ return (
               </div>
             </div>
 
-            <div className="space-y-1.5 pt-1.5 border-t border-[#BFDBFE]/80 dark:border-zinc-800">
+            <div className="space-y-2.5 pt-2 border-t border-[#BFDBFE]/80 dark:border-zinc-800">
               {preview.cleaningFeePolicyStatus === "included_in_contract" && (
                 <div className="inline-flex items-center gap-1 rounded-sm border border-emerald-200 bg-emerald-50 dark:border-emerald-800 dark:bg-emerald-950/60 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
                   <span className="material-symbols-outlined text-[13px]">verified</span>
                   {t("transfer.cleaning_included", tr("Đã bao gồm vệ sinh cơ bản trong hợp đồng (0 đ)", "Basic cleaning included in contract (0 VND)"))}
                 </div>
               )}
-              {getDisplayFeeLines(preview).map((line, idx) => (
-                <div key={`${line.code || "preview-fee"}-${idx}`} className="flex justify-between gap-2 text-zinc-600 dark:text-zinc-400">
-                  <span>{line.label || line.code}:</span>
-                  <span className="font-mono font-semibold text-zinc-900 tabular-nums dark:text-zinc-200">
-                    {Number(line.amount) > 0 ? `+${formatCurrency(Number(line.amount))}` : formatCurrency(0)}
-                  </span>
-                </div>
-              ))}
-              <p className="text-[10px] text-zinc-500 dark:text-zinc-400">
-                {t("transfer.self_transport_note", tr("Phí vận chuyển: 0 đ (Khách hàng tự vận chuyển đồ đạc).", "Transport fee: 0 VND (Customer self-transport)."))}
-              </p>
-              <div className="flex justify-between font-bold text-sm text-zinc-950 dark:text-zinc-100 pt-1.5 border-t border-[#BFDBFE] dark:border-zinc-800">
+              {getDisplayFeeLines(preview).map((line, idx) => renderFeeLineItem(line, idx, "preview"))}
+              <div className="flex justify-between font-bold text-sm text-zinc-950 dark:text-zinc-100 pt-2 border-t border-[#BFDBFE] dark:border-zinc-800">
                 <span>{t("transfer.total_payment", tr("Tổng thanh toán bổ sung:", "Total additional payment:"))}</span>
                 <span className={`font-mono tabular-nums ${preview.totalRequiredPayment > 0 ? "text-amber-700 dark:text-amber-400 font-extrabold" : "text-emerald-700 dark:text-emerald-400"}`}>
                   {preview.totalRequiredPayment > 0 ? formatCurrency(Number(preview.totalRequiredPayment)) : t("transfer.free_transfer", tr("0 đ (Miễn phí)", "0 VND (Free)"))}
