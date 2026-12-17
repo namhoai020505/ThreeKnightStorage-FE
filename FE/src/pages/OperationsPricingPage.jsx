@@ -2,20 +2,29 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   AlertTriangle,
   ArrowLeftRight,
+  ArrowRight,
   CheckCircle2,
   CircleDollarSign,
+  ClipboardCheck,
   History,
   Layers,
   Plus,
   RefreshCw,
   Save,
-  Sliders,
   Sparkles,
+  ThumbsDown,
+  ThumbsUp,
   X,
 } from "lucide-react";
 import operationsApi from "../services/api/operationsApi";
 import catalogApi from "../services/api/catalogApi";
 import { useLanguage } from "../context/LanguageContext";
+import { RATE_CHANGE_POLICY } from "../constants/pricingConstants";
+
+const {
+  MIN_REJECT_NOTE_LENGTH,
+  MAX_REVIEW_NOTE_LENGTH,
+} = RATE_CHANGE_POLICY;
 
 function formatMoney(val, isVi) {
   const num = Number(val) || 0;
@@ -52,6 +61,41 @@ function getCalcMethods(isVi) {
   ];
 }
 
+function getRequestStatusMeta(status, tr) {
+  switch (String(status || "").toLowerCase()) {
+    case "pending":
+      return {
+        label: tr("Chờ duyệt", "Pending"),
+        badgeClass:
+          "border-amber-200 dark:border-amber-800/60 bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300",
+      };
+    case "approved":
+      return {
+        label: tr("Đã duyệt & áp dụng", "Approved & Applied"),
+        badgeClass:
+          "border-emerald-200 dark:border-emerald-800/60 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300",
+      };
+    case "rejected":
+      return {
+        label: tr("Đã từ chối", "Rejected"),
+        badgeClass:
+          "border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300",
+      };
+    case "cancelled":
+      return {
+        label: tr("Quản lý đã hủy", "Cancelled"),
+        badgeClass:
+          "border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400",
+      };
+    default:
+      return {
+        label: status || "—",
+        badgeClass:
+          "border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400",
+      };
+  }
+}
+
 export default function OperationsPricingPage() {
   const { lang } = useLanguage();
   const isVi = lang === "vi";
@@ -60,21 +104,15 @@ export default function OperationsPricingPage() {
   const feeTypes = useMemo(() => getFeeTypes(isVi), [isVi]);
   const calcMethods = useMemo(() => getCalcMethods(isVi), [isVi]);
 
-  const [activeTab, setActiveTab] = useState("ranges"); // "ranges" | "rates" | "fees"
+  const [activeTab, setActiveTab] = useState("rates"); // "rates" | "approvals" | "fees"
   const [facilities, setFacilities] = useState([]);
   const [unitTypes, setUnitTypes] = useState([]);
 
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
+  const [modalError, setModalError] = useState("");
 
-  // Tab 1: Price Ranges
-  const [ranges, setRanges] = useState([]);
-  const [rangesLoading, setRangesLoading] = useState(true);
-  const [rangeFilterUt, setRangeFilterUt] = useState("");
-  const [rangeModal, setRangeModal] = useState(null);
-  const [savingRange, setSavingRange] = useState(false);
-
-  // Tab 2: Facility Rates + Bulk Sync
+  // Tab 1: Facility Rates + Bulk Sync
   const [rates, setRates] = useState([]);
   const [ratesLoading, setRatesLoading] = useState(true);
   const [rateFilterFacility, setRateFilterFacility] = useState("");
@@ -87,6 +125,15 @@ export default function OperationsPricingPage() {
   const [bulkValidTo, setBulkValidTo] = useState("");
   const [bulkRows, setBulkRows] = useState([]);
   const [savingBulk, setSavingBulk] = useState(false);
+
+  // Tab 2: Rate Change Approval Queue
+  const [changeRequests, setChangeRequests] = useState([]);
+  const [requestsLoading, setRequestsLoading] = useState(true);
+  const [reqFilterStatus, setReqFilterStatus] = useState("");
+  const [reqFilterFacility, setReqFilterFacility] = useState("");
+  const [pendingTotal, setPendingTotal] = useState(0);
+  const [reviewModal, setReviewModal] = useState(null); // { mode: "approve" | "reject", item, reviewNote }
+  const [submittingReview, setSubmittingReview] = useState(false);
 
   // Tab 3: Fee Rules + Transfer Processing Fee + Old-Unit Cleaning Fees
   const [transferFeeOverview, setTransferFeeOverview] = useState(null);
@@ -114,6 +161,16 @@ export default function OperationsPricingPage() {
   const [feeModal, setFeeModal] = useState(null);
   const [savingFee, setSavingFee] = useState(false);
 
+  const anyModalOpen = Boolean(rateModal || reviewModal || bulkModalOpen || feeModal);
+  useEffect(() => {
+    if (!anyModalOpen) return undefined;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [anyModalOpen]);
+
   // Load reference facilities & unit types
   useEffect(() => {
     Promise.all([
@@ -139,25 +196,7 @@ export default function OperationsPricingPage() {
     setTimeout(() => setNotice(""), 4500);
   };
 
-  // Load Tab 1: Price Ranges
-  const loadRanges = useCallback(async () => {
-    setRangesLoading(true);
-    try {
-      const res = await operationsApi.getPriceRanges({
-        UnitTypeId: rangeFilterUt || undefined,
-        PageSize: 100,
-      });
-      setRanges(res?.items || []);
-    } catch (err) {
-      setError(
-        err?.message || tr("Không thể tải khung giá sàn–trần.", "Failed to load price ranges.")
-      );
-    } finally {
-      setRangesLoading(false);
-    }
-  }, [rangeFilterUt, tr]);
-
-  // Load Tab 2: Facility Rates
+  // Load Tab 1: Facility Rates
   const loadRates = useCallback(async () => {
     setRatesLoading(true);
     try {
@@ -175,6 +214,32 @@ export default function OperationsPricingPage() {
       setRatesLoading(false);
     }
   }, [rateFilterFacility, rateFilterUt, tr]);
+
+  // Load Tab 2: Rate Change Requests + global pending badge count
+  const loadChangeRequests = useCallback(async () => {
+    setRequestsLoading(true);
+    try {
+      const [listRes, pendingRes] = await Promise.all([
+        operationsApi.getRateChangeRequests({
+          FacilityId: reqFilterFacility || undefined,
+          Status: reqFilterStatus || undefined,
+          PageSize: 100,
+        }),
+        operationsApi
+          .getRateChangeRequests({ Status: "pending", PageSize: 1 })
+          .catch(() => ({ totalCount: 0 })),
+      ]);
+      setChangeRequests(listRes?.items || []);
+      setPendingTotal(pendingRes?.totalCount ?? 0);
+    } catch (err) {
+      setError(
+        err?.message ||
+          tr("Không thể tải danh sách đề xuất đổi giá.", "Failed to load rate change requests.")
+      );
+    } finally {
+      setRequestsLoading(false);
+    }
+  }, [reqFilterFacility, reqFilterStatus, tr]);
 
   // Load Tab 3: Fees & Transfer/Cleaning overview
   const loadFees = useCallback(async () => {
@@ -199,71 +264,16 @@ export default function OperationsPricingPage() {
   }, [tr]);
 
   useEffect(() => {
-    loadRanges();
-  }, [loadRanges]);
+    loadRates();
+  }, [loadRates]);
 
   useEffect(() => {
-    if (activeTab === "rates") loadRates();
-  }, [activeTab, loadRates]);
+    loadChangeRequests();
+  }, [loadChangeRequests]);
 
   useEffect(() => {
     if (activeTab === "fees") loadFees();
   }, [activeTab, loadFees]);
-
-  // Map UnitTypeId -> active PriceRange for quick hint on Rates tab
-  const priceRangeByUt = useMemo(() => {
-    const map = new Map();
-    for (const r of ranges) {
-      if (!map.has(r.unitTypeId)) map.set(r.unitTypeId, r);
-    }
-    return map;
-  }, [ranges]);
-
-  // --- Handlers: Price Range ---
-  async function handleSaveRange(e) {
-    e.preventDefault();
-    if (!rangeModal) return;
-    const min = Number(rangeModal.minMonthlyRate);
-    const max = Number(rangeModal.maxMonthlyRate);
-    if (!Number.isFinite(min) || !Number.isFinite(max) || min < 0 || max < min) {
-      setError(
-        tr(
-          "Giá trần (MaxMonthlyRate) phải lớn hơn hoặc bằng Giá sàn (MinMonthlyRate >= 0).",
-          "Ceiling rate (MaxMonthlyRate) must be greater than or equal to floor rate (MinMonthlyRate >= 0)."
-        )
-      );
-      return;
-    }
-    if (rangeModal.validTo && rangeModal.validTo <= rangeModal.validFrom) {
-      setError(
-        tr(
-          "Ngày kết thúc (ValidTo) phải lớn hơn ngày bắt đầu (ValidFrom).",
-          "End date (ValidTo) must be later than start date (ValidFrom)."
-        )
-      );
-      return;
-    }
-    setSavingRange(true);
-    setError("");
-    try {
-      await operationsApi.upsertPriceRange({
-        ...(rangeModal.id ? { id: rangeModal.id } : {}),
-        unitTypeId: Number(rangeModal.unitTypeId),
-        minMonthlyRate: min,
-        maxMonthlyRate: max,
-        validFrom: rangeModal.validFrom,
-        validTo: rangeModal.validTo || null,
-        reason: rangeModal.reason?.trim() || null,
-      });
-      setRangeModal(null);
-      showSuccess(tr("Đã lưu khung giá sàn–trần thành công.", "Price range saved successfully."));
-      loadRanges();
-    } catch (err) {
-      setError(err?.message || tr("Không thể lưu khung giá.", "Failed to save price range."));
-    } finally {
-      setSavingRange(false);
-    }
-  }
 
   // --- Handlers: Facility Rate ---
   async function handleSaveRate(e) {
@@ -273,10 +283,20 @@ export default function OperationsPricingPage() {
     const deposit = rateModal.depositAmount !== "" ? Number(rateModal.depositAmount) : undefined;
     const booking = Number(rateModal.bookingFee || 0);
     if (!Number.isFinite(monthly) || monthly < 0) {
-      setError(tr("Giá thuê tháng phải >= 0.", "Monthly rate must be >= 0."));
+      setModalError(tr("Giá thuê tháng phải >= 0.", "Monthly rate must be >= 0."));
+      return;
+    }
+    if (rateModal.validTo && rateModal.validTo <= rateModal.validFrom) {
+      setModalError(
+        tr(
+          "Ngày kết thúc (ValidTo) phải lớn hơn ngày bắt đầu (ValidFrom).",
+          "End date (ValidTo) must be later than start date (ValidFrom)."
+        )
+      );
       return;
     }
     setSavingRate(true);
+    setModalError("");
     setError("");
     try {
       await operationsApi.upsertRate({
@@ -290,16 +310,11 @@ export default function OperationsPricingPage() {
         validTo: rateModal.validTo || null,
       });
       setRateModal(null);
+      setModalError("");
       showSuccess(tr("Đã lưu biểu giá cơ sở thành công.", "Facility rate saved successfully."));
       loadRates();
     } catch (err) {
-      setError(
-        err?.message ||
-          tr(
-            "Không thể lưu biểu giá (kiểm tra xem giá có nằm trong khung sàn–trần không).",
-            "Failed to save rate (check that the rate falls within the floor–ceiling price range)."
-          )
-      );
+      setModalError(err?.message || tr("Không thể lưu biểu giá cơ sở.", "Failed to save facility rate."));
     } finally {
       setSavingRate(false);
     }
@@ -307,7 +322,6 @@ export default function OperationsPricingPage() {
 
   function openBulkSyncModal() {
     const initialRows = unitTypes.map((ut) => {
-      const range = priceRangeByUt.get(ut.id);
       const existing = rates.find(
         (r) => String(r.facilityId) === String(bulkFacilityId) && r.unitTypeId === ut.id
       );
@@ -315,11 +329,12 @@ export default function OperationsPricingPage() {
         unitTypeId: ut.id,
         unitTypeCode: ut.code,
         unitTypeName: ut.name,
-        monthlyRate: existing ? String(existing.monthlyRate) : range ? String(range.minMonthlyRate) : "",
+        monthlyRate: existing ? String(existing.monthlyRate) : "",
         depositAmount: existing ? String(existing.depositAmount) : "",
         bookingFee: existing ? String(existing.bookingFee) : "0",
       };
     });
+    setModalError("");
     setBulkRows(initialRows);
     setBulkModalOpen(true);
   }
@@ -335,7 +350,7 @@ export default function OperationsPricingPage() {
         bookingFee: Number(row.bookingFee || 0),
       }));
     if (!bulkFacilityId || validItems.length === 0) {
-      setError(
+      setModalError(
         tr(
           "Chọn cơ sở và nhập giá cho ít nhất 1 loại kho.",
           "Select a facility and enter rates for at least 1 unit type."
@@ -344,6 +359,7 @@ export default function OperationsPricingPage() {
       return;
     }
     setSavingBulk(true);
+    setModalError("");
     setError("");
     try {
       await operationsApi.bulkSyncRates({
@@ -353,6 +369,7 @@ export default function OperationsPricingPage() {
         rates: validItems,
       });
       setBulkModalOpen(false);
+      setModalError("");
       showSuccess(
         tr(
           `Đã đồng bộ hàng loạt ${validItems.length} biểu giá thành công.`,
@@ -361,15 +378,89 @@ export default function OperationsPricingPage() {
       );
       loadRates();
     } catch (err) {
-      setError(
-        err?.message ||
-          tr(
-            "Đồng bộ hàng loạt thất bại (kiểm tra khung giá sàn–trần).",
-            "Bulk sync failed (check floor–ceiling price ranges)."
-          )
+      setModalError(
+        err?.message || tr("Đồng bộ hàng loạt biểu giá thất bại.", "Bulk rate synchronization failed.")
       );
     } finally {
       setSavingBulk(false);
+    }
+  }
+
+  // --- Handlers: Approve / Reject Rate Change Request ---
+  async function handleConfirmReview(e) {
+    e.preventDefault();
+    if (!reviewModal) return;
+    const { mode, item, reviewNote, effectiveValidFrom } = reviewModal;
+    const trimmed = String(reviewNote || "").trim();
+
+    if (mode === "approve" && !effectiveValidFrom) {
+      setModalError(tr("Vui lòng chọn ngày áp dụng chính thức.", "Please select an effective start date."));
+      return;
+    }
+    if (mode === "approve" && item.validTo && effectiveValidFrom >= item.validTo) {
+      setModalError(
+        tr(
+          "Ngày áp dụng phải trước ngày kết thúc của đề xuất.",
+          "Effective start date must be earlier than the proposal's end date."
+        )
+      );
+      return;
+    }
+    if (mode === "reject" && trimmed.length < MIN_REJECT_NOTE_LENGTH) {
+      setModalError(
+        tr(
+          `Vui lòng nhập lý do từ chối (tối thiểu ${MIN_REJECT_NOTE_LENGTH} ký tự).`,
+          `Please provide a rejection reason (at least ${MIN_REJECT_NOTE_LENGTH} characters).`
+        )
+      );
+      return;
+    }
+    if (trimmed.length > MAX_REVIEW_NOTE_LENGTH) {
+      setModalError(
+        tr(
+          `Ghi chú không được vượt quá ${MAX_REVIEW_NOTE_LENGTH} ký tự.`,
+          `Note cannot exceed ${MAX_REVIEW_NOTE_LENGTH} characters.`
+        )
+      );
+      return;
+    }
+
+    setSubmittingReview(true);
+    setModalError("");
+    setError("");
+    try {
+      if (mode === "approve") {
+        await operationsApi.approveRateChangeRequest(item.id, {
+          reviewNote: trimmed || null,
+          effectiveValidFrom: effectiveValidFrom || undefined,
+        });
+        showSuccess(
+          tr(
+            `Đã duyệt đề xuất #${item.id} và áp dụng giá mới cho ${item.unitTypeName} tại ${item.facilityName}.`,
+            `Approved proposal #${item.id} and applied new rate for ${item.unitTypeName} at ${item.facilityName}.`
+          )
+        );
+      } else {
+        await operationsApi.rejectRateChangeRequest(item.id, {
+          reviewNote: trimmed,
+        });
+        showSuccess(
+          tr(
+            `Đã từ chối đề xuất #${item.id}. Biểu giá hiện hành giữ nguyên.`,
+            `Rejected proposal #${item.id}. Active rate remains unchanged.`
+          )
+        );
+      }
+      setReviewModal(null);
+      setModalError("");
+      await Promise.all([loadChangeRequests(), loadRates()]);
+    } catch (err) {
+      setModalError(
+        err?.message ||
+          tr("Không thể xử lý phê duyệt đề xuất đổi giá.", "Failed to process rate change review.")
+      );
+    } finally {
+      setSubmittingReview(false);
     }
   }
 
@@ -450,7 +541,6 @@ export default function OperationsPricingPage() {
     setSavingCleaning(true);
     setError("");
     try {
-      // Pass facilityId: null to apply globally for transfer transactions
       await operationsApi.upsertCleaningFee({
         facilityId: null,
         unitTypeId: Number(cleaningForm.unitTypeId),
@@ -516,8 +606,6 @@ export default function OperationsPricingPage() {
     }
   }
 
-  const selectedRateRange = rateModal ? priceRangeByUt.get(Number(rateModal.unitTypeId)) : null;
-
   return (
     <div className="reference-dashboard max-w-7xl mx-auto space-y-5">
       {/* Header */}
@@ -525,7 +613,7 @@ export default function OperationsPricingPage() {
         <div>
           <div className="flex flex-wrap items-center gap-3">
             <h1 className="font-display text-2xl font-extrabold tracking-tight text-zinc-950 dark:text-zinc-100">
-              {tr("Khung giá, Biểu giá & Phí hệ thống", "Price Ranges, Rates & System Fees")}
+              {tr("Biểu giá thuê, Duyệt đổi giá & Phí hệ thống", "Facility Rates, Approvals & System Fees")}
             </h1>
             <span className="inline-flex items-center rounded-sm border border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-[#18181B] px-2.5 py-0.5 font-mono text-[11px] font-bold text-zinc-700 dark:text-zinc-300 whitespace-nowrap">
               SYS-OPS
@@ -533,8 +621,8 @@ export default function OperationsPricingPage() {
           </div>
           <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
             {tr(
-              "Quản lý khung giá sàn–trần, biểu giá thuê theo cơ sở, phí chuyển cơ sở, phí vệ sinh kho cũ và các biểu phí hệ thống.",
-              "Manage floor–ceiling price ranges, facility rental rates, cross-facility transfer fees, old-unit cleaning fees, and system fee rules."
+              "Thiết lập trực tiếp biểu giá thuê theo từng loại ô kho, xét duyệt đề xuất đổi giá từ Quản lý cơ sở và quản lý biểu phí hệ thống.",
+              "Set rental rates directly by facility and unit type, review rate change proposals from Facility Managers, and manage system fee rules."
             )}
           </p>
         </div>
@@ -542,15 +630,18 @@ export default function OperationsPricingPage() {
           <button
             type="button"
             onClick={() => {
-              loadRanges();
-              if (activeTab === "rates") loadRates();
+              loadRates();
+              loadChangeRequests();
               if (activeTab === "fees") loadFees();
             }}
             className="reference-refresh !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-600 dark:!text-zinc-300 hover:!bg-[#F4F5F8] dark:hover:!bg-zinc-800 hover:!text-zinc-950 dark:hover:!text-zinc-100"
             title={tr("Làm mới", "Refresh")}
             aria-label={tr("Làm mới", "Refresh")}
           >
-            <RefreshCw size={15} className={rangesLoading || ratesLoading || feesLoading ? "animate-spin" : ""} />
+            <RefreshCw
+              size={15}
+              className={ratesLoading || requestsLoading || feesLoading ? "animate-spin" : ""}
+            />
           </button>
         </div>
       </div>
@@ -565,7 +656,10 @@ export default function OperationsPricingPage() {
         </div>
       )}
       {error && (
-        <div role="alert" className="flex items-start gap-2.5 rounded-lg border border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/40 px-4 py-3 text-xs text-red-700 dark:text-red-300">
+        <div
+          role="alert"
+          className="flex items-start gap-2.5 rounded-lg border border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/40 px-4 py-3 text-xs text-red-700 dark:text-red-300"
+        >
           <AlertTriangle size={18} className="shrink-0 mt-0.5" />
           <p>{error}</p>
         </div>
@@ -574,10 +668,10 @@ export default function OperationsPricingPage() {
       {/* 3 Tabs Navigation */}
       <div className="flex flex-wrap items-center gap-2 border-b border-[#D4D7DF] dark:border-zinc-800">
         {[
-          ["ranges", tr("1. Khung giá sàn–trần (PriceRange)", "1. Floor–Ceiling Ranges (PriceRange)"), Sliders],
-          ["rates", tr("2. Biểu giá theo cơ sở (FacilityRate)", "2. Facility Rates (FacilityRate)"), Layers],
-          ["fees", tr("3. Biểu phí hệ thống & Chuyển kho (FeeRule)", "3. System & Transfer Fees (FeeRule)"), CircleDollarSign],
-        ].map(([id, label, Icon]) => (
+          ["rates", tr("1. Biểu giá theo cơ sở (FacilityRate)", "1. Facility Rates (FacilityRate)"), Layers, 0],
+          ["approvals", tr("2. Duyệt đề xuất đổi giá", "2. Rate Change Approvals"), ClipboardCheck, pendingTotal],
+          ["fees", tr("3. Biểu phí hệ thống & Chuyển kho (FeeRule)", "3. System & Transfer Fees (FeeRule)"), CircleDollarSign, 0],
+        ].map(([id, label, Icon, badge]) => (
           <button
             key={id}
             type="button"
@@ -593,140 +687,27 @@ export default function OperationsPricingPage() {
           >
             <Icon size={14} />
             <span>{label}</span>
+            {badge > 0 && (
+              <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-amber-500 px-1.5 font-mono text-[10px] font-bold text-white">
+                {badge}
+              </span>
+            )}
           </button>
         ))}
       </div>
 
-      {/* TAB 1: Price Ranges */}
-      {activeTab === "ranges" && (
-        <section className="reference-card reference-table-card !rounded-lg !border-[#D4D7DF] !bg-white !shadow-none dark:!border-zinc-800 dark:!bg-[#121216] overflow-hidden">
-          <div className="reference-card-heading flex flex-wrap items-center justify-between gap-3 border-b border-[#E4E6EC] dark:border-zinc-800">
-            <div>
-              <h2 className="font-display text-base font-bold text-zinc-950 dark:text-zinc-100">
-                {tr("Khung giá sàn–trần theo Loại kho", "Floor–Ceiling Price Ranges by Unit Type")}
-              </h2>
-              <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
-                {tr(
-                  "Quản lý cơ sở chỉ được phép đặt giá thuê cơ sở nằm trong khung [Giá sàn – Giá trần] này.",
-                  "Facility Managers may only set facility rental rates within these [Floor – Ceiling] bounds."
-                )}
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <select
-                value={rangeFilterUt}
-                onChange={(e) => setRangeFilterUt(e.target.value)}
-                className="reference-select !w-auto !py-1.5 !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100 text-xs"
-              >
-                <option value="">{tr("Tất cả loại kho", "All unit types")}</option>
-                {unitTypes.map((ut) => (
-                  <option key={ut.id} value={ut.id}>
-                    {ut.code} — {ut.name}
-                  </option>
-                ))}
-              </select>
-              <button
-                type="button"
-                onClick={() =>
-                  setRangeModal({
-                    id: null,
-                    unitTypeId: unitTypes[0]?.id ? String(unitTypes[0].id) : "",
-                    minMonthlyRate: "500000",
-                    maxMonthlyRate: "2000000",
-                    validFrom: todayIso(),
-                    validTo: "",
-                    reason: "",
-                  })
-                }
-                className="bastion-chamfer-sm inline-flex items-center gap-1.5 bg-[#18181B] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#2563EB] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] transition-colors cursor-pointer whitespace-nowrap"
-              >
-                <Plus size={14} /> {tr("Thêm khung giá", "Add Price Range")}
-              </button>
-            </div>
-          </div>
-
-          <div className="reference-table-scroll overflow-x-auto">
-            <table className="reference-table w-full">
-              <thead className="bg-[#F4F5F8] dark:bg-[#18181B]">
-                <tr className="border-b border-[#D4D7DF] dark:border-zinc-800 text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                  <th>{tr("Loại kho", "Unit Type")}</th>
-                  <th className="whitespace-nowrap">{tr("Giá sàn / tháng", "Floor / Month")}</th>
-                  <th className="whitespace-nowrap">{tr("Giá trần / tháng", "Ceiling / Month")}</th>
-                  <th className="whitespace-nowrap">{tr("Hiệu lực", "Effective Window")}</th>
-                  <th className="text-right pr-6 whitespace-nowrap">{tr("Thao tác", "Actions")}</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#E4E6EC] dark:divide-zinc-800">
-                {rangesLoading ? (
-                  <tr>
-                    <td colSpan={5} className="py-10 text-center text-xs text-zinc-500 dark:text-zinc-400">
-                      {tr("Đang tải khung giá...", "Loading price ranges...")}
-                    </td>
-                  </tr>
-                ) : ranges.length === 0 ? (
-                  <tr>
-                    <td colSpan={5} className="py-10 text-center text-xs text-zinc-500 dark:text-zinc-400">
-                      {tr("Chưa có khung giá sàn–trần nào được cấu hình.", "No price ranges configured yet.")}
-                    </td>
-                  </tr>
-                ) : (
-                  ranges.map((r) => (
-                    <tr key={r.id} className="hover:bg-[#F4F5F8]/70 dark:hover:bg-[#18181B]/70 transition-colors">
-                      <td>
-                        <div className="font-semibold text-zinc-950 dark:text-zinc-100">{r.unitTypeName}</div>
-                        <div className="font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
-                          {r.unitTypeCode}
-                        </div>
-                      </td>
-                      <td className="font-mono tabular-nums font-bold text-emerald-700 dark:text-emerald-400 whitespace-nowrap">
-                        {formatMoney(r.minMonthlyRate, isVi)}
-                      </td>
-                      <td className="font-mono tabular-nums font-bold text-[#2563EB] dark:text-[#60A5FA] whitespace-nowrap">
-                        {formatMoney(r.maxMonthlyRate, isVi)}
-                      </td>
-                      <td className="font-mono tabular-nums text-xs text-zinc-600 dark:text-zinc-400 whitespace-nowrap">
-                        {r.validFrom} → {r.validTo || tr("Không giới hạn", "No end date")}
-                      </td>
-                      <td className="text-right pr-6">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setRangeModal({
-                              id: r.id,
-                              unitTypeId: String(r.unitTypeId),
-                              minMonthlyRate: String(r.minMonthlyRate),
-                              maxMonthlyRate: String(r.maxMonthlyRate),
-                              validFrom: r.validFrom || todayIso(),
-                              validTo: r.validTo || "",
-                              reason: "",
-                            })
-                          }
-                          className="inline-flex items-center rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] px-2.5 py-1 text-[11px] font-semibold text-zinc-700 dark:text-zinc-200 hover:border-[#18181B] dark:hover:border-zinc-500 hover:text-zinc-950 dark:hover:text-white transition-colors cursor-pointer whitespace-nowrap"
-                        >
-                          {tr("Chỉnh sửa", "Edit")}
-                        </button>
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
-        </section>
-      )}
-
-      {/* TAB 2: Facility Rates */}
+      {/* TAB 1: Facility Rates */}
       {activeTab === "rates" && (
         <section className="reference-card reference-table-card !rounded-lg !border-[#D4D7DF] !bg-white !shadow-none dark:!border-zinc-800 dark:!bg-[#121216] overflow-hidden">
           <div className="reference-card-heading flex flex-wrap items-center justify-between gap-3 border-b border-[#E4E6EC] dark:border-zinc-800">
             <div>
               <h2 className="font-display text-base font-bold text-zinc-950 dark:text-zinc-100">
-                {tr("Biểu giá thuê theo Cơ sở", "Facility Rental Rates")}
+                {tr("Biểu giá thuê theo Cơ sở & Loại ô kho", "Facility Rental Rates by Unit Type")}
               </h2>
               <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
                 {tr(
-                  "Cấu hình giá thuê tháng, tiền cọc và phí đặt giữ chỗ cho từng cơ sở (bắt buộc nằm trong khung giá sàn–trần).",
-                  "Configure monthly rent, security deposit, and booking fees per facility (must fall within PriceRange)."
+                  "Thiết lập trực tiếp giá thuê tháng, tiền cọc và phí đặt chỗ cho từng loại ô kho tại mỗi cơ sở.",
+                  "Configure monthly rent, security deposit, and booking fees directly per facility and unit type."
                 )}
               </p>
             </div>
@@ -764,7 +745,8 @@ export default function OperationsPricingPage() {
               </button>
               <button
                 type="button"
-                onClick={() =>
+                onClick={() => {
+                  setModalError("");
                   setRateModal({
                     id: null,
                     facilityId: facilities[0]?.id ? String(facilities[0].id) : "",
@@ -774,8 +756,8 @@ export default function OperationsPricingPage() {
                     bookingFee: "0",
                     validFrom: todayIso(),
                     validTo: "",
-                  })
-                }
+                  });
+                }}
                 className="bastion-chamfer-sm inline-flex items-center gap-1.5 bg-[#18181B] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#2563EB] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] transition-colors cursor-pointer whitespace-nowrap"
               >
                 <Plus size={14} /> {tr("Thêm biểu giá", "Add Rate")}
@@ -790,7 +772,6 @@ export default function OperationsPricingPage() {
                   <th>{tr("Cơ sở", "Facility")}</th>
                   <th>{tr("Loại kho", "Unit Type")}</th>
                   <th className="whitespace-nowrap">{tr("Giá thuê / tháng", "Monthly Rate")}</th>
-                  <th className="whitespace-nowrap">{tr("Khung sàn–trần", "Price Range")}</th>
                   <th className="whitespace-nowrap">{tr("Tiền cọc", "Deposit")}</th>
                   <th className="whitespace-nowrap">{tr("Phí đặt chỗ", "Booking Fee")}</th>
                   <th className="whitespace-nowrap">{tr("Hiệu lực", "Effective")}</th>
@@ -800,67 +781,287 @@ export default function OperationsPricingPage() {
               <tbody className="divide-y divide-[#E4E6EC] dark:divide-zinc-800">
                 {ratesLoading ? (
                   <tr>
-                    <td colSpan={8} className="py-10 text-center text-xs text-zinc-500 dark:text-zinc-400">
+                    <td colSpan={7} className="py-10 text-center text-xs text-zinc-500 dark:text-zinc-400">
                       {tr("Đang tải biểu giá cơ sở...", "Loading facility rates...")}
                     </td>
                   </tr>
                 ) : rates.length === 0 ? (
                   <tr>
-                    <td colSpan={8} className="py-10 text-center text-xs text-zinc-500 dark:text-zinc-400">
+                    <td colSpan={7} className="py-10 text-center text-xs text-zinc-500 dark:text-zinc-400">
                       {tr("Chưa có biểu giá cơ sở nào khớp bộ lọc.", "No facility rates match the current filters.")}
                     </td>
                   </tr>
                 ) : (
-                  rates.map((rate) => {
-                    const range = priceRangeByUt.get(rate.unitTypeId);
-                    return (
-                      <tr key={rate.id} className="hover:bg-[#F4F5F8]/70 dark:hover:bg-[#18181B]/70 transition-colors">
-                        <td className="font-semibold text-zinc-950 dark:text-zinc-100">{rate.facilityName}</td>
-                        <td className="text-zinc-700 dark:text-zinc-300">{rate.unitTypeName}</td>
-                        <td className="font-mono tabular-nums font-bold text-[#2563EB] dark:text-[#60A5FA] whitespace-nowrap">
-                          {formatMoney(rate.monthlyRate, isVi)}
-                        </td>
-                        <td className="font-mono tabular-nums text-xs text-zinc-500 dark:text-zinc-400 whitespace-nowrap">
-                          {range
-                            ? `${formatMoney(range.minMonthlyRate, isVi)} – ${formatMoney(range.maxMonthlyRate, isVi)}`
-                            : tr("Chưa giới hạn", "Unbounded")}
-                        </td>
-                        <td className="font-mono tabular-nums text-zinc-800 dark:text-zinc-200 whitespace-nowrap">
-                          {formatMoney(rate.depositAmount, isVi)}
-                        </td>
-                        <td className="font-mono tabular-nums text-zinc-800 dark:text-zinc-200 whitespace-nowrap">
-                          {formatMoney(rate.bookingFee, isVi)}
-                        </td>
-                        <td className="font-mono tabular-nums text-xs text-zinc-600 dark:text-zinc-400 whitespace-nowrap">
-                          {rate.validFrom} → {rate.validTo || "∞"}
-                        </td>
-                        <td className="text-right pr-6">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setRateModal({
-                                id: rate.id,
-                                facilityId: String(rate.facilityId),
-                                unitTypeId: String(rate.unitTypeId),
-                                monthlyRate: String(rate.monthlyRate),
-                                depositAmount: String(rate.depositAmount),
-                                bookingFee: String(rate.bookingFee),
-                                validFrom: rate.validFrom || todayIso(),
-                                validTo: rate.validTo || "",
-                              })
-                            }
-                            className="inline-flex items-center rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] px-2.5 py-1 text-[11px] font-semibold text-zinc-700 dark:text-zinc-200 hover:border-[#18181B] dark:hover:border-zinc-500 hover:text-zinc-950 dark:hover:text-white transition-colors cursor-pointer whitespace-nowrap"
-                          >
-                            {tr("Sửa", "Edit")}
-                          </button>
-                        </td>
-                      </tr>
-                    );
-                  })
+                  rates.map((rate) => (
+                    <tr key={rate.id} className="hover:bg-[#F4F5F8]/70 dark:hover:bg-[#18181B]/70 transition-colors">
+                      <td className="font-semibold text-zinc-950 dark:text-zinc-100">{rate.facilityName}</td>
+                      <td className="text-zinc-700 dark:text-zinc-300">{rate.unitTypeName}</td>
+                      <td className="font-mono tabular-nums font-bold text-[#2563EB] dark:text-[#60A5FA] whitespace-nowrap">
+                        {formatMoney(rate.monthlyRate, isVi)}
+                      </td>
+                      <td className="font-mono tabular-nums text-zinc-800 dark:text-zinc-200 whitespace-nowrap">
+                        {formatMoney(rate.depositAmount, isVi)}
+                      </td>
+                      <td className="font-mono tabular-nums text-zinc-800 dark:text-zinc-200 whitespace-nowrap">
+                        {formatMoney(rate.bookingFee, isVi)}
+                      </td>
+                      <td className="font-mono tabular-nums text-xs text-zinc-600 dark:text-zinc-400 whitespace-nowrap">
+                        {rate.validFrom} → {rate.validTo || "∞"}
+                      </td>
+                      <td className="text-right pr-6">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setModalError("");
+                            setRateModal({
+                              id: rate.id,
+                              facilityId: String(rate.facilityId),
+                              unitTypeId: String(rate.unitTypeId),
+                              monthlyRate: String(rate.monthlyRate),
+                              depositAmount: String(rate.depositAmount),
+                              bookingFee: String(rate.bookingFee),
+                              validFrom: rate.validFrom || todayIso(),
+                              validTo: rate.validTo || "",
+                            });
+                          }}
+                          className="inline-flex items-center rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] px-2.5 py-1 text-[11px] font-semibold text-zinc-700 dark:text-zinc-200 hover:border-[#18181B] dark:hover:border-zinc-500 hover:text-zinc-950 dark:hover:text-white transition-colors cursor-pointer whitespace-nowrap"
+                        >
+                          {tr("Sửa", "Edit")}
+                        </button>
+                      </td>
+                    </tr>
+                  ))
                 )}
               </tbody>
             </table>
           </div>
+        </section>
+      )}
+
+      {/* TAB 2: Rate Change Approval Queue */}
+      {activeTab === "approvals" && (
+        <section className="reference-card !rounded-lg !border-[#D4D7DF] !bg-white !shadow-none dark:!border-zinc-800 dark:!bg-[#121216] p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E4E6EC] dark:border-zinc-800 pb-3.5">
+            <div>
+              <h2 className="font-display text-base font-bold text-zinc-950 dark:text-zinc-100">
+                {tr("Phê duyệt Đề xuất đổi giá từ Quản lý cơ sở", "Facility Manager Rate Change Proposals")}
+              </h2>
+              <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+                {tr(
+                  "Xem xét đầy đủ lý do của Quản lý cơ sở trước khi phê duyệt. Khi duyệt, biểu giá mới sẽ tự động được áp dụng cho cơ sở.",
+                  "Review Facility Managers' full justifications before deciding. Approved proposals immediately apply the new rate."
+                )}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <select
+                value={reqFilterFacility}
+                onChange={(e) => setReqFilterFacility(e.target.value)}
+                className="reference-select !w-auto !py-1.5 !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100 text-xs"
+              >
+                <option value="">{tr("Tất cả cơ sở", "All facilities")}</option>
+                {facilities.map((f) => (
+                  <option key={f.id} value={f.id}>
+                    {f.code} — {f.name}
+                  </option>
+                ))}
+              </select>
+              <select
+                value={reqFilterStatus}
+                onChange={(e) => setReqFilterStatus(e.target.value)}
+                className="reference-select !w-auto !py-1.5 !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100 text-xs"
+              >
+                <option value="">{tr("Tất cả trạng thái", "All statuses")}</option>
+                <option value="pending">{tr("Chờ duyệt", "Pending")}</option>
+                <option value="approved">{tr("Đã duyệt", "Approved")}</option>
+                <option value="rejected">{tr("Đã từ chối", "Rejected")}</option>
+                <option value="cancelled">{tr("Quản lý đã hủy", "Cancelled")}</option>
+              </select>
+            </div>
+          </div>
+
+          {requestsLoading ? (
+            <p className="py-10 text-center text-xs text-zinc-500 dark:text-zinc-400">
+              {tr("Đang tải danh sách đề xuất đổi giá...", "Loading rate change proposals...")}
+            </p>
+          ) : changeRequests.length === 0 ? (
+            <p className="py-10 text-center text-xs text-zinc-500 dark:text-zinc-400">
+              {tr(
+                "Không có đề xuất đổi giá nào khớp bộ lọc hiện tại.",
+                "No rate change proposals match the current filter."
+              )}
+            </p>
+          ) : (
+            <div className="space-y-3">
+              {changeRequests.map((req) => {
+                const stMeta = getRequestStatusMeta(req.status, tr);
+                const isPending = String(req.status).toLowerCase() === "pending";
+                const delta = req.monthlyRateDelta;
+                const deltaPct = req.monthlyRateDeltaPercent;
+                return (
+                  <article
+                    key={req.id}
+                    className={`rounded-lg border p-4 space-y-3 ${
+                      isPending
+                        ? "border-amber-300 dark:border-amber-800/70 bg-amber-50/30 dark:bg-amber-950/15"
+                        : "border-[#D4D7DF] dark:border-zinc-800 bg-[#FAFBFD] dark:bg-[#18181B]"
+                    }`}
+                  >
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-mono text-xs font-bold text-zinc-500 dark:text-zinc-400">
+                            #{req.id}
+                          </span>
+                          <span className="inline-flex items-center rounded-sm border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#121216] px-2 py-0.5 font-mono text-[11px] font-bold text-zinc-800 dark:text-zinc-200">
+                            {req.facilityCode}
+                          </span>
+                          <h3 className="font-display text-sm font-bold text-zinc-950 dark:text-white">
+                            {req.facilityName} — {req.unitTypeName}
+                          </h3>
+                          <span
+                            className={`inline-flex items-center rounded-sm border px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap ${stMeta.badgeClass}`}
+                          >
+                            {stMeta.label}
+                          </span>
+                        </div>
+                        <p className="mt-1 text-[11px] text-zinc-500 dark:text-zinc-400">
+                          {tr("Quản lý cơ sở đề xuất:", "Proposed by:")}{" "}
+                          <strong className="text-zinc-800 dark:text-zinc-200">{req.requestedByName}</strong> •{" "}
+                          {formatDateTime(req.createdAt, isVi)} • {tr("Áp dụng từ:", "Effective:")}{" "}
+                          <span className="font-mono">
+                            {req.validFrom} → {req.validTo || "∞"}
+                          </span>
+                        </p>
+                      </div>
+
+                      {isPending && (
+                        <div className="flex flex-wrap items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setError("");
+                              setModalError("");
+                              setReviewModal({
+                                mode: "reject",
+                                item: req,
+                                reviewNote: "",
+                                effectiveValidFrom: req.validFrom,
+                              });
+                            }}
+                            className="inline-flex items-center gap-1.5 rounded-md border border-red-200 dark:border-red-900/60 bg-white dark:bg-[#121216] px-3 py-1.5 text-xs font-semibold text-red-700 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors cursor-pointer whitespace-nowrap"
+                          >
+                            <ThumbsDown size={13} /> {tr("Từ chối", "Reject")}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setError("");
+                              setModalError("");
+                              setReviewModal({
+                                mode: "approve",
+                                item: req,
+                                reviewNote: "",
+                                effectiveValidFrom: req.earliestSafeValidFrom || req.validFrom,
+                              });
+                            }}
+                            className="inline-flex items-center gap-1.5 rounded-md bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 transition-colors cursor-pointer whitespace-nowrap"
+                          >
+                            <ThumbsUp size={13} /> {tr("Duyệt & Áp dụng", "Approve & Apply")}
+                          </button>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="grid gap-3 sm:grid-cols-3 rounded-md border border-[#E4E6EC] dark:border-zinc-800 bg-white dark:bg-[#121216] p-3 text-xs">
+                      <div>
+                        <span className="block text-[11px] text-zinc-500 dark:text-zinc-400">
+                          {tr("Giá thuê / tháng", "Monthly Rate")}
+                        </span>
+                        <div className="mt-1 flex flex-wrap items-center gap-1.5 font-mono tabular-nums">
+                          <span className="text-zinc-500 dark:text-zinc-400 line-through">
+                            {req.currentMonthlyRate != null
+                              ? formatMoney(req.currentMonthlyRate, isVi)
+                              : tr("Chưa thiết lập", "Not set")}
+                          </span>
+                          <ArrowRight size={13} className="text-zinc-400" />
+                          <strong className="text-[#2563EB] dark:text-[#60A5FA] font-bold">
+                            {formatMoney(req.proposedMonthlyRate, isVi)}
+                          </strong>
+                          {delta != null && delta !== 0 && (
+                            <span
+                              className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${
+                                delta > 0
+                                  ? "bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300"
+                                  : "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
+                              }`}
+                            >
+                              {delta > 0 ? "+" : ""}
+                              {formatMoney(delta, isVi)}
+                              {deltaPct != null ? ` (${delta > 0 ? "+" : ""}${deltaPct}%)` : ""}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                      <div>
+                        <span className="block text-[11px] text-zinc-500 dark:text-zinc-400">
+                          {tr("Tiền cọc", "Deposit")}
+                        </span>
+                        <div className="mt-1 font-mono tabular-nums text-zinc-800 dark:text-zinc-200">
+                          {req.currentDepositAmount != null && (
+                            <span className="text-zinc-400 line-through mr-1.5">
+                              {formatMoney(req.currentDepositAmount, isVi)}
+                            </span>
+                          )}
+                          <strong>{formatMoney(req.proposedDepositAmount, isVi)}</strong>
+                        </div>
+                      </div>
+                      <div>
+                        <span className="block text-[11px] text-zinc-500 dark:text-zinc-400">
+                          {tr("Phí đặt chỗ", "Booking Fee")}
+                        </span>
+                        <div className="mt-1 font-mono tabular-nums text-zinc-800 dark:text-zinc-200">
+                          {req.currentBookingFee != null && (
+                            <span className="text-zinc-400 line-through mr-1.5">
+                              {formatMoney(req.currentBookingFee, isVi)}
+                            </span>
+                          )}
+                          <strong>{formatMoney(req.proposedBookingFee, isVi)}</strong>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="rounded-md bg-white dark:bg-[#121216] border border-[#E4E6EC] dark:border-zinc-800 px-3.5 py-2.5 text-xs">
+                      <span className="block text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1">
+                        {tr("Lý do đề xuất của Quản lý cơ sở", "Facility Manager's Justification")}
+                      </span>
+                      <p className="text-zinc-800 dark:text-zinc-200 whitespace-pre-wrap leading-relaxed">
+                        {req.reason}
+                      </p>
+                    </div>
+
+                    {(req.reviewedByName || req.reviewNote) && (
+                      <div
+                        className={`rounded-md border px-3.5 py-2.5 text-xs ${
+                          String(req.status).toLowerCase() === "rejected"
+                            ? "border-red-200 dark:border-red-900/60 bg-red-50/70 dark:bg-red-950/30 text-red-900 dark:text-red-200"
+                            : "border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/70 dark:bg-emerald-950/30 text-emerald-900 dark:text-emerald-200"
+                        }`}
+                      >
+                        <div className="font-semibold">
+                          {tr("Kết quả xử lý", "Review Outcome")}
+                          {req.reviewedByName ? ` — ${req.reviewedByName}` : ""}
+                          {req.reviewedAt ? ` (${formatDateTime(req.reviewedAt, isVi)})` : ""}
+                          {req.appliedRateId ? ` • Rate #${req.appliedRateId}` : ""}
+                        </div>
+                        {req.reviewNote && <p className="mt-1 whitespace-pre-wrap">{req.reviewNote}</p>}
+                      </div>
+                    )}
+                  </article>
+                );
+              })}
+            </div>
+          )}
         </section>
       )}
 
@@ -1143,7 +1344,9 @@ export default function OperationsPricingPage() {
                       <span className="font-mono tabular-nums font-bold text-zinc-950 dark:text-zinc-100 whitespace-nowrap">
                         {formatMoney(f.amount || 0, isVi)}
                       </span>
-                      <span className="font-mono tabular-nums text-zinc-500 dark:text-zinc-400 whitespace-nowrap">{f.validFrom}</span>
+                      <span className="font-mono tabular-nums text-zinc-500 dark:text-zinc-400 whitespace-nowrap">
+                        {f.validFrom}
+                      </span>
                     </div>
                   ))}
                 </div>
@@ -1231,7 +1434,9 @@ export default function OperationsPricingPage() {
                         <td className="text-xs text-zinc-600 dark:text-zinc-400">
                           {fee.facilityName || tr("Toàn hệ thống", "System-wide")}
                         </td>
-                        <td className="font-mono text-xs text-zinc-700 dark:text-zinc-300 whitespace-nowrap">{fee.calculationMethod}</td>
+                        <td className="font-mono text-xs text-zinc-700 dark:text-zinc-300 whitespace-nowrap">
+                          {fee.calculationMethod}
+                        </td>
                         <td className="font-mono tabular-nums font-bold text-zinc-950 dark:text-zinc-100 whitespace-nowrap">
                           {fee.calculationMethod === "percentage"
                             ? `${fee.ratePercent ?? 0}%`
@@ -1323,120 +1528,141 @@ export default function OperationsPricingPage() {
         </div>
       )}
 
-      {/* Modal: Upsert Price Range */}
-      {rangeModal && (
+      {/* Modal: Approve / Reject Rate Change Request */}
+      {reviewModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
           <div className="w-full max-w-lg overflow-hidden rounded-lg bg-white dark:bg-[#121216] shadow-2xl border border-[#D4D7DF] dark:border-zinc-800">
             <div className="flex items-center justify-between px-6 py-4 bg-[#18181B] text-white border-b border-zinc-800">
               <h3 className="font-display text-base font-bold text-white">
-                {rangeModal.id
-                  ? tr("Cập nhật Khung giá sàn–trần", "Update Price Range")
-                  : tr("Thêm Khung giá sàn–trần", "Add Price Range")}
+                {reviewModal.mode === "approve"
+                  ? tr(`Phê duyệt đề xuất đổi giá #${reviewModal.item.id}`, `Approve Rate Proposal #${reviewModal.item.id}`)
+                  : tr(`Từ chối đề xuất đổi giá #${reviewModal.item.id}`, `Reject Rate Proposal #${reviewModal.item.id}`)}
               </h3>
               <button
                 type="button"
-                onClick={() => setRangeModal(null)}
+                onClick={() => setReviewModal(null)}
                 aria-label={tr("Đóng", "Close")}
                 className="rounded-md p-1 text-zinc-400 hover:bg-zinc-800 hover:text-white transition-colors cursor-pointer"
               >
                 <X size={18} />
               </button>
             </div>
-            <form onSubmit={handleSaveRange} className="p-6 space-y-3.5">
-              <label className="block">
-                <span className="mb-1 block text-xs font-semibold text-zinc-800 dark:text-zinc-300">
-                  {tr("Loại kho", "Unit Type")} *
-                </span>
-                <select
-                  required
-                  value={rangeModal.unitTypeId}
-                  onChange={(e) => setRangeModal({ ...rangeModal, unitTypeId: e.target.value })}
-                  className="reference-select w-full !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100"
+            <form onSubmit={handleConfirmReview} className="p-6 space-y-4">
+              {modalError && (
+                <div
+                  role="alert"
+                  className="flex items-start gap-2 rounded-md border border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/40 px-3.5 py-2.5 text-xs text-red-700 dark:text-red-300"
                 >
-                  {unitTypes.map((ut) => (
-                    <option key={ut.id} value={ut.id}>
-                      {ut.code} — {ut.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <div className="grid grid-cols-2 gap-3">
-                <label className="block">
-                  <span className="mb-1 block text-xs font-semibold text-zinc-800 dark:text-zinc-300">
-                    {tr("Giá sàn / tháng (VNĐ)", "Floor Rate / Month (VND)")} *
+                  <AlertTriangle size={16} className="shrink-0 mt-0.5" />
+                  <p>{modalError}</p>
+                </div>
+              )}
+              <div className="rounded-md border border-[#E4E6EC] dark:border-zinc-800 bg-[#FAFBFD] dark:bg-[#18181B] p-3.5 text-xs space-y-1.5">
+                <div className="font-bold text-zinc-950 dark:text-white">
+                  {reviewModal.item.facilityName} — {reviewModal.item.unitTypeName}
+                </div>
+                <div className="flex flex-wrap items-center gap-2 font-mono tabular-nums">
+                  <span className="text-zinc-500">
+                    {reviewModal.item.currentMonthlyRate != null
+                      ? formatMoney(reviewModal.item.currentMonthlyRate, isVi)
+                      : tr("Chưa có", "None")}
                   </span>
-                  <input
-                    type="number"
-                    min="0"
-                    required
-                    value={rangeModal.minMonthlyRate}
-                    onChange={(e) => setRangeModal({ ...rangeModal, minMonthlyRate: e.target.value })}
-                    className="reference-input w-full font-mono tabular-nums !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100"
-                  />
-                </label>
-                <label className="block">
-                  <span className="mb-1 block text-xs font-semibold text-zinc-800 dark:text-zinc-300">
-                    {tr("Giá trần / tháng (VNĐ)", "Ceiling Rate / Month (VND)")} *
-                  </span>
-                  <input
-                    type="number"
-                    min="0"
-                    required
-                    value={rangeModal.maxMonthlyRate}
-                    onChange={(e) => setRangeModal({ ...rangeModal, maxMonthlyRate: e.target.value })}
-                    className="reference-input w-full font-mono tabular-nums !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100"
-                  />
-                </label>
-                <label className="block">
-                  <span className="mb-1 block text-xs font-semibold text-zinc-800 dark:text-zinc-300">
-                    {tr("Hiệu lực từ", "ValidFrom")} *
-                  </span>
-                  <input
-                    type="date"
-                    required
-                    value={rangeModal.validFrom}
-                    onChange={(e) => setRangeModal({ ...rangeModal, validFrom: e.target.value })}
-                    className="reference-input w-full font-mono !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100"
-                  />
-                </label>
-                <label className="block">
-                  <span className="mb-1 block text-xs font-semibold text-zinc-800 dark:text-zinc-300">
-                    {tr("Đến ngày (tùy chọn)", "ValidTo (optional)")}
-                  </span>
-                  <input
-                    type="date"
-                    value={rangeModal.validTo}
-                    onChange={(e) => setRangeModal({ ...rangeModal, validTo: e.target.value })}
-                    className="reference-input w-full font-mono !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100"
-                  />
-                </label>
+                  <ArrowRight size={13} className="text-zinc-400" />
+                  <strong className="text-[#2563EB] dark:text-[#60A5FA]">
+                    {formatMoney(reviewModal.item.proposedMonthlyRate, isVi)} / {tr("tháng", "mo")}
+                  </strong>
+                </div>
+                <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                  {tr("Hiệu lực đề xuất:", "Proposed window:")} {reviewModal.item.validFrom} → {reviewModal.item.validTo || "∞"}
+                </div>
+                <div className="pt-1.5 border-t border-[#E4E6EC] dark:border-zinc-800 text-zinc-700 dark:text-zinc-300">
+                  <strong>{tr("Lý do đề xuất:", "Reason:")}</strong> {reviewModal.item.reason}
+                </div>
               </div>
+
+              {reviewModal.mode === "approve" && (
+                <div className="space-y-2">
+                  {reviewModal.item.earliestSafeValidFrom &&
+                    reviewModal.item.earliestSafeValidFrom > reviewModal.item.validFrom && (
+                      <div className="flex items-start gap-2 rounded-md border border-amber-200 dark:border-amber-800/60 bg-amber-50 dark:bg-amber-950/40 px-3 py-2 text-xs text-amber-900 dark:text-amber-200">
+                        <AlertTriangle size={15} className="shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
+                        <p>
+                          {tr(
+                            `Đã có đơn đặt chỗ đang dùng biểu giá cũ đến trước ngày ${reviewModal.item.earliestSafeValidFrom}. Hệ thống tự động gợi ý ngày áp dụng chính thức là ${reviewModal.item.earliestSafeValidFrom} để bảo toàn đơn cũ.`,
+                            `An existing reservation uses the current rate before ${reviewModal.item.earliestSafeValidFrom}. Effective date has been pre-filled to ${reviewModal.item.earliestSafeValidFrom} to protect existing bookings.`
+                          )}
+                        </p>
+                      </div>
+                    )}
+                  <label className="block">
+                    <span className="mb-1 block text-xs font-semibold text-zinc-800 dark:text-zinc-300">
+                      {tr("Ngày áp dụng chính thức (ValidFrom) *", "Official Effective Date (ValidFrom) *")}
+                    </span>
+                    <input
+                      type="date"
+                      required
+                      value={reviewModal.effectiveValidFrom || ""}
+                      onChange={(e) => {
+                        setModalError("");
+                        setReviewModal({ ...reviewModal, effectiveValidFrom: e.target.value });
+                      }}
+                      className="reference-input w-full font-mono !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100"
+                    />
+                  </label>
+                </div>
+              )}
+
               <label className="block">
                 <span className="mb-1 block text-xs font-semibold text-zinc-800 dark:text-zinc-300">
-                  {tr("Lý do (tùy chọn)", "Reason (optional)")}
+                  {reviewModal.mode === "approve"
+                    ? tr("Ghi chú phê duyệt (tùy chọn)", "Approval Note (optional)")
+                    : tr("Lý do từ chối *", "Rejection Reason *")}
                 </span>
-                <input
-                  type="text"
-                  value={rangeModal.reason}
-                  onChange={(e) => setRangeModal({ ...rangeModal, reason: e.target.value })}
-                  className="reference-input w-full !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100"
-                  placeholder={tr("Ghi chú thay đổi khung giá...", "Notes on price range change...")}
+                <textarea
+                  rows={3}
+                  required={reviewModal.mode === "reject"}
+                  minLength={reviewModal.mode === "reject" ? MIN_REJECT_NOTE_LENGTH : undefined}
+                  maxLength={MAX_REVIEW_NOTE_LENGTH}
+                  value={reviewModal.reviewNote}
+                  onChange={(e) => setReviewModal({ ...reviewModal, reviewNote: e.target.value })}
+                  className="reference-input w-full resize-y !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100"
+                  placeholder={
+                    reviewModal.mode === "approve"
+                      ? tr("VD: Đã đối chiếu chi phí, đồng ý áp dụng...", "e.g. Verified operating costs, approved...")
+                      : tr(
+                          "Nêu rõ lý do từ chối để Quản lý cơ sở điều chỉnh lại...",
+                          "Explain clearly why this proposal is rejected..."
+                        )
+                  }
                 />
               </label>
+
               <div className="flex justify-end gap-2 pt-3 border-t border-[#E4E6EC] dark:border-zinc-800">
                 <button
                   type="button"
-                  onClick={() => setRangeModal(null)}
+                  onClick={() => setReviewModal(null)}
                   className="inline-flex items-center rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] px-4 py-2 text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:bg-[#F4F5F8] dark:hover:bg-zinc-800 transition-colors cursor-pointer whitespace-nowrap"
                 >
                   {tr("Hủy", "Cancel")}
                 </button>
                 <button
                   type="submit"
-                  disabled={savingRange}
-                  className="inline-flex items-center rounded-md bg-[#18181B] px-4 py-2 text-xs font-semibold text-white hover:bg-[#2563EB] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] transition-colors cursor-pointer whitespace-nowrap disabled:opacity-50"
+                  disabled={
+                    submittingReview ||
+                    (reviewModal.mode === "reject" &&
+                      String(reviewModal.reviewNote || "").trim().length < MIN_REJECT_NOTE_LENGTH)
+                  }
+                  className={`inline-flex items-center gap-1.5 rounded-md px-4 py-2 text-xs font-semibold text-white transition-colors cursor-pointer whitespace-nowrap disabled:opacity-50 ${
+                    reviewModal.mode === "approve"
+                      ? "bg-emerald-600 hover:bg-emerald-700"
+                      : "bg-red-600 hover:bg-red-700"
+                  }`}
                 >
-                  {savingRange ? tr("Đang lưu...", "Saving...") : tr("Lưu khung giá", "Save Price Range")}
+                  {submittingReview
+                    ? tr("Đang xử lý...", "Processing...")
+                    : reviewModal.mode === "approve"
+                    ? tr("Xác nhận Duyệt & Áp dụng", "Confirm Approve & Apply")
+                    : tr("Xác nhận Từ chối", "Confirm Rejection")}
                 </button>
               </div>
             </form>
@@ -1464,6 +1690,15 @@ export default function OperationsPricingPage() {
               </button>
             </div>
             <form onSubmit={handleSaveRate} className="p-6 space-y-3.5">
+              {modalError && (
+                <div
+                  role="alert"
+                  className="flex items-start gap-2 rounded-md border border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/40 px-3.5 py-2.5 text-xs text-red-700 dark:text-red-300"
+                >
+                  <AlertTriangle size={16} className="shrink-0 mt-0.5" />
+                  <p>{modalError}</p>
+                </div>
+              )}
               <div className="grid grid-cols-2 gap-3">
                 <label className="block">
                   <span className="mb-1 block text-xs font-semibold text-zinc-800 dark:text-zinc-300">
@@ -1500,15 +1735,6 @@ export default function OperationsPricingPage() {
                   </select>
                 </label>
               </div>
-              {selectedRateRange && (
-                <div className="rounded-md bg-[#EFF6FF] dark:bg-[#2563EB]/15 border border-[#BFDBFE] dark:border-[#3B82F6]/40 px-3 py-2 text-xs text-[#1D4ED8] dark:text-[#93C5FD]">
-                  {tr("Khung giá hiệu lực:", "Effective price range:")}{" "}
-                  <strong className="font-mono tabular-nums">
-                    {formatMoney(selectedRateRange.minMonthlyRate, isVi)} –{" "}
-                    {formatMoney(selectedRateRange.maxMonthlyRate, isVi)}
-                  </strong>
-                </div>
-              )}
               <div className="grid grid-cols-3 gap-3">
                 <label className="block">
                   <span className="mb-1 block text-xs font-semibold text-zinc-800 dark:text-zinc-300">
@@ -1618,6 +1844,15 @@ export default function OperationsPricingPage() {
               </button>
             </div>
             <form onSubmit={handleBulkSyncSubmit} className="flex-1 overflow-y-auto p-6 space-y-4">
+              {modalError && (
+                <div
+                  role="alert"
+                  className="flex items-start gap-2 rounded-md border border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/40 px-3.5 py-2.5 text-xs text-red-700 dark:text-red-300"
+                >
+                  <AlertTriangle size={16} className="shrink-0 mt-0.5" />
+                  <p>{modalError}</p>
+                </div>
+              )}
               <div className="grid gap-3 sm:grid-cols-3">
                 <label className="block">
                   <span className="mb-1 block text-xs font-semibold text-zinc-800 dark:text-zinc-300">
@@ -1665,72 +1900,63 @@ export default function OperationsPricingPage() {
                   <thead className="bg-[#F4F5F8] dark:bg-[#18181B]">
                     <tr className="border-b border-[#D4D7DF] dark:border-zinc-800 text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                       <th>{tr("Loại kho", "Unit Type")}</th>
-                      <th className="whitespace-nowrap">{tr("Khung sàn–trần", "Price Range")}</th>
                       <th className="whitespace-nowrap">{tr("Giá tháng (VNĐ)", "Monthly Rate (VND)")}</th>
                       <th className="whitespace-nowrap">{tr("Tiền cọc", "Deposit")}</th>
                       <th className="whitespace-nowrap">{tr("Phí giữ chỗ", "Booking Fee")}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#E4E6EC] dark:divide-zinc-800">
-                    {bulkRows.map((row, idx) => {
-                      const range = priceRangeByUt.get(row.unitTypeId);
-                      return (
-                        <tr key={row.unitTypeId}>
-                          <td>
-                            <strong className="text-zinc-950 dark:text-zinc-100">{row.unitTypeName}</strong>
-                            <div className="font-mono text-[10px] text-zinc-500 dark:text-zinc-400">
-                              {row.unitTypeCode}
-                            </div>
-                          </td>
-                          <td className="font-mono tabular-nums text-zinc-500 dark:text-zinc-400 whitespace-nowrap">
-                            {range
-                              ? `${formatMoney(range.minMonthlyRate, isVi)} – ${formatMoney(range.maxMonthlyRate, isVi)}`
-                              : "—"}
-                          </td>
-                          <td>
-                            <input
-                              type="number"
-                              min="0"
-                              value={row.monthlyRate}
-                              onChange={(e) => {
-                                const next = [...bulkRows];
-                                next[idx] = { ...next[idx], monthlyRate: e.target.value };
-                                setBulkRows(next);
-                              }}
-                              className="reference-input !py-1 font-mono tabular-nums !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100 text-xs"
-                              placeholder={tr("Bỏ trống = bỏ qua", "Blank = skip")}
-                            />
-                          </td>
-                          <td>
-                            <input
-                              type="number"
-                              min="0"
-                              value={row.depositAmount}
-                              onChange={(e) => {
-                                const next = [...bulkRows];
-                                next[idx] = { ...next[idx], depositAmount: e.target.value };
-                                setBulkRows(next);
-                              }}
-                              className="reference-input !py-1 font-mono tabular-nums !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100 text-xs"
-                              placeholder={tr("= Giá tháng", "= Monthly rate")}
-                            />
-                          </td>
-                          <td>
-                            <input
-                              type="number"
-                              min="0"
-                              value={row.bookingFee}
-                              onChange={(e) => {
-                                const next = [...bulkRows];
-                                next[idx] = { ...next[idx], bookingFee: e.target.value };
-                                setBulkRows(next);
-                              }}
-                              className="reference-input !py-1 font-mono tabular-nums !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100 text-xs"
-                            />
-                          </td>
-                        </tr>
-                      );
-                    })}
+                    {bulkRows.map((row, idx) => (
+                      <tr key={row.unitTypeId}>
+                        <td>
+                          <strong className="text-zinc-950 dark:text-zinc-100">{row.unitTypeName}</strong>
+                          <div className="font-mono text-[10px] text-zinc-500 dark:text-zinc-400">
+                            {row.unitTypeCode}
+                          </div>
+                        </td>
+                        <td>
+                          <input
+                            type="number"
+                            min="0"
+                            value={row.monthlyRate}
+                            onChange={(e) => {
+                              const next = [...bulkRows];
+                              next[idx] = { ...next[idx], monthlyRate: e.target.value };
+                              setBulkRows(next);
+                            }}
+                            className="reference-input !py-1 font-mono tabular-nums !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100 text-xs"
+                            placeholder={tr("Bỏ trống = bỏ qua", "Blank = skip")}
+                          />
+                        </td>
+                        <td>
+                          <input
+                            type="number"
+                            min="0"
+                            value={row.depositAmount}
+                            onChange={(e) => {
+                              const next = [...bulkRows];
+                              next[idx] = { ...next[idx], depositAmount: e.target.value };
+                              setBulkRows(next);
+                            }}
+                            className="reference-input !py-1 font-mono tabular-nums !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100 text-xs"
+                            placeholder={tr("= Giá tháng", "= Monthly rate")}
+                          />
+                        </td>
+                        <td>
+                          <input
+                            type="number"
+                            min="0"
+                            value={row.bookingFee}
+                            onChange={(e) => {
+                              const next = [...bulkRows];
+                              next[idx] = { ...next[idx], bookingFee: e.target.value };
+                              setBulkRows(next);
+                            }}
+                            className="reference-input !py-1 font-mono tabular-nums !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100 text-xs"
+                          />
+                        </td>
+                      </tr>
+                    ))}
                   </tbody>
                 </table>
               </div>

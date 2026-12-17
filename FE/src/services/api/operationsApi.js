@@ -88,19 +88,7 @@ export const operationsApi = {
     return unwrapRequired(res, "Failed to update transfer limits policy.");
   },
 
-  // 4. Price Ranges & Facility Rates
-  async getPriceRanges(params = {}) {
-    const res = await apiClient.get("/v1/operations/price-ranges", {
-      params: cleanParams(params),
-    });
-    return unwrapRequired(res, "Failed to load price ranges.");
-  },
-
-  async upsertPriceRange(body) {
-    const res = await apiClient.put("/v1/operations/price-ranges", body);
-    return unwrapRequired(res, "Failed to save price range.");
-  },
-
+  // 4. Facility Rates (Direct CRUD by Business Operations Manager) & Rate Change Approvals
   async getRates(params = {}) {
     const res = await apiClient.get("/v1/operations/pricing/rates", {
       params: cleanParams(params),
@@ -116,6 +104,42 @@ export const operationsApi = {
   async bulkSyncRates(body) {
     const res = await apiClient.post("/v1/operations/pricing/rates/bulk-sync", body);
     return unwrap(res, "Failed to bulk sync facility rates.") ?? [];
+  },
+
+  async getRateChangeRequests(params = {}) {
+    const res = await apiClient.get("/v1/operations/pricing/rate-change-requests", {
+      params: cleanParams(params),
+    });
+    return unwrapRequired(res, "Failed to load rate change requests.");
+  },
+
+  async createRateChangeRequest(body) {
+    const res = await apiClient.post("/v1/operations/pricing/rate-change-requests", body);
+    return unwrapRequired(res, "Failed to submit rate change request.");
+  },
+
+  async approveRateChangeRequest(id, body = {}) {
+    const res = await apiClient.post(
+      `/v1/operations/pricing/rate-change-requests/${enc(id)}/approve`,
+      body
+    );
+    return unwrapRequired(res, "Failed to approve rate change request.");
+  },
+
+  async rejectRateChangeRequest(id, body) {
+    const res = await apiClient.post(
+      `/v1/operations/pricing/rate-change-requests/${enc(id)}/reject`,
+      body
+    );
+    return unwrapRequired(res, "Failed to reject rate change request.");
+  },
+
+  async cancelRateChangeRequest(id, body = {}) {
+    const res = await apiClient.post(
+      `/v1/operations/pricing/rate-change-requests/${enc(id)}/cancel`,
+      body
+    );
+    return unwrapRequired(res, "Failed to cancel rate change request.");
   },
 
   // 5. System Fees, Transfer Processing Fee & Old-Unit Cleaning Fees

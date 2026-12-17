@@ -2,14 +2,19 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   AlertTriangle,
   ArrowLeftRight,
+  ArrowRight,
   CheckCircle2,
   CircleDollarSign,
+  ClipboardList,
+  Clock,
   Info,
   Layers,
   Plus,
   RefreshCw,
   ScrollText,
+  Send,
   X,
+  XCircle,
 } from "lucide-react";
 import apiClient from "../api/apiClient";
 import operationsApi from "../services/api/operationsApi";
@@ -17,25 +22,80 @@ import catalogApi from "../services/api/catalogApi";
 import { unwrap } from "../services/api/apiResponse";
 import { useManagerFacility } from "../context/ManagerFacilityContext";
 import { useLanguage } from "../context/LanguageContext";
+import { RATE_CHANGE_POLICY } from "../constants/pricingConstants";
 import SelectDropdown from "@/components/ui/select-dropdown";
+
+const {
+  MIN_REASON_LENGTH,
+  MAX_REASON_LENGTH,
+} = RATE_CHANGE_POLICY;
 
 const moneyFmt = new Intl.NumberFormat("vi-VN", {
   style: "currency",
   currency: "VND",
   maximumFractionDigits: 0,
 });
+
 const todayIso = () => new Date().toISOString().slice(0, 10);
+const tomorrowIso = () => new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
+
+function formatDateTime(val, isVi) {
+  if (!val) return "—";
+  const d = new Date(val);
+  if (Number.isNaN(d.getTime())) return String(val);
+  return new Intl.DateTimeFormat(isVi ? "vi-VN" : "en-US", {
+    dateStyle: "short",
+    timeStyle: "short",
+  }).format(d);
+}
+
+function getStatusMeta(status, tr) {
+  switch (String(status || "").toLowerCase()) {
+    case "pending":
+      return {
+        label: tr("Chờ duyệt", "Pending"),
+        badgeClass:
+          "border-amber-200 dark:border-amber-800/60 bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300",
+      };
+    case "approved":
+      return {
+        label: tr("Đã duyệt & áp dụng", "Approved & Applied"),
+        badgeClass:
+          "border-emerald-200 dark:border-emerald-800/60 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300",
+      };
+    case "rejected":
+      return {
+        label: tr("Bị từ chối", "Rejected"),
+        badgeClass:
+          "border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300",
+      };
+    case "cancelled":
+      return {
+        label: tr("Đã hủy", "Cancelled"),
+        badgeClass:
+          "border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400",
+      };
+    default:
+      return {
+        label: status || "—",
+        badgeClass:
+          "border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400",
+      };
+  }
+}
 
 export default function ManagerPricingPage() {
   const { lang } = useLanguage();
   const isVi = lang === "vi";
-  const tr = (vi, en) => (isVi ? vi : en);
+  const tr = useCallback((vi, en) => (isVi ? vi : en), [isVi]);
   const { activeFacility, facilityId, loading: facilityLoading } = useManagerFacility();
-  const [activeTab, setActiveTab] = useState("rates"); // "rates" | "fees" | "policies"
+
+  const [activeTab, setActiveTab] = useState("rates"); // "rates" | "requests" | "fees" | "policies"
 
   const [unitTypes, setUnitTypes] = useState([]);
-  const [priceRanges, setPriceRanges] = useState([]);
   const [rates, setRates] = useState([]);
+  const [changeRequests, setChangeRequests] = useState([]);
+  const [statusFilter, setStatusFilter] = useState("");
   const [fees, setFees] = useState([]);
   const [policies, setPolicies] = useState([]);
   const [transferLimits, setTransferLimits] = useState(null);
@@ -44,9 +104,10 @@ export default function ManagerPricingPage() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
-  const [rateModal, setRateModal] = useState(null);
-  const [savingRate, setSavingRate] = useState(false);
+  const [proposalModal, setProposalModal] = useState(null);
+  const [savingProposal, setSavingProposal] = useState(false);
   const [modalError, setModalError] = useState("");
+  const [cancellingId, setCancellingId] = useState(null);
 
   useEffect(() => {
     catalogApi.getUnitTypes().then(
@@ -54,6 +115,15 @@ export default function ManagerPricingPage() {
       () => setUnitTypes([])
     );
   }, []);
+
+  useEffect(() => {
+    if (!proposalModal) return undefined;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [proposalModal]);
 
   const loadData = useCallback(async () => {
     if (!facilityId) {
@@ -63,93 +133,196 @@ export default function ManagerPricingPage() {
     setLoading(true);
     setError("");
     try {
-      const [rangesRes, ratesRes, feesRes, policiesRes, limitsRes] = await Promise.all([
-        operationsApi.getPriceRanges({ PageSize: 100 }),
+      const [ratesRes, requestsRes, feesRes, policiesRes, limitsRes] = await Promise.all([
         apiClient
           .get(`/manager/facilities/${encodeURIComponent(facilityId)}/pricing/rates`, {
             params: { PageSize: 100 },
           })
           .then((r) => unwrap(r, tr("Không thể tải biểu giá cơ sở.", "Unable to load facility rates."))),
+        operationsApi
+          .getRateChangeRequests({ FacilityId: facilityId, PageSize: 100 })
+          .catch(() => ({ items: [] })),
         apiClient
           .get("/manager/pricing/fees", { params: { PageSize: 100 } })
           .then((r) => unwrap(r, tr("Không thể tải biểu phí hệ thống.", "Unable to load system fee rules."))),
         operationsApi.getPolicies({ PageSize: 100 }),
         operationsApi.getTransferLimits().catch(() => null),
       ]);
-      setPriceRanges(rangesRes?.items || []);
       setRates(ratesRes?.items || []);
+      setChangeRequests(requestsRes?.items || []);
       setFees(feesRes?.items || []);
       setPolicies(policiesRes?.items || []);
       setTransferLimits(limitsRes);
     } catch (err) {
-      setError(err?.message || tr("Không thể tải dữ liệu bảng giá cơ sở.", "Unable to load facility pricing data."));
+      setError(
+        err?.message ||
+          tr("Không thể tải dữ liệu bảng giá cơ sở.", "Unable to load facility pricing data.")
+      );
     } finally {
       setLoading(false);
     }
-  }, [facilityId, facilityLoading, isVi]);
+  }, [facilityId, facilityLoading, tr]);
 
   useEffect(() => {
     loadData();
   }, [loadData]);
 
-  const priceRangeByUt = useMemo(() => {
+  const pendingRequestsByUnitType = useMemo(() => {
     const map = new Map();
-    for (const r of priceRanges) {
+    for (const req of changeRequests) {
+      if (String(req.status).toLowerCase() === "pending" && !map.has(req.unitTypeId)) {
+        map.set(req.unitTypeId, req);
+      }
+    }
+    return map;
+  }, [changeRequests]);
+
+  const pendingCount = useMemo(
+    () => changeRequests.filter((r) => String(r.status).toLowerCase() === "pending").length,
+    [changeRequests]
+  );
+
+  const filteredRequests = useMemo(() => {
+    if (!statusFilter) return changeRequests;
+    return changeRequests.filter((r) => String(r.status).toLowerCase() === statusFilter);
+  }, [changeRequests, statusFilter]);
+
+  const activeRateByUnitType = useMemo(() => {
+    const map = new Map();
+    for (const r of rates) {
       if (!map.has(r.unitTypeId)) map.set(r.unitTypeId, r);
     }
     return map;
-  }, [priceRanges]);
+  }, [rates]);
 
-  async function handleSaveRate(e) {
+  function openProposalModal(existingRate = null) {
+    setModalError("");
+    const selectedUtId = existingRate
+      ? String(existingRate.unitTypeId)
+      : unitTypes[0]?.id
+      ? String(unitTypes[0].id)
+      : "";
+    const current = existingRate || activeRateByUnitType.get(Number(selectedUtId)) || null;
+    setProposalModal({
+      targetRateId: current?.id || null,
+      unitTypeId: selectedUtId,
+      proposedMonthlyRate: current ? String(current.monthlyRate) : "",
+      proposedDepositAmount: current ? String(current.depositAmount) : "",
+      proposedBookingFee: current ? String(current.bookingFee) : "0",
+      validFrom: current ? tomorrowIso() : todayIso(),
+      validTo: "",
+      reason: "",
+    });
+  }
+
+  async function handleSubmitProposal(e) {
     e.preventDefault();
-    if (!rateModal || !facilityId) return;
+    if (!proposalModal || !facilityId) return;
     setModalError("");
 
-    const monthlyRate = Number(rateModal.monthlyRate);
-    const depositAmount = rateModal.depositAmount !== "" ? Number(rateModal.depositAmount) : undefined;
-    const bookingFee = Number(rateModal.bookingFee || 0);
-    if (!Number.isFinite(monthlyRate) || monthlyRate < 0) {
-      setModalError(tr("Giá thuê hàng tháng phải >= 0.", "Monthly rate must be >= 0."));
+    const proposedMonthlyRate = Number(proposalModal.proposedMonthlyRate);
+    const proposedDepositAmount =
+      proposalModal.proposedDepositAmount !== ""
+        ? Number(proposalModal.proposedDepositAmount)
+        : undefined;
+    const proposedBookingFee = Number(proposalModal.proposedBookingFee || 0);
+    const trimmedReason = String(proposalModal.reason || "").trim();
+
+    if (!Number.isFinite(proposedMonthlyRate) || proposedMonthlyRate < 0) {
+      setModalError(tr("Giá thuê đề xuất phải >= 0.", "Proposed monthly rate must be >= 0."));
       return;
     }
-    if (rateModal.validTo && rateModal.validTo <= rateModal.validFrom) {
-      setModalError(tr("Ngày kết thúc phải lớn hơn ngày bắt đầu.", "End date must be later than start date."));
+    if (proposalModal.validTo && proposalModal.validTo <= proposalModal.validFrom) {
+      setModalError(
+        tr(
+          "Ngày kết thúc phải lớn hơn ngày bắt đầu hiệu lực.",
+          "End date must be later than effective start date."
+        )
+      );
+      return;
+    }
+    if (trimmedReason.length < MIN_REASON_LENGTH) {
+      setModalError(
+        tr(
+          `Vui lòng nhập đầy đủ lý do đề xuất đổi giá (tối thiểu ${MIN_REASON_LENGTH} ký tự).`,
+          `Please provide a detailed justification (at least ${MIN_REASON_LENGTH} characters).`
+        )
+      );
+      return;
+    }
+    if (trimmedReason.length > MAX_REASON_LENGTH) {
+      setModalError(
+        tr(
+          `Lý do không được vượt quá ${MAX_REASON_LENGTH} ký tự.`,
+          `Reason cannot exceed ${MAX_REASON_LENGTH} characters.`
+        )
+      );
       return;
     }
 
-    setSavingRate(true);
+    setSavingProposal(true);
     try {
-      const res = await apiClient.put(
-        `/manager/facilities/${encodeURIComponent(facilityId)}/pricing/rates`,
-        {
-          ...(rateModal.id ? { id: rateModal.id } : {}),
-          facilityId: Number(facilityId),
-          unitTypeId: Number(rateModal.unitTypeId),
-          monthlyRate,
-          ...(depositAmount !== undefined ? { depositAmount } : {}),
-          bookingFee,
-          validFrom: rateModal.validFrom,
-          validTo: rateModal.validTo || null,
-        }
+      await operationsApi.createRateChangeRequest({
+        facilityId: Number(facilityId),
+        unitTypeId: Number(proposalModal.unitTypeId),
+        ...(proposalModal.targetRateId ? { targetRateId: Number(proposalModal.targetRateId) } : {}),
+        proposedMonthlyRate,
+        ...(proposedDepositAmount !== undefined ? { proposedDepositAmount } : {}),
+        proposedBookingFee,
+        validFrom: proposalModal.validFrom,
+        validTo: proposalModal.validTo || null,
+        reason: trimmedReason,
+      });
+      setProposalModal(null);
+      setActiveTab("requests");
+      setNotice(
+        tr(
+          "Đã gửi đề xuất thay đổi biểu giá thành công. Quản lý vận hành sẽ xem xét và phê duyệt trước khi áp dụng.",
+          "Rate change proposal submitted successfully. Business Operations Manager will review and approve before it takes effect."
+        )
       );
-      unwrap(res, tr("Không thể lưu biểu giá cơ sở.", "Unable to save facility rate."));
-      setRateModal(null);
-      setNotice(tr("Đã cập nhật biểu giá cơ sở thành công.", "Facility rate updated successfully."));
       loadData();
-      setTimeout(() => setNotice(""), 4000);
+      setTimeout(() => setNotice(""), 5500);
     } catch (err) {
-      const msg = err?.message || tr("Không thể lưu biểu giá cơ sở.", "Unable to save facility rate.");
       setModalError(
-        err?.status === 422
-          ? tr(`Giá nằm ngoài khung quy định (422): ${msg}`, `Rate is outside allowed price range (422): ${msg}`)
-          : msg
+        err?.message ||
+          tr("Không thể gửi đề xuất thay đổi biểu giá.", "Failed to submit rate change request.")
       );
     } finally {
-      setSavingRate(false);
+      setSavingProposal(false);
     }
   }
 
-  const modalRange = rateModal ? priceRangeByUt.get(Number(rateModal.unitTypeId)) : null;
+  async function handleCancelRequest(requestId) {
+    setCancellingId(requestId);
+    setError("");
+    try {
+      await operationsApi.cancelRateChangeRequest(requestId, {});
+      setNotice(tr("Đã hủy đề xuất thay đổi biểu giá.", "Rate change proposal cancelled."));
+      loadData();
+      setTimeout(() => setNotice(""), 4000);
+    } catch (err) {
+      setError(
+        err?.message || tr("Không thể hủy đề xuất đổi giá.", "Failed to cancel rate change request.")
+      );
+    } finally {
+      setCancellingId(null);
+    }
+  }
+
+  const modalCurrentRate = proposalModal
+    ? activeRateByUnitType.get(Number(proposalModal.unitTypeId)) || null
+    : null;
+  const modalProposedNum = Number(proposalModal?.proposedMonthlyRate);
+  const modalDelta =
+    modalCurrentRate && Number.isFinite(modalProposedNum) && proposalModal?.proposedMonthlyRate !== ""
+      ? modalProposedNum - Number(modalCurrentRate.monthlyRate)
+      : null;
+  const modalDeltaPct =
+    modalDelta !== null && Number(modalCurrentRate?.monthlyRate) > 0
+      ? Math.round((modalDelta * 10000) / Number(modalCurrentRate.monthlyRate)) / 100
+      : null;
+  const reasonLen = String(proposalModal?.reason || "").trim().length;
 
   return (
     <div className="reference-dashboard max-w-7xl mx-auto space-y-5">
@@ -166,30 +339,19 @@ export default function ManagerPricingPage() {
           </div>
           <p className="reference-muted mt-0.5">
             {tr(
-              "Điều chỉnh biểu giá thuê cơ sở trong khung sàn–trần do Business Operations Manager quy định và tra cứu biểu phí/chính sách hiện hành.",
-              "Configure facility rental rates within the floor–ceiling range set by Business Operations Manager and review active fee rules/policies."
+              "Theo dõi biểu giá đang áp dụng theo từng loại ô kho và gửi đề xuất điều chỉnh giá kèm lý do đầy đủ cho Quản lý vận hành phê duyệt.",
+              "Review active rental rates by unit type and submit justified rate change proposals for Business Operations Manager approval."
             )}
           </p>
         </div>
         <div className="reference-toolbar-actions flex-wrap gap-2">
-          {activeTab === "rates" && facilityId && (
+          {(activeTab === "rates" || activeTab === "requests") && facilityId && (
             <button
               type="button"
-              onClick={() => {
-                setModalError("");
-                setRateModal({
-                  id: null,
-                  unitTypeId: unitTypes[0]?.id ? String(unitTypes[0].id) : "",
-                  monthlyRate: "",
-                  depositAmount: "",
-                  bookingFee: "0",
-                  validFrom: todayIso(),
-                  validTo: "",
-                });
-              }}
+              onClick={() => openProposalModal(null)}
               className="reference-button-primary whitespace-nowrap"
             >
-              <Plus size={15} /> {tr("Thiết lập giá mới", "Set New Rate")}
+              <Plus size={15} /> {tr("Đề xuất đổi giá", "Propose Rate Change")}
             </button>
           )}
           <button
@@ -205,7 +367,10 @@ export default function ManagerPricingPage() {
       </div>
 
       {notice && (
-        <div role="status" className="flex items-center gap-2 rounded-md bg-emerald-50 dark:bg-emerald-950/50 px-4 py-3 text-xs font-semibold text-emerald-800 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800">
+        <div
+          role="status"
+          className="flex items-center gap-2 rounded-md bg-emerald-50 dark:bg-emerald-950/50 px-4 py-3 text-xs font-semibold text-emerald-800 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800"
+        >
           <CheckCircle2 size={16} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
           <span>{notice}</span>
         </div>
@@ -220,10 +385,11 @@ export default function ManagerPricingPage() {
       {/* Tabs */}
       <div className="flex flex-wrap items-center gap-2 border-b border-[#D4D7DF] dark:border-zinc-800">
         {[
-          ["rates", tr("Biểu giá cơ sở & Khung sàn–trần", "Facility Rates & Price Ranges"), Layers],
-          ["fees", tr("Biểu phí hệ thống (Chỉ đọc)", "System Fee Rules (Read-Only)"), CircleDollarSign],
-          ["policies", tr("Chính sách & Giới hạn chuyển kho (Chỉ đọc)", "Policies & Transfer Limits (Read-Only)"), ScrollText],
-        ].map(([id, label, Icon]) => (
+          ["rates", tr("Biểu giá cơ sở hiện hành", "Active Facility Rates"), Layers, 0],
+          ["requests", tr("Đề xuất đổi giá của cơ sở", "Rate Change Proposals"), ClipboardList, pendingCount],
+          ["fees", tr("Biểu phí hệ thống (Chỉ đọc)", "System Fee Rules (Read-Only)"), CircleDollarSign, 0],
+          ["policies", tr("Chính sách & Giới hạn chuyển kho (Chỉ đọc)", "Policies & Transfer Limits (Read-Only)"), ScrollText, 0],
+        ].map(([id, label, Icon, badge]) => (
           <button
             key={id}
             type="button"
@@ -236,58 +402,36 @@ export default function ManagerPricingPage() {
           >
             <Icon size={14} />
             <span>{label}</span>
+            {badge > 0 && (
+              <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-amber-500 px-1.5 font-mono text-[10px] font-bold text-white">
+                {badge}
+              </span>
+            )}
           </button>
         ))}
       </div>
 
-      {/* TAB 1: Facility Rates + PriceRange Read-only */}
+      {/* TAB 1: Active Facility Rates */}
       {activeTab === "rates" && (
-        <div className="space-y-5">
-          {/* Price Ranges Reference */}
-          <section className="reference-card p-5">
-            <div className="flex items-center gap-2 mb-3">
-              <Info size={16} className="text-[#2563EB] dark:text-[#3B82F6]" />
-              <h2 className="font-display text-sm font-extrabold tracking-tight text-zinc-950 dark:text-white">
-                {tr(
-                  "Khung giá sàn–trần hiện hành (Business Operations Manager quy định)",
-                  "Current Floor–Ceiling Price Ranges (Set by Business Operations Manager)"
-                )}
-              </h2>
-            </div>
-            {loading ? (
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">{tr("Đang tải khung giá...", "Loading price ranges...")}</p>
-            ) : priceRanges.length === 0 ? (
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">{tr("Chưa có khung giá sàn–trần nào được cấu hình.", "No floor–ceiling price ranges configured yet.")}</p>
-            ) : (
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                {priceRanges.map((pr) => (
-                  <div
-                    key={pr.id}
-                    className="rounded-md border border-[#D4D7DF] dark:border-zinc-800 bg-[#F4F5F8] dark:bg-[#18181B] p-3 text-xs"
-                  >
-                    <div className="font-bold text-zinc-950 dark:text-zinc-100">{pr.unitTypeName}</div>
-                    <div className="font-mono text-[10px] text-zinc-500 dark:text-zinc-400 mb-1.5">{pr.unitTypeCode}</div>
-                    <div className="font-mono tabular-nums font-bold text-[#2563EB] dark:text-[#60A5FA]">
-                      {moneyFmt.format(pr.minMonthlyRate)} – {moneyFmt.format(pr.maxMonthlyRate)}
-                    </div>
-                    <div className="font-mono tabular-nums text-[10px] text-zinc-500 dark:text-zinc-400 mt-1">
-                      {tr("Hiệu lực từ", "Effective from")} {pr.validFrom}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </section>
+        <div className="space-y-4">
+          <div className="flex items-start gap-2.5 rounded-lg border border-blue-200 dark:border-blue-800/60 bg-blue-50/70 dark:bg-blue-950/30 px-4 py-3 text-xs text-blue-900 dark:text-blue-200">
+            <Info size={16} className="text-[#2563EB] dark:text-[#60A5FA] shrink-0 mt-0.5" />
+            <p>
+              {tr(
+                "Biểu giá thuê theo từng loại ô kho do Quản lý vận hành (Business Operations Manager) ban hành. Nếu cơ sở cần điều chỉnh giá theo tình hình thực tế, vui lòng nhấn “Đề xuất đổi giá” và cung cấp lý do đầy đủ để Quản lý vận hành phê duyệt trước khi áp dụng.",
+                "Rental rates per unit type are governed by Business Operations Manager. To adjust rates for local conditions, click “Propose Rate Change” with a detailed justification for Operations approval before it takes effect."
+              )}
+            </p>
+          </div>
 
-          {/* Facility Rates Table */}
           <section className="reference-card reference-table-card">
             <div className="reference-card-heading flex-wrap gap-2">
               <div>
                 <h2>{tr("Biểu giá đang áp dụng tại cơ sở", "Active Facility Rates")}</h2>
                 <p className="reference-muted">
                   {tr(
-                    "Manager có thể cập nhật giá thuê tháng trong khung [Min – Max] cho đúng cơ sở mình phụ trách.",
-                    "Facility Manager can adjust monthly rental rates within the [Min – Max] bounds for this facility."
+                    "Đơn giá thuê tháng, tiền cọc và phí đặt chỗ cho từng loại ô kho tại cơ sở phụ trách.",
+                    "Monthly rent, security deposit, and booking fee per unit type at this facility."
                   )}
                 </p>
               </div>
@@ -302,10 +446,10 @@ export default function ManagerPricingPage() {
                   <tr>
                     <th>{tr("Loại kho", "Unit Type")}</th>
                     <th>{tr("Giá thuê / tháng", "Monthly Rate")}</th>
-                    <th>{tr("Khung cho phép", "Allowed Range")}</th>
                     <th>{tr("Tiền cọc", "Deposit")}</th>
                     <th>{tr("Phí đặt chỗ", "Booking Fee")}</th>
                     <th>{tr("Hiệu lực", "Validity")}</th>
+                    <th>{tr("Đề xuất đang mở", "Pending Proposal")}</th>
                     <th className="text-right pr-6">{tr("Thao tác", "Actions")}</th>
                   </tr>
                 </thead>
@@ -320,46 +464,59 @@ export default function ManagerPricingPage() {
                     <tr>
                       <td colSpan={7} className="py-10 text-center text-xs text-zinc-500 dark:text-zinc-400">
                         {tr(
-                          "Cơ sở chưa có biểu giá nào. Nhấn “Thiết lập giá mới” để thêm.",
-                          "No rates configured for this facility yet. Click “Set New Rate” to add one."
+                          "Cơ sở chưa có biểu giá nào. Nhấn “Đề xuất đổi giá” để gửi đề xuất thiết lập biểu giá mới.",
+                          "No rates configured for this facility yet. Click “Propose Rate Change” to request a new rate."
                         )}
                       </td>
                     </tr>
                   ) : (
                     rates.map((rate) => {
-                      const range = priceRangeByUt.get(rate.unitTypeId);
+                      const pendingReq = pendingRequestsByUnitType.get(rate.unitTypeId);
                       return (
                         <tr key={rate.id}>
                           <td className="font-semibold text-zinc-950 dark:text-zinc-100">{rate.unitTypeName}</td>
-                          <td className="font-mono tabular-nums font-bold text-[#2563EB] dark:text-[#60A5FA] whitespace-nowrap">{moneyFmt.format(rate.monthlyRate)}</td>
-                          <td className="font-mono tabular-nums text-xs text-zinc-600 dark:text-zinc-400 whitespace-nowrap">
-                            {range
-                              ? `${moneyFmt.format(range.minMonthlyRate)} – ${moneyFmt.format(range.maxMonthlyRate)}`
-                              : tr("Chưa giới hạn", "No range set")}
+                          <td className="font-mono tabular-nums font-bold text-[#2563EB] dark:text-[#60A5FA] whitespace-nowrap">
+                            {moneyFmt.format(rate.monthlyRate)}
                           </td>
-                          <td className="font-mono tabular-nums whitespace-nowrap">{moneyFmt.format(rate.depositAmount)}</td>
-                          <td className="font-mono tabular-nums whitespace-nowrap">{moneyFmt.format(rate.bookingFee)}</td>
+                          <td className="font-mono tabular-nums whitespace-nowrap">
+                            {moneyFmt.format(rate.depositAmount)}
+                          </td>
+                          <td className="font-mono tabular-nums whitespace-nowrap">
+                            {moneyFmt.format(rate.bookingFee)}
+                          </td>
                           <td className="font-mono tabular-nums text-xs text-zinc-600 dark:text-zinc-400 whitespace-nowrap">
                             {rate.validFrom} → {rate.validTo || "∞"}
+                          </td>
+                          <td>
+                            {pendingReq ? (
+                              <button
+                                type="button"
+                                onClick={() => setActiveTab("requests")}
+                                className="inline-flex items-center gap-1 rounded-sm border border-amber-200 dark:border-amber-800/60 bg-amber-50 dark:bg-amber-950/40 px-2 py-0.5 text-[11px] font-semibold text-amber-800 dark:text-amber-300 cursor-pointer whitespace-nowrap"
+                              >
+                                <Clock size={12} />
+                                {tr("Chờ duyệt:", "Pending:")} {moneyFmt.format(pendingReq.proposedMonthlyRate)}
+                              </button>
+                            ) : (
+                              <span className="text-xs text-zinc-400">—</span>
+                            )}
                           </td>
                           <td className="text-right pr-6">
                             <button
                               type="button"
-                              onClick={() => {
-                                setModalError("");
-                                setRateModal({
-                                  id: rate.id,
-                                  unitTypeId: String(rate.unitTypeId),
-                                  monthlyRate: String(rate.monthlyRate),
-                                  depositAmount: String(rate.depositAmount),
-                                  bookingFee: String(rate.bookingFee),
-                                  validFrom: rate.validFrom || todayIso(),
-                                  validTo: rate.validTo || "",
-                                });
-                              }}
-                              className="reference-button-secondary whitespace-nowrap !py-1 !px-2.5 !text-[11px]"
+                              disabled={Boolean(pendingReq)}
+                              title={
+                                pendingReq
+                                  ? tr(
+                                      "Đang có đề xuất chờ duyệt cho loại kho này. Vui lòng chờ duyệt hoặc hủy đề xuất cũ.",
+                                      "A pending proposal already exists for this unit type."
+                                    )
+                                  : undefined
+                              }
+                              onClick={() => openProposalModal(rate)}
+                              className="reference-button-secondary whitespace-nowrap !py-1 !px-2.5 !text-[11px] disabled:opacity-50 disabled:cursor-not-allowed"
                             >
-                              {tr("Điều chỉnh giá", "Adjust Rate")}
+                              {tr("Đề xuất đổi giá", "Propose Change")}
                             </button>
                           </td>
                         </tr>
@@ -373,12 +530,211 @@ export default function ManagerPricingPage() {
         </div>
       )}
 
-      {/* TAB 2: System Fee Rules (Read-Only) */}
+      {/* TAB 2: Rate Change Proposals History */}
+      {activeTab === "requests" && (
+        <section className="reference-card p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E4E6EC] dark:border-zinc-800 pb-3">
+            <div>
+              <h2 className="font-display text-sm font-extrabold tracking-tight text-zinc-950 dark:text-white">
+                {tr("Lịch sử đề xuất điều chỉnh biểu giá", "Rate Change Proposal History")}
+              </h2>
+              <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+                {tr(
+                  "Theo dõi trạng thái xét duyệt từ Quản lý vận hành. Bạn có thể hủy đề xuất khi còn ở trạng thái Chờ duyệt.",
+                  "Track review status from Business Operations Manager. Pending proposals may be cancelled before review."
+                )}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {[
+                ["", tr("Tất cả", "All")],
+                ["pending", tr("Chờ duyệt", "Pending")],
+                ["approved", tr("Đã duyệt", "Approved")],
+                ["rejected", tr("Bị từ chối", "Rejected")],
+                ["cancelled", tr("Đã hủy", "Cancelled")],
+              ].map(([st, label]) => (
+                <button
+                  key={st || "all"}
+                  type="button"
+                  onClick={() => setStatusFilter(st)}
+                  className={`rounded-md border px-2.5 py-1 text-xs font-semibold transition cursor-pointer whitespace-nowrap ${
+                    statusFilter === st
+                      ? "border-[#2563EB] bg-[#2563EB] text-white"
+                      : "border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] text-zinc-600 dark:text-zinc-300 hover:bg-[#F4F5F8] dark:hover:bg-zinc-800"
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {loading ? (
+            <p className="py-8 text-center text-xs text-zinc-500 dark:text-zinc-400">
+              {tr("Đang tải danh sách đề xuất...", "Loading proposals...")}
+            </p>
+          ) : filteredRequests.length === 0 ? (
+            <div className="py-10 text-center space-y-2">
+              <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                {tr(
+                  "Chưa có đề xuất điều chỉnh biểu giá nào khớp bộ lọc.",
+                  "No rate change proposals match the selected filter."
+                )}
+              </p>
+              <button
+                type="button"
+                onClick={() => openProposalModal(null)}
+                className="reference-button-primary !text-xs"
+              >
+                <Plus size={14} /> {tr("Tạo đề xuất đổi giá đầu tiên", "Create First Proposal")}
+              </button>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {filteredRequests.map((req) => {
+                const stMeta = getStatusMeta(req.status, tr);
+                const isPending = String(req.status).toLowerCase() === "pending";
+                const delta = req.monthlyRateDelta;
+                const deltaPct = req.monthlyRateDeltaPercent;
+                return (
+                  <article
+                    key={req.id}
+                    className="rounded-lg border border-[#D4D7DF] dark:border-zinc-800 bg-[#FAFBFD] dark:bg-[#18181B] p-4 space-y-3"
+                  >
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-mono text-xs font-bold text-zinc-500 dark:text-zinc-400">
+                            #{req.id}
+                          </span>
+                          <h3 className="font-display text-sm font-bold text-zinc-950 dark:text-white">
+                            {req.unitTypeName}
+                          </h3>
+                          <span className="font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
+                            ({req.unitTypeCode})
+                          </span>
+                          <span
+                            className={`inline-flex items-center rounded-sm border px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap ${stMeta.badgeClass}`}
+                          >
+                            {stMeta.label}
+                          </span>
+                        </div>
+                        <p className="mt-1 text-[11px] text-zinc-500 dark:text-zinc-400">
+                          {tr("Gửi bởi", "Submitted by")} <strong>{req.requestedByName}</strong> •{" "}
+                          {formatDateTime(req.createdAt, isVi)} • {tr("Hiệu lực:", "Effective:")}{" "}
+                          <span className="font-mono">
+                            {req.validFrom} → {req.validTo || "∞"}
+                          </span>
+                        </p>
+                      </div>
+
+                      {isPending && (
+                        <button
+                          type="button"
+                          disabled={cancellingId === req.id}
+                          onClick={() => handleCancelRequest(req.id)}
+                          className="inline-flex items-center gap-1 rounded-md border border-red-200 dark:border-red-900/60 bg-white dark:bg-[#121216] px-3 py-1.5 text-xs font-semibold text-red-700 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 transition cursor-pointer whitespace-nowrap disabled:opacity-50"
+                        >
+                          <XCircle size={13} />
+                          {cancellingId === req.id
+                            ? tr("Đang hủy...", "Cancelling...")
+                            : tr("Hủy đề xuất", "Cancel Proposal")}
+                        </button>
+                      )}
+                    </div>
+
+                    <div className="grid gap-3 sm:grid-cols-3 rounded-md border border-[#E4E6EC] dark:border-zinc-800 bg-white dark:bg-[#121216] p-3 text-xs">
+                      <div>
+                        <span className="block text-[11px] text-zinc-500 dark:text-zinc-400">
+                          {tr("Giá thuê / tháng", "Monthly Rate")}
+                        </span>
+                        <div className="mt-1 flex flex-wrap items-center gap-1.5 font-mono tabular-nums">
+                          <span className="text-zinc-500 dark:text-zinc-400 line-through">
+                            {req.currentMonthlyRate != null
+                              ? moneyFmt.format(req.currentMonthlyRate)
+                              : tr("Chưa có", "None")}
+                          </span>
+                          <ArrowRight size={13} className="text-zinc-400" />
+                          <strong className="text-[#2563EB] dark:text-[#60A5FA] font-bold">
+                            {moneyFmt.format(req.proposedMonthlyRate)}
+                          </strong>
+                          {delta != null && delta !== 0 && (
+                            <span
+                              className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${
+                                delta > 0
+                                  ? "bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300"
+                                  : "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
+                              }`}
+                            >
+                              {delta > 0 ? "+" : ""}
+                              {moneyFmt.format(delta)}
+                              {deltaPct != null ? ` (${delta > 0 ? "+" : ""}${deltaPct}%)` : ""}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                      <div>
+                        <span className="block text-[11px] text-zinc-500 dark:text-zinc-400">
+                          {tr("Tiền cọc đề xuất", "Proposed Deposit")}
+                        </span>
+                        <strong className="mt-1 block font-mono tabular-nums text-zinc-900 dark:text-zinc-100">
+                          {moneyFmt.format(req.proposedDepositAmount)}
+                        </strong>
+                      </div>
+                      <div>
+                        <span className="block text-[11px] text-zinc-500 dark:text-zinc-400">
+                          {tr("Phí đặt chỗ đề xuất", "Proposed Booking Fee")}
+                        </span>
+                        <strong className="mt-1 block font-mono tabular-nums text-zinc-900 dark:text-zinc-100">
+                          {moneyFmt.format(req.proposedBookingFee)}
+                        </strong>
+                      </div>
+                    </div>
+
+                    <div className="rounded-md bg-white dark:bg-[#121216] border border-[#E4E6EC] dark:border-zinc-800 px-3.5 py-2.5 text-xs">
+                      <span className="block text-[11px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1">
+                        {tr("Lý do đề xuất đổi giá", "Justification")}
+                      </span>
+                      <p className="text-zinc-800 dark:text-zinc-200 whitespace-pre-wrap leading-relaxed">
+                        {req.reason}
+                      </p>
+                    </div>
+
+                    {(req.reviewedByName || req.reviewNote) && (
+                      <div
+                        className={`rounded-md border px-3.5 py-2.5 text-xs ${
+                          String(req.status).toLowerCase() === "rejected"
+                            ? "border-red-200 dark:border-red-900/60 bg-red-50/70 dark:bg-red-950/30 text-red-900 dark:text-red-200"
+                            : "border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/70 dark:bg-emerald-950/30 text-emerald-900 dark:text-emerald-200"
+                        }`}
+                      >
+                        <div className="font-semibold">
+                          {tr("Phản hồi xét duyệt", "Review Decision")}
+                          {req.reviewedByName ? ` — ${req.reviewedByName}` : ""}
+                          {req.reviewedAt ? ` (${formatDateTime(req.reviewedAt, isVi)})` : ""}
+                        </div>
+                        {req.reviewNote && <p className="mt-1 whitespace-pre-wrap">{req.reviewNote}</p>}
+                      </div>
+                    )}
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* TAB 3: System Fee Rules (Read-Only) */}
       {activeTab === "fees" && (
         <section className="reference-card reference-table-card">
           <div className="reference-card-heading flex-wrap gap-2">
             <div>
-              <h2>{tr("Biểu phí Hệ thống (Chỉ đọc — Tra cứu tư vấn khách hàng)", "System Fee Rules (Read-Only — Customer Reference)")}</h2>
+              <h2>
+                {tr(
+                  "Biểu phí Hệ thống (Chỉ đọc — Tra cứu tư vấn khách hàng)",
+                  "System Fee Rules (Read-Only — Customer Reference)"
+                )}
+              </h2>
               <p className="reference-muted">
                 {tr(
                   "Biểu phí chuyển cơ sở, vệ sinh kho cũ, quá hạn, hư hỏng do Business Operations Manager quản lý.",
@@ -386,7 +742,9 @@ export default function ManagerPricingPage() {
                 )}
               </p>
             </div>
-            <span className="reference-pill whitespace-nowrap font-mono tabular-nums">{fees.length} {tr("quy tắc", "rules")}</span>
+            <span className="reference-pill whitespace-nowrap font-mono tabular-nums">
+              {fees.length} {tr("quy tắc", "rules")}
+            </span>
           </div>
 
           <div className="reference-table-scroll overflow-x-auto">
@@ -418,13 +776,17 @@ export default function ManagerPricingPage() {
                 ) : (
                   fees.map((fee) => (
                     <tr key={fee.id}>
-                      <td className="font-mono text-xs font-bold text-zinc-950 dark:text-zinc-100 whitespace-nowrap">{fee.code}</td>
+                      <td className="font-mono text-xs font-bold text-zinc-950 dark:text-zinc-100 whitespace-nowrap">
+                        {fee.code}
+                      </td>
                       <td>
                         <span className="reference-pill whitespace-nowrap !py-0.5 !px-2 !text-[10px] font-mono">
                           {fee.feeType}
                         </span>
                       </td>
-                      <td className="text-xs text-zinc-600 dark:text-zinc-400">{fee.facilityName || tr("Toàn hệ thống", "System-wide")}</td>
+                      <td className="text-xs text-zinc-600 dark:text-zinc-400">
+                        {fee.facilityName || tr("Toàn hệ thống", "System-wide")}
+                      </td>
                       <td className="font-mono text-xs">{fee.calculationMethod}</td>
                       <td className="font-mono tabular-nums font-bold text-zinc-950 dark:text-zinc-100 whitespace-nowrap">
                         {fee.calculationMethod === "percentage"
@@ -448,7 +810,7 @@ export default function ManagerPricingPage() {
         </section>
       )}
 
-      {/* TAB 3: Policies & Transfer Limits (Read-Only) */}
+      {/* TAB 4: Policies & Transfer Limits (Read-Only) */}
       {activeTab === "policies" && (
         <div className="space-y-5">
           {transferLimits && (
@@ -464,25 +826,33 @@ export default function ManagerPricingPage() {
               </div>
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 text-xs">
                 <div className="rounded-md bg-[#F4F5F8] dark:bg-[#18181B] border border-[#D4D7DF] dark:border-zinc-800 p-3">
-                  <span className="text-zinc-500 dark:text-zinc-400 block">{tr("Chuyển kho tối đa / HĐ", "Max Transfers / Agreement")}</span>
+                  <span className="text-zinc-500 dark:text-zinc-400 block">
+                    {tr("Chuyển kho tối đa / HĐ", "Max Transfers / Agreement")}
+                  </span>
                   <strong className="font-mono tabular-nums text-lg font-bold text-zinc-950 dark:text-white">
                     {transferLimits.maxTransfersPerAgreement} {tr("lần", "times")}
                   </strong>
                 </div>
                 <div className="rounded-md bg-[#F4F5F8] dark:bg-[#18181B] border border-[#D4D7DF] dark:border-zinc-800 p-3">
-                  <span className="text-zinc-500 dark:text-zinc-400 block">{tr("Đổi lịch tối đa", "Max Reschedules")}</span>
+                  <span className="text-zinc-500 dark:text-zinc-400 block">
+                    {tr("Đổi lịch tối đa", "Max Reschedules")}
+                  </span>
                   <strong className="font-mono tabular-nums text-lg font-bold text-zinc-950 dark:text-white">
                     {transferLimits.maxTransferReschedules} {tr("lần", "times")}
                   </strong>
                 </div>
                 <div className="rounded-md bg-[#F4F5F8] dark:bg-[#18181B] border border-[#D4D7DF] dark:border-zinc-800 p-3">
-                  <span className="text-zinc-500 dark:text-zinc-400 block">{tr("Ngày trung chuyển tối đa", "Max Transit Window")}</span>
+                  <span className="text-zinc-500 dark:text-zinc-400 block">
+                    {tr("Ngày trung chuyển tối đa", "Max Transit Window")}
+                  </span>
                   <strong className="font-mono tabular-nums text-lg font-bold text-zinc-950 dark:text-white">
                     {transferLimits.maxTransferTransitDays} {tr("ngày", "days")}
                   </strong>
                 </div>
                 <div className="rounded-md bg-[#F4F5F8] dark:bg-[#18181B] border border-[#D4D7DF] dark:border-zinc-800 p-3">
-                  <span className="text-zinc-500 dark:text-zinc-400 block">{tr("Cutoff đổi lịch trước", "Reschedule Cutoff")}</span>
+                  <span className="text-zinc-500 dark:text-zinc-400 block">
+                    {tr("Cutoff đổi lịch trước", "Reschedule Cutoff")}
+                  </span>
                   <strong className="font-mono tabular-nums text-lg font-bold text-zinc-950 dark:text-white">
                     {transferLimits.transferRescheduleCutoffHours} {tr("giờ", "hours")}
                   </strong>
@@ -494,7 +864,9 @@ export default function ManagerPricingPage() {
           <section className="reference-card reference-table-card">
             <div className="reference-card-heading flex-wrap gap-2">
               <h2>{tr("Chính sách Thuê kho đang áp dụng (Chỉ đọc)", "Active Storage Policies (Read-Only)")}</h2>
-              <span className="reference-pill whitespace-nowrap font-mono tabular-nums">{policies.length} {tr("phiên bản", "versions")}</span>
+              <span className="reference-pill whitespace-nowrap font-mono tabular-nums">
+                {policies.length} {tr("phiên bản", "versions")}
+              </span>
             </div>
             <div className="reference-table-scroll overflow-x-auto">
               <table className="reference-table">
@@ -540,14 +912,17 @@ export default function ManagerPricingPage() {
         </div>
       )}
 
-      {/* Modal: Edit / Create Facility Rate */}
-      {rateModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 backdrop-blur-xs p-4">
-          <div className="w-full max-w-lg rounded-lg bg-white dark:bg-[#121216] p-6 shadow-2xl border border-[#D4D7DF] dark:border-zinc-800">
-            <div className="flex items-center justify-between border-b border-[#E4E6EC] dark:border-zinc-800 pb-3 mb-4">
+      {/* Modal: Submit Rate Change Proposal */}
+      {proposalModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 backdrop-blur-xs p-4"
+          onWheel={(e) => e.stopPropagation()}
+        >
+          <div className="w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden rounded-lg bg-white dark:bg-[#121216] shadow-2xl border border-[#D4D7DF] dark:border-zinc-800">
+            <div className="flex items-center justify-between border-b border-[#E4E6EC] dark:border-zinc-800 px-6 py-4 shrink-0">
               <div>
                 <h3 className="font-display text-base font-extrabold tracking-tight text-zinc-950 dark:text-white">
-                  {rateModal.id ? tr("Điều chỉnh Biểu giá Cơ sở", "Adjust Facility Rate") : tr("Thiết lập Biểu giá Cơ sở mới", "Set New Facility Rate")}
+                  {tr("Gửi đề xuất thay đổi biểu giá", "Submit Rate Change Proposal")}
                 </h3>
                 <p className="font-mono text-xs text-zinc-500 dark:text-zinc-400">
                   {activeFacility?.code} — {activeFacility?.name}
@@ -555,27 +930,43 @@ export default function ManagerPricingPage() {
               </div>
               <button
                 type="button"
-                onClick={() => setRateModal(null)}
+                onClick={() => setProposalModal(null)}
                 className="rounded-md p-1 text-zinc-500 hover:bg-[#F4F5F8] hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-[#18181B] dark:hover:text-zinc-100 cursor-pointer"
               >
                 <X size={18} />
               </button>
             </div>
 
-            {modalError && (
-              <div role="alert" className="reference-error mb-4">
-                <AlertTriangle size={18} className="shrink-0" />
-                <p>{modalError}</p>
-              </div>
-            )}
+            <form
+              onSubmit={handleSubmitProposal}
+              className="flex-1 overflow-y-auto overscroll-contain p-6 space-y-3.5"
+            >
+              {modalError && (
+                <div role="alert" className="reference-error">
+                  <AlertTriangle size={18} className="shrink-0" />
+                  <p>{modalError}</p>
+                </div>
+              )}
 
-            <form onSubmit={handleSaveRate} className="space-y-3.5">
               <label className="block">
-                <span className="mb-1 block text-xs font-semibold text-zinc-700 dark:text-zinc-300">{tr("Loại kho *", "Unit Type *")}</span>
+                <span className="mb-1 block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+                  {tr("Loại kho *", "Unit Type *")}
+                </span>
                 <SelectDropdown
                   required
-                  value={rateModal.unitTypeId}
-                  onChange={(e) => setRateModal({ ...rateModal, unitTypeId: e.target.value })}
+                  value={proposalModal.unitTypeId}
+                  onChange={(e) => {
+                    const nextUtId = e.target.value;
+                    const matched = activeRateByUnitType.get(Number(nextUtId)) || null;
+                    setProposalModal((prev) => ({
+                      ...prev,
+                      unitTypeId: nextUtId,
+                      targetRateId: matched?.id || null,
+                      proposedMonthlyRate: matched ? String(matched.monthlyRate) : prev.proposedMonthlyRate,
+                      proposedDepositAmount: matched ? String(matched.depositAmount) : prev.proposedDepositAmount,
+                      proposedBookingFee: matched ? String(matched.bookingFee) : prev.proposedBookingFee,
+                    }));
+                  }}
                   className="reference-select"
                 >
                   {unitTypes.map((ut) => (
@@ -586,62 +977,86 @@ export default function ManagerPricingPage() {
                 </SelectDropdown>
               </label>
 
-              {modalRange ? (
-                <div className="rounded-md bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 px-3.5 py-2.5 text-xs text-blue-900 dark:text-blue-200">
-                  {isVi ? (
-                    <>
-                      Giá thuê phải nằm trong khung{" "}
-                      <strong className="font-mono tabular-nums">
-                        [{moneyFmt.format(modalRange.minMonthlyRate)} – {moneyFmt.format(modalRange.maxMonthlyRate)}]
-                      </strong>{" "}
-                      do Business Operations Manager quy định.
-                    </>
-                  ) : (
-                    <>
-                      Monthly rate must be within{" "}
-                      <strong className="font-mono tabular-nums">
-                        [{moneyFmt.format(modalRange.minMonthlyRate)} – {moneyFmt.format(modalRange.maxMonthlyRate)}]
-                      </strong>{" "}
-                      set by Business Operations Manager.
-                    </>
+              {modalCurrentRate ? (
+                <div className="rounded-md bg-[#F4F5F8] dark:bg-[#18181B] border border-[#D4D7DF] dark:border-zinc-800 px-3.5 py-2.5 text-xs space-y-1">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-zinc-500 dark:text-zinc-400">
+                      {tr("Giá hiện hành:", "Current active rate:")}
+                    </span>
+                    <strong className="font-mono tabular-nums text-zinc-950 dark:text-white">
+                      {moneyFmt.format(modalCurrentRate.monthlyRate)} / {tr("tháng", "mo")}
+                    </strong>
+                  </div>
+                  {modalDelta !== null && modalDelta !== 0 && (
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                      <span className="text-zinc-500 dark:text-zinc-400">
+                        {tr("Chênh lệch đề xuất:", "Proposed change:")}
+                      </span>
+                      <span
+                        className={`font-mono tabular-nums font-bold ${
+                          modalDelta > 0
+                            ? "text-amber-700 dark:text-amber-400"
+                            : "text-emerald-700 dark:text-emerald-400"
+                        }`}
+                      >
+                        {modalDelta > 0 ? "+" : ""}
+                        {moneyFmt.format(modalDelta)}
+                        {modalDeltaPct !== null ? ` (${modalDelta > 0 ? "+" : ""}${modalDeltaPct}%)` : ""}
+                      </span>
+                    </div>
                   )}
                 </div>
               ) : (
-                <div className="rounded-md bg-[#F4F5F8] dark:bg-[#18181B] border border-[#D4D7DF] dark:border-zinc-800 px-3.5 py-2 text-xs text-zinc-600 dark:text-zinc-400">
-                  {tr("Loại kho này chưa có khung giá sàn–trần cụ thể.", "No floor–ceiling range is configured for this unit type yet.")}
+                <div className="rounded-md bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800/60 px-3.5 py-2 text-xs text-blue-900 dark:text-blue-200">
+                  {tr(
+                    "Loại kho này chưa có biểu giá tại cơ sở. Đề xuất của bạn sẽ tạo biểu giá mới sau khi Quản lý vận hành duyệt.",
+                    "This unit type has no rate at this facility yet. Approval will publish a new rate."
+                  )}
                 </div>
               )}
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <label className="block">
-                  <span className="mb-1 block text-xs font-semibold text-zinc-700 dark:text-zinc-300">{tr("Giá tháng (VNĐ) *", "Monthly Rate (VND) *")}</span>
+                  <span className="mb-1 block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+                    {tr("Giá tháng đề xuất *", "Proposed Rate *")}
+                  </span>
                   <input
                     type="number"
                     min="0"
                     required
-                    value={rateModal.monthlyRate}
-                    onChange={(e) => setRateModal({ ...rateModal, monthlyRate: e.target.value })}
+                    value={proposalModal.proposedMonthlyRate}
+                    onChange={(e) =>
+                      setProposalModal({ ...proposalModal, proposedMonthlyRate: e.target.value })
+                    }
                     className="reference-input font-mono tabular-nums"
                   />
                 </label>
                 <label className="block">
-                  <span className="mb-1 block text-xs font-semibold text-zinc-700 dark:text-zinc-300">{tr("Tiền cọc", "Deposit")}</span>
+                  <span className="mb-1 block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+                    {tr("Tiền cọc", "Deposit")}
+                  </span>
                   <input
                     type="number"
                     min="0"
-                    value={rateModal.depositAmount}
-                    onChange={(e) => setRateModal({ ...rateModal, depositAmount: e.target.value })}
+                    value={proposalModal.proposedDepositAmount}
+                    onChange={(e) =>
+                      setProposalModal({ ...proposalModal, proposedDepositAmount: e.target.value })
+                    }
                     className="reference-input font-mono tabular-nums"
                     placeholder={tr("= Giá tháng", "= Monthly rate")}
                   />
                 </label>
                 <label className="block">
-                  <span className="mb-1 block text-xs font-semibold text-zinc-700 dark:text-zinc-300">{tr("Phí giữ chỗ", "Booking Fee")}</span>
+                  <span className="mb-1 block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+                    {tr("Phí đặt chỗ", "Booking Fee")}
+                  </span>
                   <input
                     type="number"
                     min="0"
-                    value={rateModal.bookingFee}
-                    onChange={(e) => setRateModal({ ...rateModal, bookingFee: e.target.value })}
+                    value={proposalModal.proposedBookingFee}
+                    onChange={(e) =>
+                      setProposalModal({ ...proposalModal, proposedBookingFee: e.target.value })
+                    }
                     className="reference-input font-mono tabular-nums"
                   />
                 </label>
@@ -649,36 +1064,83 @@ export default function ManagerPricingPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <label className="block">
-                  <span className="mb-1 block text-xs font-semibold text-zinc-700 dark:text-zinc-300">{tr("Hiệu lực từ *", "Valid From *")}</span>
+                  <span className="mb-1 block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+                    {tr("Áp dụng từ ngày *", "Effective From *")}
+                  </span>
                   <input
                     type="date"
                     required
-                    value={rateModal.validFrom}
-                    onChange={(e) => setRateModal({ ...rateModal, validFrom: e.target.value })}
+                    value={proposalModal.validFrom}
+                    onChange={(e) => setProposalModal({ ...proposalModal, validFrom: e.target.value })}
                     className="reference-input font-mono tabular-nums"
                   />
                 </label>
                 <label className="block">
-                  <span className="mb-1 block text-xs font-semibold text-zinc-700 dark:text-zinc-300">{tr("Hiệu lực đến (tùy chọn)", "Valid To (optional)")}</span>
+                  <span className="mb-1 block text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+                    {tr("Đến ngày (tùy chọn)", "Valid To (optional)")}
+                  </span>
                   <input
                     type="date"
-                    value={rateModal.validTo}
-                    onChange={(e) => setRateModal({ ...rateModal, validTo: e.target.value })}
+                    value={proposalModal.validTo}
+                    onChange={(e) => setProposalModal({ ...proposalModal, validTo: e.target.value })}
                     className="reference-input font-mono tabular-nums"
                   />
                 </label>
               </div>
 
+              <label className="block">
+                <div className="mb-1 flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+                    {tr("Lý do đề xuất đổi giá *", "Detailed Justification *")}
+                  </span>
+                  <span
+                    className={`font-mono text-[11px] ${
+                      reasonLen < MIN_REASON_LENGTH
+                        ? "text-amber-600 dark:text-amber-400"
+                        : "text-emerald-600 dark:text-emerald-400"
+                    }`}
+                  >
+                    {reasonLen}/{MAX_REASON_LENGTH}
+                  </span>
+                </div>
+                <textarea
+                  rows={4}
+                  required
+                  minLength={MIN_REASON_LENGTH}
+                  maxLength={MAX_REASON_LENGTH}
+                  value={proposalModal.reason}
+                  onChange={(e) => setProposalModal({ ...proposalModal, reason: e.target.value })}
+                  className="reference-input w-full resize-y"
+                  placeholder={tr(
+                    "Trình bày đầy đủ căn cứ: biến động giá thuê mặt bằng, chi phí điện/bảo trì, tỷ lệ lấp đầy hiện tại, giá đối thủ khu vực...",
+                    "Provide full justification: facility rent/utility costs, current occupancy rate, local competitor pricing..."
+                  )}
+                />
+                <span className="mt-1 block text-[11px] text-zinc-500 dark:text-zinc-400">
+                  {tr(
+                    `Tối thiểu ${MIN_REASON_LENGTH} ký tự. Giá mới chỉ có hiệu lực sau khi Quản lý vận hành phê duyệt.`,
+                    `Minimum ${MIN_REASON_LENGTH} characters. New rate takes effect only after Operations approval.`
+                  )}
+                </span>
+              </label>
+
               <div className="flex flex-wrap justify-end gap-2 pt-3 border-t border-[#E4E6EC] dark:border-zinc-800">
                 <button
                   type="button"
-                  onClick={() => setRateModal(null)}
+                  onClick={() => setProposalModal(null)}
                   className="reference-button-secondary whitespace-nowrap"
                 >
                   {tr("Hủy", "Cancel")}
                 </button>
-                <button type="submit" disabled={savingRate} className="reference-button-primary whitespace-nowrap">
-                  {savingRate ? tr("Đang lưu...", "Saving...") : tr("Lưu biểu giá", "Save Rate")}
+                <button
+                  type="submit"
+                  disabled={savingProposal || reasonLen < MIN_REASON_LENGTH}
+                  className="reference-button-primary whitespace-nowrap disabled:opacity-50"
+                >
+                  <Send size={14} />
+                  {savingProposal
+                    ? tr("Đang gửi...", "Submitting...")
+                    : tr("Gửi đề xuất chờ duyệt", "Submit for Approval")}
                 </button>
               </div>
             </form>

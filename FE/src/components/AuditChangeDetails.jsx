@@ -14,8 +14,9 @@ const ENTITY_NAMES = {
   Invoice: { vi: "Hóa đơn thanh toán", en: "Invoice" },
   Payment: { vi: "Giao dịch thanh toán", en: "Payment" },
   PolicyVersion: { vi: "Chính sách thuê", en: "Policy Version" },
-  PriceRange: { vi: "Khung giá sàn–trần", en: "Price Range" },
+  PriceRange: { vi: "Khung giá (cũ)", en: "Price Range (Legacy)" },
   FacilityRate: { vi: "Biểu giá cơ sở", en: "Facility Rate" },
+  FacilityRateChangeRequest: { vi: "Đề xuất đổi giá", en: "Rate Change Request" },
   FeeRule: { vi: "Biểu phí hệ thống", en: "Fee Rule" },
   Promotion: { vi: "Khuyến mãi", en: "Promotion" },
 };
