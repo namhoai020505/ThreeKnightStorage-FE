@@ -1,4 +1,5 @@
 import SelectDropdown from "@/components/ui/select-dropdown";
+import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
@@ -37,6 +38,7 @@ const initialFilters = {
 };
 
 export default function AdminUsers() {
+  const { user: currentUser } = useAuth();
   const { t, lang, formatDate, formatCurrency } = useLanguage();
   const isVi = lang === "vi";
   const tr = (vi, en) => (isVi ? vi : en);
@@ -145,6 +147,15 @@ export default function AdminUsers() {
 
   // 1-Click Toggle User Status (Active <-> Disabled)
   async function handleToggleUserStatus(user) {
+    if (currentUser && Number(user.id) === Number(currentUser.id)) {
+      setActionError(
+        tr(
+          "Không thể tự vô hiệu hóa tài khoản quản trị đang đăng nhập.",
+          "Cannot disable your own active administrator account."
+        )
+      );
+      return;
+    }
     const nextStatus = user.status === "active" ? "disabled" : "active";
     setStatusUpdatingId(user.id);
     setActionError("");
@@ -279,14 +290,14 @@ export default function AdminUsers() {
         <div className="flex flex-col gap-3.5">
           {/* Row 1: Instant Search & Real Facility Select & Page Size */}
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="reference-search min-w-[260px] max-w-sm flex-1 !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-[#F4F5F8] dark:!bg-[#18181B] !shadow-none">
+            <div className="reference-search min-w-[280px] flex-1 max-w-md !w-full !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-[#F4F5F8] dark:!bg-[#18181B] !shadow-none">
               <Search size={15} strokeWidth={1.75} className="text-zinc-400 dark:text-zinc-500 shrink-0" />
               <input
                 type="search"
-                placeholder={tr("Tìm nhanh tên, email, số điện thoại...", "Instant search name, email, phone...")}
+                placeholder={tr("Tìm tên, email, SĐT...", "Search name, email, phone...")}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="!text-zinc-950 dark:!text-zinc-100 placeholder:!text-zinc-400 dark:placeholder:!text-zinc-500"
+                className="w-full min-w-0 !text-zinc-950 dark:!text-zinc-100 placeholder:!text-zinc-400 dark:placeholder:!text-zinc-500"
               />
             </div>
 
@@ -297,7 +308,8 @@ export default function AdminUsers() {
                   <Building2 size={13} /> {tr("Cơ sở:", "Facility:")}
                 </span>
                 <SelectDropdown
-                  className="reference-select !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100 !py-1.5 !text-xs min-w-[210px]"
+                  className="min-w-[210px] w-auto"
+                  triggerClassName="!h-9 !rounded-md !text-xs"
                   value={query.FacilityId || ""}
                   onChange={(e) => {
                     const val = e.target.value;
@@ -320,7 +332,8 @@ export default function AdminUsers() {
                   {tr("Hiển thị:", "Rows:")}
                 </span>
                 <SelectDropdown
-                  className="reference-select !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100 !py-1.5 !text-xs w-28"
+                  className="w-28"
+                  triggerClassName="!h-9 !rounded-md !text-xs"
                   value={query.PageSize}
                   onChange={(e) => {
                     const val = Number(e.target.value);
@@ -441,7 +454,7 @@ export default function AdminUsers() {
         )}
 
         <div className="reference-table-scroll overflow-x-auto">
-          <table className="reference-table w-full">
+          <table className="reference-table w-full [&_th]:!px-2 [&_td]:!px-2">
             <thead className="bg-[#F4F5F8] dark:bg-[#18181B]">
               <tr className="border-b border-[#D4D7DF] dark:border-zinc-800 text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                 <th scope="col" className="whitespace-nowrap">ID</th>
@@ -453,7 +466,7 @@ export default function AdminUsers() {
                 <th scope="col" className="whitespace-nowrap">{tr("Cơ sở phân công", "Assigned Facility")}</th>
                 <th scope="col" className="whitespace-nowrap">{tr("Trạng thái", "Status")}</th>
                 <th scope="col" className="whitespace-nowrap">{tr("Đăng nhập gần nhất", "Last Login")}</th>
-                <th scope="col" className="text-right pr-6 whitespace-nowrap">{tr("Thao tác", "Action")}</th>
+                <th scope="col" className="text-right !pr-4 whitespace-nowrap">{tr("Thao tác", "Action")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#E4E6EC] dark:divide-zinc-800">
@@ -480,26 +493,30 @@ export default function AdminUsers() {
               ) : (
                 data.items.map((user) => {
                   const isStaffOrManager = hasAnyRole(user.roles || [], [...STAFF_ROLES, ...MANAGER_ROLES]);
+                  const isSelf = Boolean(currentUser && Number(user.id) === Number(currentUser.id));
                   return (
                     <tr key={user.id} className="hover:bg-[#F4F5F8]/70 dark:hover:bg-[#18181B]/70 transition-colors">
                       <td className="whitespace-nowrap">
                         <span className="font-mono text-xs tabular-nums text-zinc-500 dark:text-zinc-400">#{user.id}</span>
                       </td>
                       <td>
-                        <div className="flex items-center gap-2.5 min-w-[140px]">
+                        <div className="flex items-center gap-2 max-w-[165px]">
                           <span className="inline-grid h-7 w-7 shrink-0 place-items-center rounded-md bg-[#18181B] dark:bg-zinc-800 border border-zinc-700 font-display text-[11px] font-bold text-white dark:text-zinc-100">
                             {(user.fullName || user.email || "U").charAt(0).toUpperCase()}
                           </span>
                           <Link
                             to={`/admin-users/${encodeURIComponent(user.id)}`}
-                            className="font-semibold text-zinc-950 dark:text-zinc-100 hover:text-[#2563EB] dark:hover:text-[#60A5FA] hover:underline"
+                            title={user.fullName || ""}
+                            className="truncate font-semibold text-zinc-950 dark:text-zinc-100 hover:text-[#2563EB] dark:hover:text-[#60A5FA] hover:underline"
                           >
                             {user.fullName || "—"}
                           </Link>
                         </div>
                       </td>
-                      <td>
-                        <span className="font-mono text-xs text-zinc-700 dark:text-zinc-300">{user.email}</span>
+                      <td className="max-w-[175px]">
+                        <span title={user.email} className="block truncate font-mono text-xs text-zinc-700 dark:text-zinc-300">
+                          {user.email}
+                        </span>
                       </td>
                       <td className="whitespace-nowrap font-mono text-xs tabular-nums text-zinc-600 dark:text-zinc-400">
                         {user.phoneNumber || "—"}
@@ -513,12 +530,15 @@ export default function AdminUsers() {
                           "—"
                         )}
                       </td>
-                      <td className="whitespace-nowrap">
-                        <span className="inline-flex items-center rounded-sm border border-indigo-200 dark:border-indigo-800/60 bg-indigo-50 dark:bg-indigo-950/40 px-2 py-0.5 text-[11px] font-semibold text-indigo-700 dark:text-indigo-300 whitespace-nowrap">
+                      <td className="max-w-[140px]">
+                        <span
+                          title={user.roles?.map((r) => getRoleLabel(r)).join(", ") || ""}
+                          className="inline-block max-w-full truncate rounded-sm border border-indigo-200 dark:border-indigo-800/60 bg-indigo-50 dark:bg-indigo-950/40 px-2 py-0.5 text-[11px] font-semibold text-indigo-700 dark:text-indigo-300 align-middle"
+                        >
                           {user.roles?.map((r) => getRoleLabel(r)).join(", ") || "—"}
                         </span>
                       </td>
-                      <td className="max-w-[220px]">
+                      <td className="max-w-[130px]">
                         {isStaffOrManager ? (
                           <div className="flex items-center gap-1.5">
                             {user.assignedFacilityNames?.length || user.assignedFacilityIds?.length ? (
@@ -533,7 +553,7 @@ export default function AdminUsers() {
                                     : "—"
                                 }
                                 title={user.assignedFacilityNames?.join(", ") || ""}
-                                className="w-full max-w-[190px] text-xs bg-[#F4F5F8] dark:bg-[#18181B] border border-[#D4D7DF] dark:border-zinc-700 rounded-md px-2.5 py-1 text-zinc-700 dark:text-zinc-200 truncate cursor-default select-none focus:outline-none"
+                                className="w-full max-w-[125px] text-xs bg-[#F4F5F8] dark:bg-[#18181B] border border-[#D4D7DF] dark:border-zinc-700 rounded-md px-2 py-1 text-zinc-700 dark:text-zinc-200 truncate cursor-default select-none focus:outline-none"
                               />
                             ) : (
                               <span className="text-xs text-zinc-400 dark:text-zinc-500">—</span>
@@ -547,13 +567,20 @@ export default function AdminUsers() {
                         <button
                           type="button"
                           onClick={() => handleToggleUserStatus(user)}
-                          disabled={statusUpdatingId === user.id}
+                          disabled={statusUpdatingId === user.id || isSelf}
                           title={
-                            user.status === "active"
+                            isSelf
+                              ? tr(
+                                  "Không thể tự vô hiệu hóa tài khoản quản trị đang đăng nhập",
+                                  "Cannot disable your own active administrator account"
+                                )
+                              : user.status === "active"
                               ? tr("Nhấn để vô hiệu hóa tài khoản", "Click to disable user account")
                               : tr("Nhấn để kích hoạt tài khoản", "Click to activate user account")
                           }
-                          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-sm text-[11px] font-semibold transition-colors cursor-pointer border whitespace-nowrap ${
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-sm text-[11px] font-semibold transition-colors border whitespace-nowrap ${
+                            isSelf ? "cursor-not-allowed opacity-70" : "cursor-pointer"
+                          } ${
                             user.status === "active"
                               ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/60 hover:bg-emerald-100 dark:hover:bg-emerald-950/60"
                               : user.status === "locked"
@@ -580,7 +607,7 @@ export default function AdminUsers() {
                       <td className="font-mono text-xs tabular-nums text-zinc-500 dark:text-zinc-400 whitespace-nowrap">
                         {formatDateTime(user.lastLoginAt)}
                       </td>
-                      <td className="text-right pr-6 whitespace-nowrap">
+                      <td className="text-right !pr-4 whitespace-nowrap">
                         <Link
                           to={`/admin-users/${encodeURIComponent(user.id)}`}
                           className="inline-flex items-center gap-1 rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] px-2.5 py-1 text-[11px] font-semibold text-zinc-700 dark:text-zinc-200 hover:border-[#18181B] dark:hover:border-zinc-500 hover:text-zinc-950 dark:hover:text-white transition-colors whitespace-nowrap"

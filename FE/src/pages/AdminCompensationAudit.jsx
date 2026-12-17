@@ -170,8 +170,8 @@ export default function AdminCompensationAudit() {
   return (
     <div className="reference-dashboard max-w-7xl mx-auto space-y-5">
       {/* Header */}
-      <div className="reference-toolbar flex flex-wrap items-center justify-between gap-3">
-        <div>
+      <div className="reference-toolbar flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+        <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-3">
             <h1 className="font-display text-2xl font-extrabold tracking-tight text-zinc-950 dark:text-zinc-100">
               {tr("Kiểm toán Hồ sơ Bồi thường", "Compensation Claim Audit")}
@@ -187,7 +187,7 @@ export default function AdminCompensationAudit() {
             )}
           </p>
         </div>
-        <div className="reference-toolbar-actions flex flex-wrap items-center gap-2">
+        <div className="reference-toolbar-actions flex shrink-0 items-center gap-2">
           <button
             type="button"
             onClick={loadClaims}
@@ -274,7 +274,7 @@ export default function AdminCompensationAudit() {
         </div>
 
         <div className="reference-table-scroll overflow-x-auto">
-          <table className="reference-table w-full">
+          <table className="reference-table w-full [&_th]:!px-2.5 [&_td]:!px-2.5">
             <thead className="bg-[#F4F5F8] dark:bg-[#18181B]">
               <tr className="border-b border-[#D4D7DF] dark:border-zinc-800 text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                 <th scope="col" className="whitespace-nowrap">{tr("Mã hồ sơ", "Claim No.")}</th>
@@ -285,7 +285,7 @@ export default function AdminCompensationAudit() {
                 <th scope="col" className="whitespace-nowrap">{tr("3. Cấn trừ", "3. Offset")}</th>
                 <th scope="col" className="whitespace-nowrap">{tr("4. Chi thực tế", "4. Cash Payout")}</th>
                 <th scope="col" className="whitespace-nowrap">{tr("Trạng thái", "Status")}</th>
-                <th scope="col" className="text-right pr-6 whitespace-nowrap">{tr("Kiểm toán", "Audit")}</th>
+                <th scope="col" className="text-right !pr-4 whitespace-nowrap">{tr("Kiểm toán", "Audit")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#E4E6EC] dark:divide-zinc-800">

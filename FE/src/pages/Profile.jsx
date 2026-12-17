@@ -25,6 +25,10 @@ import {
   Smartphone,
   ChevronDown,
   ChevronUp,
+  Upload,
+  UserSquare2,
+  Trash2,
+  Loader2,
 } from "lucide-react";
 
 const unwrap = (res) => res?.data ?? res;
@@ -358,7 +362,7 @@ export default function Profile() {
               </div>
               {uploadingAvatar && (
                 <div className="absolute inset-0 bg-black/50 rounded-md flex items-center justify-center text-white text-xs">
-                  <span className="material-symbols-outlined animate-spin text-[20px]">progress_activity</span>
+                  <Loader2 size={20} className="animate-spin" />
                 </div>
               )}
             </div>
@@ -385,7 +389,7 @@ export default function Profile() {
                   onClick={() => fileInputRef.current?.click()}
                   className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md bg-[#18181B] text-white px-3 py-1.5 text-xs font-bold hover:bg-[#2563EB] disabled:opacity-50 dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] transition cursor-pointer"
                 >
-                  <span className="material-symbols-outlined text-[15px]">upload</span>
+                  <Upload size={14} />
                   {uploadingAvatar ? (isVi ? "Đang tải…" : "Uploading…") : (isVi ? "Tải ảnh từ máy" : "Upload Image")}
                 </button>
 
@@ -394,7 +398,7 @@ export default function Profile() {
                   onClick={() => setShowPresets((prev) => !prev)}
                   className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-[#D4D7DF] bg-white px-3 py-1.5 text-xs font-bold text-zinc-800 hover:border-[#18181B] hover:bg-[#F4F5F8] dark:border-zinc-700 dark:bg-[#121216] dark:text-zinc-200 dark:hover:border-zinc-500 transition cursor-pointer"
                 >
-                  <span className="material-symbols-outlined text-[15px]">account_box</span>
+                  <UserSquare2 size={14} />
                   {showPresets ? (isVi ? "Đóng ảnh mẫu" : "Close Presets") : (isVi ? "Chọn ảnh mẫu" : "Choose Preset")}
                 </button>
 
@@ -404,7 +408,7 @@ export default function Profile() {
                     onClick={handleRemoveAvatar}
                     className="inline-flex min-h-[36px] items-center gap-1 rounded-md border border-red-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50 dark:border-red-900/60 dark:bg-[#121216] dark:text-red-400 dark:hover:bg-red-950/40 transition cursor-pointer"
                   >
-                    <span className="material-symbols-outlined text-[14px]">delete</span>
+                    <Trash2 size={14} />
                     {isVi ? "Gỡ ảnh" : "Remove"}
                   </button>
                 )}
@@ -455,7 +459,7 @@ export default function Profile() {
                     {isVi ? "Mã nhân sự nội bộ" : "Employee Code"}
                   </span>
                   <span className="font-mono font-bold text-zinc-950 dark:text-zinc-100 text-sm mt-0.5 block tabular-nums">
-                    {profile?.employeeCode || (isManager ? "MGR-TD-01" : "STF-TD-001")}
+                    {profile ? (profile.employeeCode || "—") : "—"}
                   </span>
                 </div>
 
@@ -464,7 +468,7 @@ export default function Profile() {
                     {isVi ? "Cơ sở trực thuộc / phụ trách" : "Assigned Facility"}
                   </span>
                   <span className="font-bold text-zinc-950 dark:text-zinc-100 mt-0.5 block truncate">
-                    {profile?.assignedFacilityName || (isVi ? "Kho Thủ Đức - Three Knight Hồ Chí Minh" : "Thu Duc Facility - Three Knight HCMC")}
+                    {profile ? (profile.assignedFacilityName || "—") : "—"}
                   </span>
                 </div>
 
@@ -523,7 +527,7 @@ export default function Profile() {
                     {isVi ? "Mã định danh quản trị" : "Admin ID Code"}
                   </span>
                   <span className="font-mono font-bold text-zinc-950 dark:text-zinc-100 text-sm mt-0.5 block tabular-nums">
-                    {profile?.employeeCode || "ADM-SYS-001"}
+                    {profile ? (profile.employeeCode || "—") : "—"}
                   </span>
                 </div>
 
@@ -542,9 +546,13 @@ export default function Profile() {
                     {isVi ? "Lần đăng nhập gần nhất" : "Last Login"}
                   </span>
                   <span className="font-medium text-zinc-800 dark:text-zinc-200 mt-0.5 block">
-                    {profile?.lastLoginAt ? formatDate(profile.lastLoginAt) : (isVi ? "Hôm nay, 19:45" : "Today, 19:45")}
-                    {" "}
-                    <span className="text-[10px] text-zinc-500 font-mono tabular-nums">({profile?.lastLoginIp || "127.0.0.1"})</span>
+                    {profile?.lastLoginAt ? formatDate(profile.lastLoginAt) : "—"}
+                    {profile?.lastLoginIp && (
+                      <>
+                        {" "}
+                        <span className="text-[10px] text-zinc-500 font-mono tabular-nums">({profile.lastLoginIp})</span>
+                      </>
+                    )}
                   </span>
                 </div>
               </div>
@@ -554,7 +562,7 @@ export default function Profile() {
           {/* MAIN PROFILE FORM */}
           {!profile ? (
             <div className="py-8 text-center text-xs text-zinc-500 dark:text-zinc-400">
-              <span className="material-symbols-outlined animate-spin text-[24px] text-[#2563EB] dark:text-[#3B82F6]">progress_activity</span>
+              <Loader2 size={24} className="mx-auto animate-spin text-[#2563EB] dark:text-[#3B82F6]" />
               <p className="mt-2">{isVi ? "Đang tải thông tin hồ sơ..." : "Loading profile details..."}</p>
             </div>
           ) : (
@@ -810,9 +818,11 @@ export default function Profile() {
                       : "bg-red-50 text-red-700 border border-red-200 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300"
                   }`}
                 >
-                  <span className="material-symbols-outlined text-[16px]">
-                    {msg.type === "ok" ? "check_circle" : "error"}
-                  </span>
+                  {msg.type === "ok" ? (
+                    <CheckCircle2 size={16} className="shrink-0" />
+                  ) : (
+                    <AlertCircle size={16} className="shrink-0" />
+                  )}
                   <span>{msg.text}</span>
                 </div>
               )}
@@ -824,7 +834,7 @@ export default function Profile() {
               >
                 {saving ? (
                   <>
-                    <span className="material-symbols-outlined animate-spin text-[16px]">progress_activity</span>
+                    <Loader2 size={16} className="animate-spin" />
                     <span>{isVi ? "Đang lưu thay đổi..." : "Saving changes..."}</span>
                   </>
                 ) : (
@@ -854,7 +864,7 @@ export default function Profile() {
             </div>
           </div>
 
-          <form onSubmit={submitChangePassword} className="space-y-3.5 pt-1">
+          <form onSubmit={submitChangePassword} noValidate className="space-y-3.5 pt-1">
             {/* Current Password */}
             <div>
               <label className="block text-xs font-bold text-zinc-700 dark:text-zinc-300 mb-1">
@@ -865,7 +875,10 @@ export default function Profile() {
                   type={showCurrentPw ? "text" : "password"}
                   required
                   value={pwForm.currentPassword}
-                  onChange={(e) => setPwForm({ ...pwForm, currentPassword: e.target.value })}
+                  onChange={(e) => {
+                    setPwForm({ ...pwForm, currentPassword: e.target.value });
+                    if (pwMsg.text) setPwMsg({ type: "", text: "" });
+                  }}
                   placeholder={isVi ? "Nhập mật khẩu đang dùng" : "Enter current password"}
                   className="w-full rounded-md border border-[#D4D7DF] bg-white px-3.5 py-2.5 pr-10 text-xs text-zinc-950 outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-100 transition"
                 />
@@ -892,7 +905,10 @@ export default function Profile() {
                     required
                     minLength={6}
                     value={pwForm.newPassword}
-                    onChange={(e) => setPwForm({ ...pwForm, newPassword: e.target.value })}
+                    onChange={(e) => {
+                      setPwForm({ ...pwForm, newPassword: e.target.value });
+                      if (pwMsg.text) setPwMsg({ type: "", text: "" });
+                    }}
                     placeholder={isVi ? "Tối thiểu 6 ký tự" : "At least 6 characters"}
                     className="w-full rounded-md border border-[#D4D7DF] bg-white px-3.5 py-2.5 pr-10 text-xs text-zinc-950 outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-100 transition"
                   />
@@ -916,7 +932,10 @@ export default function Profile() {
                     required
                     minLength={6}
                     value={pwForm.confirmNewPassword}
-                    onChange={(e) => setPwForm({ ...pwForm, confirmNewPassword: e.target.value })}
+                    onChange={(e) => {
+                      setPwForm({ ...pwForm, confirmNewPassword: e.target.value });
+                      if (pwMsg.text) setPwMsg({ type: "", text: "" });
+                    }}
                     placeholder={isVi ? "Nhập lại mật khẩu mới" : "Re-enter new password"}
                     className="w-full rounded-md border border-[#D4D7DF] bg-white px-3.5 py-2.5 pr-10 text-xs text-zinc-950 outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-100 transition"
                   />
@@ -956,7 +975,7 @@ export default function Profile() {
             >
               {savingPw ? (
                 <>
-                  <span className="material-symbols-outlined animate-spin text-[15px]">progress_activity</span>
+                  <Loader2 size={15} className="animate-spin" />
                   <span>{isVi ? "Đang đổi mật khẩu..." : "Changing password..."}</span>
                 </>
               ) : (
