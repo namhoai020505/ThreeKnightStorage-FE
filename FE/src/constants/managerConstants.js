@@ -91,7 +91,7 @@ export const FLOOR_PLAN_GRID = {
 
 export const SYSTEM_MANAGED_UNIT_STATUSES = new Set(["occupied", "reserved"]);
 
-export const UNLISTED_REQUIRED_UNIT_STATUSES = new Set(["out_of_service", "damaged"]);
+export const UNLISTED_REQUIRED_UNIT_STATUSES = new Set(["out_of_service", "maintenance", "damaged"]);
 
 export const MANAGER_CREATE_UNIT_STATUSES = [
   "available",
