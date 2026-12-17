@@ -29,7 +29,13 @@ export default function AdminStaffAssignmentForm({
           const list = res?.items || [];
           setFacilities(list);
           if (list.length > 0 && !facilityId) {
-            setFacilityId(String(list[0].id));
+            const activeAssignedIds = new Set(
+              (employee?.facilityAssignments || [])
+                .filter((a) => a.isActive)
+                .map((a) => Number(a.facilityId))
+            );
+            const firstUnassigned = list.find((fac) => !activeAssignedIds.has(Number(fac.id)));
+            setFacilityId(String((firstUnassigned || list[0]).id));
           }
         }
       },
@@ -128,7 +134,8 @@ export default function AdminStaffAssignmentForm({
             value={facilityId}
             disabled={disabled || saving || loadingFacilities}
             onChange={(e) => setFacilityId(e.target.value)}
-            className="reference-select w-full !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#121216] !text-zinc-950 dark:!text-zinc-100"
+            className="w-full"
+            triggerClassName="!h-9 !rounded-md !text-xs"
           >
             {facilities.length === 0 ? (
               <option value="">

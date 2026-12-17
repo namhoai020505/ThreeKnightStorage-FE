@@ -404,7 +404,7 @@ export default function AdminAuditLog() {
           <form onSubmit={apply} className="reference-card mb-5 !rounded-lg !border-[#D4D7DF] !bg-white !shadow-none dark:!border-zinc-800 dark:!bg-[#121216] p-3.5">
             <div className="flex flex-wrap items-center gap-2.5">
               {/* Smart Search ID / Actor */}
-              <div className="relative min-w-[200px] flex-1">
+              <div className="relative min-w-[240px] flex-1">
                 <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 dark:text-zinc-500" />
                 <input
                   value={filters.SearchKeyword}
@@ -419,7 +419,8 @@ export default function AdminAuditLog() {
                 <SelectDropdown
                   value={filters.EntityType}
                   onChange={(e) => setFilters({ ...filters, EntityType: e.target.value })}
-                  className="reference-select !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100 text-xs"
+                  className="w-full"
+                  triggerClassName="!h-9 !rounded-md !text-xs"
                 >
                   {entityOptions.map((opt) => (
                     <option key={opt.value} value={opt.value}>
@@ -434,7 +435,8 @@ export default function AdminAuditLog() {
                 <SelectDropdown
                   value={filters.Action}
                   onChange={(e) => setFilters({ ...filters, Action: e.target.value })}
-                  className="reference-select !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100 text-xs"
+                  className="w-full"
+                  triggerClassName="!h-9 !rounded-md !text-xs"
                 >
                   {actionOptions.map((opt) => (
                     <option key={opt.value} value={opt.value}>
@@ -764,7 +766,8 @@ export default function AdminAuditLog() {
                 <SelectDropdown
                   value={loginFilters.Result}
                   onChange={(e) => setLoginFilters({ ...loginFilters, Result: e.target.value })}
-                  className="reference-select !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100 text-xs"
+                  className="w-full"
+                  triggerClassName="!h-9 !rounded-md !text-xs"
                 >
                   {loginResultOptions.map((opt) => (
                     <option key={opt.value} value={opt.value}>

@@ -1,11 +1,11 @@
 import { useLanguage } from "../context/LanguageContext";
 import { useEffect, useRef, useState } from "react";
-import { AlertTriangle, ShieldCheck } from "lucide-react";
+import { AlertTriangle, ShieldCheck, Lock } from "lucide-react";
 import adminUserService from "../api/adminUserService";
 import { ROLE_OPTIONS as roleOptions, USER_ROLES } from "../constants/roles";
 
 export default function AdminUserRolesForm({
-  user, disabled, onSavingChange, onUpdated }) {
+  user, disabled, isSelf = false, onSavingChange, onUpdated }) {
   const { t, lang, formatDate, formatCurrency } = useLanguage();
   const isVi = lang === "vi";
   const tr = (vi, en) => (isVi ? vi : en);
@@ -37,7 +37,7 @@ export default function AdminUserRolesForm({
   const [error, setError] = useState("");
   const submitting = useRef(false);
   const mounted = useRef(true);
-  const changed = selectedRole !== original[0] || original.length !== 1;
+  const changed = !isSelf && (selectedRole !== original[0] || original.length !== 1);
   const options = [
     ...roleOptions,
     ...original
@@ -54,7 +54,7 @@ export default function AdminUserRolesForm({
 
   async function submit(event) {
     event.preventDefault();
-    if (disabled || submitting.current || !changed || !selectedRole) return;
+    if (disabled || isSelf || submitting.current || !changed || !selectedRole) return;
     submitting.current = true;
     setSaving(true);
     onSavingChange(true);
@@ -96,6 +96,21 @@ export default function AdminUserRolesForm({
         </div>
       </div>
 
+      {isSelf && (
+        <div
+          role="status"
+          className="mb-4 flex items-center gap-2.5 rounded-lg border border-amber-200 dark:border-amber-800/60 bg-amber-50 dark:bg-amber-950/40 p-3 text-xs font-medium text-amber-800 dark:text-amber-200"
+        >
+          <Lock size={15} className="shrink-0 text-amber-600 dark:text-amber-400" />
+          <span>
+            {tr(
+              "Bạn không thể tự thay đổi hoặc hạ quyền vai trò Quản trị hệ thống của chính tài khoản đang đăng nhập.",
+              "You cannot modify or demote the System Administrator role of your own currently signed-in account."
+            )}
+          </span>
+        </div>
+      )}
+
       {original.length > 1 && (
         <div className="mb-4 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 p-3 text-xs text-amber-800 dark:text-amber-200 flex items-center gap-2.5">
           <AlertTriangle size={16} className="shrink-0 text-amber-600 dark:text-amber-400" />
@@ -126,7 +141,7 @@ export default function AdminUserRolesForm({
       )}
 
       <form onSubmit={submit} aria-busy={saving}>
-        <fieldset disabled={saving || disabled} className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-5">
+        <fieldset disabled={saving || disabled || isSelf} className={`grid gap-2.5 sm:grid-cols-2 xl:grid-cols-5 ${isSelf ? "opacity-65" : ""}`}>
           <legend className="sr-only">{tr("Vai trò người dùng", "User Roles")}</legend>
           {options.map(([code, label]) => {
             const isSelected = selectedRole === code;
@@ -184,7 +199,7 @@ export default function AdminUserRolesForm({
           </span>
           <button
             type="submit"
-            disabled={saving || disabled || !changed}
+            disabled={saving || disabled || isSelf || !changed}
             className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
               changed
                 ? "bg-[#18181B] text-white hover:bg-[#2563EB] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] cursor-pointer"
