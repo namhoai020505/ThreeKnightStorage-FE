@@ -825,17 +825,19 @@ export default function AdminCrudPage() {
         </div>
 
         <div className="reference-table-scroll overflow-x-auto">
-          <table className="reference-table w-full">
+          <table className="reference-table reference-table-compact w-full">
             <thead className="bg-[#F4F5F8] dark:bg-[#18181B]">
               <tr className="border-b border-[#D4D7DF] dark:border-zinc-800 text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                 <th scope="col" className="whitespace-nowrap">{tr("Mã", "Code")}</th>
-                <th scope="col" className="whitespace-nowrap">{tr("Tên cơ sở", "Facility Name")}</th>
+                <th scope="col">{tr("Tên cơ sở", "Facility Name")}</th>
                 <th scope="col">{tr("Địa chỉ", "Location")}</th>
-                <th scope="col" className="whitespace-nowrap">{tr("Giờ mở cửa", "Hours")}</th>
-                <th scope="col" className="whitespace-nowrap">{tr("Ô kho", "Units")}</th>
-                <th scope="col" className="whitespace-nowrap">{tr("Nhân sự", "Staff")}</th>
+                <th scope="col" className="whitespace-nowrap" title={tr("Giờ mở cửa", "Operating Hours")}>
+                  {tr("Giờ mở", "Hours")}
+                </th>
+                <th scope="col" className="text-center whitespace-nowrap">{tr("Ô kho", "Units")}</th>
+                <th scope="col" className="text-center whitespace-nowrap">{tr("Nhân sự", "Staff")}</th>
                 <th scope="col" className="whitespace-nowrap">{tr("Trạng thái", "Status")}</th>
-                <th scope="col" className="text-right pr-6 whitespace-nowrap">
+                <th scope="col" className="text-right whitespace-nowrap">
                   {tr("Thao tác", "Actions")}
                 </th>
               </tr>
@@ -880,48 +882,48 @@ export default function AdminCrudPage() {
                   return (
                     <tr key={facility.id} className="hover:bg-[#F4F5F8]/70 dark:hover:bg-[#18181B]/70 transition-colors">
                       <td>
-                        <span className="font-mono text-xs font-semibold px-2 py-0.5 rounded-sm border border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-[#18181B] text-zinc-800 dark:text-zinc-200 whitespace-nowrap">
+                        <span className="font-mono text-[11px] font-semibold px-1.5 py-0.5 rounded-sm border border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-[#18181B] text-zinc-800 dark:text-zinc-200 whitespace-nowrap">
                           {facility.code || "—"}
                         </span>
                       </td>
-                      <td>
-                        <div className="reference-facility-name">
-                          <span className="reference-facility-thumb !rounded-md !bg-[#F4F5F8] dark:!bg-[#18181B] !border !border-[#D4D7DF] dark:!border-zinc-700 !text-zinc-700 dark:!text-zinc-300">
-                            <Building2 size={16} strokeWidth={1.75} />
+                      <td className="reference-cell-wrap min-w-[160px] max-w-[205px]">
+                        <div className="flex items-center gap-2">
+                          <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#F4F5F8] dark:bg-[#18181B] border border-[#D4D7DF] dark:border-zinc-700 text-zinc-700 dark:text-zinc-300">
+                            <Building2 size={14} strokeWidth={1.75} />
                           </span>
-                          <div>
-                            <strong className="text-zinc-950 dark:text-zinc-100">{facility.name}</strong>
-                          </div>
+                          <strong className="text-xs font-semibold text-zinc-950 dark:text-zinc-100 leading-snug">
+                            {facility.name}
+                          </strong>
                         </div>
                       </td>
-                      <td>
-                        <div className="text-xs text-zinc-900 dark:text-zinc-200">
-                          <span className="flex items-center gap-1 font-medium">
-                            <MapPin size={12} className="text-zinc-400 shrink-0" />
-                            {facility.addressLine || "—"}
+                      <td className="reference-cell-wrap min-w-[130px] max-w-[175px]">
+                        <div className="text-xs text-zinc-900 dark:text-zinc-200 leading-snug">
+                          <span className="flex items-start gap-1 font-medium">
+                            <MapPin size={12} className="text-zinc-400 shrink-0 mt-0.5" />
+                            <span>{facility.addressLine || "—"}</span>
                           </span>
-                          <span className="text-zinc-500 dark:text-zinc-400 block pl-4">
+                          <span className="text-[11px] text-zinc-500 dark:text-zinc-400 block pl-4">
                             {[facility.ward, facility.district, facility.city].filter(Boolean).join(", ") || "—"}
                           </span>
                         </div>
                       </td>
                       <td>
-                        <span className="flex items-center gap-1 font-mono text-xs tabular-nums text-zinc-600 dark:text-zinc-400 whitespace-nowrap">
-                          <Clock size={12} />
+                        <span className="flex items-center gap-1 font-mono text-[11px] tabular-nums text-zinc-600 dark:text-zinc-400 whitespace-nowrap">
+                          <Clock size={12} className="shrink-0" />
                           {facility.openingTime && facility.closingTime
                             ? `${facility.openingTime.slice(0, 5)} - ${facility.closingTime.slice(0, 5)}`
                             : tr("Tiêu chuẩn", "Standard")}
                         </span>
                       </td>
-                      <td>
-                        <span className="inline-flex items-center gap-1 font-mono text-xs tabular-nums font-semibold text-zinc-800 dark:text-zinc-200 bg-[#F4F5F8] dark:bg-[#18181B] border border-[#D4D7DF] dark:border-zinc-700 px-2 py-0.5 rounded-sm whitespace-nowrap">
-                          <Box size={12} />
+                      <td className="text-center">
+                        <span className="inline-flex items-center gap-1 font-mono text-[11px] tabular-nums font-semibold text-zinc-800 dark:text-zinc-200 bg-[#F4F5F8] dark:bg-[#18181B] border border-[#D4D7DF] dark:border-zinc-700 px-1.5 py-0.5 rounded-sm whitespace-nowrap">
+                          <Box size={11} />
                           {facility.totalUnits ?? 0}
                         </span>
                       </td>
-                      <td>
-                        <span className="inline-flex items-center gap-1 font-mono text-xs tabular-nums font-semibold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800/60 px-2 py-0.5 rounded-sm whitespace-nowrap">
-                          <Users size={12} />
+                      <td className="text-center">
+                        <span className="inline-flex items-center gap-1 font-mono text-[11px] tabular-nums font-semibold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800/60 px-1.5 py-0.5 rounded-sm whitespace-nowrap">
+                          <Users size={11} />
                           {facility.activeStaffCount ?? 0}
                         </span>
                       </td>
@@ -934,7 +936,7 @@ export default function AdminCrudPage() {
                             `Nhấn để bật/tắt nhanh giữa Hoạt động và Ngừng hoạt động (hiện tại: ${getFacilityStatusLabel(statusKey, true)})`,
                             `Click to switch between Active and Inactive (currently ${getFacilityStatusLabel(statusKey, false)})`
                           )}
-                          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-sm text-[11px] font-semibold transition-colors cursor-pointer border whitespace-nowrap ${
+                          className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-sm text-[11px] font-semibold transition-colors cursor-pointer border whitespace-nowrap ${
                             statusKey === "active"
                               ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/50"
                               : statusKey === "maintenance" || statusKey === "suspended_new_bookings"
@@ -958,23 +960,23 @@ export default function AdminCrudPage() {
                           )}
                         </button>
                       </td>
-                      <td className="text-right pr-6">
+                      <td className="text-right whitespace-nowrap">
                         <div className="inline-flex items-center gap-1.5">
                           <button
                             type="button"
                             onClick={() => setActiveFacilityId(facility.id)}
-                            className="inline-flex items-center gap-1 rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] px-2.5 py-1 text-[11px] font-semibold text-zinc-700 dark:text-zinc-200 hover:border-[#18181B] dark:hover:border-zinc-500 hover:text-zinc-950 dark:hover:text-white transition-colors cursor-pointer whitespace-nowrap"
+                            className="inline-flex items-center gap-1 rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] px-2 py-1 text-[11px] font-semibold text-zinc-700 dark:text-zinc-200 hover:border-[#18181B] dark:hover:border-zinc-500 hover:text-zinc-950 dark:hover:text-white transition-colors cursor-pointer whitespace-nowrap"
                             title={tr("Xem chi tiết & thống kê cơ sở", "View facility details & stats")}
                           >
-                            <Eye size={13} /> {tr("Chi tiết", "Details")}
+                            <Eye size={12} /> {tr("Chi tiết", "Details")}
                           </button>
                           <button
                             type="button"
                             onClick={() => openEditModal(facility)}
-                            className="inline-flex items-center gap-1 rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] px-2.5 py-1 text-[11px] font-semibold text-zinc-700 dark:text-zinc-200 hover:border-[#18181B] dark:hover:border-zinc-500 hover:text-zinc-950 dark:hover:text-white transition-colors cursor-pointer whitespace-nowrap"
+                            className="inline-flex items-center gap-1 rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] px-2 py-1 text-[11px] font-semibold text-zinc-700 dark:text-zinc-200 hover:border-[#2563EB] hover:text-[#2563EB] dark:hover:border-[#60A5FA] dark:hover:text-[#60A5FA] transition-colors cursor-pointer whitespace-nowrap"
                             title={tr("Chỉnh sửa cấu hình cơ sở", "Edit facility configuration")}
                           >
-                            <Edit3 size={13} /> {tr("Sửa", "Edit")}
+                            <Edit3 size={12} /> {tr("Sửa", "Edit")}
                           </button>
                         </div>
                       </td>
