@@ -232,8 +232,8 @@ export default function OperationsPromotionsPage() {
   return (
     <div className="reference-dashboard max-w-7xl mx-auto space-y-5">
       {/* Toolbar */}
-      <div className="reference-toolbar flex flex-wrap items-center justify-between gap-3">
-        <div>
+      <div className="reference-toolbar flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+        <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-3">
             <h1 className="font-display text-2xl font-extrabold tracking-tight text-zinc-950 dark:text-zinc-100">
               {tr("Khuyến mãi & Miễn giảm phí", "Promotions & Fee Waivers")}
@@ -251,7 +251,7 @@ export default function OperationsPromotionsPage() {
             )}
           </p>
         </div>
-        <div className="reference-toolbar-actions flex flex-wrap items-center gap-2">
+        <div className="reference-toolbar-actions flex shrink-0 items-center gap-2">
           <button
             type="button"
             onClick={() => {
@@ -350,7 +350,7 @@ export default function OperationsPromotionsPage() {
         </div>
 
         <div className="reference-table-scroll overflow-x-auto">
-          <table className="reference-table w-full">
+          <table className="reference-table w-full [&_th]:!px-2.5 [&_td]:!px-2.5">
             <thead className="bg-[#F4F5F8] dark:bg-[#18181B]">
               <tr className="border-b border-[#D4D7DF] dark:border-zinc-800 text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                 <th className="whitespace-nowrap">{tr("Mã Code", "Promo Code")}</th>
@@ -501,7 +501,7 @@ export default function OperationsPromotionsPage() {
                 </div>
               )}
 
-              <form onSubmit={handleCreateSubmit} className="space-y-4">
+              <form onSubmit={handleCreateSubmit} noValidate className="space-y-4">
                 <div className="grid gap-3.5 sm:grid-cols-2">
                   <label className="block">
                     <span className="mb-1 block text-xs font-semibold text-zinc-800 dark:text-zinc-300">

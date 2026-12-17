@@ -130,6 +130,7 @@ export default function OperationsPricingPage() {
   // Tab 2: Rate Change Approval Queue
   const [changeRequests, setChangeRequests] = useState([]);
   const [requestsLoading, setRequestsLoading] = useState(true);
+  const [requestsEndpointUnavailable, setRequestsEndpointUnavailable] = useState(false);
   const [reqFilterStatus, setReqFilterStatus] = useState("");
   const [reqFilterFacility, setReqFilterFacility] = useState("");
   const [pendingTotal, setPendingTotal] = useState(0);
@@ -230,13 +231,21 @@ export default function OperationsPricingPage() {
           .getRateChangeRequests({ Status: "pending", PageSize: 1 })
           .catch(() => ({ totalCount: 0 })),
       ]);
+      setRequestsEndpointUnavailable(false);
       setChangeRequests(listRes?.items || []);
       setPendingTotal(pendingRes?.totalCount ?? 0);
     } catch (err) {
-      setError(
-        err?.message ||
-          tr("Không thể tải danh sách đề xuất đổi giá.", "Failed to load rate change requests.")
-      );
+      const status = err?.status ?? err?.response?.status;
+      if (status === 404) {
+        setRequestsEndpointUnavailable(true);
+        setChangeRequests([]);
+        setPendingTotal(0);
+      } else {
+        setError(
+          err?.message ||
+            tr("Không thể tải danh sách đề xuất đổi giá.", "Failed to load rate change requests.")
+        );
+      }
     } finally {
       setRequestsLoading(false);
     }
@@ -579,6 +588,20 @@ export default function OperationsPricingPage() {
   async function handleSaveGeneralFee(e) {
     e.preventDefault();
     if (!feeModal) return;
+    setModalError("");
+    if (!feeModal.code?.trim()) {
+      setModalError(tr("Vui lòng nhập mã quy tắc phí.", "Please enter a fee rule code."));
+      return;
+    }
+    if (feeModal.validTo && feeModal.validFrom && feeModal.validTo <= feeModal.validFrom) {
+      setModalError(
+        tr(
+          "Ngày kết thúc (ValidTo) phải lớn hơn ngày bắt đầu (ValidFrom).",
+          "End date (ValidTo) must be later than start date (ValidFrom)."
+        )
+      );
+      return;
+    }
     setSavingFee(true);
     setError("");
     try {
@@ -621,8 +644,8 @@ export default function OperationsPricingPage() {
   return (
     <div className="reference-dashboard max-w-7xl mx-auto space-y-5">
       {/* Header */}
-      <div className="reference-toolbar flex flex-wrap items-center justify-between gap-3">
-        <div>
+      <div className="reference-toolbar flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+        <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-3">
             <h1 className="font-display text-2xl font-extrabold tracking-tight text-zinc-950 dark:text-zinc-100">
               {tr("Biểu giá thuê, Duyệt đổi giá & Phí hệ thống", "Facility Rates, Approvals & System Fees")}
@@ -638,7 +661,7 @@ export default function OperationsPricingPage() {
             )}
           </p>
         </div>
-        <div className="reference-toolbar-actions flex flex-wrap items-center gap-2">
+        <div className="reference-toolbar-actions flex shrink-0 items-center gap-2">
           <button
             type="button"
             onClick={() => {
@@ -901,6 +924,13 @@ export default function OperationsPricingPage() {
             <p className="py-10 text-center text-xs text-zinc-500 dark:text-zinc-400">
               {tr("Đang tải danh sách đề xuất đổi giá...", "Loading rate change proposals...")}
             </p>
+          ) : requestsEndpointUnavailable ? (
+            <div className="rounded-lg border border-amber-200 dark:border-amber-800/60 bg-amber-50 dark:bg-amber-950/30 px-4 py-6 text-center text-xs text-amber-800 dark:text-amber-200">
+              {tr(
+                "Hàng đợi duyệt đề xuất đổi giá chưa được kích hoạt trên máy chủ hiện tại. Bạn vẫn có thể cập nhật biểu giá trực tiếp tại tab Biểu giá theo cơ sở.",
+                "The rate change approval queue is not enabled on the current backend server. You can update rates directly in the Facility Rates tab."
+              )}
+            </div>
           ) : changeRequests.length === 0 ? (
             <p className="py-10 text-center text-xs text-zinc-500 dark:text-zinc-400">
               {tr(
@@ -1750,7 +1780,7 @@ export default function OperationsPricingPage() {
                 <X size={18} />
               </button>
             </div>
-            <form onSubmit={handleSaveRate} className="p-6 space-y-3.5">
+            <form onSubmit={handleSaveRate} noValidate className="p-6 space-y-3.5">
               {modalError && (
                 <div
                   role="alert"
@@ -2062,7 +2092,7 @@ export default function OperationsPricingPage() {
                 <X size={18} />
               </button>
             </div>
-            <form onSubmit={handleSaveGeneralFee} className="p-6 space-y-3.5">
+            <form onSubmit={handleSaveGeneralFee} noValidate className="p-6 space-y-3.5">
               <div className="grid grid-cols-2 gap-3">
                 <label className="block">
                   <span className="mb-1 block text-xs font-semibold text-zinc-800 dark:text-zinc-300">

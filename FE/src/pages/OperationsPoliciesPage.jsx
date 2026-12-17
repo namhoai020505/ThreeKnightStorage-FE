@@ -20,7 +20,8 @@ function getPolicyTypes(isVi) {
     { value: "deposit", label: isVi ? "Tiền cọc (deposit)" : "Security Deposit (deposit)" },
     { value: "renewal", label: isVi ? "Gia hạn hợp đồng (renewal)" : "Contract Renewal (renewal)" },
     { value: "cancellation", label: isVi ? "Hủy đặt chỗ / hợp đồng (cancellation)" : "Cancellation (cancellation)" },
-    { value: "unit_return", label: isVi ? "Trả kho & nghiệm thu (unit_return)" : "Unit Return & Inspection (unit_return)" },
+    { value: "move_out", label: isVi ? "Trả kho & nghiệm thu (move_out)" : "Move-Out & Inspection (move_out)" },
+    { value: "unit_return", label: isVi ? "Trả kho (unit_return)" : "Unit Return (unit_return)" },
     { value: "overdue", label: isVi ? "Quá hạn & nhắc nợ (overdue)" : "Overdue & Dunning (overdue)" },
     { value: "fee_waiver", label: isVi ? "Miễn giảm phí (fee_waiver)" : "Fee Waiver (fee_waiver)" },
     { value: "transfer", label: isVi ? "Chuyển đổi kho (transfer)" : "Unit Transfer (transfer)" },
@@ -32,6 +33,7 @@ const POLICY_TEMPLATES = {
   deposit: JSON.stringify({ deposit_months: 1, refundable: true }, null, 2),
   renewal: JSON.stringify({ auto_renew_notice_days: 7, max_renewal_months: 12 }, null, 2),
   cancellation: JSON.stringify({ free_cancel_hours: 24, refund_percent: 100 }, null, 2),
+  move_out: JSON.stringify({ notice_days: 3, broom_swept_required: true }, null, 2),
   unit_return: JSON.stringify({ notice_days: 3, broom_swept_required: true }, null, 2),
   overdue: JSON.stringify(
     {
@@ -511,6 +513,7 @@ export default function OperationsPoliciesPage() {
         {/* Update Form */}
         <form
           onSubmit={handleSaveTransferLimits}
+          noValidate
           className="rounded-lg border border-[#D4D7DF] dark:border-zinc-800 bg-[#F4F5F8] dark:bg-[#18181B] p-4 space-y-4"
         >
           <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
@@ -834,7 +837,7 @@ export default function OperationsPoliciesPage() {
         )}
 
         <div className="reference-table-scroll overflow-x-auto">
-          <table className="reference-table w-full">
+          <table className="reference-table w-full [&_th]:!px-2.5 [&_td]:!px-2.5">
             <thead className="bg-[#F4F5F8] dark:bg-[#18181B]">
               <tr className="border-b border-[#D4D7DF] dark:border-zinc-800 text-[11px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                 <th className="whitespace-nowrap">ID</th>
@@ -920,7 +923,7 @@ export default function OperationsPoliciesPage() {
                 </div>
               )}
 
-              <form onSubmit={handlePublishPolicy} className="space-y-4">
+              <form onSubmit={handlePublishPolicy} noValidate className="space-y-4">
                 <div className="grid gap-3.5 sm:grid-cols-2">
                   <label className="block">
                     <span className="mb-1 block text-xs font-semibold text-zinc-800 dark:text-zinc-300">
