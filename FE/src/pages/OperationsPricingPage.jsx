@@ -40,7 +40,46 @@ function formatDateTime(val, isVi) {
   }).format(d);
 }
 
-const todayIso = () => new Date().toISOString().slice(0, 10);
+const todayIso = () => {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+};
+
+function getFeeLifecycleMeta(fee, today, isVi) {
+  if (!fee?.isActive) {
+    return {
+      key: "inactive",
+      label: isVi ? "Tạm ngưng" : "Inactive",
+      badgeClass:
+        "border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400",
+    };
+  }
+  if (fee.validTo && fee.validTo <= today) {
+    return {
+      key: "expired",
+      label: isVi ? "Đã hết hạn" : "Expired",
+      badgeClass:
+        "border-zinc-300 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-800/80 text-zinc-500 dark:text-zinc-400",
+    };
+  }
+  if (fee.validFrom && fee.validFrom > today) {
+    return {
+      key: "scheduled",
+      label: isVi ? "Sắp áp dụng" : "Scheduled",
+      badgeClass:
+        "border-blue-200 dark:border-blue-800/60 bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300",
+    };
+  }
+  return {
+    key: "active",
+    label: isVi ? "Đang áp dụng" : "Active",
+    badgeClass:
+      "border-emerald-200 dark:border-emerald-800/60 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300",
+  };
+}
 
 function getFeeTypes(isVi) {
   return [
@@ -263,6 +302,7 @@ export default function OperationsPricingPage() {
   const [feesList, setFeesList] = useState([]);
   const [feesLoading, setFeesLoading] = useState(true);
   const [feeCategoryFilter, setFeeCategoryFilter] = useState("");
+  const [showExpiredFees, setShowExpiredFees] = useState(false);
   const [feeModal, setFeeModal] = useState(null);
   const [savingFee, setSavingFee] = useState(false);
 
@@ -368,7 +408,9 @@ export default function OperationsPricingPage() {
     }
   }, [tr]);
 
-  const filteredFeesList = useMemo(() => {
+  const currentBusinessDate = todayIso();
+
+  const categoryMatchedFees = useMemo(() => {
     if (!feeCategoryFilter) return feesList;
     if (feeCategoryFilter === "incident") {
       return feesList.filter((f) =>
@@ -377,6 +419,21 @@ export default function OperationsPricingPage() {
     }
     return feesList.filter((f) => String(f.feeType || "").toLowerCase() === feeCategoryFilter);
   }, [feesList, feeCategoryFilter]);
+
+  const expiredFeesCount = useMemo(
+    () =>
+      categoryMatchedFees.filter(
+        (f) => f.isActive && Boolean(f.validTo && f.validTo <= currentBusinessDate)
+      ).length,
+    [categoryMatchedFees, currentBusinessDate]
+  );
+
+  const filteredFeesList = useMemo(() => {
+    if (showExpiredFees) return categoryMatchedFees;
+    return categoryMatchedFees.filter(
+      (f) => !(f.isActive && f.validTo && f.validTo <= currentBusinessDate)
+    );
+  }, [categoryMatchedFees, showExpiredFees, currentBusinessDate]);
 
   useEffect(() => {
     loadRates();
@@ -601,6 +658,7 @@ export default function OperationsPricingPage() {
       originalValidFrom: null,
       originalValidTo: null,
       originalIsActive: true,
+      originalReason: "",
     });
   }
 
@@ -610,6 +668,7 @@ export default function OperationsPricingPage() {
     const isTransferOrCleaning = type === "transfer_processing_fee" || type === "cleaning_fee";
     const resolvedUt = resolveFeeUnitType(fee, unitTypes);
     const alreadyEffective = Boolean(fee.validFrom && fee.validFrom < todayIso());
+    const existingReason = extractFeeReason(fee);
     const normalizedMethod =
       type === "late_fee"
         ? String(fee.calculationMethod || "per_day").toLowerCase() === "percentage"
@@ -630,11 +689,12 @@ export default function OperationsPricingPage() {
       validFrom: isTransferOrCleaning && alreadyEffective ? todayIso() : fee.validFrom || todayIso(),
       validTo: fee.validTo || "",
       isActive: Boolean(fee.isActive),
-      reason: isTransferOrCleaning ? "" : extractFeeReason(fee),
+      reason: isTransferOrCleaning ? "" : existingReason,
       originalAmount: fee.amount != null ? Number(fee.amount) : null,
       originalValidFrom: fee.validFrom || null,
       originalValidTo: fee.validTo || null,
       originalIsActive: Boolean(fee.isActive),
+      originalReason: existingReason,
     });
   }
 
@@ -717,13 +777,14 @@ export default function OperationsPricingPage() {
           }
           // Close the open-ended previous version cleanly on the new effective date, then publish the new version
           if (!feeModal.originalValidTo || feeModal.originalValidTo > feeModal.validFrom) {
+            const closeReason = feeModal.originalReason?.trim() || reasonText;
             if (isTransferFee) {
               await operationsApi.upsertTransferProcessingFee({
                 id: feeModal.id,
                 amount: feeModal.originalAmount ?? amountNum,
                 validFrom: feeModal.originalValidFrom,
                 validTo: feeModal.validFrom,
-                reason: reasonText,
+                reason: closeReason,
                 isActive: Boolean(feeModal.originalIsActive),
               });
             } else {
@@ -734,7 +795,7 @@ export default function OperationsPricingPage() {
                 amount: feeModal.originalAmount ?? amountNum,
                 validFrom: feeModal.originalValidFrom,
                 validTo: feeModal.validFrom,
-                reason: reasonText,
+                reason: closeReason,
                 isActive: Boolean(feeModal.originalIsActive),
               });
             }
@@ -1329,29 +1390,44 @@ export default function OperationsPricingPage() {
               </button>
             </div>
 
-            {/* Category filter pills */}
-            <div className="flex flex-wrap items-center gap-1.5 border-b border-[#E4E6EC] dark:border-zinc-800 bg-[#FAFBFD] dark:bg-[#141418] px-5 py-2.5">
-              {[
-                ["", tr("Tất cả", "All")],
-                ["late_fee", tr("Phí trễ hạn", "Late Fee")],
-                ["transfer_processing_fee", tr("Chuyển cơ sở", "Transfer Fee")],
-                ["cleaning_fee", tr("Vệ sinh kho cũ", "Cleaning Fee")],
-                ["incident", tr("Hư hỏng, khóa & bảo trì", "Damage, Lock & Maint.")],
-                ["other", tr("Phí khác", "Other")],
-              ].map(([cat, label]) => (
-                <button
-                  key={cat || "all"}
-                  type="button"
-                  onClick={() => setFeeCategoryFilter(cat)}
-                  className={`rounded-md border px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-                    feeCategoryFilter === cat
-                      ? "border-[#18181B] bg-[#18181B] text-white dark:border-[#2563EB] dark:bg-[#2563EB]"
-                      : "border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] text-zinc-600 dark:text-zinc-300 hover:bg-[#F4F5F8] dark:hover:bg-zinc-800"
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
+            {/* Category filter pills + Expired toggle */}
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E4E6EC] dark:border-zinc-800 bg-[#FAFBFD] dark:bg-[#141418] px-5 py-2.5">
+              <div className="flex flex-wrap items-center gap-1.5">
+                {[
+                  ["", tr("Tất cả", "All")],
+                  ["late_fee", tr("Phí trễ hạn", "Late Fee")],
+                  ["transfer_processing_fee", tr("Chuyển cơ sở", "Transfer Fee")],
+                  ["cleaning_fee", tr("Vệ sinh kho cũ", "Cleaning Fee")],
+                  ["incident", tr("Hư hỏng, khóa & bảo trì", "Damage, Lock & Maint.")],
+                  ["other", tr("Phí khác", "Other")],
+                ].map(([cat, label]) => (
+                  <button
+                    key={cat || "all"}
+                    type="button"
+                    onClick={() => setFeeCategoryFilter(cat)}
+                    className={`rounded-md border px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                      feeCategoryFilter === cat
+                        ? "border-[#18181B] bg-[#18181B] text-white dark:border-[#2563EB] dark:bg-[#2563EB]"
+                        : "border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#18181B] text-zinc-600 dark:text-zinc-300 hover:bg-[#F4F5F8] dark:hover:bg-zinc-800"
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+
+              <label className="inline-flex items-center gap-2 text-[11px] font-semibold text-zinc-600 dark:text-zinc-300 cursor-pointer select-none whitespace-nowrap">
+                <input
+                  type="checkbox"
+                  checked={showExpiredFees}
+                  onChange={(e) => setShowExpiredFees(e.target.checked)}
+                  className="h-3.5 w-3.5 rounded border-[#D4D7DF] dark:border-zinc-600 text-[#2563EB] focus:ring-[#2563EB]"
+                />
+                <span>
+                  {tr("Hiện đã hết hạn", "Show expired")}
+                  {expiredFeesCount > 0 ? ` (${expiredFeesCount})` : ""}
+                </span>
+              </label>
             </div>
 
             <div className="reference-table-scroll overflow-x-auto">
@@ -1384,6 +1460,7 @@ export default function OperationsPricingPage() {
                     filteredFeesList.map((fee) => {
                       const typeKey = String(fee.feeType || "other").toLowerCase();
                       const typeMeta = getFeeTypeMeta(typeKey, isVi);
+                      const lifecycle = getFeeLifecycleMeta(fee, currentBusinessDate, isVi);
                       const resolvedUt = typeKey === "cleaning_fee" ? resolveFeeUnitType(fee, unitTypes) : null;
                       const feeNote = extractFeeReason(fee);
                       const isPercentage = String(fee.calculationMethod || "").toLowerCase() === "percentage";
@@ -1413,7 +1490,12 @@ export default function OperationsPricingPage() {
                       }
 
                       return (
-                        <tr key={fee.id} className="hover:bg-[#F4F5F8]/70 dark:hover:bg-[#18181B]/70 transition-colors">
+                        <tr
+                          key={fee.id}
+                          className={`hover:bg-[#F4F5F8]/70 dark:hover:bg-[#18181B]/70 transition-colors ${
+                            lifecycle.key === "expired" ? "opacity-65" : ""
+                          }`}
+                        >
                           <td className="reference-cell-wrap min-w-[140px] max-w-[195px]">
                             <span
                               className={`inline-flex items-center rounded-sm border px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap ${typeMeta.badgeClass}`}
@@ -1451,13 +1533,9 @@ export default function OperationsPricingPage() {
                           </td>
                           <td>
                             <span
-                              className={`inline-flex items-center rounded-sm border px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap ${
-                                fee.isActive
-                                  ? "border-emerald-200 dark:border-emerald-800/60 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300"
-                                  : "border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400"
-                              }`}
+                              className={`inline-flex items-center rounded-sm border px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap ${lifecycle.badgeClass}`}
                             >
-                              {fee.isActive ? tr("Đang áp dụng", "Active") : tr("Tạm ngưng", "Inactive")}
+                              {lifecycle.label}
                             </span>
                           </td>
                           <td className="text-right whitespace-nowrap">
