@@ -12,19 +12,23 @@ import {
 } from "lucide-react";
 import operationsApi from "../services/api/operationsApi";
 import { useLanguage } from "../context/LanguageContext";
+import {
+  formatPolicyTypeLabel,
+  parsePolicyContentEntries,
+} from "../utils/policyFormatUtils";
 
 function getPolicyTypes(isVi) {
   return [
     { value: "", label: isVi ? "Tất cả loại chính sách" : "All policy types" },
-    { value: "rental_terms", label: isVi ? "Điều khoản thuê (rental_terms)" : "Rental Terms (rental_terms)" },
-    { value: "deposit", label: isVi ? "Tiền cọc (deposit)" : "Security Deposit (deposit)" },
-    { value: "renewal", label: isVi ? "Gia hạn hợp đồng (renewal)" : "Contract Renewal (renewal)" },
-    { value: "cancellation", label: isVi ? "Hủy đặt chỗ / hợp đồng (cancellation)" : "Cancellation (cancellation)" },
-    { value: "move_out", label: isVi ? "Trả kho & nghiệm thu (move_out)" : "Move-Out & Inspection (move_out)" },
-    { value: "unit_return", label: isVi ? "Trả kho (unit_return)" : "Unit Return (unit_return)" },
-    { value: "overdue", label: isVi ? "Quá hạn & nhắc nợ (overdue)" : "Overdue & Dunning (overdue)" },
-    { value: "fee_waiver", label: isVi ? "Miễn giảm phí (fee_waiver)" : "Fee Waiver (fee_waiver)" },
-    { value: "transfer", label: isVi ? "Chuyển đổi kho (transfer)" : "Unit Transfer (transfer)" },
+    { value: "rental_terms", label: formatPolicyTypeLabel("rental_terms", isVi) },
+    { value: "deposit", label: formatPolicyTypeLabel("deposit", isVi) },
+    { value: "renewal", label: formatPolicyTypeLabel("renewal", isVi) },
+    { value: "cancellation", label: formatPolicyTypeLabel("cancellation", isVi) },
+    { value: "move_out", label: formatPolicyTypeLabel("move_out", isVi) },
+    { value: "unit_return", label: formatPolicyTypeLabel("unit_return", isVi) },
+    { value: "overdue", label: formatPolicyTypeLabel("overdue", isVi) },
+    { value: "fee_waiver", label: formatPolicyTypeLabel("fee_waiver", isVi) },
+    { value: "transfer", label: formatPolicyTypeLabel("transfer", isVi) },
   ];
 }
 
@@ -392,25 +396,6 @@ export default function OperationsPoliciesPage() {
                     "Quick Config: Dynamic Transfer Limits"
                   )}
                 </h2>
-                {transferLimits?.source && (
-                  <span
-                    className={`rounded-sm px-2 py-0.5 font-mono text-[10px] font-bold border whitespace-nowrap ${
-                      transferLimits.source === "policy_version"
-                        ? "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/60"
-                        : "bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800/60"
-                    }`}
-                  >
-                    {transferLimits.source === "policy_version"
-                      ? tr(
-                          `Chính sách DB (${transferLimits.activeVersion || "active"})`,
-                          `DB Policy (${transferLimits.activeVersion || "active"})`
-                        )
-                      : tr(
-                          "Mặc định RentalSettings (app_settings_default)",
-                          "Default RentalSettings (app_settings_default)"
-                        )}
-                  </span>
-                )}
               </div>
               <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
                 {tr(
@@ -579,7 +564,7 @@ export default function OperationsPoliciesPage() {
           <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
             <label className="block">
               <span className="mb-1 block text-xs font-semibold text-zinc-800 dark:text-zinc-300">
-                {tr("Ngày áp dụng (ValidFrom)", "Effective From (ValidFrom)")}
+                {tr("Ngày áp dụng", "Effective From")}
               </span>
               <input
                 type="date"
@@ -590,7 +575,7 @@ export default function OperationsPoliciesPage() {
             </label>
             <label className="block">
               <span className="mb-1 block text-xs font-semibold text-zinc-800 dark:text-zinc-300">
-                {tr("Ngày kết thúc (ValidTo — tùy chọn)", "Effective To (ValidTo — optional)")}
+                {tr("Ngày kết thúc (tùy chọn)", "Effective To (optional)")}
               </span>
               <input
                 type="date"
@@ -601,7 +586,7 @@ export default function OperationsPoliciesPage() {
             </label>
             <label className="block sm:col-span-2">
               <span className="mb-1 block text-xs font-semibold text-zinc-800 dark:text-zinc-300">
-                {tr("Lý do cập nhật (Audit Log)", "Update Reason (Audit Log)")}{" "}
+                {tr("Lý do cập nhật", "Update Reason")}{" "}
                 <span className="text-red-600 dark:text-red-400">*</span>
               </span>
               <input
@@ -681,8 +666,8 @@ export default function OperationsPoliciesPage() {
                     <tr>
                       <td colSpan={4} className="py-6 text-center text-zinc-400 dark:text-zinc-500">
                         {tr(
-                          "Chưa có phiên bản policy transfer trong DB (đang dùng mặc định RentalSettings).",
-                          "No transfer policy version in DB yet (using RentalSettings defaults)."
+                          "Chưa có phiên bản cập nhật riêng (đang áp dụng cấu hình mặc định).",
+                          "No custom transfer limit version yet (using system defaults)."
                         )}
                       </td>
                     </tr>
@@ -713,7 +698,7 @@ export default function OperationsPoliciesPage() {
           <div className="rounded-lg border border-[#D4D7DF] dark:border-zinc-800 overflow-hidden bg-white dark:bg-[#121216]">
             <div className="bg-[#F4F5F8] dark:bg-[#18181B] px-4 py-2.5 border-b border-[#D4D7DF] dark:border-zinc-800 flex items-center justify-between">
               <span className="font-display text-xs font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-1.5">
-                <History size={13} /> {tr("Lịch sử kiểm toán (Audit History)", "Audit History")}
+                <History size={13} /> {tr("Lịch sử thay đổi", "Change History")}
               </span>
               <span className="font-mono text-[11px] tabular-nums text-zinc-500 dark:text-zinc-400 whitespace-nowrap">
                 {tr(
@@ -844,7 +829,7 @@ export default function OperationsPoliciesPage() {
                 <th className="whitespace-nowrap">{tr("Loại chính sách", "Policy Type")}</th>
                 <th className="whitespace-nowrap">{tr("Phiên bản", "Version")}</th>
                 <th className="whitespace-nowrap">{tr("Hiệu lực", "Effective Window")}</th>
-                <th>{tr("Nội dung JSON", "JSON Content")}</th>
+                <th>{tr("Nội dung quy định", "Policy Rules")}</th>
                 <th className="whitespace-nowrap">{tr("Ngày tạo", "Created At")}</th>
               </tr>
             </thead>
@@ -862,30 +847,49 @@ export default function OperationsPoliciesPage() {
                   </td>
                 </tr>
               ) : (
-                policies.map((p) => (
-                  <tr key={p.id} className="hover:bg-[#F4F5F8]/70 dark:hover:bg-[#18181B]/70 transition-colors">
-                    <td className="font-mono text-xs tabular-nums text-zinc-500 dark:text-zinc-400">#{p.id}</td>
-                    <td>
-                      <span className="inline-flex items-center rounded-sm border border-indigo-200 dark:border-indigo-800/60 bg-indigo-50 dark:bg-indigo-950/40 px-2 py-0.5 font-mono text-[11px] font-semibold text-indigo-700 dark:text-indigo-300 whitespace-nowrap">
-                        {p.policyType}
-                      </span>
-                    </td>
-                    <td className="font-mono font-bold text-zinc-950 dark:text-zinc-100 whitespace-nowrap">
-                      {p.version}
-                    </td>
-                    <td className="font-mono tabular-nums whitespace-nowrap text-xs text-zinc-700 dark:text-zinc-300">
-                      {p.validFrom} → {p.validTo || tr("Không giới hạn", "No end date")}
-                    </td>
-                    <td>
-                      <pre className="max-w-md overflow-x-auto rounded-md bg-[#F4F5F8] dark:bg-[#18181B] border border-[#D4D7DF] dark:border-zinc-700 px-2.5 py-1.5 font-mono text-[11px] text-zinc-800 dark:text-zinc-200">
-                        {p.content}
-                      </pre>
-                    </td>
-                    <td className="font-mono tabular-nums whitespace-nowrap text-xs text-zinc-500 dark:text-zinc-400">
-                      {formatDateTime(p.createdAt, isVi)}
-                    </td>
-                  </tr>
-                ))
+                policies.map((p) => {
+                  const entries = parsePolicyContentEntries(p.content, isVi);
+                  return (
+                    <tr key={p.id} className="hover:bg-[#F4F5F8]/70 dark:hover:bg-[#18181B]/70 transition-colors">
+                      <td className="font-mono text-xs tabular-nums text-zinc-500 dark:text-zinc-400">#{p.id}</td>
+                      <td>
+                        <span className="inline-flex items-center rounded-sm border border-indigo-200 dark:border-indigo-800/60 bg-indigo-50 dark:bg-indigo-950/40 px-2.5 py-0.5 text-xs font-semibold text-indigo-700 dark:text-indigo-300 whitespace-nowrap">
+                          {formatPolicyTypeLabel(p.policyType, isVi)}
+                        </span>
+                      </td>
+                      <td className="font-mono font-bold text-zinc-950 dark:text-zinc-100 whitespace-nowrap">
+                        {p.version}
+                      </td>
+                      <td className="font-mono tabular-nums whitespace-nowrap text-xs text-zinc-700 dark:text-zinc-300">
+                        {p.validFrom} → {p.validTo || tr("Không giới hạn", "No end date")}
+                      </td>
+                      <td className="min-w-[260px]">
+                        {entries && entries.length > 0 ? (
+                          <div className="flex flex-wrap gap-1.5">
+                            {entries.map((entry) => (
+                              <span
+                                key={entry.key}
+                                className="inline-flex items-center gap-1 rounded-sm border border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-[#18181B] px-2 py-0.5 text-[11px] text-zinc-700 dark:text-zinc-300"
+                              >
+                                <span>{entry.label}:</span>
+                                <strong className="font-semibold text-zinc-950 dark:text-white">
+                                  {entry.value}
+                                </strong>
+                              </span>
+                            ))}
+                          </div>
+                        ) : (
+                          <span className="text-xs text-zinc-500 dark:text-zinc-400">
+                            {p.content || "—"}
+                          </span>
+                        )}
+                      </td>
+                      <td className="font-mono tabular-nums whitespace-nowrap text-xs text-zinc-500 dark:text-zinc-400">
+                        {formatDateTime(p.createdAt, isVi)}
+                      </td>
+                    </tr>
+                  );
+                })
               )}
             </tbody>
           </table>
@@ -901,9 +905,6 @@ export default function OperationsPoliciesPage() {
                 <h3 className="font-display text-base font-bold text-white">
                   {tr("Ban hành Phiên bản Chính sách mới", "Publish New Policy Version")}
                 </h3>
-                <p className="text-xs text-zinc-400 font-mono mt-0.5">
-                  POST /api/v1/operations/policies
-                </p>
               </div>
               <button
                 type="button"
@@ -953,7 +954,7 @@ export default function OperationsPoliciesPage() {
 
                   <label className="block">
                     <span className="mb-1 block text-xs font-semibold text-zinc-800 dark:text-zinc-300">
-                      {tr("Mã phiên bản (Version)", "Version Code")} <span className="text-red-600 dark:text-red-400">*</span>
+                      {tr("Mã phiên bản", "Version Code")} <span className="text-red-600 dark:text-red-400">*</span>
                     </span>
                     <input
                       type="text"
@@ -968,7 +969,7 @@ export default function OperationsPoliciesPage() {
 
                   <label className="block">
                     <span className="mb-1 block text-xs font-semibold text-zinc-800 dark:text-zinc-300">
-                      {tr("Ngày hiệu lực (ValidFrom)", "Effective From (ValidFrom)")}{" "}
+                      {tr("Ngày hiệu lực", "Effective From")}{" "}
                       <span className="text-red-600 dark:text-red-400">*</span>
                     </span>
                     <input
@@ -982,7 +983,7 @@ export default function OperationsPoliciesPage() {
 
                   <label className="block">
                     <span className="mb-1 block text-xs font-semibold text-zinc-800 dark:text-zinc-300">
-                      {tr("Ngày kết thúc (ValidTo — tùy chọn)", "Effective To (ValidTo — optional)")}
+                      {tr("Ngày kết thúc (tùy chọn)", "Effective To (optional)")}
                     </span>
                     <input
                       type="date"
@@ -995,7 +996,7 @@ export default function OperationsPoliciesPage() {
 
                 <label className="block">
                   <span className="mb-1 block text-xs font-semibold text-zinc-800 dark:text-zinc-300">
-                    {tr("Nội dung JSON (Content)", "JSON Content")} <span className="text-red-600 dark:text-red-400">*</span>
+                    {tr("Nội dung cấu hình (JSON)", "Configuration Content (JSON)")} <span className="text-red-600 dark:text-red-400">*</span>
                   </span>
                   <textarea
                     rows={6}
@@ -1004,6 +1005,28 @@ export default function OperationsPoliciesPage() {
                     onChange={(e) => setPublishForm({ ...publishForm, content: e.target.value })}
                     className="reference-input w-full !h-auto py-2 font-mono text-xs !rounded-md !border-[#D4D7DF] dark:!border-zinc-700 !bg-white dark:!bg-[#18181B] !text-zinc-950 dark:!text-zinc-100"
                   />
+                  {(() => {
+                    const preview = parsePolicyContentEntries(publishForm.content, isVi);
+                    if (!preview || preview.length === 0) return null;
+                    return (
+                      <div className="mt-2 rounded-md border border-[#E4E6EC] dark:border-zinc-800 bg-[#F4F5F8] dark:bg-[#18181B] px-3 py-2">
+                        <div className="mb-1 text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                          {tr("Xem trước hiển thị dễ đọc", "Readable Preview")}
+                        </div>
+                        <div className="flex flex-wrap gap-1.5">
+                          {preview.map((entry) => (
+                            <span
+                              key={entry.key}
+                              className="inline-flex items-center gap-1 rounded-sm border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#121216] px-2 py-0.5 text-[11px] text-zinc-700 dark:text-zinc-300"
+                            >
+                              <span>{entry.label}:</span>
+                              <strong className="font-semibold text-zinc-950 dark:text-white">{entry.value}</strong>
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })()}
                 </label>
 
                 <label className="block">

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import {
   AlertTriangle,
   ArrowLeftRight,
@@ -13,6 +14,7 @@ import {
   RefreshCw,
   ScrollText,
   Send,
+  Tag,
   X,
   XCircle,
 } from "lucide-react";
@@ -23,6 +25,11 @@ import { unwrap } from "../services/api/apiResponse";
 import { useManagerFacility } from "../context/ManagerFacilityContext";
 import { useLanguage } from "../context/LanguageContext";
 import { RATE_CHANGE_POLICY } from "../constants/pricingConstants";
+import { formatVoucherDiscountSummary } from "../utils/voucherUtils";
+import {
+  formatPolicyTypeLabel,
+  parsePolicyContentEntries,
+} from "../utils/policyFormatUtils";
 import SelectDropdown from "@/components/ui/select-dropdown";
 
 const {
@@ -89,8 +96,33 @@ export default function ManagerPricingPage() {
   const isVi = lang === "vi";
   const tr = useCallback((vi, en) => (isVi ? vi : en), [isVi]);
   const { activeFacility, facilityId, loading: facilityLoading } = useManagerFacility();
+  const [searchParams, setSearchParams] = useSearchParams();
 
-  const [activeTab, setActiveTab] = useState("rates"); // "rates" | "requests" | "fees" | "policies"
+  const VALID_TABS = ["rates", "requests", "fees", "policies", "promotions"];
+  const tabFromQuery = searchParams.get("tab");
+  const [activeTab, setActiveTabState] = useState(
+    VALID_TABS.includes(tabFromQuery) ? tabFromQuery : "rates"
+  );
+
+  useEffect(() => {
+    const q = searchParams.get("tab");
+    if (q && VALID_TABS.includes(q) && q !== activeTab) {
+      setActiveTabState(q);
+    }
+  }, [searchParams]);
+
+  const setActiveTab = (tab) => {
+    setActiveTabState(tab);
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        if (tab === "rates") next.delete("tab");
+        else next.set("tab", tab);
+        return next;
+      },
+      { replace: true }
+    );
+  };
 
   const [unitTypes, setUnitTypes] = useState([]);
   const [rates, setRates] = useState([]);
@@ -98,6 +130,7 @@ export default function ManagerPricingPage() {
   const [statusFilter, setStatusFilter] = useState("");
   const [fees, setFees] = useState([]);
   const [policies, setPolicies] = useState([]);
+  const [promotions, setPromotions] = useState([]);
   const [transferLimits, setTransferLimits] = useState(null);
 
   const [loading, setLoading] = useState(true);
@@ -133,7 +166,7 @@ export default function ManagerPricingPage() {
     setLoading(true);
     setError("");
     try {
-      const [ratesRes, requestsRes, feesRes, policiesRes, limitsRes] = await Promise.all([
+      const [ratesRes, requestsRes, feesRes, policiesRes, limitsRes, promosRes] = await Promise.all([
         apiClient
           .get(`/manager/facilities/${encodeURIComponent(facilityId)}/pricing/rates`, {
             params: { PageSize: 100 },
@@ -147,12 +180,14 @@ export default function ManagerPricingPage() {
           .then((r) => unwrap(r, tr("Không thể tải biểu phí hệ thống.", "Unable to load system fee rules."))),
         operationsApi.getPolicies({ PageSize: 100 }),
         operationsApi.getTransferLimits().catch(() => null),
+        catalogApi.getAvailablePromotions({ facilityId, includeAll: true }).catch(() => []),
       ]);
       setRates(ratesRes?.items || []);
       setChangeRequests(requestsRes?.items || []);
       setFees(feesRes?.items || []);
       setPolicies(policiesRes?.items || []);
       setTransferLimits(limitsRes);
+      setPromotions(Array.isArray(promosRes) ? promosRes : []);
     } catch (err) {
       setError(
         err?.message ||
@@ -389,6 +424,7 @@ export default function ManagerPricingPage() {
           ["requests", tr("Đề xuất đổi giá của cơ sở", "Rate Change Proposals"), ClipboardList, pendingCount],
           ["fees", tr("Biểu phí hệ thống (Chỉ đọc)", "System Fee Rules (Read-Only)"), CircleDollarSign, 0],
           ["policies", tr("Chính sách & Giới hạn chuyển kho (Chỉ đọc)", "Policies & Transfer Limits (Read-Only)"), ScrollText, 0],
+          ["promotions", tr("Mã giảm giá đang phát hành (Chỉ đọc)", "Active Promotions (Read-Only)"), Tag, promotions.length],
         ].map(([id, label, Icon, badge]) => (
           <button
             key={id}
@@ -824,7 +860,6 @@ export default function ManagerPricingPage() {
                     {tr("Giới hạn Chuyển đổi kho hiện hành (Chỉ đọc)", "Active Unit Transfer Limits (Read-Only)")}
                   </h2>
                 </div>
-                <span className="reference-pill font-mono text-[10px]">{transferLimits.source}</span>
               </div>
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 text-xs">
                 <div className="rounded-md bg-[#F4F5F8] dark:bg-[#18181B] border border-[#D4D7DF] dark:border-zinc-800 p-3">
@@ -853,7 +888,7 @@ export default function ManagerPricingPage() {
                 </div>
                 <div className="rounded-md bg-[#F4F5F8] dark:bg-[#18181B] border border-[#D4D7DF] dark:border-zinc-800 p-3">
                   <span className="text-zinc-500 dark:text-zinc-400 block">
-                    {tr("Cutoff đổi lịch trước", "Reschedule Cutoff")}
+                    {tr("Hạn đổi lịch trước", "Reschedule Cutoff")}
                   </span>
                   <strong className="font-mono tabular-nums text-lg font-bold text-zinc-950 dark:text-white">
                     {transferLimits.transferRescheduleCutoffHours} {tr("giờ", "hours")}
@@ -877,7 +912,7 @@ export default function ManagerPricingPage() {
                     <th>{tr("Loại chính sách", "Policy Type")}</th>
                     <th>{tr("Phiên bản", "Version")}</th>
                     <th>{tr("Hiệu lực", "Validity")}</th>
-                    <th>{tr("Nội dung JSON", "JSON Content")}</th>
+                    <th>{tr("Nội dung quy định", "Policy Rules")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -888,21 +923,134 @@ export default function ManagerPricingPage() {
                       </td>
                     </tr>
                   ) : (
-                    policies.map((p) => (
-                      <tr key={p.id}>
+                    policies.map((p) => {
+                      const entries = parsePolicyContentEntries(p.content, isVi);
+                      return (
+                        <tr key={p.id}>
+                          <td>
+                            <span className="reference-pill whitespace-nowrap !py-0.5 !px-2.5 !text-xs font-semibold">
+                              {formatPolicyTypeLabel(p.policyType, isVi)}
+                            </span>
+                          </td>
+                          <td className="font-mono font-bold text-zinc-950 dark:text-zinc-100">{p.version}</td>
+                          <td className="font-mono tabular-nums text-xs text-zinc-600 dark:text-zinc-400 whitespace-nowrap">
+                            {p.validFrom} → {p.validTo || tr("Không giới hạn", "No end date")}
+                          </td>
+                          <td>
+                            {entries && entries.length > 0 ? (
+                              <div className="flex flex-wrap gap-1.5">
+                                {entries.map((entry) => (
+                                  <span
+                                    key={entry.key}
+                                    className="inline-flex items-center gap-1 rounded-sm border border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-[#18181B] px-2 py-0.5 text-[11px] text-zinc-700 dark:text-zinc-300"
+                                  >
+                                    <span>{entry.label}:</span>
+                                    <strong className="font-semibold text-zinc-950 dark:text-white">
+                                      {entry.value}
+                                    </strong>
+                                  </span>
+                                ))}
+                              </div>
+                            ) : (
+                              <pre className="max-w-lg overflow-x-auto rounded-md bg-[#F4F5F8] dark:bg-[#18181B] border border-[#D4D7DF] dark:border-zinc-800 px-2.5 py-1.5 font-mono text-[11px] text-zinc-800 dark:text-zinc-200">
+                                {p.content}
+                              </pre>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      )}
+
+      {/* TAB 5: Active Promotions (Read-Only) */}
+      {activeTab === "promotions" && (
+        <div className="space-y-4">
+          <div className="flex items-start gap-2.5 rounded-lg border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/70 dark:bg-emerald-950/30 px-4 py-3 text-xs text-emerald-900 dark:text-emerald-200">
+            <Tag size={16} className="text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+            <p>
+              {tr(
+                "Danh sách các chương trình khuyến mãi do Quản lý Vận hành phát hành. Quản lý cơ sở và nhân viên tham khảo mã, hạn mức và điều kiện để tư vấn hỗ trợ khách thuê và gia hạn kho.",
+                "Active promotional campaigns published by Business Operations. Use this reference to assist customers during booking and renewal."
+              )}
+            </p>
+          </div>
+
+          <section className="reference-card !p-0 overflow-hidden !border-[#D4D7DF] dark:!border-zinc-800 !bg-white dark:!bg-[#121216]">
+            <div className="overflow-x-auto">
+              <table className="reference-table w-full text-left">
+                <thead>
+                  <tr>
+                    <th>{tr("Mã khuyến mãi", "Promo Code")}</th>
+                    <th>{tr("Tên chương trình", "Campaign Name")}</th>
+                    <th>{tr("Mức ưu đãi", "Discount")}</th>
+                    <th>{tr("Hiệu lực", "Validity")}</th>
+                    <th>{tr("Lượt còn lại", "Remaining")}</th>
+                    <th>{tr("Điều kiện áp dụng", "Rules")}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {loading ? (
+                    <tr>
+                      <td colSpan={6} className="py-10 text-center text-xs text-zinc-500">
+                        {tr("Đang tải...", "Loading...")}
+                      </td>
+                    </tr>
+                  ) : promotions.length === 0 ? (
+                    <tr>
+                      <td colSpan={6} className="py-10 text-center text-xs text-zinc-500">
+                        {tr("Hiện chưa có chương trình khuyến mãi nào đang phát hành.", "No active promotions found.")}
+                      </td>
+                    </tr>
+                  ) : (
+                    promotions.map((promo) => (
+                      <tr key={promo.promotionId ?? promo.code}>
                         <td>
-                          <span className="reference-pill whitespace-nowrap !py-0.5 !px-2 !text-[10px] font-mono">
-                            {p.policyType}
+                          <span className="inline-flex items-center rounded-sm border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/50 px-2 py-0.5 font-mono text-xs font-black tracking-wider text-emerald-800 dark:text-emerald-300">
+                            {promo.code}
                           </span>
                         </td>
-                        <td className="font-mono font-bold text-zinc-950 dark:text-zinc-100">{p.version}</td>
+                        <td>
+                          <div className="font-semibold text-zinc-950 dark:text-zinc-100">{promo.name}</div>
+                          {promo.description && (
+                            <div className="mt-0.5 text-[11px] text-zinc-500 dark:text-zinc-400">
+                              {promo.description}
+                            </div>
+                          )}
+                        </td>
+                        <td className="font-mono text-xs font-semibold text-[#1D4ED8] dark:text-[#60A5FA] whitespace-nowrap">
+                          {formatVoucherDiscountSummary(promo, isVi)}
+                        </td>
                         <td className="font-mono tabular-nums text-xs text-zinc-600 dark:text-zinc-400 whitespace-nowrap">
-                          {p.validFrom} → {p.validTo || "∞"}
+                          {formatDateTime(promo.validFrom, isVi)} → {formatDateTime(promo.validTo, isVi)}
+                        </td>
+                        <td className="font-mono tabular-nums text-xs text-zinc-700 dark:text-zinc-300 whitespace-nowrap">
+                          {promo.usageLimit != null
+                            ? `${Math.max(0, promo.remainingUses ?? 0)} / ${promo.usageLimit}`
+                            : tr("Không giới hạn", "Unlimited")}
                         </td>
                         <td>
-                          <pre className="max-w-lg overflow-x-auto rounded-md bg-[#F4F5F8] dark:bg-[#18181B] border border-[#D4D7DF] dark:border-zinc-800 px-2.5 py-1.5 font-mono text-[11px] text-zinc-800 dark:text-zinc-200">
-                            {p.content}
-                          </pre>
+                          <div className="flex flex-wrap gap-1">
+                            {Array.isArray(promo.rules) && promo.rules.length > 0 ? (
+                              promo.rules.map((r, idx) => (
+                                <span
+                                  key={`${promo.code}-r-${idx}`}
+                                  className="inline-flex items-center rounded-xs border border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-[#18181B] px-1.5 py-0.5 text-[10px] font-medium text-zinc-700 dark:text-zinc-300"
+                                >
+                                  {r.displayLabel || `${r.ruleType}: ${r.ruleValue}`}
+                                </span>
+                              ))
+                            ) : (
+                              <span className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                                {tr("Áp dụng toàn hệ thống", "System-wide")}
+                              </span>
+                            )}
+                          </div>
                         </td>
                       </tr>
                     ))
