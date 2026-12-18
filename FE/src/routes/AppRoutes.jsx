@@ -24,6 +24,7 @@ import AuthScene from "../pages/AuthScene";
 // Lazy-loaded customer routes (code-split on demand)
 const AboutPage = lazy(() => import("../pages/AboutPage"));
 const CustomerStorageDetail = lazy(() => import("../pages/CustomerStorageDetail"));
+const CustomerVouchersPage = lazy(() => import("../pages/CustomerVouchersPage"));
 const CustomerBilling = lazy(() => import("../pages/CustomerBilling"));
 const Profile = lazy(() => import("../pages/Profile"));
 const CustomerPaymentCheckout = lazy(() => import("../pages/CustomerPaymentCheckout"));
@@ -129,6 +130,7 @@ function AppRoutes() {
             <Route path="/about" element={<Navigate to="/" replace />} />
             <Route path="/intro" element={<Navigate to="/" replace />} />
             <Route path="/home" element={<Navigate to="/units" replace />} />
+            <Route path="/vouchers" element={<CustomerVouchersPage />} />
             <Route path="/storage-detail" element={<CustomerStorageDetail />} />
             <Route path="/support" element={<CustomerSupport />} />
 

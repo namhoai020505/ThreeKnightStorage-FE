@@ -41,6 +41,16 @@ const catalogApi = {
     });
     return unwrap(res, "Unable to load facility shift coverage.");
   },
+
+  async getAvailablePromotions(params = {}) {
+    const query = {};
+    if (params.facilityId != null && params.facilityId !== "") query.facilityId = Number(params.facilityId);
+    if (params.unitTypeId != null && params.unitTypeId !== "") query.unitTypeId = Number(params.unitTypeId);
+    if (params.durationMonths != null && params.durationMonths !== "") query.durationMonths = Number(params.durationMonths);
+    if (params.includeAll) query.includeAll = true;
+    const res = await apiClient.get("/v1/promotions/available", { params: query });
+    return toList(unwrap(res, "Unable to load available promotions."));
+  },
 };
 
 export default catalogApi;

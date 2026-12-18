@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import {
   AlertCircle,
   ArrowUpRight,
@@ -13,6 +13,7 @@ import {
   Ruler,
   Search,
   Snowflake,
+  Tag,
   Thermometer,
   X,
 } from "lucide-react";
@@ -22,6 +23,7 @@ import Header from "../components/Header";
 import Footer from "../components/Footer";
 import PageBackground from "../components/PageBackground";
 import CustomSelect from "../components/ui/CustomSelect";
+import { clearPendingVoucherCode } from "../utils/voucherUtils";
 
 // Self-contained architectural SVG fallback when external storage imagery fails to load.
 const FALLBACK_UNIT_SVG =
@@ -76,7 +78,7 @@ function getPreservationMeta(storageType, isVi) {
   }
 }
 
-function StorageUnitCard({ unit, index, isVi, formatCurrency }) {
+function StorageUnitCard({ unit, index, isVi, formatCurrency, promoCode = "" }) {
   const [imgError, setImgError] = useState(false);
   const { label: typeBadgeLabel, Icon: PreservationIcon, pillClass } = getPreservationMeta(
     unit.storageType,
@@ -88,7 +90,9 @@ function StorageUnitCard({ unit, index, isVi, formatCurrency }) {
   const climateLabel = isVi ? unit.climateNoteVi || unit.climateNote : unit.climateNote;
   const detailUrl = `/storage-detail?facilityId=${encodeURIComponent(
     unit.facilityId
-  )}&unitId=${encodeURIComponent(unit.id)}`;
+  )}&unitId=${encodeURIComponent(unit.id)}${
+    promoCode ? `&promo=${encodeURIComponent(promoCode)}` : ""
+  }`;
   const dimCompact = `${unit.length}×${unit.width}×${unit.heightNum}m`;
 
   return (
@@ -239,8 +243,22 @@ function UnitCardSkeleton() {
 }
 
 export default function CustomerHome() {
-  const { lang, formatCurrency } = useLanguage();
+  const { t, lang, formatCurrency } = useLanguage();
   const isVi = lang === "vi";
+  const [searchParams, setSearchParams] = useSearchParams();
+  const activePromoCode = (searchParams.get("promo") || "").trim().toUpperCase();
+
+  const handleClearPromo = () => {
+    clearPendingVoucherCode();
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        next.delete("promo");
+        return next;
+      },
+      { replace: true }
+    );
+  };
 
   const {
     selectedLocation,
@@ -407,6 +425,45 @@ export default function CustomerHome() {
       </section>
 
       <main className="mx-auto w-full max-w-7xl flex-1 space-y-5 px-4 py-6 sm:px-6 sm:py-8">
+        {/* Selected Promo Code Banner (carried from /vouchers) */}
+        {activePromoCode && (
+          <div className="flex flex-col items-start justify-between gap-3 rounded-lg border border-[#BFDBFE] bg-[#EFF6FF] px-4 py-3 text-xs text-[#1E3A8A] sm:flex-row sm:items-center dark:border-[#3B82F6]/40 dark:bg-[#2563EB]/15 dark:text-[#BFDBFE]">
+            <div className="flex items-start gap-2.5 sm:items-center">
+              <Tag className="mt-0.5 h-4 w-4 shrink-0 text-[#2563EB] sm:mt-0 dark:text-[#60A5FA]" aria-hidden="true" />
+              <div>
+                <span className="font-semibold">
+                  {t("vouchers.selected_banner_title", "Đang chọn mã giảm giá:")}
+                </span>{" "}
+                <span className="inline-flex items-center rounded-xs border border-[#93C5FD] bg-white px-2 py-0.5 font-mono text-xs font-black tracking-wider text-[#1D4ED8] dark:border-[#3B82F6]/50 dark:bg-[#09090B] dark:text-[#93C5FD]">
+                  {activePromoCode}
+                </span>
+                <p className="mt-0.5 text-[11px] text-[#1E40AF]/85 dark:text-[#BFDBFE]/85">
+                  {t(
+                    "vouchers.selected_banner_desc",
+                    "Chọn một ô kho bên dưới để tự động áp dụng mã ưu đãi này vào báo giá thuê."
+                  )}
+                </p>
+              </div>
+            </div>
+            <div className="flex shrink-0 items-center gap-2">
+              <Link
+                to="/vouchers"
+                className="inline-flex h-8 items-center rounded-md border border-[#93C5FD] bg-white px-3 text-xs font-semibold text-[#1D4ED8] hover:bg-[#DBEAFE] dark:border-[#3B82F6]/40 dark:bg-[#121216] dark:text-[#93C5FD] dark:hover:bg-[#1E293B]"
+              >
+                {t("vouchers.change_voucher", "Đổi mã khác")}
+              </Link>
+              <button
+                type="button"
+                onClick={handleClearPromo}
+                className="inline-flex h-8 items-center gap-1 rounded-md px-2.5 text-xs font-semibold text-[#1E3A8A] hover:bg-[#DBEAFE] dark:text-[#BFDBFE] dark:hover:bg-[#2563EB]/25 cursor-pointer"
+              >
+                <X className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{t("vouchers.clear_voucher", "Bỏ chọn")}</span>
+              </button>
+            </div>
+          </div>
+        )}
+
         {/* Collapsible Quick Size Guide Panel */}
         {showSizeGuide && activeSizeGuide && (
           <section
@@ -724,6 +781,7 @@ export default function CustomerHome() {
                 index={index}
                 isVi={isVi}
                 formatCurrency={formatCurrency}
+                promoCode={activePromoCode}
               />
             ))}
           </section>
