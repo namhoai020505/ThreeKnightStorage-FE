@@ -160,6 +160,16 @@ export default function NotificationBell() {
                             {lang === "vi" ? "Hiệu lực:" : "Effective:"} {item.data.validFrom}
                           </span>
                         )}
+                        {item.data?.promoCode && (
+                          <span className="rounded bg-emerald-100 px-1.5 py-0.5 font-mono text-[10px] font-bold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+                            {lang === "vi" ? "Mã:" : "Code:"} {item.data.promoCode}
+                          </span>
+                        )}
+                        {item.data?.scopeLabel && (
+                          <span className="rounded bg-zinc-100 px-1.5 py-0.5 text-[10px] font-semibold text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
+                            {item.data.scopeLabel}
+                          </span>
+                        )}
                         {isIncomingTransfer && (
                           <span className="rounded bg-blue-100 px-1.5 py-0.5 text-[10px] font-semibold text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">
                             {lang === "vi" ? "Chuyển cơ sở" : "Facility Transfer"}

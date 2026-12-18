@@ -53,5 +53,10 @@ test("resolveNotificationTarget routes transfer, overdue, and payment templates 
   assert.equal(resolveNotificationTarget({ templateCode: "transfer_approved_customer" }, [USER_ROLES.CUSTOMER]), "/my-units");
   assert.equal(resolveNotificationTarget({ templateCode: "rental_overdue_7d" }, [USER_ROLES.FACILITY_STAFF]), "/staff-dashboard");
   assert.equal(resolveNotificationTarget({ templateCode: "rental_overdue_7d" }, [USER_ROLES.FACILITY_MANAGER]), "/manager-delinquent-cases");
+  assert.equal(resolveNotificationTarget({ templateCode: "promotion_launched" }, [USER_ROLES.CUSTOMER]), "/vouchers");
+  assert.equal(resolveNotificationTarget({ templateCode: "promotion_launched_internal" }, [USER_ROLES.FACILITY_MANAGER]), "/manager-pricing?tab=promotions");
+  assert.equal(resolveNotificationTarget({ templateCode: "promotion_launched_internal" }, [USER_ROLES.FACILITY_STAFF]), "/staff-dashboard");
+  assert.equal(resolveNotificationTarget({ templateCode: "promotion_launched_internal" }, [USER_ROLES.BUSINESS_OPERATIONS_MANAGER]), "/ops-promotions");
+  assert.equal(getNotificationMeta("promotion_launched_internal").color, "emerald");
   assert.equal(getNotificationMeta("rental_overdue_7d").category, "overdue");
 });

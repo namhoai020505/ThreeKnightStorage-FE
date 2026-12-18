@@ -59,6 +59,7 @@ export const NOTIFICATION_TEMPLATE_META = {
   price_rate_updated: { category: "pricing", icon: "sell", color: "indigo" },
   fee_rule_updated: { category: "pricing", icon: "sell", color: "indigo" },
   promotion_launched: { category: "pricing", icon: "sell", color: "emerald" },
+  promotion_launched_internal: { category: "pricing", icon: "sell", color: "emerald" },
 
   // Flow 5/6 — Move-out, Renewal, Overdue, Refund
   move_out_requested_facility: { category: "rental", icon: "warehouse", color: "amber" },
@@ -147,8 +148,9 @@ export function resolveNotificationTarget(item, userRoles = []) {
       if (isStaff) return "/staff-dashboard";
       if (isOperations) return "/ops-overview";
       return "/my-units";
-    case "price_rate_updated":
     case "promotion_launched":
+      return "/vouchers";
+    case "price_rate_updated":
     case "policy_version_published_customer":
       return "/units";
     case "price_rate_updated_internal":
@@ -162,9 +164,9 @@ export function resolveNotificationTarget(item, userRoles = []) {
       return "/units";
     case "promotion_launched_internal":
       if (isOperations) return "/ops-promotions";
-      if (isManager) return "/manager-pricing";
+      if (isManager) return "/manager-pricing?tab=promotions";
       if (isStaff) return "/staff-dashboard";
-      return "/units";
+      return "/vouchers";
     case "policy_version_published_internal":
       if (isOperations) return "/ops-policies";
       if (isManager) return "/manager-pricing";

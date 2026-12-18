@@ -230,6 +230,20 @@ export default function NotificationsPage() {
                     {item.message && (
                       <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">{item.message}</p>
                     )}
+                    {(item.data?.promoCode || item.data?.scopeLabel) && (
+                      <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                        {item.data?.promoCode && (
+                          <span className="inline-flex items-center rounded-xs border border-emerald-200 bg-emerald-50 px-2 py-0.5 font-mono text-[11px] font-bold text-emerald-700 dark:border-emerald-800/70 dark:bg-emerald-950/60 dark:text-emerald-300">
+                            {lang === "vi" ? "Mã:" : "Code:"} {item.data.promoCode}
+                          </span>
+                        )}
+                        {item.data?.scopeLabel && (
+                          <span className="inline-flex items-center rounded-xs border border-[#D4D7DF] bg-[#F4F5F8] px-2 py-0.5 text-[11px] font-medium text-zinc-700 dark:border-zinc-700 dark:bg-[#18181B] dark:text-zinc-300">
+                            {item.data.scopeLabel}
+                          </span>
+                        )}
+                      </div>
+                    )}
                   </div>
                 </button>
               );

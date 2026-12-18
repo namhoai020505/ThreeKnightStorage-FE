@@ -12,6 +12,7 @@ import {
 import operationsApi from "../services/api/operationsApi";
 import catalogApi from "../services/api/catalogApi";
 import { useLanguage } from "../context/LanguageContext";
+import { formatPromotionRuleLabel } from "../utils/voucherUtils";
 
 function formatMoney(val, isVi) {
   const num = Number(val) || 0;
@@ -133,7 +134,10 @@ export default function OperationsPromotionsPage() {
       await operationsApi.updatePromotionStatus(promo.id, { isActive: !promo.isActive });
       setNotice(
         !promo.isActive
-          ? tr(`Đã kích hoạt chương trình "${promo.code}".`, `Activated promotion "${promo.code}".`)
+          ? tr(
+              `Đã kích hoạt chương trình "${promo.code}" và gửi thông báo tới tất cả Quản lý chi nhánh, Nhân viên và Khách hàng.`,
+              `Activated promotion "${promo.code}" and notified all Facility Managers, Staff, and Customers.`
+            )
           : tr(`Đã tạm tắt chương trình "${promo.code}".`, `Disabled promotion "${promo.code}".`)
       );
       loadPromotions();
@@ -211,10 +215,15 @@ export default function OperationsPromotionsPage() {
       setShowCreate(false);
       setForm(initialForm);
       setNotice(
-        tr(
-          `Đã tạo chương trình khuyến mãi "${payload.code}" thành công.`,
-          `Promotion "${payload.code}" created successfully.`
-        )
+        payload.isActive
+          ? tr(
+              `Đã tạo chương trình khuyến mãi "${payload.code}" và gửi thông báo tới tất cả Quản lý chi nhánh, Nhân viên và Khách hàng.`,
+              `Promotion "${payload.code}" created and broadcast to all Facility Managers, Staff, and Customers.`
+            )
+          : tr(
+              `Đã tạo chương trình khuyến mãi "${payload.code}" ở trạng thái tạm tắt (sẽ tự động gửi thông báo khi kích hoạt).`,
+              `Promotion "${payload.code}" created as inactive (notifications will be sent upon activation).`
+            )
       );
       loadPromotions();
       setTimeout(() => setNotice(""), 4000);
@@ -396,6 +405,8 @@ export default function OperationsPromotionsPage() {
                       <strong className="font-mono tabular-nums text-zinc-950 dark:text-zinc-100">
                         {promo.discountType === "percentage"
                           ? `${promo.discountValue}%`
+                          : promo.discountType === "free_days"
+                          ? tr(`Tặng ${promo.discountValue} ngày`, `+${promo.discountValue} free days`)
                           : formatMoney(promo.discountValue, isVi)}
                       </strong>
                       {promo.maxDiscountAmount != null && (
@@ -422,9 +433,9 @@ export default function OperationsPromotionsPage() {
                           {promo.rules.map((r) => (
                             <span
                               key={r.id || `${r.ruleType}-${r.ruleValue}`}
-                              className="rounded-sm border border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-[#18181B] px-2 py-0.5 font-mono text-[10px] text-zinc-700 dark:text-zinc-300 whitespace-nowrap"
+                              className="rounded-sm border border-[#D4D7DF] dark:border-zinc-700 bg-[#F4F5F8] dark:bg-[#18181B] px-2 py-0.5 text-[11px] font-medium text-zinc-700 dark:text-zinc-300 whitespace-nowrap"
                             >
-                              {r.ruleType} {r.operator} {r.ruleValue}
+                              {formatPromotionRuleLabel(r, { facilities, unitTypes, isVi })}
                             </span>
                           ))}
                         </div>
@@ -702,6 +713,18 @@ export default function OperationsPromotionsPage() {
                     </label>
                   </div>
                 </div>
+
+                {form.isActive && (
+                  <div className="flex items-start gap-2 rounded-md border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/70 dark:bg-emerald-950/30 px-3 py-2.5 text-[11px] text-emerald-800 dark:text-emerald-200">
+                    <CheckCircle2 size={15} className="mt-0.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                    <span>
+                      {tr(
+                        "Hệ thống sẽ tự động gửi thông báo tức thì tới toàn bộ Quản lý chi nhánh, Nhân viên và Khách hàng ngay sau khi tạo mã ở trạng thái hoạt động.",
+                        "All Facility Managers, Staff, and Customers will be notified immediately once this active promotion is created."
+                      )}
+                    </span>
+                  </div>
+                )}
 
                 <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-[#E4E6EC] dark:border-zinc-800">
                   <button

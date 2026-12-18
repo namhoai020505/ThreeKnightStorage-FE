@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   AlertTriangle,
-  Bell,
   ChevronDown,
   Headphones,
   Info,
@@ -13,6 +12,7 @@ import {
   Menu,
   ReceiptText,
   ShieldAlert,
+  Tag,
   User,
   Warehouse,
   X,
@@ -39,6 +39,7 @@ export { BrandMark as ThreeKnightMark };
 const NAV_DEFINITIONS = [
   { key: "about", labelKey: "nav.about", fallbackVi: "Giới thiệu", fallbackEn: "About", to: "/", style: "soft", icon: Info, isPublic: true },
   { key: "rent", labelKey: "nav.rent", fallbackVi: "Thuê ô kho", fallbackEn: "Rent a Unit", to: "/units", style: "soft", icon: Warehouse, isPublic: true },
+  { key: "vouchers", labelKey: "nav.vouchers", fallbackVi: "Mã giảm giá", fallbackEn: "Vouchers", to: "/vouchers", style: "soft", icon: Tag, isPublic: true },
   { key: "my-units", labelKey: "nav.my_units", fallbackVi: "Kho của tôi", fallbackEn: "My Units", to: "/my-units", style: "soft", icon: LayoutDashboard, isPublic: false },
   { key: "access", labelKey: "nav.pin_code", fallbackVi: "Mã PIN mở kho", fallbackEn: "PIN Code", to: "/access-control", style: "hard", icon: KeyRound, isPublic: false },
 ];
@@ -69,6 +70,8 @@ function Header({ active, showUserBadge = true, hideCustomerNav = false }) {
       ? "about"
       : pathname === "/units" || pathname.startsWith("/storage-detail")
       ? "rent"
+      : pathname.startsWith("/vouchers")
+      ? "vouchers"
       : pathname.startsWith("/my-units")
       ? "my-units"
       : pathname.startsWith("/access-control")
@@ -79,22 +82,15 @@ function Header({ active, showUserBadge = true, hideCustomerNav = false }) {
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [liveNotice, setLiveNotice] = useState(null);
   const profileMenuRef = useRef(null);
 
   useEffect(() => {
     if (!user) return undefined;
-    const unsub = subscribe("NotificationReceived", (payload) => {
+    const unsub = subscribe("NotificationReceived", () => {
       refreshUser?.();
-      if (payload?.title || payload?.message) {
-        setLiveNotice({
-          title: payload.title || (isVi ? "Thông báo mới" : "New Notification"),
-          message: payload.message || "",
-        });
-      }
     });
     return () => unsub();
-  }, [user, subscribe, refreshUser, isVi]);
+  }, [user, subscribe, refreshUser]);
 
   // Close profile menu or mobile drawer on Escape or outside click
   useEffect(() => {
@@ -351,6 +347,15 @@ function Header({ active, showUserBadge = true, hideCustomerNav = false }) {
                         >
                           <ReceiptText className="h-4 w-4 text-zinc-500 dark:text-zinc-400" aria-hidden="true" />
                           <span>{t("nav.billing", "Invoices & Payments")}</span>
+                        </Link>
+                        <Link
+                          role="menuitem"
+                          to="/vouchers"
+                          onClick={() => setMenuOpen(false)}
+                          className="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-left text-xs font-medium text-zinc-700 transition-colors hover:bg-[#F4F5F8] hover:text-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white"
+                        >
+                          <Tag className="h-4 w-4 text-zinc-500 dark:text-zinc-400" aria-hidden="true" />
+                          <span>{t("nav.vouchers", label("Mã giảm giá", "Vouchers"))}</span>
                         </Link>
                         <Link
                           role="menuitem"
@@ -633,40 +638,6 @@ function Header({ active, showUserBadge = true, hideCustomerNav = false }) {
             >
               {label("Thanh toán VietQR ngay", "Pay via VietQR")}
             </Link>
-          </div>
-        </div>
-      )}
-
-      {/* Bilingual Alert 4: SignalR Real-Time Notice */}
-      {liveNotice && (
-        <div
-          role="status"
-          className="border-t border-amber-300 bg-amber-50 px-4 py-2.5 text-amber-950 dark:border-amber-800/70 dark:bg-amber-950/60 dark:text-amber-100"
-        >
-          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 text-xs font-medium">
-            <div className="flex items-center gap-2">
-              <Bell className="h-4 w-4 shrink-0 text-amber-700 dark:text-amber-400" aria-hidden="true" />
-              <span>
-                <strong className="font-bold">{liveNotice.title}</strong>
-                {liveNotice.message ? ` — ${liveNotice.message}` : ""}
-              </span>
-            </div>
-            <div className="flex items-center gap-2">
-              <Link
-                to={isCustomerOnly ? "/billing" : "/notifications"}
-                onClick={() => setLiveNotice(null)}
-                className="rounded-lg bg-amber-700 px-3 py-1.5 text-[11px] font-bold text-white transition-colors hover:bg-amber-800 dark:bg-amber-400 dark:text-zinc-950 dark:hover:bg-amber-300"
-              >
-                {isCustomerOnly ? label("Xem hóa đơn", "View Invoices") : label("Xem thông báo", "View Notifications")}
-              </Link>
-              <button
-                type="button"
-                onClick={() => setLiveNotice(null)}
-                className="rounded-lg px-2.5 py-1.5 text-[11px] font-bold text-amber-900 transition-colors hover:bg-amber-200/70 dark:text-amber-200 dark:hover:bg-amber-900/60 cursor-pointer"
-              >
-                {label("Đóng", "Dismiss")}
-              </button>
-            </div>
           </div>
         </div>
       )}
