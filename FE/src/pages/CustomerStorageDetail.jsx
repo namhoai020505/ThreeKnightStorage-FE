@@ -1,16 +1,21 @@
 import DatePicker from "@/components/ui/date-picker";
+import SelectDropdown from "@/components/ui/select-dropdown";
 import { useMemo, useState } from "react";
 import { useNavigate, useLocation, Link } from "react-router-dom";
 import {
+  AlertCircle,
   ArrowLeft,
   ArrowRight,
+  CheckCircle2,
   Clock,
   DoorOpen,
   Footprints,
   Loader2,
   Map as MapIcon,
   MapPin,
+  Tag,
   Warehouse,
+  X,
 } from "lucide-react";
 import { useStorageDetail } from "../hooks/useStorageDetail";
 import { useAuth } from "../hooks/useAuth";
@@ -28,6 +33,10 @@ import {
   getTodayPlainDate,
   parsePlainDateParts,
 } from "../utils/rentalTimelineUtils";
+import {
+  formatVoucherDiscountSummary,
+  formatVoucherDropdownOption,
+} from "../utils/voucherUtils";
 
 export default function CustomerStorageDetail() {
   const { t, lang, formatCurrency } = useLanguage();
@@ -49,6 +58,15 @@ export default function CustomerStorageDetail() {
     holdCountdownStr,
     durationMonths,
     setDurationMonths,
+    voucherInput,
+    setVoucherInput,
+    appliedVoucher,
+    voucherError,
+    availablePromotions,
+    promotionsLoading,
+    handleApplyVoucher,
+    handleSelectVoucher,
+    handleClearVoucher,
     agreeTerms,
     setAgreeTerms,
     agreeLock,
@@ -103,6 +121,25 @@ export default function CustomerStorageDetail() {
       durationLabel: formatCalendarDuration(startIso, endIso, isVi),
     };
   }, [resolvedStartDate, durationMonths, isVi]);
+
+  const eligiblePromotionsCount = useMemo(
+    () => (availablePromotions || []).filter((p) => p.isEligible !== false).length,
+    [availablePromotions]
+  );
+
+  const selectedDropdownVoucherValue = useMemo(() => {
+    const activeCode = (pricing?.appliedPromotionCode || appliedVoucher || "").trim().toUpperCase();
+    if (!activeCode) return "";
+    return (availablePromotions || []).some((p) => String(p.code || "").toUpperCase() === activeCode)
+      ? activeCode
+      : "";
+  }, [availablePromotions, pricing?.appliedPromotionCode, appliedVoucher]);
+
+  const appliedPromotionMeta = useMemo(() => {
+    const code = (pricing?.appliedPromotionCode || "").trim().toUpperCase();
+    if (!code) return null;
+    return (availablePromotions || []).find((p) => String(p.code || "").toUpperCase() === code) || null;
+  }, [availablePromotions, pricing?.appliedPromotionCode]);
 
   const handleConfirmClick = () => {
     if (!user) {
@@ -438,9 +475,9 @@ export default function CustomerStorageDetail() {
           </div>
 
           {/* Right Sidebar: Architectural Order Ledger (lg:col-span-5) */}
-          <aside className="overflow-hidden rounded-lg border border-[#D4D7DF] bg-white dark:border-zinc-800 dark:bg-[#121216] lg:col-span-5 lg:sticky lg:top-20">
+          <aside className="overflow-visible rounded-lg border border-[#D4D7DF] bg-white dark:border-zinc-800 dark:bg-[#121216] lg:col-span-5 lg:sticky lg:top-20">
             {/* Obsidian Ledger Header */}
-            <div className="flex items-center justify-between border-b border-zinc-800 bg-[#18181B] px-5 py-3.5 text-white">
+            <div className="flex items-center justify-between rounded-t-lg border-b border-zinc-800 bg-[#18181B] px-5 py-3.5 text-white">
               <h2 className="font-display text-sm font-bold tracking-tight">
                 {label("Tóm tắt đặt thuê", "Order Summary")}
               </h2>
@@ -530,6 +567,145 @@ export default function CustomerStorageDetail() {
                     </dd>
                   </div>
                 </dl>
+              </div>
+
+              {/* Voucher / Promotion Selector Panel */}
+              <div className="space-y-2.5 rounded-md border border-[#D4D7DF] bg-[#F4F5F8] p-3.5 dark:border-zinc-800 dark:bg-[#18181B]">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5">
+                    <Tag className="h-3.5 w-3.5 text-[#2563EB] dark:text-[#60A5FA]" aria-hidden="true" />
+                    <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
+                      {t("vouchers.section_title", label("Mã giảm giá / Ưu đãi", "Voucher / Promo Code"))}
+                    </span>
+                    {!promotionsLoading && eligiblePromotionsCount > 0 && (
+                      <span className="rounded-xs border border-emerald-200 bg-emerald-50 px-1.5 py-0.5 font-mono text-[10px] font-bold text-emerald-700 tabular-nums dark:border-emerald-800/70 dark:bg-emerald-950/60 dark:text-emerald-300">
+                        {eligiblePromotionsCount} {label("khả dụng", "ready")}
+                      </span>
+                    )}
+                  </div>
+                  <Link
+                    to="/vouchers"
+                    className="text-[11px] font-semibold text-[#2563EB] hover:underline dark:text-[#60A5FA]"
+                  >
+                    {t("vouchers.view_all", label("Xem tất cả mã", "Browse all vouchers"))} →
+                  </Link>
+                </div>
+
+                {/* Dropdown selector */}
+                <SelectDropdown
+                  id="booking-voucher-select"
+                  ariaLabel={t("vouchers.dropdown_label", label("Chọn nhanh mã giảm giá", "Choose an available voucher"))}
+                  disabled={promotionsLoading || pricingLoading}
+                  value={selectedDropdownVoucherValue}
+                  onChange={(e) => {
+                    const picked = String(e?.target?.value ?? "");
+                    if (!picked) {
+                      handleClearVoucher();
+                    } else {
+                      handleSelectVoucher(picked);
+                    }
+                  }}
+                  menuClassName="w-full max-w-full"
+                  placeholder={
+                    promotionsLoading
+                      ? t("vouchers.dropdown_loading", label("Đang tải mã giảm giá khả dụng...", "Loading available vouchers..."))
+                      : availablePromotions.length === 0
+                      ? t("vouchers.dropdown_empty", label("Chưa có mã ưu đãi khả dụng cho cấu hình này", "No vouchers available for this selection"))
+                      : t("vouchers.dropdown_placeholder", label("-- Chọn mã giảm giá khả dụng --", "-- Select an available voucher --"))
+                  }
+                >
+                  <option value="">
+                    {promotionsLoading
+                      ? t("vouchers.dropdown_loading", label("Đang tải mã giảm giá khả dụng...", "Loading available vouchers..."))
+                      : availablePromotions.length === 0
+                      ? t("vouchers.dropdown_empty", label("Chưa có mã ưu đãi khả dụng cho cấu hình này", "No vouchers available for this selection"))
+                      : t("vouchers.dropdown_placeholder", label("-- Chọn mã giảm giá khả dụng --", "-- Select an available voucher --"))}
+                  </option>
+                  {availablePromotions.map((promo) => (
+                    <option
+                      key={promo.promotionId ?? promo.code}
+                      value={promo.code}
+                      disabled={promo.isEligible === false}
+                    >
+                      {formatVoucherDropdownOption(promo, isVi)}
+                    </option>
+                  ))}
+                </SelectDropdown>
+
+                {/* Manual voucher code input */}
+                <div className="flex items-center gap-2">
+                  <input
+                    id="booking-voucher-input"
+                    type="text"
+                    value={voucherInput}
+                    onChange={(e) => setVoucherInput(e.target.value.toUpperCase())}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        handleApplyVoucher();
+                      }
+                    }}
+                    placeholder={t(
+                      "vouchers.manual_placeholder",
+                      label("Nhập mã giảm giá (VD: WELCOME10)", "Enter promo code (e.g. WELCOME10)")
+                    )}
+                    className="h-9 min-w-0 flex-1 rounded-md border border-[#D4D7DF] bg-white px-3 font-mono text-xs font-bold uppercase tracking-wider text-zinc-950 placeholder:font-sans placeholder:font-normal placeholder:normal-case placeholder:tracking-normal placeholder:text-zinc-500 focus:border-[#2563EB] focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 dark:border-zinc-700 dark:bg-[#121216] dark:text-zinc-100 dark:placeholder:text-zinc-400"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleApplyVoucher}
+                    disabled={!voucherInput.trim() || pricingLoading}
+                    className="inline-flex h-9 shrink-0 items-center justify-center rounded-md bg-[#18181B] px-3.5 text-xs font-semibold text-white transition-colors hover:bg-[#2563EB] disabled:cursor-not-allowed disabled:opacity-45 dark:bg-[#2563EB] dark:hover:bg-[#3B82F6] cursor-pointer"
+                  >
+                    {t("vouchers.apply_btn", label("Áp dụng", "Apply"))}
+                  </button>
+                </div>
+
+                {/* Clear Applied Voucher Badge */}
+                {pricing?.appliedPromotionCode && (
+                  <div className="flex items-center justify-between gap-2 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-800 dark:border-emerald-800/70 dark:bg-emerald-950/45 dark:text-emerald-200">
+                    <div className="flex min-w-0 items-center gap-2">
+                      <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="font-semibold">
+                            {t("vouchers.applied_code_label", label("Đã áp dụng mã", "Voucher applied"))}:
+                          </span>
+                          <span className="rounded-xs border border-emerald-300 bg-white px-1.5 py-0.5 font-mono text-[11px] font-black tracking-wider text-emerald-800 dark:border-emerald-700 dark:bg-[#09090B] dark:text-emerald-300">
+                            {pricing.appliedPromotionCode}
+                          </span>
+                        </div>
+                        <div className="mt-0.5 text-[11px] text-emerald-700/90 tabular-nums dark:text-emerald-300/90">
+                          {pricing.discountAmount > 0
+                            ? `${t("vouchers.saved_amount", label("Tiết kiệm", "You save"))} ${formatCurrency(pricing.discountAmount)}`
+                            : appliedPromotionMeta
+                            ? formatVoucherDiscountSummary(appliedPromotionMeta, isVi)
+                            : ""}
+                        </div>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleClearVoucher}
+                      aria-label={t("vouchers.remove_btn", label("Gỡ mã", "Remove"))}
+                      className="inline-flex h-7 shrink-0 items-center gap-1 rounded-sm border border-emerald-300 bg-white px-2 text-[11px] font-semibold text-emerald-800 hover:bg-emerald-100 dark:border-emerald-800 dark:bg-[#121216] dark:text-emerald-300 dark:hover:bg-emerald-950 cursor-pointer"
+                    >
+                      <X className="h-3 w-3" aria-hidden="true" />
+                      <span>{t("vouchers.remove_btn", label("Gỡ mã", "Remove"))}</span>
+                    </button>
+                  </div>
+                )}
+
+                {/* Voucher Validation Error */}
+                {voucherError && (
+                  <div
+                    role="alert"
+                    className="flex items-start gap-2 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-[11px] font-medium text-red-700 dark:border-red-900/60 dark:bg-red-950/45 dark:text-red-300"
+                  >
+                    <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-red-600 dark:text-red-400" aria-hidden="true" />
+                    <span>{voucherError}</span>
+                  </div>
+                )}
               </div>
 
               {/* Pricing Error Banner */}

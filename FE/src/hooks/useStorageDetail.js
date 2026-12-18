@@ -6,6 +6,22 @@ import paymentApi from "../services/api/paymentApi";
 import { DEFAULT_STORAGE_UNIT_IMAGE } from "../constants/assets";
 import BUSINESS_CONFIG from "../config/businessConfig";
 import { useLanguage } from "../context/LanguageContext";
+import {
+  PENDING_VOUCHER_STORAGE_KEY,
+  clearPendingVoucherCode,
+} from "../utils/voucherUtils";
+
+function readInitialVoucherCode(searchParams) {
+  const fromQuery = searchParams?.get?.("promo")?.trim().toUpperCase();
+  if (fromQuery) return fromQuery;
+  try {
+    const fromSession = sessionStorage.getItem(PENDING_VOUCHER_STORAGE_KEY)?.trim().toUpperCase();
+    if (fromSession) return fromSession;
+  } catch {
+    // Ignore storage unavailability
+  }
+  return "";
+}
 
 const WEEKDAYS_SHORT_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const WEEKDAYS_SHORT_VI = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
@@ -164,10 +180,26 @@ export function useStorageDetail() {
 
   const [moveInOption, setMoveInOption] = useState("today");
   const [durationMonths, setDurationMonths] = useState(1);
-  const [voucherInput, setVoucherInput] = useState("");
-  const [appliedVoucher, setAppliedVoucher] = useState("");
+  const [voucherInput, setVoucherInput] = useState(() => readInitialVoucherCode(searchParams));
+  const [appliedVoucher, setAppliedVoucher] = useState(() => readInitialVoucherCode(searchParams));
+  const [voucherError, setVoucherError] = useState("");
+  const [availablePromotions, setAvailablePromotions] = useState([]);
+  const [promotionsLoading, setPromotionsLoading] = useState(false);
   const [agreeTerms, setAgreeTerms] = useState(true);
   const [agreeLock, setAgreeLock] = useState(true);
+
+  useEffect(() => {
+    clearPendingVoucherCode();
+  }, []);
+
+  useEffect(() => {
+    const queryPromo = searchParams.get("promo")?.trim().toUpperCase();
+    if (queryPromo) {
+      setVoucherInput(queryPromo);
+      setAppliedVoucher(queryPromo);
+      setVoucherError("");
+    }
+  }, [searchParams]);
 
   const [holdCountdown, setHoldCountdown] = useState(BUSINESS_CONFIG.RESERVATION.HOLD_TIMEOUT_SECONDS);
   useEffect(() => {
@@ -211,11 +243,41 @@ export function useStorageDetail() {
   const [pricingError, setPricingError] = useState("");
 
   useEffect(() => {
+    if (!unit?.facilityId) {
+      setAvailablePromotions([]);
+      setPromotionsLoading(false);
+      return;
+    }
+    let active = true;
+    setPromotionsLoading(true);
+    catalogApi
+      .getAvailablePromotions({
+        facilityId: unit.facilityId,
+        unitTypeId: unit.unitTypeId,
+        durationMonths,
+        includeAll: true,
+      })
+      .then((list) => {
+        if (active) setAvailablePromotions(Array.isArray(list) ? list : []);
+      })
+      .catch(() => {
+        if (active) setAvailablePromotions([]);
+      })
+      .finally(() => {
+        if (active) setPromotionsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [unit?.facilityId, unit?.unitTypeId, durationMonths]);
+
+  useEffect(() => {
     if (!unit?.facilityId || !unit?.unitTypeId || isCustomDateInvalid) {
       setPricingLoading(false);
       return;
     }
     let active = true;
+    const normalizedVoucher = appliedVoucher.trim().toUpperCase();
     setPricingLoading(true);
     setPricingError("");
     catalogApi
@@ -224,15 +286,30 @@ export function useStorageDetail() {
         unitTypeId: unit.unitTypeId,
         startDate: toISODate(resolvedStartDate),
         durationMonths,
-        promotionCode: appliedVoucher.trim() || undefined,
+        promotionCode: normalizedVoucher || undefined,
       })
       .then((data) => {
-        if (active) setPricing(data);
+        if (active) {
+          setPricing(data);
+          if (normalizedVoucher) {
+            setVoucherError("");
+          }
+        }
       })
       .catch((err) => {
-        if (active) {
+        if (!active) return;
+        if (normalizedVoucher) {
+          setVoucherError(
+            err?.message ||
+              tr(
+                "Mã giảm giá không hợp lệ hoặc không đáp ứng điều kiện cho cấu hình thuê này.",
+                "Promo code is invalid or does not meet the eligibility rules for this booking."
+              )
+          );
+          // Fallback to base quote without wiping out the pricing summary
+          setAppliedVoucher("");
+        } else {
           setPricingError(err?.message || tr("Không thể tính báo giá thuê kho.", "Unable to calculate pricing quote."));
-          if (appliedVoucher) setPricing(null);
         }
       })
       .finally(() => {
@@ -244,10 +321,21 @@ export function useStorageDetail() {
   }, [unit?.facilityId, unit?.unitTypeId, durationMonths, appliedVoucher, resolvedStartDate, isCustomDateInvalid]);
 
   const handleApplyVoucher = () => {
-    setAppliedVoucher(voucherInput.trim());
+    const normalized = voucherInput.trim().toUpperCase();
+    setVoucherError("");
+    setVoucherInput(normalized);
+    setAppliedVoucher(normalized);
+  };
+
+  const handleSelectVoucher = (code) => {
+    const normalized = String(code || "").trim().toUpperCase();
+    setVoucherError("");
+    setVoucherInput(normalized);
+    setAppliedVoucher(normalized);
   };
 
   const handleClearVoucher = () => {
+    setVoucherError("");
     setVoucherInput("");
     setAppliedVoucher("");
   };
@@ -318,7 +406,11 @@ export function useStorageDetail() {
     voucherInput,
     setVoucherInput,
     appliedVoucher,
+    voucherError,
+    availablePromotions,
+    promotionsLoading,
     handleApplyVoucher,
+    handleSelectVoucher,
     handleClearVoucher,
     agreeTerms,
     setAgreeTerms,
