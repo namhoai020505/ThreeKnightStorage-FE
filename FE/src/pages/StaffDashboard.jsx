@@ -820,13 +820,13 @@ export default function StaffDashboard({ initialTab = "checkin" }) {
 
             {/* Main Tabs Container */}
             <div className="bg-white dark:bg-[#18181B] p-4 rounded-lg border border-[#D4D7DF] dark:border-zinc-800 space-y-4">
-              <div className="flex flex-wrap items-center gap-1.5 rounded-md bg-[#F4F5F8] dark:bg-[#121216] p-1 border border-[#E4E6EC] dark:border-zinc-800">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-1 rounded-md bg-[#F4F5F8] dark:bg-[#121216] p-1 border border-[#E4E6EC] dark:border-zinc-800">
                 <button
                   type="button"
                   onClick={() => setActiveTab("checkin")}
-                  className={`h-10 px-3.5 rounded-md text-xs font-bold transition-colors cursor-pointer ${
+                  className={`h-9 px-2.5 rounded-md text-xs font-bold text-center whitespace-nowrap truncate transition-colors cursor-pointer ${
                     activeTab === "checkin"
-                      ? "bg-[#2563EB] text-white"
+                      ? "bg-[#2563EB] text-white shadow-xs"
                       : "text-zinc-600 hover:bg-white hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-[#18181B] dark:hover:text-zinc-100"
                   }`}
                 >
@@ -836,9 +836,9 @@ export default function StaffDashboard({ initialTab = "checkin" }) {
                 <button
                   type="button"
                   onClick={() => setActiveTab("moveout")}
-                  className={`h-10 px-3.5 rounded-md text-xs font-bold transition-colors cursor-pointer ${
+                  className={`h-9 px-2.5 rounded-md text-xs font-bold text-center whitespace-nowrap truncate transition-colors cursor-pointer ${
                     activeTab === "moveout"
-                      ? "bg-[#2563EB] text-white"
+                      ? "bg-[#2563EB] text-white shadow-xs"
                       : "text-zinc-600 hover:bg-white hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-[#18181B] dark:hover:text-zinc-100"
                   }`}
                 >
@@ -848,9 +848,9 @@ export default function StaffDashboard({ initialTab = "checkin" }) {
                 <button
                   type="button"
                   onClick={() => setActiveTab("transfers")}
-                  className={`h-10 px-3.5 rounded-md text-xs font-bold transition-colors cursor-pointer ${
+                  className={`h-9 px-2.5 rounded-md text-xs font-bold text-center whitespace-nowrap truncate transition-colors cursor-pointer ${
                     activeTab === "transfers"
-                      ? "bg-[#2563EB] text-white"
+                      ? "bg-[#2563EB] text-white shadow-xs"
                       : "text-zinc-600 hover:bg-white hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-[#18181B] dark:hover:text-zinc-100"
                   }`}
                 >
@@ -860,9 +860,9 @@ export default function StaffDashboard({ initialTab = "checkin" }) {
                 <button
                   type="button"
                   onClick={() => setActiveTab("units")}
-                  className={`h-10 px-3.5 rounded-md text-xs font-bold transition-colors cursor-pointer ${
+                  className={`h-9 px-2.5 rounded-md text-xs font-bold text-center whitespace-nowrap truncate transition-colors cursor-pointer ${
                     activeTab === "units"
-                      ? "bg-[#2563EB] text-white"
+                      ? "bg-[#2563EB] text-white shadow-xs"
                       : "text-zinc-600 hover:bg-white hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-[#18181B] dark:hover:text-zinc-100"
                   }`}
                 >
@@ -872,9 +872,9 @@ export default function StaffDashboard({ initialTab = "checkin" }) {
                 <button
                   type="button"
                   onClick={() => setActiveTab("issues")}
-                  className={`h-10 px-3.5 rounded-md text-xs font-bold transition-colors cursor-pointer ${
+                  className={`h-9 px-2.5 rounded-md text-xs font-bold text-center whitespace-nowrap truncate transition-colors cursor-pointer ${
                     activeTab === "issues"
-                      ? "bg-[#2563EB] text-white"
+                      ? "bg-[#2563EB] text-white shadow-xs"
                       : "text-zinc-600 hover:bg-white hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-[#18181B] dark:hover:text-zinc-100"
                   }`}
                 >
@@ -884,9 +884,9 @@ export default function StaffDashboard({ initialTab = "checkin" }) {
                 <button
                   type="button"
                   onClick={() => setActiveTab("access")}
-                  className={`h-10 px-3.5 rounded-md text-xs font-bold transition-colors cursor-pointer ${
+                  className={`h-9 px-2.5 rounded-md text-xs font-bold text-center whitespace-nowrap truncate transition-colors cursor-pointer ${
                     activeTab === "access"
-                      ? "bg-[#2563EB] text-white"
+                      ? "bg-[#2563EB] text-white shadow-xs"
                       : "text-zinc-600 hover:bg-white hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-[#18181B] dark:hover:text-zinc-100"
                   }`}
                 >
@@ -896,25 +896,25 @@ export default function StaffDashboard({ initialTab = "checkin" }) {
                 <button
                   type="button"
                   onClick={() => setActiveTab("shifts")}
-                  className={`h-10 px-3.5 rounded-md text-xs font-bold transition-colors cursor-pointer ${
+                  className={`h-9 px-2.5 rounded-md text-xs font-bold text-center whitespace-nowrap truncate transition-colors cursor-pointer ${
                     activeTab === "shifts"
-                      ? "bg-[#2563EB] text-white"
+                      ? "bg-[#2563EB] text-white shadow-xs"
                       : "text-zinc-600 hover:bg-white hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-[#18181B] dark:hover:text-zinc-100"
                   }`}
                 >
-                  {t("staff.shifts_tab", "Ca trực & Đổi ca")}
+                  {t("staff.shifts_tab", "Ca trực")}
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setActiveTab("compensation")}
-                  className={`h-10 px-3.5 rounded-md text-xs font-bold transition-colors cursor-pointer ${
+                  className={`h-9 px-2.5 rounded-md text-xs font-bold text-center whitespace-nowrap truncate transition-colors cursor-pointer ${
                     activeTab === "compensation"
-                      ? "bg-[#2563EB] text-white"
+                      ? "bg-[#2563EB] text-white shadow-xs"
                       : "text-zinc-600 hover:bg-white hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-[#18181B] dark:hover:text-zinc-100"
                   }`}
                 >
-                  {t("staff.compensation_tab", "Bồi thường sự cố")}
+                  {t("staff.compensation_tab", tr("Bồi thường", "Claims"))}
                 </button>
               </div>
 

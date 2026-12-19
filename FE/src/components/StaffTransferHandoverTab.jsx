@@ -9,27 +9,27 @@ function getStageMeta(stage, tr) {
   switch (stage) {
     case "awaiting_move_out":
       return {
-        label: tr("Chờ xác nhận dọn đi (Cơ sở nguồn)", "Awaiting Move-out (Source)"),
+        label: tr("Chờ dọn đi (Nguồn)", "Awaiting Move-out"),
         cls: "border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-300",
       };
     case "awaiting_move_in":
       return {
-        label: tr("Chờ bàn giao kho mới & cấp PIN (Cơ sở đích)", "Awaiting Move-in & PIN (Destination)"),
+        label: tr("Chờ nhận kho & cấp PIN", "Awaiting Move-in"),
         cls: "border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-800 dark:bg-blue-950/50 dark:text-blue-300",
       };
     case "in_transit_outbound":
       return {
-        label: tr("Đang vận chuyển sang cơ sở đích", "In Transit to Destination"),
+        label: tr("Đang vận chuyển", "In Transit"),
         cls: "border-indigo-200 bg-indigo-50 text-indigo-700 dark:border-indigo-800 dark:bg-indigo-950/50 dark:text-indigo-300",
       };
     case "waiting_source_move_out":
       return {
-        label: tr("Chờ cơ sở nguồn xác nhận dọn đi", "Waiting Source Move-out"),
+        label: tr("Chờ nguồn xác nhận", "Waiting Source"),
         cls: "border-zinc-200 bg-zinc-50 text-zinc-700 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300",
       };
     default:
       return {
-        label: tr("Đã hoàn tất bàn giao", "Handover Completed"),
+        label: tr("Đã hoàn tất", "Completed"),
         cls: "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300",
       };
   }
@@ -168,29 +168,29 @@ export default function StaffTransferHandoverTab({ facilityId, onTransferComplet
   };
 
   return (
-    <div className="space-y-4 text-xs">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h3 className="font-display text-sm font-extrabold text-zinc-950 dark:text-white flex items-center gap-1.5">
-            <span className="material-symbols-outlined text-[18px] text-[#2563EB] dark:text-[#60A5FA]">local_shipping</span>
-            <span>{tr("Bàn giao Chuyển cơ sở (2 đầu Nguồn ↔ Đích)", "Cross-Facility Transfer Handovers (Source ↔ Destination)")}</span>
+    <div className="space-y-3.5 text-xs">
+      <div className="space-y-1">
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="font-display text-sm font-extrabold text-zinc-950 dark:text-white flex items-center gap-1.5 min-w-0">
+            <span className="material-symbols-outlined text-[18px] shrink-0 text-[#2563EB] dark:text-[#60A5FA]">local_shipping</span>
+            <span className="truncate">{tr("Bàn giao Chuyển cơ sở", "Cross-Facility Handovers")}</span>
           </h3>
-          <p className="mt-0.5 text-[11px] text-zinc-500 dark:text-zinc-400">
-            {tr(
-              "Cơ sở nguồn kiểm tra tình trạng kho cũ & xác nhận dọn đi; Cơ sở đích chụp ảnh bàn giao kho mới & cấp mã PIN 6 số.",
-              "Source facility verifies old unit condition & confirms move-out; Destination facility hands over new unit & issues 6-digit PIN."
-            )}
-          </p>
+          <button
+            type="button"
+            onClick={loadHandovers}
+            disabled={loading}
+            className="inline-flex h-8 shrink-0 items-center gap-1 rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#121216] px-2.5 text-[11px] font-semibold text-zinc-700 dark:text-zinc-300 hover:bg-[#F4F5F8] dark:hover:bg-zinc-800 cursor-pointer disabled:opacity-50"
+          >
+            <span className="material-symbols-outlined text-[14px]">refresh</span>
+            <span>{tr("Làm mới", "Refresh")}</span>
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={loadHandovers}
-          disabled={loading}
-          className="inline-flex h-9 items-center gap-1 rounded-md border border-[#D4D7DF] dark:border-zinc-700 bg-white dark:bg-[#121216] px-3 text-xs font-semibold text-zinc-700 dark:text-zinc-300 hover:bg-[#F4F5F8] dark:hover:bg-zinc-800 cursor-pointer disabled:opacity-50"
-        >
-          <span className="material-symbols-outlined text-[15px]">refresh</span>
-          <span>{tr("Làm mới", "Refresh")}</span>
-        </button>
+        <p className="text-[11px] leading-relaxed text-zinc-500 dark:text-zinc-400">
+          {tr(
+            "Nguồn: kiểm tra hiện trạng kho cũ & xác nhận dọn đi. Đích: bàn giao kho mới & cấp mã PIN 6 số.",
+            "Source: inspect old unit & confirm move-out. Destination: handover new unit & issue 6-digit PIN."
+          )}
+        </p>
       </div>
 
       {feedback && (
@@ -269,16 +269,16 @@ export default function StaffTransferHandoverTab({ facilityId, onTransferComplet
                 key={item.transferId}
                 className="rounded-lg border border-[#D4D7DF] dark:border-zinc-800 bg-[#F4F5F8]/40 dark:bg-[#121216] p-3.5 space-y-2.5"
               >
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-1.5">
                       <span className="font-mono font-extrabold text-zinc-950 dark:text-white">#{item.transferId}</span>
-                      <span className="font-mono text-[11px] font-semibold text-zinc-600 dark:text-zinc-400">{item.agreementNo}</span>
-                      <span className={`inline-flex items-center rounded-sm border px-2 py-0.5 text-[10px] font-bold ${meta.cls}`}>
+                      <span className="font-mono text-[11px] font-semibold text-zinc-600 dark:text-zinc-400 break-all">{item.agreementNo}</span>
+                      <span className={`inline-flex items-center whitespace-nowrap rounded-sm border px-2 py-0.5 text-[10px] font-bold ${meta.cls}`}>
                         {meta.label}
                       </span>
                     </div>
-                    <p className="mt-1 text-xs font-semibold text-zinc-800 dark:text-zinc-200">
+                    <p className="mt-1 text-xs font-semibold text-zinc-800 dark:text-zinc-200 truncate">
                       {item.customerName} {item.customerPhone ? `· ${item.customerPhone}` : ""}
                     </p>
                   </div>
@@ -287,36 +287,43 @@ export default function StaffTransferHandoverTab({ facilityId, onTransferComplet
                     <button
                       type="button"
                       onClick={() => openPanel(item)}
-                      className={`inline-flex h-9 items-center gap-1.5 rounded-md px-3 text-xs font-bold text-white cursor-pointer transition-colors ${
+                      className={`inline-flex h-8 shrink-0 items-center gap-1 rounded-md px-2.5 text-[11px] font-bold text-white cursor-pointer transition-colors whitespace-nowrap ${
                         canMoveOut ? "bg-amber-600 hover:bg-amber-700" : "bg-[#2563EB] hover:bg-[#1D4ED8]"
                       }`}
                     >
-                      <span className="material-symbols-outlined text-[16px]">
-                        {canMoveOut ? "output" : "input"}
+                      <span className="material-symbols-outlined text-[15px]">
+                        {isExpanded ? "expand_less" : canMoveOut ? "output" : "input"}
                       </span>
                       <span>
                         {isExpanded
                           ? tr("Thu gọn", "Collapse")
                           : canMoveOut
-                          ? tr("Kiểm tra & Xác nhận dọn đi", "Inspect & Confirm Move-out")
-                          : tr("Bàn giao kho mới & Cấp PIN", "Handover Unit & Issue PIN")}
+                          ? tr("Xác nhận dọn đi", "Confirm Move-out")
+                          : tr("Bàn giao & Cấp PIN", "Handover & PIN")}
                       </span>
                     </button>
                   )}
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 rounded-md border border-[#E4E6EC] dark:border-zinc-800 bg-white dark:bg-[#18181B] p-2.5 text-[11px]">
-                  <div>
-                    <span className="text-zinc-500 dark:text-zinc-400">{tr("Kho cũ (Nguồn):", "Old Unit (Source):")}</span>{" "}
-                    <strong className="font-mono text-zinc-950 dark:text-zinc-100">{item.fromUnitCode}</strong>
-                    <span className="block text-zinc-500 dark:text-zinc-400">{item.sourceFacilityName}</span>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 rounded-md border border-[#E4E6EC] dark:border-zinc-800 bg-white dark:bg-[#18181B] p-2.5 text-[11px]">
+                  <div className="min-w-0 space-y-0.5">
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-zinc-500 dark:text-zinc-400 shrink-0">{tr("Kho cũ:", "From:")}</span>
+                      <strong className="font-mono text-xs text-zinc-950 dark:text-zinc-100">{item.fromUnitCode}</strong>
+                    </div>
+                    <p className="text-[11px] leading-snug text-zinc-500 dark:text-zinc-400">{item.sourceFacilityName}</p>
                   </div>
-                  <div>
-                    <span className="text-zinc-500 dark:text-zinc-400">{tr("Kho mới (Đích):", "New Unit (Destination):")}</span>{" "}
-                    <strong className="font-mono text-[#2563EB] dark:text-[#60A5FA]">{item.toUnitCode || tr("Chờ gán", "Pending")}</strong>
-                    <span className="block text-zinc-500 dark:text-zinc-400">
-                      {item.targetFacilityName} {item.requestedUnitTypeName ? `· ${item.requestedUnitTypeName}` : ""}
-                    </span>
+                  <div className="min-w-0 space-y-0.5 sm:border-l sm:border-[#E4E6EC] dark:sm:border-zinc-800 sm:pl-2.5">
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-zinc-500 dark:text-zinc-400 shrink-0">{tr("Kho mới:", "To:")}</span>
+                      <strong className="font-mono text-xs text-[#2563EB] dark:text-[#60A5FA]">{item.toUnitCode || tr("Chờ gán", "Pending")}</strong>
+                    </div>
+                    <p className="text-[11px] leading-snug text-zinc-500 dark:text-zinc-400">
+                      {item.targetFacilityName}
+                    </p>
+                    {item.requestedUnitTypeName && (
+                      <p className="text-[10px] font-medium text-zinc-400 dark:text-zinc-500">{item.requestedUnitTypeName}</p>
+                    )}
                   </div>
                 </div>
 
@@ -406,17 +413,15 @@ export default function StaffTransferHandoverTab({ facilityId, onTransferComplet
                       )}
                     </div>
 
-                    <div className="flex justify-end">
-                      <button
-                        type="button"
-                        disabled={submitting}
-                        onClick={() => handleConfirmMoveOut(item)}
-                        className="inline-flex h-10 items-center gap-1.5 bastion-chamfer-sm bg-amber-600 hover:bg-amber-700 px-4 text-xs font-bold text-white cursor-pointer disabled:opacity-50"
-                      >
-                        <span className="material-symbols-outlined text-[16px]">check_circle</span>
-                        <span>{submitting ? tr("Đang xử lý...", "Processing...") : tr("Xác nhận dọn kho đi (Chuyển sang Đang vận chuyển)", "Confirm Move-out (Set In-Transit)")}</span>
-                      </button>
-                    </div>
+                    <button
+                      type="button"
+                      disabled={submitting}
+                      onClick={() => handleConfirmMoveOut(item)}
+                      className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-md bg-amber-600 hover:bg-amber-700 px-4 text-xs font-bold text-white cursor-pointer transition-colors disabled:opacity-50"
+                    >
+                      <span className="material-symbols-outlined text-[16px]">check_circle</span>
+                      <span>{submitting ? tr("Đang xử lý...", "Processing...") : tr("Xác nhận dọn kho đi (Đang vận chuyển)", "Confirm Move-out (In Transit)")}</span>
+                    </button>
                   </div>
                 )}
 
@@ -459,17 +464,15 @@ export default function StaffTransferHandoverTab({ facilityId, onTransferComplet
                       )}
                     </div>
 
-                    <div className="flex justify-end">
-                      <button
-                        type="button"
-                        disabled={submitting}
-                        onClick={() => handleConfirmMoveIn(item)}
-                        className="inline-flex h-10 items-center gap-1.5 bastion-chamfer-sm bg-[#047857] hover:bg-[#065f46] px-4 text-xs font-bold text-white cursor-pointer disabled:opacity-50"
-                      >
-                        <span className="material-symbols-outlined text-[16px]">vpn_key</span>
-                        <span>{submitting ? tr("Đang bàn giao...", "Completing...") : tr("Hoàn tất bàn giao kho mới & Cấp mã PIN", "Complete Move-in & Issue New PIN")}</span>
-                      </button>
-                    </div>
+                    <button
+                      type="button"
+                      disabled={submitting}
+                      onClick={() => handleConfirmMoveIn(item)}
+                      className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-md bg-[#047857] hover:bg-[#065f46] px-4 text-xs font-bold text-white cursor-pointer transition-colors disabled:opacity-50"
+                    >
+                      <span className="material-symbols-outlined text-[16px]">vpn_key</span>
+                      <span>{submitting ? tr("Đang bàn giao...", "Completing...") : tr("Hoàn tất bàn giao & Cấp mã PIN mới", "Complete Move-in & Issue New PIN")}</span>
+                    </button>
                   </div>
                 )}
               </article>
