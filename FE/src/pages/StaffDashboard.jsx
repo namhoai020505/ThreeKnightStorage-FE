@@ -11,6 +11,7 @@ import PageBackground from "../components/PageBackground";
 import StaffReservationLookup from "../components/StaffReservationLookup";
 
 import StaffMoveOutTab from "../components/StaffMoveOutTab";
+import StaffTransferHandoverTab from "../components/StaffTransferHandoverTab";
 import StaffAccessEventsPanel from "../components/StaffAccessEventsPanel";
 import StaffCompensationClaimsPanel from "../components/StaffCompensationClaimsPanel";
 
@@ -846,6 +847,18 @@ export default function StaffDashboard({ initialTab = "checkin" }) {
 
                 <button
                   type="button"
+                  onClick={() => setActiveTab("transfers")}
+                  className={`h-10 px-3.5 rounded-md text-xs font-bold transition-colors cursor-pointer ${
+                    activeTab === "transfers"
+                      ? "bg-[#2563EB] text-white"
+                      : "text-zinc-600 hover:bg-white hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-[#18181B] dark:hover:text-zinc-100"
+                  }`}
+                >
+                  {t("staff.transfers_tab", tr("Chuyển cơ sở", "Transfers"))}
+                </button>
+
+                <button
+                  type="button"
                   onClick={() => setActiveTab("units")}
                   className={`h-10 px-3.5 rounded-md text-xs font-bold transition-colors cursor-pointer ${
                     activeTab === "units"
@@ -916,6 +929,13 @@ export default function StaffDashboard({ initialTab = "checkin" }) {
 
                 {activeTab === "moveout" && (
                   <StaffMoveOutTab facilityId={selectedFacilityId} />
+                )}
+
+                {activeTab === "transfers" && (
+                  <StaffTransferHandoverTab
+                    facilityId={selectedFacilityId ? Number(selectedFacilityId) : null}
+                    onTransferCompleted={() => selectedFacilityId && loadDashboardData(selectedFacilityId)}
+                  />
                 )}
 
                 {activeTab === "units" && (

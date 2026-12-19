@@ -642,9 +642,24 @@ export default function UnitTransferRequest({ agreementId, unitId, facilityId, c
         </div>
 
         {paid && Number(result.totalPaidAmount) > 0 ? (
-          <div role="status" className="rounded-md border border-emerald-200 bg-emerald-50 p-4 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/35 dark:text-emerald-100">
+          <div role="status" className="rounded-md border border-emerald-200 bg-emerald-50 p-4 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/35 dark:text-emerald-100 space-y-1.5">
             <p className="font-mono text-sm font-bold tabular-nums">{t("transfer.payment_received", "Đã nhận thanh toán")} {Number(result.paidAmount ?? result.totalPaidAmount).toLocaleString("vi-VN")} VND</p>
-            <p className="mt-2 leading-relaxed">{t("transfer.payment_next_step", "Thanh toán đã được xác nhận. Vui lòng liên hệ nhân viên cơ sở để kiểm tra và bàn giao kho theo lịch chuyển.")}</p>
+            <p className="leading-relaxed">
+              {result.status === "moved_out_in_transit"
+                ? tr(
+                    "Nhân viên cơ sở nguồn đã xác nhận bạn dọn kho đi (Đang vận chuyển). Vui lòng di chuyển đồ tới cơ sở đích và gặp Nhân viên cơ sở đích để nhận ô kho mới cùng mã PIN 6 số.",
+                    "Source facility staff confirmed move-out (In Transit). Please transport your items to the destination facility and meet staff there to receive your new unit and 6-digit PIN."
+                  )
+                : result.status === "completed"
+                ? tr(
+                    "Đã hoàn tất bàn giao ô kho tại cơ sở mới. Bạn có thể xem mã PIN mới tại mục Mã PIN mở kho.",
+                    "Unit transfer handover completed. You can view your new PIN in Access Control."
+                  )
+                : tr(
+                    "Thanh toán đã được xác nhận. Bước tiếp theo: vui lòng dọn đồ khỏi ô kho cũ và gặp Nhân viên cơ sở nguồn để kiểm tra hiện trạng & xác nhận dọn đi, sau đó nhận ô kho mới và mã PIN tại cơ sở đích.",
+                    "Payment confirmed. Next step: empty your current unit and meet source facility staff for move-out verification, then check in at the destination facility for your new unit and PIN."
+                  )}
+            </p>
           </div>
         ) : closed ? (
           <div role="alert" className="rounded-md border border-amber-200 bg-amber-50 p-4 text-amber-900 dark:border-amber-800 dark:bg-amber-950/35 dark:text-amber-100">

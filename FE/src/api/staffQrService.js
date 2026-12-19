@@ -15,12 +15,31 @@ const staffQrService = {
     return response.data;
   },
 
+  async getTransferHandovers(facilityId) {
+    const params = facilityId ? { facilityId } : undefined;
+    const response = await apiClient.get("/staff/transfer-handovers", { params });
+    if (response?.success !== true) {
+      throw new Error(response?.message || "Unable to load cross-facility transfer handovers.");
+    }
+    return Array.isArray(response.data) ? response.data : [];
+  },
+
   /**
    * STT 8: Xác nhận hành động QR (kích hoạt kho, dọn kho, nhận kho chuyển, trả kho)
    * POST /api/staff/qr/confirm-action
-   * @param {{ actionType: string, reservationId?: number, agreementId?: number, transferRequestId?: number, moveOutId?: number, unitId?: number, notes?: string }} payload
    */
-  async confirmAction({ actionType, reservationId, agreementId, transferRequestId, moveOutId, unitId, notes }) {
+  async confirmAction({
+    actionType,
+    reservationId,
+    agreementId,
+    transferRequestId,
+    moveOutId,
+    unitId,
+    notes,
+    hasDamage = false,
+    damageCost = null,
+    photoUrls = null,
+  }) {
     const toNullableId = (val) => {
       const num = Number(val);
       return Number.isFinite(num) && num > 0 ? num : null;
@@ -34,6 +53,9 @@ const staffQrService = {
       moveOutId: toNullableId(moveOutId),
       unitId: toNullableId(unitId),
       notes: notes?.trim() || "",
+      hasDamage: Boolean(hasDamage),
+      damageCost: hasDamage && damageCost !== "" && damageCost != null ? Number(damageCost) : null,
+      photoUrls: Array.isArray(photoUrls) && photoUrls.length > 0 ? photoUrls : null,
     };
     const response = await apiClient.post("/staff/qr/confirm-action", body);
     if (response?.success !== true) {

@@ -24,6 +24,16 @@ const rentalApi = {
     return unwrapRequired(res, "Unable to change PIN.");
   },
 
+  async sendPinSecurityOtp(agreementId) {
+    const res = await apiClient.post(`${base(agreementId)}/pin/send-otp`);
+    return unwrapRequired(res, "Unable to send verification OTP.");
+  },
+
+  async verifyPinIdentityAndReveal(agreementId, payload) {
+    const res = await apiClient.post(`${base(agreementId)}/pin/verify-identity`, payload);
+    return unwrapRequired(res, "Unable to verify your identity.");
+  },
+
   async unlockUnit(agreementId, pin, accessPointId) {
     const body = { pin };
     if (accessPointId != null) body.accessPointId = accessPointId;
