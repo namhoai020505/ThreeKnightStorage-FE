@@ -25,6 +25,46 @@ function cleanUnitCode(code) {
   return s.trim() || "—";
 }
 
+function extractBankInfo(item) {
+  if (item?.bankName || item?.bankAccountNo || item?.bankAccountHolder) {
+    return {
+      bankName: item.bankName || "",
+      accountNo: item.bankAccountNo || "",
+      accountHolder: item.bankAccountHolder || "",
+    };
+  }
+  const raw = item?.reason;
+  if (!raw || typeof raw !== "string") return null;
+  let str = raw.trim();
+  while ((str.startsWith('"') && str.endsWith('"')) || (str.startsWith("'") && str.endsWith("'"))) {
+    str = str.slice(1, -1).trim();
+  }
+  if (str.includes('\\"')) str = str.replace(/\\"/g, '"');
+  if (str.startsWith("{") && str.endsWith("}")) {
+    try {
+      const parsed = JSON.parse(str);
+      if (parsed.bank || parsed.acc || parsed.holder) {
+        return {
+          bankName: parsed.bank || "",
+          accountNo: parsed.acc || "",
+          accountHolder: parsed.holder || "",
+        };
+      }
+    } catch {
+      // ignore
+    }
+  }
+  if (str.includes("BANK:") || str.includes("ACC:")) {
+    const parts = str.split("|");
+    return {
+      bankName: parts.find((p) => p.startsWith("BANK:"))?.replace("BANK:", "").trim() || "",
+      accountNo: parts.find((p) => p.startsWith("ACC:"))?.replace("ACC:", "").trim() || "",
+      accountHolder: parts.find((p) => p.startsWith("NAME:"))?.replace("NAME:", "").trim() || "",
+    };
+  }
+  return null;
+}
+
 export default function StaffInspectionsPage() {
   const { t, formatCurrency, lang } = useLanguage();
   const isVi = lang === "vi";
@@ -289,6 +329,42 @@ export default function StaffInspectionsPage() {
                           <span className="text-[11px] font-medium text-zinc-600 dark:text-zinc-400">{t("moveout.initial_deposit", "Tiền cọc ban đầu")}:</span>
                           <span className="font-mono tabular-nums text-xs font-bold text-zinc-950 dark:text-zinc-100">{formatCurrency(deposit)}</span>
                         </div>
+
+                        {/* Tài khoản ngân hàng nhận hoàn cọc của khách */}
+                        {(() => {
+                          const bank = extractBankInfo(item);
+                          if (!bank) return null;
+                          return (
+                            <div className="mt-2.5 rounded-md border border-emerald-200/80 dark:border-emerald-900/60 bg-emerald-50/50 dark:bg-emerald-950/20 p-2.5 text-[11px] space-y-1">
+                              <div className="flex items-center gap-1.5 font-bold text-emerald-800 dark:text-emerald-300">
+                                <span className="material-symbols-outlined text-[15px]">account_balance</span>
+                                <span>{tr("TK nhận hoàn cọc (Quản lý chuyển khoản):", "Customer Refund Bank Account:")}</span>
+                              </div>
+                              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-zinc-700 dark:text-zinc-300">
+                                {bank.bankName && (
+                                  <span>
+                                    <span className="text-zinc-500 dark:text-zinc-400">{tr("Ngân hàng", "Bank")}:</span>{" "}
+                                    <strong className="text-zinc-950 dark:text-zinc-100">{bank.bankName}</strong>
+                                  </span>
+                                )}
+                                {bank.accountNo && (
+                                  <span>
+                                    <span className="text-zinc-500 dark:text-zinc-400">STK:</span>{" "}
+                                    <strong className="font-mono tabular-nums text-zinc-950 dark:text-zinc-100 bg-white dark:bg-[#121216] px-1.5 py-0.5 rounded border border-emerald-200 dark:border-emerald-800">
+                                      {bank.accountNo}
+                                    </strong>
+                                  </span>
+                                )}
+                                {bank.accountHolder && (
+                                  <span>
+                                    <span className="text-zinc-500 dark:text-zinc-400">{tr("Chủ TK", "Holder")}:</span>{" "}
+                                    <strong className="text-zinc-950 dark:text-zinc-100">{bank.accountHolder}</strong>
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                          );
+                        })()}
 
                         {/* Chỉ báo ảnh bàn giao & ảnh trả kho */}
                         {((item.handoverBaseline?.photoUrls?.length || 0) > 0 || (item.checkOutPhotoUrls?.length || 0) > 0) && (

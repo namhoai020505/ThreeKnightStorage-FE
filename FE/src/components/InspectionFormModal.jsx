@@ -462,6 +462,56 @@ export default function InspectionFormModal({ inspection, submitMode, isOpen, on
               {formatMoney(deposit)}
             </span>
           </div>
+
+          {/* Thông tin tài khoản ngân hàng nhận hoàn cọc của khách (để Staff đối chiếu, Manager duyệt & chuyển khoản) */}
+          {(() => {
+            let bank = null;
+            if (inspection.bankName || inspection.bankAccountNo || inspection.bankAccountHolder) {
+              bank = {
+                bankName: inspection.bankName || "",
+                accountNo: inspection.bankAccountNo || "",
+                accountHolder: inspection.bankAccountHolder || "",
+              };
+            } else if (typeof inspection.reason === "string" && inspection.reason.trim()) {
+              let str = inspection.reason.trim();
+              if (str.includes('\\"')) str = str.replace(/\\"/g, '"');
+              if (str.startsWith("{") && str.endsWith("}")) {
+                try {
+                  const p = JSON.parse(str);
+                  if (p.bank || p.acc || p.holder) {
+                    bank = { bankName: p.bank || "", accountNo: p.acc || "", accountHolder: p.holder || "" };
+                  }
+                } catch {
+                  // ignore
+                }
+              } else if (str.includes("BANK:") || str.includes("ACC:")) {
+                const parts = str.split("|");
+                bank = {
+                  bankName: parts.find((p) => p.startsWith("BANK:"))?.replace("BANK:", "").trim() || "",
+                  accountNo: parts.find((p) => p.startsWith("ACC:"))?.replace("ACC:", "").trim() || "",
+                  accountHolder: parts.find((p) => p.startsWith("NAME:"))?.replace("NAME:", "").trim() || "",
+                };
+              }
+            }
+            if (!bank) return null;
+            return (
+              <div className="mt-2 rounded-md border border-emerald-200 dark:border-emerald-900/70 bg-emerald-50/60 dark:bg-emerald-950/25 px-3 py-2 text-[11px] flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5 font-bold text-emerald-800 dark:text-emerald-300">
+                  <span className="material-symbols-outlined text-[16px]">account_balance</span>
+                  <span>{tr("TK nhận hoàn cọc (gửi Quản lý duyệt & CK):", "Refund Bank Account (for Manager payout):")}</span>
+                </div>
+                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-zinc-800 dark:text-zinc-200">
+                  {bank.bankName && <strong>{bank.bankName}</strong>}
+                  {bank.accountNo && (
+                    <span className="font-mono tabular-nums font-bold bg-white dark:bg-[#121216] px-1.5 py-0.5 rounded border border-emerald-300 dark:border-emerald-800 text-zinc-950 dark:text-zinc-100">
+                      {bank.accountNo}
+                    </span>
+                  )}
+                  {bank.accountHolder && <span className="font-semibold">{bank.accountHolder}</span>}
+                </div>
+              </div>
+            );
+          })()}
         </div>
 
         <form onSubmit={handleSubmit} className="flex flex-1 min-h-0 flex-col">
@@ -954,7 +1004,7 @@ export default function InspectionFormModal({ inspection, submitMode, isOpen, on
                   ? tr("Đang lưu biên bản...", "Saving report...")
                   : calculation.isOverDeposit
                   ? tr("Xác nhận & Xuất hóa đơn phạt", "Confirm & Issue Penalty Invoice")
-                  : tr("Xác nhận & Hoàn cọc", "Confirm & Process Refund")}
+                  : tr("Lưu nghiệm thu & Gửi Quản lý duyệt hoàn cọc", "Save Inspection & Send Refund to Manager")}
               </span>
             </button>
           </div>

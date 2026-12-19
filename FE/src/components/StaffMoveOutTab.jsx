@@ -272,7 +272,16 @@ export default function StaffMoveOutTab({ facilityId = "1" }) {
                   </dl>
 
                   {(() => {
-                    const { note, bank } = parseReasonAndBank(item.reason);
+                    const parsed = parseReasonAndBank(item.reason);
+                    const note = parsed.note;
+                    const bank =
+                      item.bankName || item.bankAccountNo || item.bankAccountHolder
+                        ? {
+                            bankName: item.bankName || parsed.bank?.bankName || "",
+                            accountNo: item.bankAccountNo || parsed.bank?.accountNo || "",
+                            accountHolder: item.bankAccountHolder || parsed.bank?.accountHolder || "",
+                          }
+                        : parsed.bank;
                     if (!note && !bank) return null;
                     return (
                       <div className="mt-3 rounded-md border border-[#E4E6EC] dark:border-zinc-800 bg-[#F4F5F8] dark:bg-[#18181B] p-3 text-xs space-y-2">
